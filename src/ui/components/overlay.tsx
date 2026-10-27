@@ -36,7 +36,9 @@ import {
   type HTMLAttributes,
   type MouseEventHandler,
   type ReactElement,
+  type KeyboardEventHandler,
   type ReactNode,
+  type RefObject,
   type Ref,
 } from 'react';
 import { useAnchorContainer, type AnchorContainer } from './anchor';
@@ -189,6 +191,19 @@ interface DialogCommonProps extends OverlayStyleProps, PortalProps {
    * rather than a scroll container.
    */
   scrollBody?: boolean | undefined;
+  /**
+   * `false` for a dialog that paints its own ground over the page, such as the
+   * visitor lightbox's 0.93 black, which the designer keeps apart from the
+   * shared backdrop. The dialog is still modal.
+   */
+  withBackdrop?: boolean | undefined;
+  /** What takes focus on open. Base UI's default is the first tabbable element. */
+  initialFocus?: RefObject<HTMLElement | null> | undefined;
+  /**
+   * Keys pressed anywhere inside the dialog. A dialog stops the keys it handles
+   * before they reach `window`, so a caller that moves on the arrows listens here.
+   */
+  onKeyDown?: KeyboardEventHandler<HTMLDivElement> | undefined;
   children?: ReactNode;
 }
 
@@ -234,6 +249,8 @@ function DialogShell({
   transitionDuration,
   onExitTransitionEnd,
   scrollBody = true,
+  withBackdrop = true,
+  initialFocus,
   container,
   className,
   style,
@@ -288,18 +305,21 @@ function DialogShell({
       {...(onExitTransitionEnd ? { onOpenChangeComplete: (open: boolean) => { if (!open) onExitTransitionEnd(); } } : {})}
     >
       <Dialog.Portal container={target}>
-        <Dialog.Backdrop
-          className="mullion-overlay-backdrop"
-          style={{
-            ...layerStyle(layer, zIndex),
-            ...customProperties({
-              '--mullion-overlay-blur': overlayBlur !== undefined ? `${overlayBlur}px` : undefined,
-            }),
-            ...duration,
-          }}
-        />
+        {withBackdrop && (
+          <Dialog.Backdrop
+            className="mullion-overlay-backdrop"
+            style={{
+              ...layerStyle(layer, zIndex),
+              ...customProperties({
+                '--mullion-overlay-blur': overlayBlur !== undefined ? `${overlayBlur}px` : undefined,
+              }),
+              ...duration,
+            }}
+          />
+        )}
         <Dialog.Popup
           ref={stackRef}
+          {...(initialFocus ? { initialFocus } : {})}
           className={cx('mullion-overlay-popup', popupClassName, className)}
           style={{ ...layerStyle(layer, zIndex), ...vars, ...duration, ...style }}
           {...(transition ? { 'data-transition': transition } : {})}

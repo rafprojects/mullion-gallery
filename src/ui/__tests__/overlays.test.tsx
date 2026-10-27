@@ -19,7 +19,7 @@
  */
 
 import { useRef, useState } from 'react';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { MullionProvider } from '@/ui';
@@ -287,6 +287,41 @@ describe('the dialog shell', () => {
     void container;
     const backdrop = document.querySelector('.mullion-overlay-backdrop')!;
     expect(vars(backdrop)['--mullion-overlay-blur']).toBe('4px');
+  });
+
+  /*
+   * [P81-B] The visitor lightbox paints its own 0.93 black (the designer keeps
+   * it apart from the 0.60 backdrop), moves on the arrow keys, which a dialog
+   * stops before they reach `window`, and opens with focus on its close button.
+   */
+  it('can leave out its backdrop, for a dialog that paints its own ground', () => {
+    mount(
+      <Modal opened onClose={() => {}} aria-label="L" withCloseButton={false} withBackdrop={false} fullScreen>
+        body
+      </Modal>,
+    );
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(document.querySelector('.mullion-overlay-backdrop')).toBeNull();
+  });
+
+  it('hears the keys pressed inside it, and opens with focus where it is asked', async () => {
+    const onKeyDown = vi.fn();
+    function Harness() {
+      const close = useRef<HTMLButtonElement>(null);
+      return (
+        <Modal opened onClose={() => {}} aria-label="L" withCloseButton={false} initialFocus={close} onKeyDown={onKeyDown}>
+          <Button>First</Button>
+          <Button ref={close}>Close it</Button>
+        </Modal>
+      );
+    }
+    mount(<Harness />);
+    const target = screen.getByRole('button', { name: 'Close it' });
+    // Base UI moves initial focus a frame after opening.
+    await waitFor(() => expect(document.activeElement).toBe(target));
+    fireEvent.keyDown(target, { key: 'ArrowRight' });
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onKeyDown.mock.calls[0]![0].key).toBe('ArrowRight');
   });
 
   it('a drawer carries its edge as a data attribute the sheet keys on', () => {
