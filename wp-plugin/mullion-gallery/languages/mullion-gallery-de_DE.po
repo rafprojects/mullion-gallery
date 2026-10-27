@@ -10722,3 +10722,18 @@ msgstr "Galerie-Konfiguration bearbeiten"
 
 msgid "Manage media"
 msgstr "Medien verwalten"
+
+msgid "Edit campaign gallery"
+msgstr "Kampagnengalerie bearbeiten"
+
+msgid "Edit Campaign Gallery"
+msgstr "Kampagnengalerie bearbeiten"
+
+msgid "Edit campaign gallery for {{title}}"
+msgstr "Kampagnengalerie für {{title}} bearbeiten"
+
+msgid "{{current}} of {{total}}"
+msgstr "{{current}} von {{total}}"
+
+msgid "{{caption}}, {{position}}"
+msgstr "{{caption}}, {{position}}"

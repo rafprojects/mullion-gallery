@@ -640,6 +640,7 @@ function Selects({ prefix }: { prefix: string }) {
   const [role, setRole] = useState<string | null>(null);
   const [font, setFont] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
+  const [small, setSmall] = useState<string | null>('editor');
   return (
     <Stack gap="sm" padding="md" data-testid={`${prefix}-selects`}>
       <Divider label="selects" labelPosition="left" />
@@ -668,6 +669,15 @@ function Selects({ prefix }: { prefix: string }) {
           onChange={setTags}
           placeholder="type and press Enter"
           data-testid={`${prefix}-tags-input`}
+        />
+        <Select
+          label={`${prefix} small`}
+          size="xs"
+          clearable
+          data={SELECT_ROLES}
+          value={small}
+          onChange={setSmall}
+          data-testid={`${prefix}-select-small`}
         />
       </Group>
     </Stack>

@@ -320,6 +320,24 @@ describe('controls', () => {
     expect(screen.getByRole('button', { name: 'Close' }).className).toContain('mullion-close-button');
   });
 
+  it('draw the close cross from the icon set, quiet until hovered', () => {
+    // [P81-A] Designer, 2026-10-27: the icon set's cross in a 16px box at 28px, `textMuted` at
+    // rest and `text` on hover. It was two drawn bars in the `text` colour, the header's heaviest mark.
+    render(<CloseButton />);
+    const button = screen.getByRole('button', { name: 'Close' });
+    expect(button.getAttribute('data-mullion-tone')).toBe('default');
+    expect(button.getAttribute('data-variant')).toBe('subtle');
+    const paths = [...button.querySelectorAll('svg.mullion-close-icon path')].map((p) => p.getAttribute('d'));
+    expect(paths).toEqual(['M18 6l-12 12', 'M6 6l12 12']);
+    const rules = uiStylesText().split('}');
+    const rest = rules.find((b) => /\.mullion-close-button\[data-variant='subtle'\]\s*\{/.test(b));
+    expect(rest).toMatch(/color:\s*var\(--mullion-color-text-muted\)/);
+    const hover = rules.find((b) => /\.mullion-close-button\[data-variant='subtle'\]:hover[^{]*\{/.test(b));
+    expect(hover).toMatch(/color:\s*var\(--mullion-color-text\)/);
+    const icon = rules.find((b) => /\.mullion-close-icon\s*\{/.test(b));
+    expect(icon).toMatch(/inline-size:\s*calc\(var\(--mullion-control-size\b.*\) \* 4 \/ 7\)/);
+  });
+
   it('keep the chip input real, in the tab order, and drawing its inset ring on the label', () => {
     const onChange = vi.fn();
     render(<Chip onChange={onChange}>Draft</Chip>);
@@ -495,6 +513,15 @@ describe('feedback and display', () => {
     expect(container.querySelector('img')!.getAttribute('src')).toBe('/y.png');
   });
 
+  it('edges every swatch in border-strong, whatever its fill', () => {
+    // [P81-A] Designer, 2026-10-27: Material Light's #fafafa measured 1.04:1 against a light list.
+    // The fill is data and stays exact, so the edge is the part the framework draws.
+    const rule = uiStylesText()
+      .split('}')
+      .find((b) => /\.mullion-color-swatch\s*\{/.test(b));
+    expect(rule).toMatch(/border:\s*1px solid var\(--mullion-color-border-strong\)/);
+  });
+
   it('carries a swatch colour inline, the one colour the framework takes as a prop', () => {
     const { container } = render(<ColorSwatch color="#ff0055" size={16} />);
     expect(vars(container.querySelector('.mullion-color-swatch')!)).toMatchObject({
@@ -537,6 +564,15 @@ describe('structural utilities', () => {
   it('clips visually hidden content instead of removing it', () => {
     render(<VisuallyHidden>skip to content</VisuallyHidden>);
     expect(screen.getByText('skip to content').className).toBe('mullion-visually-hidden');
+    // [P81-A] Its consumers pass a span's own attributes: an id to describe by, aria-live to announce.
+    render(
+      <VisuallyHidden id="fit-help" aria-live="polite">
+        fits the frame
+      </VisuallyHidden>,
+    );
+    const help = screen.getByText('fits the frame');
+    expect(help.id).toBe('fit-help');
+    expect(help.getAttribute('aria-live')).toBe('polite');
   });
 
   it('flags a collapse open or closed and hides the closed one from assistive tech', () => {

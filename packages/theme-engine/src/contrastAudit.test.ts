@@ -77,7 +77,9 @@ describe('fixed overlays (P81-A)', () => {
   it('is what the components paint', () => {
     const src = (path: string) => readFileSync(join(__dirname, '../../..', path), 'utf8');
     const scrim = `rgba(0,0,0,${OVERLAY_SCRIM_OPACITY})`;
-    expect(src('src/components/Galleries/Shared/Lightbox.tsx')).toContain(scrim);
+    // The lightbox's caption left the photo for its own row on the 0.93 black (designer, 2026-10-27).
+    // Black 0.60 over a photo is now its controls', shared with the viewer's close button.
+    expect(src('src/components/Galleries/Shared/PhotoControl.module.scss')).toContain(`rgb(0 0 0 / ${OVERLAY_SCRIM_OPACITY})`);
     expect(src('src/components/Galleries/Shared/Lightbox.tsx')).toContain(`rgba(0,0,0,${LIGHTBOX_BACKDROP_OPACITY})`);
     expect(src('src/components/Admin/LayoutBuilder/MediaPickerSidebar.tsx')).toContain(scrim);
   });

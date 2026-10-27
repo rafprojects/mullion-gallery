@@ -9,7 +9,7 @@
     "@mantine/notifications",
     "@base-ui/react"
   ],
-  "maxFiles": 106,
+  "maxFiles": 105,
   "files": [
     "src/App.tsx",
     "src/OverlayRootSync.tsx",
@@ -86,7 +86,6 @@
     "src/components/Common/UnitScrubField.tsx",
     "src/components/Galleries/Adapters/MediaCarouselAdapter.tsx",
     "src/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery.tsx",
-    "src/components/Galleries/Shared/KeyboardHintOverlay.tsx",
     "src/components/Settings/AdvancedSettingsSection.tsx",
     "src/components/Settings/CampaignCardSettingsSection.tsx",
     "src/components/Settings/CampaignViewerSettingsSection.tsx",

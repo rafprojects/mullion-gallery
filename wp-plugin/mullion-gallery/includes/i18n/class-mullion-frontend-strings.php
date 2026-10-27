@@ -35,8 +35,8 @@ class Mullion_Frontend_Strings {
             'auth_campaign_divider' => __('Campaign', 'mullion-gallery'),
             'auth_edit_campaign' => __('Edit Campaign', 'mullion-gallery'),
             'auth_edit_campaign_label' => __('Edit {{title}}', 'mullion-gallery'),
-            'auth_edit_gallery_config' => __('Edit Gallery Config', 'mullion-gallery'),
-            'auth_edit_gallery_config_label' => __('Edit gallery config for {{title}}', 'mullion-gallery'),
+            'auth_edit_gallery_config' => __('Edit Campaign Gallery', 'mullion-gallery'),
+            'auth_edit_gallery_config_label' => __('Edit campaign gallery for {{title}}', 'mullion-gallery'),
             'auth_manage_media' => __('Manage Media', 'mullion-gallery'),
             'auth_manage_media_label' => __('Manage media for {{title}}', 'mullion-gallery'),
             'auth_archive' => __('Archive', 'mullion-gallery'),
@@ -74,6 +74,8 @@ class Mullion_Frontend_Strings {
             'lightbox_video_title' => __('Campaign video', 'mullion-gallery'),
             'lightbox_image_alt' => __('Campaign image', 'mullion-gallery'),
             'lightbox_counter' => __('{{current}} / {{total}}', 'mullion-gallery'),
+            'lightbox_position' => __('{{current}} of {{total}}', 'mullion-gallery'),
+            'lightbox_announce' => __('{{caption}}, {{position}}', 'mullion-gallery'),
             'kb_arrow_left' => __('←', 'mullion-gallery'),
             'kb_arrow_right' => __('→', 'mullion-gallery'),
             'kb_escape' => __('Esc', 'mullion-gallery'),
@@ -2918,7 +2920,7 @@ class Mullion_Frontend_Strings {
             'ui_next_page' => __('Next page', 'mullion-gallery'),
             'ui_page' => __('Page {{page}}', 'mullion-gallery'),
             'cv_more_actions' => __('More actions for {{title}}', 'mullion-gallery'),
-            'cv_edit_gallery_config' => __('Edit gallery config', 'mullion-gallery'),
+            'cv_edit_gallery_config' => __('Edit campaign gallery', 'mullion-gallery'),
             'cv_manage_media' => __('Manage media', 'mullion-gallery'),
         ];
     }

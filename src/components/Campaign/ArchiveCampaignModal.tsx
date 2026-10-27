@@ -28,8 +28,8 @@ function ArchiveCampaignModalContent({ campaign, onClose, onConfirm }: ArchiveCa
         <Button variant="default" onClick={onClose}>
           {t('admin_cancel', 'Cancel')}
         </Button>
+        {/* Primary, not danger: archiving can be undone (designer, 2026-10-27). */}
         <Button
-          tone="danger"
           onClick={() => void onConfirm()}
           aria-label={t('admin_archive_campaign_aria', 'Archive campaign {{title}}', { title: campaign?.title ?? '' }).trim()}
         >

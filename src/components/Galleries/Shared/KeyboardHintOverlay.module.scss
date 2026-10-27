@@ -1,0 +1,35 @@
+// [P81-A] Above the caption, centred, never over it (designer, 2026-10-27). It lives in the
+// caption's block, so its place follows the caption wherever the photo puts it.
+.hint {
+  position: absolute;
+  inset-block-end: calc(100% + var(--mullion-spacing-xs));
+  inset-inline-start: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+  padding: var(--mullion-spacing-sm) var(--mullion-spacing-lg);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 8px;
+  background: rgb(18 18 18 / 0.88);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hint-in 300ms ease both;
+  transition: opacity 300ms ease;
+
+  &[data-leaving] {
+    opacity: 0;
+  }
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    animation: none;
+    transition: none;
+  }
+}

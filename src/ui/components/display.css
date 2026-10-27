@@ -20,7 +20,9 @@
     justify-content: center;
     inline-size: var(--mullion-swatch-size, 24px);
     block-size: var(--mullion-swatch-size, 24px);
-    border: 1px solid var(--mullion-color-border);
+    /* Every swatch edged in border-strong (designer, 2026-10-27): the fill is
+       data on a ground nobody controls, so the edge carries its shape. */
+    border: 1px solid var(--mullion-color-border-strong);
     border-radius: var(--mullion-radius, 50%);
     /* The only colour in the framework that comes from a prop: the swatch's
        job is to show one the user picked, so it arrives inline on the element

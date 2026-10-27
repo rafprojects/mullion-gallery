@@ -52,7 +52,7 @@ const activeCampaign: Campaign = {
 };
 
 describe('AuthBarFloating', () => {
-  it('shows the Edit Gallery Config action for an active admin campaign and calls the handler', async () => {
+  it('shows the Edit Campaign Gallery action for an active admin campaign and calls the handler', async () => {
     const onEditGalleryConfig = vi.fn();
 
     render(
@@ -68,12 +68,32 @@ describe('AuthBarFloating', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit gallery config for Private Campaign' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit campaign gallery for Private Campaign' }));
 
     expect(onEditGalleryConfig).toHaveBeenCalledWith(activeCampaign);
     await waitFor(() => {
-      expect(screen.queryByRole('button', { name: 'Edit gallery config for Private Campaign' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Edit campaign gallery for Private Campaign' })).not.toBeInTheDocument();
     });
+  });
+
+  it('draws Archive neutral, as the campaign viewer does', async () => {
+    // [P81-A] Designer, 2026-10-27: an archived campaign can be restored, so Archive is not danger.
+    render(
+      <AuthBarFloating
+        email="admin@example.com"
+        isAdmin
+        activeCampaign={activeCampaign}
+        onArchiveCampaign={() => undefined}
+        onOpenAdminPanel={() => undefined}
+        onOpenSettings={() => undefined}
+        onLogout={() => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
+    const archive = await screen.findByRole('button', { name: 'Archive Private Campaign' });
+    expect(archive.getAttribute('data-variant')).toBe('subtle');
+    expect(getComputedStyle(archive).getPropertyValue('--button-color')).not.toMatch(/red/);
+    expect(archive.outerHTML).not.toMatch(/--mantine-color-red/);
   });
 });
 

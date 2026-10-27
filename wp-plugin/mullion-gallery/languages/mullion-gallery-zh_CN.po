@@ -10722,3 +10722,18 @@ msgstr "编辑图库配置"
 
 msgid "Manage media"
 msgstr "管理媒体"
+
+msgid "Edit campaign gallery"
+msgstr "编辑活动图库"
+
+msgid "Edit Campaign Gallery"
+msgstr "编辑活动图库"
+
+msgid "Edit campaign gallery for {{title}}"
+msgstr "编辑 {{title}} 的活动图库"
+
+msgid "{{current}} of {{total}}"
+msgstr "第 {{current}} 张，共 {{total}} 张"
+
+msgid "{{caption}}, {{position}}"
+msgstr "{{caption}}，{{position}}"

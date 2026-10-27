@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '../../../test/test-utils';
 import { Lightbox } from './Lightbox';
+import photoControl from './PhotoControl.module.scss';
+import styles from './Lightbox.module.scss';
 import type { MediaItem } from '@/types';
 
 const image = (id: string, caption?: string): MediaItem => ({
@@ -254,11 +256,10 @@ describe('Lightbox', () => {
         mediaMaxHeight="75vh"
       />,
     );
-    await waitFor(() => {
-      const img = document.querySelector('img') as HTMLImageElement;
-      expect(img).toBeInTheDocument();
-      expect(img.style.maxHeight).toBe('75vh');
-    });
+    // [P81-A] The cap reaches the media's rule as a property, where it meets the row's 100%.
+    await waitFor(() => expect(document.querySelector('img')).toBeInTheDocument());
+    const stage = document.querySelector('img')!.parentElement!.parentElement!;
+    expect(stage.style.getPropertyValue('--lightbox-media-max')).toBe('75vh');
   });
 
   // ── Focus management (P45-A12) ─────────────────────────────────────────────
@@ -281,6 +282,75 @@ describe('Lightbox', () => {
     );
     await screen.findByRole('dialog');
     expect(screen.queryByRole('button', { name: 'Behind the lightbox' })).toBeNull();
+  });
+
+  // ── The designer's pass (2026-10-27) ──────────────────────────────────────
+
+  it('draws its three controls as the viewer close button\'s family', async () => {
+    // White on black 0.60 over the photo, 0.75 on hover; they were a fixed teal pair.
+    open();
+    for (const name of ['Close lightbox', 'Previous image (lightbox)', 'Next image (lightbox)']) {
+      const control = await screen.findByRole('button', { name });
+      expect(control.className, name).toContain(photoControl.control);
+      expect(control.getAttribute('data-variant'), name).toBe('subtle');
+    }
+  });
+
+  it('announces a photo change once, politely, as its caption and position', async () => {
+    const { rerender } = open();
+    const dialog = await screen.findByRole('dialog');
+    const live = dialog.querySelectorAll('[aria-live]');
+    expect(live).toHaveLength(1);
+    expect(live[0]!.getAttribute('aria-live')).toBe('polite');
+    expect(live[0]!.getAttribute('aria-atomic')).toBe('true');
+    expect(live[0]!.textContent).toBe('Image A, 1 of 3');
+    rerender(<Lightbox isOpen media={MEDIA} currentIndex={1} onPrev={vi.fn()} onNext={vi.fn()} onClose={vi.fn()} />);
+    expect(dialog.querySelector('[aria-live]')!.textContent).toBe('Image B, 2 of 3');
+  });
+
+  it('announces the position alone when a photo has no caption', async () => {
+    open({ media: [image('a'), image('b')], currentIndex: 1 });
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.querySelector('[aria-live]')!.textContent).toBe('2 of 2');
+  });
+
+  it('keeps the caption in the stage\'s flow, in the row under the photo', async () => {
+    open();
+    const caption = await screen.findByText('Image A');
+    const stage = document.querySelector(`.${styles.stage}`)!;
+    const rows = [...stage.children].map((el) => el.className);
+    const media = rows.findIndex((c) => c.includes(styles.media!));
+    const captionRow = rows.findIndex((c) => c.includes(styles.caption!));
+    expect(media).toBeGreaterThanOrEqual(0);
+    expect(captionRow).toBeGreaterThan(media);
+    expect(stage.children[captionRow]!.contains(caption)).toBe(true);
+  });
+
+  describe('the keyboard hint', () => {
+    const pointer = (fine: boolean) =>
+      vi.spyOn(window, 'matchMedia').mockImplementation(
+        (query: string) =>
+          ({ matches: fine && query === '(hover: hover) and (pointer: fine)', media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as unknown as MediaQueryList,
+      );
+
+    it('shows to a fine pointer, inside the caption block so it sits above the caption', async () => {
+      sessionStorage.clear();
+      const spy = pointer(true);
+      open();
+      const hint = await screen.findByTestId('lightbox-keyboard-hint');
+      expect(hint.parentElement!.className).toContain(styles.caption);
+      spy.mockRestore();
+    });
+
+    it('stays away from a coarse pointer, which has no keys to press', async () => {
+      sessionStorage.clear();
+      const spy = pointer(false);
+      open();
+      await screen.findByRole('dialog');
+      expect(screen.queryByTestId('lightbox-keyboard-hint')).toBeNull();
+      expect(sessionStorage.getItem('lightbox-hint-shown')).toBeNull();
+      spy.mockRestore();
+    });
   });
 
   it('uses hardcoded defaults when no sizing props provided', async () => {

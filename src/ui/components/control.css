@@ -192,14 +192,14 @@
   /*
    * WCAG 2.2's 24px target for the two sizes drawn below it (designer,
    * 2026-10-26): a band reaching out to 24px, so the drawn size and the layout
-   * stay put. Not on the close button, whose two pseudo-elements draw its cross.
+   * stay put.
    */
-  .mullion-action-icon:is([data-size='xs'], [data-size='sm']):not(.mullion-close-button) {
+  .mullion-action-icon:is([data-size='xs'], [data-size='sm']) {
     position: relative;
   }
 
   /* Measured from inside the button's 1px border, so it reaches 1px further. */
-  .mullion-action-icon:is([data-size='xs'], [data-size='sm']):not(.mullion-close-button)::before {
+  .mullion-action-icon:is([data-size='xs'], [data-size='sm'])::before {
     content: '';
     position: absolute;
     inset: calc((var(--mullion-control-size) - 1.5rem) / 2 - 1px);
@@ -316,29 +316,20 @@
   }
 
   /*
-   * The cross, drawn rather than imported. Two bars crossed at the centre, at
-   * 40% of the control so it keeps its proportion at every size.
+   * The cross (designer, 2026-10-27): a 16px box at the default 28px, in
+   * proportion at every other size, `textMuted` at rest and `text` on hover.
    */
-  .mullion-close-button {
-    position: relative;
+  .mullion-close-icon {
+    inline-size: calc(var(--mullion-control-size, 1.75rem) * 4 / 7);
+    block-size: calc(var(--mullion-control-size, 1.75rem) * 4 / 7);
   }
 
-  .mullion-close-button::before,
-  .mullion-close-button::after {
-    content: '';
-    position: absolute;
-    inline-size: 40%;
-    block-size: 1.5px;
-    border-radius: 1px;
-    background-color: currentColor;
+  .mullion-close-button[data-variant='subtle'] {
+    color: var(--mullion-color-text-muted);
   }
 
-  .mullion-close-button::before {
-    transform: rotate(45deg);
-  }
-
-  .mullion-close-button::after {
-    transform: rotate(-45deg);
+  .mullion-close-button[data-variant='subtle']:hover:not(:disabled) {
+    color: var(--mullion-color-text);
   }
 
 

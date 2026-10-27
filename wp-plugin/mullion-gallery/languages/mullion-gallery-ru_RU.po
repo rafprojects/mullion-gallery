@@ -10722,3 +10722,18 @@ msgstr "Изменить настройки галереи"
 
 msgid "Manage media"
 msgstr "Управление медиа"
+
+msgid "Edit campaign gallery"
+msgstr "Изменить галерею кампании"
+
+msgid "Edit Campaign Gallery"
+msgstr "Изменить галерею кампании"
+
+msgid "Edit campaign gallery for {{title}}"
+msgstr "Изменить галерею кампании {{title}}"
+
+msgid "{{current}} of {{total}}"
+msgstr "{{current}} из {{total}}"
+
+msgid "{{caption}}, {{position}}"
+msgstr "{{caption}}, {{position}}"

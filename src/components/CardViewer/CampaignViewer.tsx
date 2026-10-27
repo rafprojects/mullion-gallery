@@ -28,6 +28,7 @@ import { UnifiedGallerySection } from './UnifiedGallerySection';
 import { PerTypeGallerySection } from './PerTypeGallerySection';
 import { uiRem, Group, Stack, Title, Text, SimpleGrid, Box, Center, Badge, Paper, Alert, inkOn, Switch, Button, notify, Modal, CloseButton, ActionIcon, Menu } from '@/ui';
 import styles from './CampaignViewer.module.scss';
+import photoControl from '@/components/Galleries/Shared/PhotoControl.module.scss';
 
 /** A settings length in the size basis: a number is pixels, as Mantine's `h` read it. */
 const coverLength = (value: string | number): string => (typeof value === 'number' ? uiRem(value / 16) : value);
@@ -79,6 +80,7 @@ interface CampaignAdminActionHandlers {
  * viewer is a modal dialog, so the floating Admin menu behind it is out of
  * reach while it is open, and its other campaign actions sit in a menu beside
  * the edit action (user decision, 2026-10-26); what they open stacks over the viewer.
+ * Archive is neutral because it can be undone (designer, 2026-10-27).
  */
 function CampaignAdminActions({ actions, title }: { actions: CampaignAdminActionHandlers; title: string }) {
   const { t } = useTranslation('mullion');
@@ -104,7 +106,7 @@ function CampaignAdminActions({ actions, title }: { actions: CampaignAdminAction
           <Menu.Content side="bottom" align="start">
             {onEditGalleryConfig && (
               <Menu.Item leftSection={<IconAdjustments size={14} />} onClick={onEditGalleryConfig}>
-                {t('cv_edit_gallery_config', 'Edit gallery config')}
+                {t('cv_edit_gallery_config', 'Edit campaign gallery')}
               </Menu.Item>
             )}
             {onManageMedia && (
@@ -113,7 +115,7 @@ function CampaignAdminActions({ actions, title }: { actions: CampaignAdminAction
               </Menu.Item>
             )}
             {onArchive && (
-              <Menu.Item tone="danger" leftSection={<IconArchive size={14} />} onClick={onArchive}>
+              <Menu.Item leftSection={<IconArchive size={14} />} onClick={onArchive}>
                 {t('auth_archive', 'Archive')}
               </Menu.Item>
             )}
@@ -566,7 +568,7 @@ export function CampaignViewer({
     >
       <CloseButton
         {...getMullionDebugProps('CampaignViewer', 'close')}
-        className={styles.close}
+        className={photoControl.control}
         size="lg"
         onClick={onClose}
         aria-label={t('cv_close_aria', 'Close campaign viewer')}

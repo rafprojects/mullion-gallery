@@ -199,18 +199,35 @@ export interface CloseButtonProps extends Omit<ActionIconProps, 'children'> {
 }
 
 /**
- * The cross. It draws itself from two pseudo-elements rather than shipping an
- * icon, so an overlay's close affordance costs no icon import and follows the
- * control's own colour.
+ * The cross, as the icon set draws it (designer, 2026-10-27), inlined so the
+ * framework imports no icon library. Neutral and muted by default: close is
+ * always available and never what a header is about.
  */
-export function CloseButton({ className, ...rest }: CloseButtonProps) {
+export function CloseButton({ className, variant = 'subtle', tone = 'default', ...rest }: CloseButtonProps) {
   const labels = useUiLabels();
   return (
     <ActionIcon
       className={cx('mullion-close-button', className)}
+      variant={variant}
+      tone={tone}
       aria-label={rest['aria-label'] ?? labels.close}
       {...rest}
-    />
+    >
+      <svg
+        className="mullion-close-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+        focusable="false"
+      >
+        <path d="M18 6l-12 12" />
+        <path d="M6 6l12 12" />
+      </svg>
+    </ActionIcon>
   );
 }
 

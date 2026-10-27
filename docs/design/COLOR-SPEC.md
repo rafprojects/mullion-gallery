@@ -31,6 +31,9 @@ half of P80-G's elevation resolution the same day, and the note now describes th
 rule's text changed. The copy before this change is archived in
 [`archive/2026-10-07-pre-elevation-reversal/`](archive/2026-10-07-pre-elevation-reversal/).
 
+**2026-10-27: rules 22, 23 and 24 added.** From the designer's answers of 2026-10-27
+(`designer-answers-lightbox-and-seven-2026-10-27.md`). No earlier rule's text changed.
+
 ## 1. Theme tokens — what the plugin consumes
 
 Shipped as theme **`default-dark`** ("Mullion") in
@@ -288,6 +291,12 @@ protanopia, and on a 14% wash they are 0.00. *(2026-09-14.)*
 past the pole ceiling can only come out of `halo:surface`, and the second is what makes an indicator
 findable. *(2026-09-11.)*
 
+**22. Danger is for what destroys or fails.** An action that can be undone is neutral, archiving
+included, since an archived campaign can be restored; if it needs friction, it gets a confirm, not a
+colour. A red Archive would teach that red can mean "reversible", which costs us on the day it means
+Delete. Labels name the scope of what they act on: a campaign's menu says "campaign gallery", not
+"gallery config". *(2026-10-27.)*
+
 ### Geometry
 
 **7. The focus ring's reach is 6px.** The outline sits inside the halo's spread; they do not stack.
@@ -417,6 +426,17 @@ Number steppers are stacked chevrons in `textMuted` with a `border` divider, out
 (arrow keys are the keyboard path), with a subtle icon button's hover, and rule 16 when disabled.
 *(2026-10-26.)*
 
+**23. A swatch is data, so its edge is ours; a picture of an action is not a target.** Every
+swatch, on both themes, takes a 1px `borderStrong` edge inside its size, because its fill must stay
+exactly the colour it shows on a ground nobody controls (Material Light's `#fafafa` measured 1.04:1
+against a light list). An edge, not a shadow, since a shadow means elevation; the colour field's
+preview and the picker's swatches are the same component. A select's chevron is drawn at its own
+width at every size: the whole field opens the list, and a searchable field also opens on typing
+and Down, so it is no separate target. The clear button is the only pointer route to clearing and
+keeps its 24px. A select's list grows right from the field's left edge and flips to its right edge
+at the viewport. A close button is the icon set's cross in a 16px box at 28px, in proportion at
+other sizes, `textMuted` at rest and `text` on hover. *(2026-10-27.)*
+
 ### Overlays
 
 **20. One backdrop, and floating surfaces by rule 13.** Every dialog and drawer dims the page with
@@ -438,6 +458,15 @@ rather than clipping when it wraps.
 | motion | the two animation settings users choose, and `prefers-reduced-motion`, under which an overlay appears without sliding or scaling |
 
 *(2026-10-26.)*
+
+**24. The visitor lightbox has one kind of control, and its caption follows the photo.** Its close
+button and arrows are the viewer close button's family: a white glyph on a black 0.60 circle,
+stepping to 0.75 on hover (rule 21), 5.74:1 over a white photo. No fixed colour pair is left in the
+overlay. When the photo does not fill the height, its caption sits directly under it; when it does,
+the caption keeps its place at the foot of the screen, on the lightbox's black. The keyboard hint
+shows only to `(hover: hover) and (pointer: fine)` and never covers the caption. A photo change is
+announced once, politely, as the caption and the position ("Harbour at dusk, photo 2, 2 of 3").
+*(2026-10-27.)*
 
 **21. Every control has a 24px target, and nothing outside the top dialog paints above its
 backdrop.** A control drawn smaller than 24px, WCAG 2.2's minimum, takes a band out to 24px that

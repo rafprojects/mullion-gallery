@@ -203,9 +203,9 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
                       leftSection={<IconAdjustments size={14} />}
                       justify="start"
                       onClick={() => { onEditGalleryConfig(activeCampaign); scheduleCloseMenu(closeMenu); }}
-                      aria-label={t('auth_edit_gallery_config_label', 'Edit gallery config for {{title}}', { title: activeCampaign.title })}
+                      aria-label={t('auth_edit_gallery_config_label', 'Edit campaign gallery for {{title}}', { title: activeCampaign.title })}
                     >
-                      {t('auth_edit_gallery_config', 'Edit Gallery Config')}
+                      {t('auth_edit_gallery_config', 'Edit Campaign Gallery')}
                     </Button>
                   )}
                   <Button
@@ -218,10 +218,10 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
                   >
                     {t('auth_manage_media', 'Manage Media')}
                   </Button>
+                  {/* Neutral: an archived campaign can be restored (designer, 2026-10-27). */}
                   <Button
                     variant="subtle"
                     size="xs"
-                    color="red"
                     leftSection={<IconArchive size={14} />}
                     justify="start"
                     onClick={() => { onArchiveCampaign?.(activeCampaign); scheduleCloseMenu(closeMenu); }}

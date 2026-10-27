@@ -37,6 +37,9 @@ import campaignViewerStyles from './components/CardViewer/CampaignViewer.module.
 import mediaCardStyles from './components/Admin/MediaCard.module.scss?inline';
 import mediaTabStyles from './components/Admin/MediaTab.module.scss?inline';
 import templatePickerStyles from './components/Admin/TemplatePickerModal.module.scss?inline';
+import photoControlStyles from './components/Galleries/Shared/PhotoControl.module.scss?inline';
+import lightboxStyles from './components/Galleries/Shared/Lightbox.module.scss?inline';
+import keyboardHintStyles from './components/Galleries/Shared/KeyboardHintOverlay.module.scss?inline';
 import { registerUiStyles } from './ui';
 
 const VENDOR = { layer: 'mullion.vendor' };
@@ -61,3 +64,6 @@ registerUiStyles('app/media-tab', mediaTabStyles);
 // Dead in the overlay root from P77-I until P79-B: the module was listed as
 // document-only because the modal used to portal to document.body.
 registerUiStyles('app/template-picker', templatePickerStyles);
+registerUiStyles('app/photo-control', photoControlStyles);
+registerUiStyles('app/lightbox', lightboxStyles);
+registerUiStyles('app/keyboard-hint', keyboardHintStyles);

@@ -9,10 +9,11 @@
  */
 
 import type { ReactNode } from 'react';
-import { renderElement, cx, type UiElementProps } from './element';
+import { renderElement, cx, type UiAttributes, type UiElementProps } from './element';
 import { customProperties } from './scale';
 
-export interface VisuallyHiddenProps extends UiElementProps {
+/** A `<span>`'s own attributes too: `id` for a description, `aria-live` for an announcement. */
+export interface VisuallyHiddenProps extends UiElementProps, UiAttributes<HTMLSpanElement> {
   children?: ReactNode;
 }
 

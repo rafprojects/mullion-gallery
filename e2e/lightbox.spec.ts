@@ -44,12 +44,15 @@ const through = (adapterId: string) => ({
   },
 });
 
-async function openLightboxOverViewer(page: Page, { adapterId, opener: openerName = 'Open lightbox' }: { adapterId?: string; opener?: string } = {}) {
+async function openLightboxOverViewer(
+  page: Page,
+  { adapterId, opener: openerName = 'Open lightbox', items = media }: { adapterId?: string; opener?: string; items?: typeof media } = {},
+) {
   const json = (body: unknown) => (route: { fulfill: (r: { status: number; contentType: string; body: string }) => Promise<void> }) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   const item = adapterId ? through(adapterId) : campaign;
-  await page.route(CAMPAIGNS_URL, json({ items: [item], mediaByCampaign: { '201': media } }));
-  await page.route('**/wp-json/mullion-gallery/v1/campaigns/201/media**', json(media));
+  await page.route(CAMPAIGNS_URL, json({ items: [item], mediaByCampaign: { '201': items } }));
+  await page.route('**/wp-json/mullion-gallery/v1/campaigns/201/media**', json(items));
   await page.goto('/');
   await page.getByRole('button', { name: `Open campaign ${campaign.title}` }).click();
   const viewer = page.getByRole('dialog', { name: campaign.title });
@@ -103,5 +106,98 @@ test.describe('the lightbox over the campaign viewer', () => {
       });
       expect(inside, `Tab ${i + 1} left the lightbox`).toBe(true);
     }
+  });
+});
+
+/** Photos of a known shape, served locally, so the stage's geometry can be measured. */
+async function servePhotos(page: Page, width: number, height: number) {
+  await page.route('https://picsum.photos/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'image/svg+xml',
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#7a7a7a"/></svg>`,
+    }),
+  );
+}
+
+/** The photo's box and the visible caption's, once the photo has loaded and grown into place. */
+async function stageGeometry(lightbox: ReturnType<Page['getByRole']>, caption: string) {
+  const img = lightbox.locator('img');
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  // The photo grows from 0.92 over the open transition; measure it settled.
+  await expect.poll(() => img.evaluate((el) => getComputedStyle(el.parentElement!).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+  const photo = (await img.boundingBox())!;
+  const text = (await lightbox.getByText(caption, { exact: true }).boundingBox())!;
+  return { photo, text };
+}
+
+// The designer's pass on the lightbox (2026-10-27).
+test.describe('the lightbox stage', () => {
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+    test('a letterboxed photo carries its caption directly under it, and no keyboard hint', async ({ page }) => {
+      await servePhotos(page, 1200, 800);
+      const { lightbox } = await openLightboxOverViewer(page);
+      expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), 'the phone is not a coarse pointer').toBe(true);
+      const { photo, text } = await stageGeometry(lightbox, 'Photo 1');
+      expect(photo.height, 'the photo was not letterboxed').toBeLessThan(844 / 2);
+      // The caption's block starts at the photo's foot; the text sits inside its padding.
+      const gap = text.y - (photo.y + photo.height);
+      expect(gap, 'the caption is not under the photo').toBeGreaterThanOrEqual(0);
+      expect(gap, 'the caption is pinned away from the photo').toBeLessThan(40);
+      await expect(lightbox.getByTestId('lightbox-keyboard-hint')).toHaveCount(0);
+    });
+  });
+
+  test.describe('on a desktop', () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    test('a photo that fills the height leaves the caption on the black below it', async ({ page }) => {
+      await servePhotos(page, 1200, 800);
+      const { lightbox } = await openLightboxOverViewer(page);
+      const { photo, text } = await stageGeometry(lightbox, 'Photo 1');
+      expect(photo.y + photo.height, 'the caption is over the photo').toBeLessThanOrEqual(text.y);
+      expect(photo.height, 'the photo did not fill the height its cap allows').toBeGreaterThan(600);
+      const counter = (await lightbox.getByText('1 / 3', { exact: true }).boundingBox())!;
+      const foot = 800 - (counter.y + counter.height);
+      expect(foot, 'the caption fell off the screen').toBeGreaterThanOrEqual(0);
+      expect(foot, 'the caption left the foot of the screen').toBeLessThan(48);
+    });
+
+    test('the keyboard hint shows to a fine pointer, above a long caption rather than over it', async ({ page }) => {
+      await servePhotos(page, 1200, 800);
+      const long = 'The harbour at dusk, from the old breakwater, with the ferry coming in under the lamps and the fishing boats tied up for the night';
+      const items = media.map((m, i) => (i === 0 ? { ...m, caption: long } : m));
+      const { lightbox } = await openLightboxOverViewer(page, { items });
+      const hint = lightbox.getByTestId('lightbox-keyboard-hint');
+      await expect(hint).toBeVisible();
+      const h = (await hint.boundingBox())!;
+      const c = (await lightbox.getByText(long, { exact: true }).boundingBox())!;
+      const overlaps = h.x < c.x + c.width && c.x < h.x + h.width && h.y < c.y + c.height && c.y < h.y + h.height;
+      expect(overlaps, 'the hint covers the caption').toBe(false);
+    });
+
+    test('its controls are white on black 0.60, stepping to 0.75 on hover', async ({ page }) => {
+      const { lightbox } = await openLightboxOverViewer(page);
+      for (const name of ['Close lightbox', 'Previous image (lightbox)', 'Next image (lightbox)']) {
+        const control = lightbox.getByRole('button', { name });
+        const paint = () => control.evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, ink: getComputedStyle(el).color }));
+        await page.mouse.move(0, 0);
+        expect(await paint(), `${name} at rest`).toEqual({ bg: 'rgba(0, 0, 0, 0.6)', ink: 'rgb(255, 255, 255)' });
+        await control.hover();
+        await expect.poll(paint, { message: `${name} on hover` }).toEqual({ bg: 'rgba(0, 0, 0, 0.75)', ink: 'rgb(255, 255, 255)' });
+      }
+    });
+
+    test('one arrow press is announced once, politely, as the caption and position', async ({ page }) => {
+      const { lightbox } = await openLightboxOverViewer(page);
+      const live = lightbox.locator('[aria-live]');
+      await expect(live).toHaveCount(1);
+      await expect(live).toHaveAttribute('aria-live', 'polite');
+      await expect(live).toHaveText('Photo 1, 1 of 3');
+      await page.keyboard.press('ArrowRight');
+      await expect(live).toHaveText('Photo 2, 2 of 3');
+    });
   });
 });

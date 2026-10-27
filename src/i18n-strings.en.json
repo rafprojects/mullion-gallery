@@ -8,8 +8,8 @@
   "auth_campaign_divider": "Campaign",
   "auth_edit_campaign": "Edit Campaign",
   "auth_edit_campaign_label": "Edit {{title}}",
-  "auth_edit_gallery_config": "Edit Gallery Config",
-  "auth_edit_gallery_config_label": "Edit gallery config for {{title}}",
+  "auth_edit_gallery_config": "Edit Campaign Gallery",
+  "auth_edit_gallery_config_label": "Edit campaign gallery for {{title}}",
   "auth_manage_media": "Manage Media",
   "auth_manage_media_label": "Manage media for {{title}}",
   "auth_archive": "Archive",
@@ -47,6 +47,8 @@
   "lightbox_video_title": "Campaign video",
   "lightbox_image_alt": "Campaign image",
   "lightbox_counter": "{{current}} / {{total}}",
+  "lightbox_position": "{{current}} of {{total}}",
+  "lightbox_announce": "{{caption}}, {{position}}",
   "kb_arrow_left": "←",
   "kb_arrow_right": "→",
   "kb_escape": "Esc",
@@ -2891,6 +2893,6 @@
   "ui_next_page": "Next page",
   "ui_page": "Page {{page}}",
   "cv_more_actions": "More actions for {{title}}",
-  "cv_edit_gallery_config": "Edit gallery config",
+  "cv_edit_gallery_config": "Edit campaign gallery",
   "cv_manage_media": "Manage media"
 }

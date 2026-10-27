@@ -140,6 +140,7 @@ Three rungs join the spacing scale below `xs`: `4xs` 2px, `3xs` 4px, `2xs` 6px. 
 | `notifications`, `showNotification`, `modals.openConfirmModal` | 2026-10-26 | 23 files | Callee renamed to `notify` and `confirm`; the page hosts are the framework's. |
 | `Tooltip` | 2026-10-26 | 91 edits in 32 files | `position` is `side`; `withArrow` (rule 20) and `multiline` dropped, since the framework tooltip wraps at 288px. The child is the trigger, as Mantine's was. |
 | `Select`, `MultiSelect`, `TagsInput`, `ColorInput`, `ColorSwatch` | 2026-10-26 | 91 edits in 29 files | `comboboxProps` loses `withinPortal` and keeps a width as `width`; `allowDeselect={false}`, `withCheckIcon` and a `MultiSelect`'s `searchable` dropped; `filled` dropped. `ModalSelect` and `ModalColorInput` removed. `UnitScrubField` stays on Mantine until P81-B. |
+| `VisuallyHidden` | 2026-10-27 | none: same props in 6 files | Its props now take a span's own attributes, since two consumers pass `id` and `aria-live`. Moved with the lightbox's photo-change announcement. |
 
 **Checks every flip carries**, both found on the first one:
 

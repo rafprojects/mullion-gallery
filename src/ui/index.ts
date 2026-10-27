@@ -72,6 +72,7 @@ export {
   Title,
   Tooltip,
   UnstyledButton,
+  VisuallyHidden,
   type ActionIconProps,
   type AutocompleteProps,
   type ColorInputProps,
@@ -125,7 +126,6 @@ export {
   Portal,
   ScrollArea,
   Transition,
-  VisuallyHidden,
 } from '@mantine/core';
 
 // ── Component types ────────────────────────────────────────────────────────

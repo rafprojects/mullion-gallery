@@ -170,6 +170,17 @@ async function openDisplaySettings(page: Page) {
   await page.getByRole('button', { name: /^Settings$/ }).click();
   const dialog = page.getByRole('dialog', { name: /Settings/ });
   await expect(dialog).toBeVisible();
+  // [P81-A] Settled before anything inside is clicked. The no-animation style tag is in the document,
+  // which the overlay root's shadow DOM never sees, so the drawer still slides in; a click on a moving
+  // field is retried with a forced scroll that moved the settings 18px in about half the captures.
+  await expect
+    .poll(async () => {
+      const a = await dialog.boundingBox();
+      await page.waitForTimeout(50);
+      const b = await dialog.boundingBox();
+      return !!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width;
+    })
+    .toBe(true);
   return dialog;
 }
 

@@ -195,8 +195,14 @@ describe('CampaignViewer', () => {
     await user.click(screen.getByRole('button', { name: 'Edit campaign' }));
     expect(onEditCampaign).toHaveBeenCalledWith(expect.objectContaining({ id: campaign.id }));
 
-    const more = () => user.click(screen.getByRole('button', { name: `More actions for ${campaign.title}` }));
+    const trigger = screen.getByRole('button', { name: `More actions for ${campaign.title}` });
+    const more = () => user.click(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
     await more();
+    // [P81-A] Designer, 2026-10-27: archiving is undone from the admin panel, so it is neutral.
+    // Danger is for what destroys or fails, and the confirm dialog is the friction.
+    expect((await screen.findByRole('menuitem', { name: 'Archive' })).getAttribute('data-mullion-tone')).not.toBe('danger');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
     await user.click(await screen.findByRole('menuitem', { name: 'Manage media' }));
     expect(onAddExternalMedia).toHaveBeenCalledWith(expect.objectContaining({ id: campaign.id }));
     await more();
@@ -204,7 +210,8 @@ describe('CampaignViewer', () => {
     expect(onArchiveCampaign).toHaveBeenCalledWith(expect.objectContaining({ id: campaign.id }));
     // The viewer's own gallery editor, with the campaign previewed behind it.
     await more();
-    await user.click(await screen.findByRole('menuitem', { name: 'Edit gallery config' }));
+    // Named for whose config it is: this campaign's, not the site's.
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit campaign gallery' }));
     // By its heading, with hidden included: this stand-in is not a framework dialog, so the viewer hides it.
     expect(await screen.findByRole('heading', { name: 'Campaign Gallery Config', hidden: true })).toBeInTheDocument();
   });

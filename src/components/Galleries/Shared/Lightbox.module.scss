@@ -1,0 +1,75 @@
+// [P81-A] The lightbox stage (designer, 2026-10-27). Four rows: a spacer, the photo, the
+// caption and a spacer. The photo's row gives way before the caption's, so a letterboxed photo
+// carries its caption directly under it, and one that fills the height leaves it at the bottom.
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr minmax(0, max-content) auto 1fr;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: pan-y;
+}
+
+// Stretched to its row, so the media's percentage height has a definite row to resolve against.
+.media {
+  grid-row: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-block-size: 0;
+  transition: transform var(--lightbox-transition-ms, 250ms) ease;
+}
+
+.media > img,
+.media > video {
+  display: block;
+  max-inline-size: 90vw;
+  max-block-size: min(100%, var(--lightbox-media-max, 85dvh));
+  border-radius: 4px;
+}
+
+.media > img {
+  object-fit: contain;
+}
+
+.media > iframe {
+  max-block-size: 100%;
+}
+
+// On the lightbox's own black, never over the photo, so it needs no scrim.
+.caption {
+  position: relative;
+  grid-row: 3;
+  padding: var(--mullion-spacing-lg);
+  padding-block-end: calc(var(--mullion-spacing-lg) + env(safe-area-inset-bottom, 0px));
+  color: white;
+  pointer-events: none;
+}
+
+.close {
+  position: absolute;
+  inset-block-start: var(--mullion-spacing-md);
+  inset-inline-end: var(--mullion-spacing-md);
+  z-index: 1;
+}
+
+.arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+}
+
+.prev {
+  inset-inline-start: var(--mullion-spacing-md);
+}
+
+.next {
+  inset-inline-end: var(--mullion-spacing-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media {
+    transition: none;
+  }
+}

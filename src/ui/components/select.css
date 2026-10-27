@@ -43,7 +43,6 @@
     color: var(--mullion-input-placeholder-color);
   }
 
-  /* At least 24px across, rule 21: the row clips a band, so the button itself is the target. */
   .mullion-select-icon,
   .mullion-select-clear {
     display: inline-flex;
@@ -51,12 +50,20 @@
     align-items: center;
     justify-content: center;
     inline-size: 1.5em;
-    min-inline-size: 1.5rem;
     padding: 0;
     border: 0;
     background: none;
     color: var(--mullion-color-text-muted);
     cursor: pointer;
+  }
+
+  /*
+   * The clear button keeps 24px across, rule 21: it is the only pointer route to
+   * clearing, and the row clips a band. The chevron is no target, since the whole
+   * field opens the list (designer, 2026-10-27), so it keeps its own width.
+   */
+  .mullion-select-clear {
+    min-inline-size: 1.5rem;
   }
 
   .mullion-select-icon svg,

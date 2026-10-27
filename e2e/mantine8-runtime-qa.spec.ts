@@ -251,7 +251,7 @@ test('campaign viewer nested overlays stay usable in shadow DOM', async ({ page 
 
   // P81-A: from the viewer's own actions; the Admin menu behind a modal viewer is out of reach.
   await page.getByRole('button', { name: 'More actions for Admin Campaign' }).click();
-  await page.getByRole('menuitem', { name: 'Edit gallery config' }).click();
+  await page.getByRole('menuitem', { name: 'Edit campaign gallery' }).click();
 
   const galleryConfigEditor = page.getByRole('dialog', { name: 'Campaign Gallery Config' });
   await expect(galleryConfigEditor).toBeVisible();

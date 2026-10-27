@@ -277,6 +277,43 @@ test.describe('the painted result', () => {
     });
   }
 
+  test('a list too wide for the space to its right keeps the field’s right edge instead', async ({ page }) => {
+    // [P81-A] Designer, 2026-10-27: lists grow right from the field's left edge, and flip at the viewport.
+    await open(page);
+    const trigger = inline(page, 'select-trigger');
+    await trigger.evaluate((el) => {
+      const field = el.closest('.mullion-field') as HTMLElement;
+      Object.assign(field.style, { position: 'fixed', top: '120px', right: '16px', width: '120px' });
+    });
+    await trigger.click();
+    await page.getByRole('listbox').waitFor();
+    const edges = await trigger.evaluate((el) => {
+      const row = el.closest('.mullion-field-control')!.getBoundingClientRect();
+      const root = el.getRootNode() as Document | ShadowRoot;
+      const popup = root.querySelector('[role="listbox"]')!.closest('.mullion-overlay-positioner')!.getBoundingClientRect();
+      return { rowRight: Math.round(row.right), popupRight: Math.round(popup.right), rowWidth: row.width, popupWidth: popup.width, vw: innerWidth };
+    });
+    expect(edges.popupWidth, 'the list did not grow past the narrow field').toBeGreaterThan(edges.rowWidth);
+    expect(edges.popupRight).toBe(edges.rowRight);
+    expect(edges.popupRight).toBeLessThanOrEqual(edges.vw);
+  });
+
+  test('a select’s chevron is drawn at its own width, and its clear button keeps 24px', async ({ page }) => {
+    // [P81-A] Designer, 2026-10-27: the whole field opens the list, so the chevron is a picture of
+    // what the field does, not a target. The clear button is the only pointer route to clearing.
+    await open(page);
+    const widths = await inline(page, 'select-small').evaluate((el) => {
+      const row = el.closest('.mullion-field-control')!;
+      const icon = row.querySelector('.mullion-select-icon')!.getBoundingClientRect();
+      const clear = row.querySelector('.mullion-select-clear')!.getBoundingClientRect();
+      const font = parseFloat(getComputedStyle(row.querySelector('.mullion-select-icon')!).fontSize);
+      return { icon: icon.width, clear: clear.width, clearHeight: clear.height, font };
+    });
+    expect(widths.icon, 'the chevron area').toBeCloseTo(widths.font * 1.5, 1);
+    expect(widths.icon).toBeLessThan(24);
+    expect(widths.clear, 'the clear button').toBeGreaterThanOrEqual(24);
+  });
+
   test('a chosen option lines up with the others', async ({ page }) => {
     // [P81-A] Base UI unmounts the check on every row but the chosen one, and a rule that read that
     // as "no check column" moved every other row's text 26px left.

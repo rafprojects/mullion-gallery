@@ -643,7 +643,7 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
       transitionDuration={panelTransition.duration}
       onExitTransitionEnd={onClose}
       overlayBlur={settings.settingsDrawerBlurEnabled !== false ? 4 : 0}
-      // The tab bar stays put while the settings below it scroll, so the content owns its scrolling.
+      // The settings, tab bar included, scroll in their own box, which keeps its scroll position per tab.
       scrollBody={false}
     >
       {isLoading ? (
