@@ -1,8 +1,5 @@
 import { useCallback, useMemo } from 'react';
 import {
-  Accordion,
-} from '@mantine/core';
-import {
   Group,
   Stack,
   Text,
@@ -11,6 +8,7 @@ import {
   NumberInput,
   ColorInput,
   Select,
+  Accordion,
 } from '@/ui';
 import { IconTrash } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
@@ -388,7 +386,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
       </Group>
 
       {/* ── Advanced Effects ── */}
-      <Accordion variant="separated" chevronPosition="left" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }} styles={{ content: { padding: '8px 12px' } }}>
+      <Accordion variant="separated" chevronPosition="left" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
         {/* Stroke */}
         <Accordion.Item value="stroke">
           <Accordion.Control>

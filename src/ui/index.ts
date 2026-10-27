@@ -29,6 +29,7 @@ export {
 // scripts/ui-codemod-pass2.mjs in the same commit. Importing the module also
 // registers the component sheets into the style list (P79-B).
 export {
+  Accordion,
   ActionIcon,
   Alert,
   Autocomplete,
@@ -65,6 +66,7 @@ export {
   Slider,
   Stack,
   Switch,
+  Tabs,
   TagsInput,
   Text,
   Textarea,
@@ -103,10 +105,8 @@ export {
 
 // ── Overlays and navigation ────────────────────────────────────────────────
 export {
-  Accordion,
   Collapse,
   Pagination,
-  Tabs,
 } from '@mantine/core';
 
 // ── Feedback and data display ──────────────────────────────────────────────

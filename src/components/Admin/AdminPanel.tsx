@@ -2,8 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useQueryClient } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { ApiClient, CampaignTemplate } from '@/services/apiClient';
-import { Tabs, Loader, Collapse } from '@mantine/core';
-import { Group, Title, Center, Box, Badge, Card, Button, ActionIcon, Chip, Switch, Menu, Text, Tooltip, Select } from '@/ui';
+import { Loader, Collapse } from '@mantine/core';
+import { Group, Title, Center, Box, Badge, Card, Button, ActionIcon, Chip, Switch, Menu, Text, Tooltip, Select, Tabs } from '@/ui';
 import { useReloadSafeView } from '@/hooks/useReloadSafeView';
 import { IconPlus, IconArrowLeft, IconFileImport, IconKeyboard, IconSettings, IconDotsVertical, IconAdjustments, IconStack2 } from '@tabler/icons-react';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
@@ -334,7 +334,7 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
             aria-label={t('admin_select_tab', 'Select admin panel tab')}
           />
         ) : (
-          <Tabs.List {...getMullionDebugProps('AdminPanel', 'tab-list')} style={{ overflowX: 'auto', flexWrap: 'nowrap' }}>
+          <Tabs.List {...getMullionDebugProps('AdminPanel', 'tab-list')} scrollable>
             <Tabs.Tab value="campaigns">{t('admin_tab_campaigns', 'Campaigns')}</Tabs.Tab>
             <Tabs.Tab value="media">{t('admin_tab_media', 'Media')}</Tabs.Tab>
             <Tabs.Tab value="layouts">{t('admin_tab_layouts', 'Layouts')}</Tabs.Tab>
@@ -347,7 +347,7 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
           </Tabs.List>
         )}
 
-        <Tabs.Panel {...getMullionDebugProps('AdminPanel', 'campaigns-panel')} value="campaigns" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Tabs.Panel keepMounted {...getMullionDebugProps('AdminPanel', 'campaigns-panel')} value="campaigns" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
           <Group justify="space-between" align="flex-start" style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }} wrap="wrap" gap="sm">
             <Box style={{ flex: '1 1 auto' }}>
               {isMobile && (
@@ -477,7 +477,7 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
           tagItems={campaignTags}
         />
 
-        <Tabs.Panel {...getMullionDebugProps('AdminPanel', 'media-panel')} value="media" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Tabs.Panel keepMounted {...getMullionDebugProps('AdminPanel', 'media-panel')} value="media" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
           {/* P72-E: media tab-selection (+ rescan loading) lives in MediaPanel now;
               key={selectedSpaceId} resets it on space change. `addMediaCampaign`
               stays in AdminPanel — it's a Campaigns-tab row action, not media-local. */}
@@ -493,22 +493,22 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
           />
         </Tabs.Panel>
 
-        <Tabs.Panel {...getMullionDebugProps('AdminPanel', 'layouts-panel')} value="layouts" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Tabs.Panel keepMounted {...getMullionDebugProps('AdminPanel', 'layouts-panel')} value="layouts" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
           <LayoutTemplateList apiClient={apiClient} onNotify={onNotify} initialTemplateId={pendingEditLayoutId ?? undefined} spaceId={selectedSpaceId} />
         </Tabs.Panel>
 
-        <Tabs.Panel value="templates" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Tabs.Panel keepMounted value="templates" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
           <TemplatesTab apiClient={apiClient} campaigns={allCampaigns} onNotify={onNotify} />
         </Tabs.Panel>
 
         {/* P52-B: global asset library management. */}
-        <Tabs.Panel value="assets" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Tabs.Panel keepMounted value="assets" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
           <Suspense fallback={<Center paddingBlock="xl"><Loader size="sm" /></Center>}>
             <GlobalAssetTab apiClient={apiClient} onNotify={onNotify} />
           </Suspense>
         </Tabs.Panel>
 
-        <Tabs.Panel {...getMullionDebugProps('AdminPanel', 'access-panel')} value="access" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Tabs.Panel keepMounted {...getMullionDebugProps('AdminPanel', 'access-panel')} value="access" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
           {/* P72-E: access tab-selection state + its two modals live in AccessPanel now;
               key={selectedSpaceId} resets that state when the space changes. */}
           <AccessPanel
@@ -526,7 +526,7 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
           />
         </Tabs.Panel>
 
-        <Tabs.Panel {...getMullionDebugProps('AdminPanel', 'audit-panel')} value="audit" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }} component="section">
+        <Tabs.Panel keepMounted {...getMullionDebugProps('AdminPanel', 'audit-panel')} value="audit" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
           {/* P72-E: audit tab-selection + filter state lives in AuditPanel now;
               key={selectedSpaceId} resets that state when the space changes. */}
           <AuditPanel
@@ -538,7 +538,7 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
           />
         </Tabs.Panel>
 
-        <Tabs.Panel value="globalAudit" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }} component="section">
+        <Tabs.Panel keepMounted value="globalAudit" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
           {isSystemAdmin && <GlobalAuditTab
             entries={globalAuditEntries}
             loading={globalAuditLoading}
@@ -557,7 +557,7 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
           />}
         </Tabs.Panel>
 
-        <Tabs.Panel {...getMullionDebugProps('AdminPanel', 'analytics-panel')} value="analytics" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Tabs.Panel keepMounted {...getMullionDebugProps('AdminPanel', 'analytics-panel')} value="analytics" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
           <ErrorBoundary isAdmin={true}>
             <Suspense fallback={<Center paddingBlock="xl"><Loader size="sm" /></Center>}>
               <AnalyticsDashboard apiClient={apiClient} campaigns={campaignSelectData} isSystemAdmin={isSystemAdmin} />

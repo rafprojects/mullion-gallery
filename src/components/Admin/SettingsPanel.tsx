@@ -4,7 +4,6 @@ import { useStore } from 'zustand';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   Loader,
-  Tabs,
 } from '@mantine/core';
 import {
   IconSettings,
@@ -30,7 +29,7 @@ import {
   type SettingsData,
   type SettingsDataInput,
 } from '@/contexts/SettingsStore';
-import { uiLayer, Group, Stack, Text, Title, Box, Center, Badge, Button, MullionProvider, confirm, notify, Drawer } from '@/ui';
+import { uiLayer, Group, Stack, Text, Title, Box, Center, Badge, Button, MullionProvider, confirm, notify, Drawer, Tabs } from '@/ui';
 import { SettingTooltip } from './SettingTooltip';
 import type { CustomFontEntry } from '../Common/TypographyEditor';
 import type { UpdateGallerySetting } from '../Settings/GalleryAdapterSettingsSection';
@@ -213,20 +212,9 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
     <Tabs
       value={activeTab}
       onChange={setActiveTab}
-      keepMounted={false}
-      styles={{
-        list: {
-          overflowX: 'auto',
-          flexWrap: 'nowrap',
-          scrollbarWidth: 'thin',
-        },
-        tab: {
-          flex: '0 0 auto',
-          whiteSpace: 'nowrap',
-        },
-      }}
     >
-      <Tabs.List>
+      {/* Scrolls rather than wraps when the drawer is narrower than its nine tabs. */}
+      <Tabs.List scrollable>
         <Tabs.Tab value="appearance" leftSection={<IconSettings size={16} />}>
           {t('set_tab_appearance', 'Appearance')}
         </Tabs.Tab>

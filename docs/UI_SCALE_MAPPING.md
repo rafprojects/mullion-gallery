@@ -141,6 +141,7 @@ Three rungs join the spacing scale below `xs`: `4xs` 2px, `3xs` 4px, `2xs` 6px. 
 | `Tooltip` | 2026-10-26 | 91 edits in 32 files | `position` is `side`; `withArrow` (rule 20) and `multiline` dropped, since the framework tooltip wraps at 288px. The child is the trigger, as Mantine's was. |
 | `Select`, `MultiSelect`, `TagsInput`, `ColorInput`, `ColorSwatch` | 2026-10-26 | 91 edits in 29 files | `comboboxProps` loses `withinPortal` and keeps a width as `width`; `allowDeselect={false}`, `withCheckIcon` and a `MultiSelect`'s `searchable` dropped; `filled` dropped. `ModalSelect` and `ModalColorInput` removed. `UnitScrubField` stays on Mantine until P81-B. |
 | `VisuallyHidden` | 2026-10-27 | none: same props in 6 files | Its props now take a span's own attributes, since two consumers pass `id` and `aria-live`. Moved with the lightbox's photo-change announcement. |
+| `Accordion`, `Tabs` | 2026-10-27 | 48 edits in 18 files | A single-mode accordion's identifier `onChange` takes `open[0] ?? null`; `keepMounted={false}` on a tab bar dropped. By hand: `keepMounted` on the 19 panels of the four bars that relied on Mantine's default (a kept panel pauses in `Activity`, as Mantine's did); two tab bars' `styles` and `style` to `scrollable`; a nested accordion's padding dropped; `grow` added to the framework; two `component="section"` panels dropped. The Layout Builder's two flat accordions stay on Mantine for the designer. |
 
 **Checks every flip carries**, both found on the first one:
 

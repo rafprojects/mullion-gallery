@@ -1,5 +1,4 @@
 
-import { Accordion } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { usePersistentAccordion } from '@/hooks/usePersistentAccordion';
 
@@ -8,7 +7,7 @@ import type { GalleryBehaviorSettings } from '@/types';
 import { GalleryAdapterSettingsSection, type UpdateGallerySetting } from './GalleryAdapterSettingsSection';
 import { GalleryLayoutDetailSections } from './GalleryLayoutDetailSections';
 import { GalleryPresentationSections } from './GalleryPresentationSections';
-import { uiRem, Group, Text, Button } from '@/ui';
+import { uiRem, Group, Text, Button, Accordion } from '@/ui';
 
 interface GalleryLayoutSettingsSectionProps {
   settings: GalleryBehaviorSettings;
@@ -25,7 +24,7 @@ export function GalleryLayoutSettingsSection({
   const { mounted, value, onChange } = usePersistentAccordion('gallery-layout', 'adapters');
 
   return (
-    <Accordion variant="separated" value={value} onChange={onChange}>
+    <Accordion variant="separated" value={value} onChange={(open) => onChange(open[0] ?? null)}>
       <Accordion.Item value="adapters">
         <Accordion.Control>{t('set_gl_adapters_title', 'Gallery Adapters')}</Accordion.Control>
         <Accordion.Panel>

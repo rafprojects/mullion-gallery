@@ -1,7 +1,4 @@
 import { useState } from 'react';
-import {
-  Tabs,
-} from '@mantine/core';
 import { IconCheck, IconPencil, IconPlus, IconTrash, IconX } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +12,7 @@ import {
   useMediaTags,
 } from '@/services/adminQuery';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Group, Stack, Text, Badge, ActionIcon, Button, TextInput, Modal } from '@/ui';
+import { uiRem, Group, Stack, Text, Badge, ActionIcon, Button, TextInput, Modal, Tabs } from '@/ui';
 
 interface TaxonomyManagerModalProps {
   opened: boolean;
@@ -274,7 +271,7 @@ export function TaxonomyManagerModal({ opened, apiClient, onClose, onNotify }: T
           <Tabs.Tab value="media-tags">{t('admin_tax_tab_media_tags', 'Media Tags')}</Tabs.Tab>
         </Tabs.List>
 
-        <Tabs.Panel value="categories" style={{ paddingTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+        <Tabs.Panel keepMounted value="categories" style={{ paddingTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
           <Stack gap="xs">
             {campaignCategories.length === 0 && (
               <Text size="sm" tone="muted">{t('admin_tax_no_categories', 'No categories yet.')}</Text>
@@ -315,7 +312,7 @@ export function TaxonomyManagerModal({ opened, apiClient, onClose, onNotify }: T
           </Stack>
         </Tabs.Panel>
 
-        <Tabs.Panel value="campaign-tags" style={{ paddingTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+        <Tabs.Panel keepMounted value="campaign-tags" style={{ paddingTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
           <Stack gap="xs">
             {campaignTags.length === 0 && (
               <Text size="sm" tone="muted">{t('admin_tax_no_campaign_tags', 'No campaign tags yet.')}</Text>
@@ -332,7 +329,7 @@ export function TaxonomyManagerModal({ opened, apiClient, onClose, onNotify }: T
           </Stack>
         </Tabs.Panel>
 
-        <Tabs.Panel value="media-tags" style={{ paddingTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+        <Tabs.Panel keepMounted value="media-tags" style={{ paddingTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
           <Stack gap="xs">
             {mediaTags.length === 0 && (
               <Text size="sm" tone="muted">{t('admin_tax_no_media_tags', 'No media tags yet.')}</Text>

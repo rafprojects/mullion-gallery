@@ -1,6 +1,5 @@
 
-import { Accordion } from '@mantine/core';
-import { Stack, Switch, NumberInput, TextInput, ColorInput, Select } from '@/ui';
+import { Stack, Switch, NumberInput, TextInput, ColorInput, Select, Accordion } from '@/ui';
 import { useTranslation } from 'react-i18next';
 
 import { GradientEditor } from '@/components/Common/GradientEditor';
@@ -32,7 +31,7 @@ export function GeneralSettingsSection({ settings, updateSetting, onThemeChange,
   const { mounted, onChange } = useLazyAccordion('gen-theme');
 
   return (
-    <Accordion variant="separated" defaultValue="gen-theme" onChange={onChange}>
+    <Accordion variant="separated" defaultValue="gen-theme" onChange={(open) => onChange(open[0] ?? null)}>
       <Accordion.Item value="gen-theme">
         <Accordion.Control>{t('set_gen_theme_layout', 'Theme & Layout')}</Accordion.Control>
         <Accordion.Panel>

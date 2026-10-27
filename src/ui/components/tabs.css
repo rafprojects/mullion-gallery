@@ -31,7 +31,8 @@
     position: relative;
     display: flex;
     align-items: stretch;
-    gap: var(--mullion-spacing-xs);
+    /* Tabs touch, so a pointer between two is over one of them (designer, 2026-10-26). */
+    gap: 0;
     border-block-end: 1px solid var(--mullion-color-border);
   }
 
@@ -62,15 +63,22 @@
     align-items: center;
     gap: var(--mullion-spacing-xs);
     padding-block: var(--mullion-spacing-xs);
-    padding-inline: var(--mullion-spacing-sm);
+    padding-inline: var(--mullion-spacing-md);
     border: 0;
     background: none;
     color: var(--mullion-tab-color);
     font: inherit;
     font-size: var(--mullion-font-size-sm);
     font-weight: var(--mullion-tabs-tab-weight, 400);
+    /* Mantine's spacing (designer, 2026-10-26): 10px by 16px around a line of 1. */
+    line-height: 1;
     white-space: nowrap;
     cursor: pointer;
+  }
+
+  .mullion-tabs-list[data-grow] .mullion-tabs-tab {
+    flex: 1 1 0;
+    justify-content: center;
   }
 
   .mullion-tabs-tab:hover:not([data-disabled]) {

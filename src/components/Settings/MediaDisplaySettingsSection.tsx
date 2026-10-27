@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Accordion, Divider } from '@mantine/core';
-import { Group, Stack, Text, Slider, Switch, NumberInput, TextInput, ColorInput, Select } from '@/ui';
+import { Divider } from '@mantine/core';
+import { Group, Stack, Text, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { usePersistentAccordion } from '@/hooks/usePersistentAccordion';
 import { DimensionInput } from '@/components/Settings/DimensionInput';
@@ -79,7 +79,7 @@ export function GalleryStyleAccordion({ settings, updateSetting, tooltipLabel }:
     useAdapterHelpers(settings, updateSetting);
 
   return (
-    <Accordion variant="separated" value={value} onChange={onChange}>
+    <Accordion variant="separated" value={value} onChange={(open) => onChange(open[0] ?? null)}>
       <Accordion.Item value="viewport">
         <Accordion.Control>{t('set_md_viewport_title', 'Viewport & Layout')}</Accordion.Control>
         <Accordion.Panel>
@@ -355,7 +355,7 @@ export function GalleryNavigationAccordion({ settings, updateSetting, tooltipLab
   const { getAdapterSettingValue, updateAdapterSetting } = useAdapterHelpers(settings, updateSetting);
 
   return (
-    <Accordion variant="separated" value={value} onChange={onChange}>
+    <Accordion variant="separated" value={value} onChange={(open) => onChange(open[0] ?? null)}>
       <Accordion.Item value="thumbnail-strip">
         <Accordion.Control>{t('set_md_thumb_strip_title', 'Thumbnail Strip')}</Accordion.Control>
         <Accordion.Panel>

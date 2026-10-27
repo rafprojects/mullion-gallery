@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Accordion, Divider, Loader } from '@mantine/core';
-import { Group, Stack, Text, Alert, Badge, Slider, Switch, NumberInput, TextInput, Select } from '@/ui';
+import { Divider, Loader } from '@mantine/core';
+import { Group, Stack, Text, Alert, Badge, Slider, Switch, NumberInput, TextInput, Select, Accordion } from '@/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
@@ -43,7 +43,7 @@ export function AdvancedSettingsSection({ settings, updateSetting, tooltipLabel,
       <Text size="sm" tone="muted" style={{ marginBottom: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
         {t('set_adv_intro', 'Fine-grained controls for power users. These settings override internal defaults across all gallery components. Change with care.')}
       </Text>
-      <Accordion variant="separated" onChange={onChange}>
+      <Accordion variant="separated" onChange={(open) => onChange(open[0] ?? null)}>
         <Accordion.Item value="adv-drawer">
           <Accordion.Control>{t('set_adv_drawer', 'Settings Drawer')}</Accordion.Control>
           <Accordion.Panel>

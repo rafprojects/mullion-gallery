@@ -16,7 +16,7 @@
  * when the 27 call sites migrate.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Activity, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import { Radio } from '@base-ui/react/radio';
@@ -67,6 +67,8 @@ export interface TabsListProps extends FieldStyleProps {
    * is safe here in a way it was not on the Mantine bar.
    */
   scrollable?: boolean | undefined;
+  /** Shares the bar's width between the tabs, as Mantine's `grow` did at its one call site. */
+  grow?: boolean | undefined;
   /**
    * Arrow keys select as they move, rather than only moving focus until Enter
    * or Space.
@@ -124,13 +126,14 @@ export function Tabs({ children, value, defaultValue, onChange, orientation, cla
  *
  * The plan expected that measurement to be ours. It is not, for tabs.
  */
-function TabsList({ children, scrollable, activateOnFocus, className, style, ...rest }: TabsListProps) {
+function TabsList({ children, scrollable, grow, activateOnFocus, className, style, ...rest }: TabsListProps) {
   const ready = useReadyAfterFirstFrame();
   return (
     <BaseTabs.List
       className={cx('mullion-tabs-list', className)}
       {...(ready ? { 'data-ready': '' } : {})}
       {...(scrollable ? { 'data-scrollable': '' } : {})}
+      {...(grow ? { 'data-grow': '' } : {})}
       {...(activateOnFocus !== undefined ? { activateOnFocus } : {})}
       {...(style ? { style } : {})}
       {...rest}
@@ -165,12 +168,26 @@ function Tab({ children, value, disabled, leftSection, rightSection, className, 
   );
 }
 
+/**
+ * A kept panel's content sits in React's `Activity` (P81-A), as Mantine 9's
+ * did: hidden, it keeps its state but its effects pause, so a hidden admin tab
+ * holds its filters without fetching until it is shown.
+ */
 function TabsPanel({ children, value, keepMounted, className, style, ...rest }: TabsPanelProps) {
   return (
     <BaseTabs.Panel
       value={value}
       className={cx('mullion-tabs-panel', className)}
-      {...(keepMounted ? { keepMounted: true } : {})}
+      {...(keepMounted
+        ? {
+            keepMounted: true,
+            render: ({ children: content, ...props }: ComponentProps<'div'>, state: { hidden: boolean }) => (
+              <div {...props}>
+                <Activity mode={state.hidden ? 'hidden' : 'visible'}>{content}</Activity>
+              </div>
+            ),
+          }
+        : {})}
       {...(style ? { style } : {})}
       {...rest}
     >

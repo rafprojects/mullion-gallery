@@ -12,7 +12,7 @@
  * with the same, and an accordion's headers take arrow keys too.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -130,6 +130,66 @@ describe('Tabs', () => {
     );
     await user.click(screen.getByRole('tab', { name: 'Second' }));
     expect(screen.queryByTestId('kept'), 'the kept panel unmounted').not.toBeNull();
+  });
+
+  it('pauses a kept panel while hidden: its state survives, its effects wait, as Mantine 9 did', async () => {
+    // [P81-A] Mantine kept hidden panels in React's Activity, so a hidden admin tab held its filters
+    // but did not fetch until shown. A plain kept panel would run every hidden tab's effects at open.
+    const effects: string[] = [];
+    function Probe({ name }: { name: string }) {
+      const [count, setCount] = useState(0);
+      useEffect(() => {
+        effects.push(`mount ${name}`);
+        return () => {
+          effects.push(`unmount ${name}`);
+        };
+      }, [name]);
+      return (
+        <button type="button" onClick={() => setCount((c) => c + 1)}>
+          {name} {count}
+        </button>
+      );
+    }
+    const user = userEvent.setup();
+    mount(
+      <Tabs defaultValue="one">
+        <Tabs.List aria-label="K">
+          <Tabs.Tab value="one">First</Tabs.Tab>
+          <Tabs.Tab value="two">Second</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="one" keepMounted>
+          <Probe name="one" />
+        </Tabs.Panel>
+        <Tabs.Panel value="two" keepMounted>
+          <Probe name="two" />
+        </Tabs.Panel>
+      </Tabs>,
+    );
+    await waitFor(() => expect(effects).toContain('mount one'));
+    expect(effects, 'the hidden panel ran its effects at open').not.toContain('mount two');
+    await user.click(screen.getByRole('button', { name: 'one 0' }));
+    await user.click(screen.getByRole('tab', { name: 'Second' }));
+    await waitFor(() => expect(effects).toContain('mount two'));
+    await waitFor(() => expect(effects).toContain('unmount one'));
+    await user.click(screen.getByRole('tab', { name: 'First' }));
+    expect(await screen.findByRole('button', { name: 'one 1' }), 'the kept panel lost its state').toBeTruthy();
+  });
+
+  it('shares the bar between its tabs when asked to grow, as the breakpoint editor asks', () => {
+    // [P81-A] Mantine's `grow`, at its one call site: three breakpoint tabs across a dialog.
+    mount(
+      <Tabs defaultValue="one">
+        <Tabs.List aria-label="G" grow>
+          <Tabs.Tab value="one">First</Tabs.Tab>
+          <Tabs.Tab value="two">Second</Tabs.Tab>
+        </Tabs.List>
+      </Tabs>,
+    );
+    expect(screen.getByRole('tablist').hasAttribute('data-grow')).toBe(true);
+    const rule = uiStylesText()
+      .split('}')
+      .find((b) => /\.mullion-tabs-list\[data-grow\] \.mullion-tabs-tab\s*\{/.test(b));
+    expect(rule).toMatch(/flex:\s*1 1 0/);
   });
 });
 
@@ -423,6 +483,28 @@ describe('the sheet', () => {
     expect(indicator).toMatch(/background-color:\s*var\(--mullion-color-surface-raised\)/);
     const track = blocks().find((b) => /\.mullion-segmented\s*\{/.test(b));
     expect(track).toMatch(/background-color:\s*var\(--mullion-color-surface\)/);
+  });
+
+  it('sets the settings accordion to Mantine\'s metrics, with a 16px/500 label (designer, 2026-10-26)', () => {
+    // [P81-A] A section label is a heading over 14px/500 field labels, so it is one step above them.
+    const rule = (selector: RegExp) => blocks().find((b) => selector.test(b)) ?? '';
+    expect(rule(/\.mullion-accordion\[data-variant='separated'\]\s*\{/)).toMatch(/gap:\s*var\(--mullion-spacing-md\)/);
+    const control = rule(/\.mullion-accordion-control\s*\{/);
+    expect(control).toMatch(/padding-block:\s*var\(--mullion-spacing-sm\)/);
+    expect(control).toMatch(/padding-inline:\s*var\(--mullion-spacing-md\)/);
+    expect(control).toMatch(/font-size:\s*var\(--mullion-font-size-md\)/);
+    expect(control).toMatch(/font-weight:\s*500/);
+    expect(rule(/\.mullion-accordion-control:hover[^{]*\{/)).toMatch(/background-color:\s*var\(--mullion-color-surface2\)/);
+    const content = rule(/\.mullion-accordion-content\s*\{/);
+    expect(content).toMatch(/padding:\s*calc\(var\(--mullion-spacing-xs\) \/ 2\) var\(--mullion-spacing-md\) var\(--mullion-spacing-md\)/);
+  });
+
+  it('gives tabs Mantine\'s 16px padding with no gap, so their targets touch (designer, 2026-10-26)', () => {
+    const rule = (selector: RegExp) => blocks().find((b) => selector.test(b)) ?? '';
+    expect(rule(/\.mullion-tabs-list\s*\{/)).toMatch(/gap:\s*0/);
+    expect(rule(/\.mullion-tabs-tab\s*\{/)).toMatch(/padding-inline:\s*var\(--mullion-spacing-md\)/);
+    // Mantine's line height of 1 too, so the bar keeps the height it had.
+    expect(rule(/\.mullion-tabs-tab\s*\{/)).toMatch(/line-height:\s*1;/);
   });
 
   it('stills every transition under prefers-reduced-motion', () => {

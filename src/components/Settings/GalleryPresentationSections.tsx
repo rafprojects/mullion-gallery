@@ -1,6 +1,5 @@
 
-import { Accordion } from '@mantine/core';
-import { Stack, TextInput, ColorInput, Select } from '@/ui';
+import { Stack, TextInput, ColorInput, Select, Accordion } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { getScopeGalleryCommonSetting, resolveGalleryConfig, setScopeGalleryCommonSetting } from '@/utils/galleryConfig';
 

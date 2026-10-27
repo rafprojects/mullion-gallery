@@ -13,7 +13,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Accordion,
   Divider,
 } from '@mantine/core';
 import {
@@ -30,6 +29,7 @@ import {
   TextInput,
   Tooltip,
   Select,
+  Accordion,
 } from '@/ui';
 import { useDisclosure } from '@mantine/hooks';
 import {

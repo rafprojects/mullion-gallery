@@ -250,8 +250,8 @@ test.describe('style delivery contract', () => {
 
   // P77-C: the rules moved out of global.scss must not only be present in the
   // document, they must paint. The Theme select's checked option and the
-  // drawer's active tab are the two parts a reader can see. P81-A: the select
-  // is the framework's now, so its chosen row is painted by the framework sheet.
+  // drawer's active tab are the two parts a reader can see. P81-A: both are the
+  // framework's now, so the framework sheet paints them in the overlay root.
   test('shadow mount: the moved state rules paint on portaled chrome', async ({ page }) => {
     await installAdminSession(page);
     await page.goto('/');
@@ -259,21 +259,33 @@ test.describe('style delivery contract', () => {
     await openSettingsDrawer(page);
     const dialog = page.getByRole('dialog', { name: /^Settings/ });
 
+    // P81-A: the tabs are the framework's too, so the active tab's ink and underline come from its sheet.
     const activeTab = dialog.getByRole('tab', { name: 'Appearance' });
-    await expect(activeTab).toHaveAttribute('data-active', 'true');
+    await expect(activeTab).toHaveAttribute('aria-selected', 'true');
     const tab = await activeTab.evaluate((el) => {
-      const cs = getComputedStyle(el);
+      // Each token resolved in the tab's own tree through a probe, with a fallback no theme uses.
+      const resolve = (token: string) => {
+        const probe = document.createElement('span');
+        probe.style.color = `var(${token}, rgb(1, 2, 3))`;
+        el.appendChild(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return value;
+      };
+      const indicator = el.closest('[role="tablist"]')!.querySelector('.mullion-tabs-indicator')!;
       return {
-        color: cs.color,
-        borderBottomColor: cs.borderBottomColor,
-        activeVar: cs.getPropertyValue('--mullion-tabs-tab-active-color').trim(),
-        tabsColor: cs.getPropertyValue('--tabs-color').trim(),
+        inOverlay: el.getRootNode() === document.querySelector('[data-mullion-overlay-root]')?.shadowRoot,
+        color: getComputedStyle(el).color,
+        activeColor: resolve('--mullion-tab-active-color'),
+        underline: getComputedStyle(indicator).backgroundColor,
+        indicatorColor: resolve('--mullion-tab-indicator-color'),
       };
     });
-    const hexToRgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
-    expect(tab.activeVar, 'the adapter must put the active colour on the Tabs root').toMatch(/^#/);
-    expect(tab.color).toBe(hexToRgb(tab.activeVar));
-    expect(tab.borderBottomColor).toBe(hexToRgb(tab.tabsColor));
+    expect(tab.inOverlay, 'the drawer must render inside the overlay root').toBe(true);
+    expect(tab.activeColor, 'the active tab colour token must resolve').not.toBe('rgb(1, 2, 3)');
+    expect(tab.color, 'the framework sheet must paint the active tab in its token').toBe(tab.activeColor);
+    expect(tab.indicatorColor, 'the indicator token must resolve').not.toBe('rgb(1, 2, 3)');
+    expect(tab.underline, 'the framework sheet must paint the underline in its token').toBe(tab.indicatorColor);
 
     await dialog.getByRole('combobox', { name: 'Theme' }).click();
     const chosen = page.locator('.mullion-select-item[data-selected]').first();

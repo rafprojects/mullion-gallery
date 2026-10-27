@@ -1,6 +1,5 @@
 import { memo } from 'react';
-import { Accordion } from '@mantine/core';
-import { Stack, Text, Box, SegmentedControl } from '@/ui';
+import { Stack, Text, Box, SegmentedControl, Accordion } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import type { ApiClient } from '@/services/apiClient';
 import type { CardConfigBreakpoint } from '@/types';
@@ -48,7 +47,7 @@ export const SettingsCardsTab = memo(function SettingsCardsTab({
           fullWidth
         />
       </Box>
-      <Accordion variant="separated" value={cardAccordionValue} onChange={cardAccordionOnChange}>
+      <Accordion variant="separated" value={cardAccordionValue} onChange={(open) => cardAccordionOnChange(open[0] ?? null)}>
         <CampaignCardSettingsSection
           settings={settings}
           updateSetting={updateSetting}

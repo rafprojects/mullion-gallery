@@ -1,5 +1,5 @@
-import { Accordion, Tabs } from '@mantine/core';
-import { Group, Stack, Text, Button, NumberInput, TextInput, MullionProvider, Menu, ColorInput, Select, Drawer } from '@/ui';
+
+import { Group, Stack, Text, Button, NumberInput, TextInput, MullionProvider, Menu, ColorInput, Select, Drawer, Accordion, Tabs } from '@/ui';
 import { IconChevronDown } from '@tabler/icons-react';
 import { useEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -193,7 +193,6 @@ const GalleryConfigBreakpointAdaptersSection: NamedComponent<GalleryConfigBreakp
         <Tabs
           value={activeBreakpoint}
           onChange={(value) => value && setActiveBreakpoint(value as GalleryConfigBreakpoint)}
-          keepMounted={false}
         >
           <Tabs.List grow>
             {GALLERY_BREAKPOINTS.map((breakpoint) => (

@@ -121,14 +121,14 @@ describe('SpaceManagementView — Library tab', () => {
   it('Library tab is disabled when no space is selected', async () => {
     renderView(apiClient);
     await waitFor(() => expect(screen.getByRole('tab', { name: 'Library' })).toBeInTheDocument());
-    expect(screen.getByRole('tab', { name: 'Library' })).toHaveAttribute('data-disabled', 'true');
+    expect(screen.getByRole('tab', { name: 'Library' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('Library tab is enabled for open spaces and explains why there is nothing to manage', async () => {
     renderView(apiClient);
     await selectSpace('Open Space');
     const tab = screen.getByRole('tab', { name: 'Library' });
-    expect(tab).not.toHaveAttribute('data-disabled', 'true');
+    expect(tab).not.toHaveAttribute('aria-disabled', 'true');
     await clickTab('Library');
     await waitFor(() =>
       expect(screen.getByText(/per-space selection only applies to/i)).toBeInTheDocument(),
@@ -138,7 +138,7 @@ describe('SpaceManagementView — Library tab', () => {
   it('Library tab is enabled for delegated spaces', async () => {
     renderView(apiClient);
     await selectSpace('Delegated Space');
-    expect(screen.getByRole('tab', { name: 'Library' })).not.toHaveAttribute('data-disabled', 'true');
+    expect(screen.getByRole('tab', { name: 'Library' })).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('shows the asset grid and font controls after selecting Library tab', async () => {

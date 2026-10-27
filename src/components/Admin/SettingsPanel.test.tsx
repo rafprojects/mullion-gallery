@@ -911,15 +911,11 @@ describe('SettingsPanel', () => {
     fireEvent.click(screen.getByText('Card Grid & Pagination'));
     await screen.findByText('Card Justification');
 
-    // Toggle the first checkbox available on this tab
-    const switches = Array.from(
-      document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
-    );
-    if (switches.length > 0) {
-      fireEvent.click(switches[0]);
-    }
+    // [P81-A] A control in the section just opened: a closed section's controls are no longer in the
+    // document, so "the first checkbox" stopped being one on this tab.
+    fireEvent.change(screen.getByLabelText('Horizontal Gap'), { target: { value: '20' } });
 
-    expect(screen.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled());
   });
 
   it('stores breakpoint-aware card appearance edits in nested cardConfig', async () => {
@@ -1022,6 +1018,9 @@ describe('SettingsPanel', () => {
     await waitForTabs();
     fireEvent.click(screen.getByRole('tab', { name: /Campaign Cards/i }));
     fireEvent.click(screen.getByRole('radio', { name: 'Tablet' }));
+    // [P81-A] In Card Appearance, open first, before another section closes it: a closed section's
+    // controls are no longer in the document, and a person could not reach them either.
+    toggleSwitchByLabel('Show card info panel');
     fireEvent.click(screen.getByText('Card Grid & Pagination'));
 
     await waitFor(() => {
@@ -1029,7 +1028,6 @@ describe('SettingsPanel', () => {
       expect(screen.getByLabelText('Page Transition Duration (ms)')).toHaveValue('450');
     });
 
-    toggleSwitchByLabel('Show card info panel');
     toggleSwitchByLabel('Dot Navigator');
     fireEvent.change(screen.getByLabelText('Page Transition Duration (ms)'), {
       target: { value: '200' },

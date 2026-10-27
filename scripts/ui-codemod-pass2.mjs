@@ -251,6 +251,34 @@ const SELECT_UNSUPPORTED = [
 /** The select family's popup and field props (P81-A). */
 const SELECT_PROPS = { variant: fieldVariant, comboboxProps: selectCombobox };
 
+/**
+ * [P81-A] The framework hands an accordion's onChange the open items as an array
+ * in both modes. A single-mode handler named by an identifier is wrapped to take
+ * the first; any other single-mode handler is a hand fix.
+ */
+const accordionOnChange = (attr) => {
+  const multiple = attr.parent.properties.some((a) => ts.isJsxAttribute(a) && a.name.getText() === 'multiple');
+  if (multiple) return null;
+  const fn = attr.initializer && ts.isJsxExpression(attr.initializer) ? attr.initializer.expression : undefined;
+  if (!fn || !ts.isIdentifier(fn)) return { blocked: 'single-mode handler is not an identifier: give it open[0] ?? null' };
+  return { replace: `onChange={(open) => ${fn.text}(open[0] ?? null)}` };
+};
+/** `separated` is the framework's default and what twelve call sites ask for; Mantine's `default` look has no framework variant yet. */
+function accordionElement(open) {
+  const variant = open.attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText() === 'variant');
+  if (!variant) return { blocked: "Mantine's default variant has no framework look yet" };
+  const v = literal(variant);
+  if (v !== 'separated' && v !== 'contained') return { blocked: `variant ${variant.initializer?.getText()} has no framework look` };
+  return { inserts: [] };
+}
+/** Mantine kept every panel mounted unless told not to; the framework mounts the selected one. */
+function tabsElement(open) {
+  const kept = open.attributes.properties.find((a) => ts.isJsxAttribute(a) && a.name.getText() === 'keepMounted');
+  return kept ? { inserts: [] } : { inserts: [], review: 'Mantine kept every panel mounted: give keepMounted to the panels whose state or data must survive a switch' };
+}
+const tabsKeepMounted = (attr) =>
+  literal(attr) === false ? { replace: '' } : { blocked: 'keepMounted is not false: move it onto the panels' };
+
 const TOGGLE_UNSUPPORTED = ['color', 'radius', 'labelPosition', 'icon', 'iconColor', 'variant', 'classNames', 'styles', 'unstyled', 'wrapperProps'];
 
 const RULES = {
@@ -341,6 +369,26 @@ const RULES = {
     rename: {},
     unsupported: ['color', 'radius', 'transitionDuration', 'transitionTimingFunction', 'orientation', 'withItemsBorders', 'autoContrast', 'readOnly', 'classNames', 'styles', 'unstyled'],
   },
+  // [P81-A] Accordion and Tabs. Two contracts differ from Mantine on purpose (P80-B): tabs activate
+  // by Enter, not by arrowing, and the accordion's headers are separate tab stops.
+  Accordion: {
+    rename: {},
+    unsupported: ['styles', 'classNames', 'unstyled', 'order', 'transitionDuration', 'loop', 'disableChevronRotation', 'chevron', 'chevronIconSize', 'chevronSize'],
+    element: accordionElement,
+    props: { onChange: accordionOnChange },
+  },
+  'Accordion.Item': { rename: {}, unsupported: ['classNames', 'styles'] },
+  'Accordion.Control': { rename: {}, unsupported: ['chevron', 'icon', 'classNames', 'styles'] },
+  'Accordion.Panel': { rename: {}, unsupported: ['classNames', 'styles'] },
+  Tabs: {
+    rename: {},
+    unsupported: ['styles', 'classNames', 'unstyled', 'variant', 'color', 'radius', 'inverted', 'placement', 'activateTabWithKeyboard', 'allowTabDeactivation', 'loop', 'autoContrast'],
+    element: tabsElement,
+    props: { keepMounted: tabsKeepMounted },
+  },
+  'Tabs.List': { rename: {}, unsupported: ['justify', 'classNames', 'styles'] },
+  'Tabs.Tab': { rename: {}, unsupported: ['color', 'classNames', 'styles'] },
+  'Tabs.Panel': { rename: {}, unsupported: ['classNames', 'styles'] },
   Badge: {
     rename: { leftSection: 'icon' },
     unsupported: ['rightSection', 'circle', 'gradient', 'autoContrast', 'fullWidth', 'classNames', 'styles', 'unstyled'],
@@ -441,6 +489,9 @@ const report = { files: new Set(), edits: 0, imports: [], review: [], blocked: [
 /** Files whose flipped names stay on Mantine for now, and why. Reported, never skipped silently. */
 const STAYS_ON_MANTINE = {
   'src/components/Common/UnitScrubField.tsx': 'P81-B rewrites it onto the unit slot with the Typography redesign',
+  // Mantine's default accordion look, flat rows under a rule, which the designer has not specified yet.
+  'src/components/Admin/LayoutBuilder/SlotPropertiesPanel.tsx': "its flat accordion waits for the designer's builder look",
+  'src/components/Admin/LayoutBuilder/LayoutBuilderMediaPanel.tsx': "its flat accordion waits for the designer's builder look",
 };
 
 for (const file of [...walk('src'), ...walk('packages')]) {
@@ -527,7 +578,7 @@ for (const file of [...walk('src'), ...walk('packages')]) {
         }
         const at = node.tagName.getEnd();
         if (outcome.inserts.length > 0) edits.push([at, at, ` ${outcome.inserts.join(' ')}`]);
-        if (outcome.review) report.review.push(`${where}  tone ${outcome.review}`);
+        if (outcome.review) report.review.push(`${where}  ${outcome.review}`);
       }
       for (const attr of node.attributes.properties) {
         if (!ts.isJsxAttribute(attr)) continue;

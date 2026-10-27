@@ -1,6 +1,6 @@
 
-import { Accordion, Divider } from '@mantine/core';
-import { Stack, Text, Button } from '@/ui';
+import { Divider } from '@mantine/core';
+import { Stack, Text, Button, Accordion } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { usePersistentAccordion } from '@/hooks/usePersistentAccordion';
 
@@ -78,7 +78,7 @@ export function TypographySettingsSection({
         {t('set_typo_reset_all', 'Reset all typography')}
       </Button>
 
-      <Accordion variant="separated" chevronPosition="left" value={accordionValue} onChange={onAccordionChange}>
+      <Accordion variant="separated" chevronPosition="left" value={accordionValue} onChange={(open) => onAccordionChange(open[0] ?? null)}>
         {TYPOGRAPHY_SECTIONS.map((section) => (
           <Accordion.Item key={section.id} value={section.id}>
             <Accordion.Control>{t(`set_typo_${section.id}`, section.label)}</Accordion.Control>

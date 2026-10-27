@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
-  Tabs,
   Loader,
   Table,
   Divider,
@@ -16,7 +15,7 @@ import { SettingsPanel } from './SettingsPanel';
 import { SpaceAssetLibrary } from './SpaceAssetLibrary';
 import type { AssetLibraryItem } from '@/components/Admin/LayoutBuilder/BuilderDockContext';
 import type { FontLibraryEntry } from '@mullion/shared-utils';
-import { uiRem, Stack, Group, Text, Alert, Center, Badge, Button, ActionIcon, Switch, Checkbox, TextInput, confirm, VisuallyHidden, Tooltip, Select } from '@/ui';
+import { uiRem, Stack, Group, Text, Alert, Center, Badge, Button, ActionIcon, Switch, Checkbox, TextInput, confirm, VisuallyHidden, Tooltip, Select, Tabs } from '@/ui';
 
 interface SpaceGrant {
   userId: number;
@@ -300,7 +299,7 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
         <Tabs.Tab value="library" disabled={!selectedSpaceId}>{t('admin_space_tab_library', 'Library')}</Tabs.Tab>
       </Tabs.List>
 
-      <Tabs.Panel value="spaces" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel keepMounted value="spaces" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
         <Stack gap="md">
           {spacesLoading ? (
             <Center paddingBlock="md"><Loader size="sm" /></Center>
@@ -406,7 +405,7 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
         </Stack>
       </Tabs.Panel>
 
-      <Tabs.Panel value="settings" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel keepMounted value="settings" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
         {selectedSpace ? (
           <Stack gap="sm">
             <Text size="sm" tone="muted">
@@ -426,7 +425,7 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
         )}
       </Tabs.Panel>
 
-      <Tabs.Panel value="access" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel keepMounted value="access" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
         {selectedSpace ? (
           <Stack gap="md">
             <Text size="sm" weight={500}>{t('admin_space_grants_for', 'Access grants for {{name}}', { name: selectedSpace.name })}</Text>
@@ -535,7 +534,7 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
         )}
       </Tabs.Panel>
 
-      <Tabs.Panel value="library" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel keepMounted value="library" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
         {!selectedSpace ? (
           <Text tone="muted" size="sm">{t('admin_space_library_empty', 'Select a space from the Spaces tab to manage its shared library.')}</Text>
         ) : !isDelegated ? (

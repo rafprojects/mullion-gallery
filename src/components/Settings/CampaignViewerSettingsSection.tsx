@@ -1,6 +1,5 @@
 
-import { Accordion } from '@mantine/core';
-import { Stack, Text, Box, Slider, Switch, NumberInput, TextInput, ColorInput, Select } from '@/ui';
+import { Stack, Text, Box, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion } from '@/ui';
 import { useTranslation } from 'react-i18next';
 
 import { GradientEditor } from '@/components/Common/GradientEditor';
@@ -46,7 +45,7 @@ export function CampaignViewerSettingsSection({ settings, updateSetting }: Campa
   };
 
   return (
-    <Accordion variant="separated" value={value} onChange={onChange}>
+    <Accordion variant="separated" value={value} onChange={(open) => onChange(open[0] ?? null)}>
       <Accordion.Item value="cv-open-mode">
         <Accordion.Control>{t('set_viewer_openmode_title', 'Open Mode & Sizing')}</Accordion.Control>
         <Accordion.Panel>

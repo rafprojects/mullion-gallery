@@ -3,7 +3,6 @@ import {
   Image,
   Loader,
   Progress,
-  Tabs,
 } from '@mantine/core';
 import type { CampaignCategoryEntry } from '@/services/apiClient';
 import type { TagEntry } from '@/services/api/campaignsApi';
@@ -30,7 +29,7 @@ import {
   setCampaignBreakpointScopeAdapterOverride,
   syncCampaignGalleryOverrideMode,
 } from '@/utils/campaignGalleryOverrides';
-import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal } from '@/ui';
+import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs } from '@/ui';
 
 
 const LazyGalleryConfigEditorModal = lazy(() =>
@@ -176,7 +175,7 @@ const UnifiedCampaignDetailsPanel: NamedComponent<UnifiedCampaignDetailsPanelPro
 }) => {
   const { t } = useTranslation('mullion');
   return (
-  <Tabs.Panel value="details" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+  <Tabs.Panel keepMounted value="details" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
     <Stack gap="md">
       <TextInput
         label={t('admin_camp_title_label', 'Title')}
@@ -292,7 +291,7 @@ const UnifiedCampaignSettingsPanel: NamedComponent<UnifiedCampaignSettingsPanelP
   const { t } = useTranslation('mullion');
   const usesLayoutBuilder = campaignUsesLayoutBuilder(formState.galleryOverrides);
   return (
-  <Tabs.Panel value="settings" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+  <Tabs.Panel keepMounted value="settings" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
     <Stack gap="md">
       <Group grow wrap="wrap" gap="sm">
         <Select
@@ -664,7 +663,7 @@ export function UnifiedCampaignModal({
 
           {/* ── Media Tab (edit only) ──────────────────────────────── */}
           {isEdit && (
-            <Tabs.Panel value="media" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+            <Tabs.Panel keepMounted value="media" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
               {mediaLoading ? (
                 <Center paddingBlock="xl"><Loader /></Center>
               ) : (
