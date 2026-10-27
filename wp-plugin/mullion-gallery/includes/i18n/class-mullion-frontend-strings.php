@@ -2917,6 +2917,9 @@ class Mullion_Frontend_Strings {
             'ui_previous_page' => __('Previous page', 'mullion-gallery'),
             'ui_next_page' => __('Next page', 'mullion-gallery'),
             'ui_page' => __('Page {{page}}', 'mullion-gallery'),
+            'cv_more_actions' => __('More actions for {{title}}', 'mullion-gallery'),
+            'cv_edit_gallery_config' => __('Edit gallery config', 'mullion-gallery'),
+            'cv_manage_media' => __('Manage media', 'mullion-gallery'),
         ];
     }
 }

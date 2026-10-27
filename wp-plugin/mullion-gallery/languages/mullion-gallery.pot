@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-26T22:50:12+00:00\n"
+"POT-Creation-Date: 2026-10-27T00:39:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mullion-gallery\n"
@@ -10328,6 +10328,18 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2919
 msgid "Page {{page}}"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2920
+msgid "More actions for {{title}}"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2921
+msgid "Edit gallery config"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2922
+msgid "Manage media"
 msgstr ""
 
 #: includes/settings/class-mullion-settings-core-fields.php:23

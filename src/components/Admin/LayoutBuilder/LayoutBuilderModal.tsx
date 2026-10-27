@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Modal,
   Divider,
 } from '@mantine/core';
 import {
@@ -22,7 +21,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useGetSettings } from '@/services/settingsQuery';
 import { AdminChromeProvider } from '@/components/Admin/AdminChromeProvider';
 import { adminChromeAttributes, adminChromeClassNames, adminChromeStyles, resolveChromeThemeId } from '@/themes/chromeTheme';
-import { getThemeEntry, Group, Text, Box, Button, ActionIcon, TextInput, MullionProvider, confirm, notify, Tooltip } from '@/ui';
+import { getThemeEntry, Group, Text, Box, Button, ActionIcon, TextInput, MullionProvider, confirm, notify, Tooltip, Modal } from '@/ui';
 import { useLatestRef } from '@mullion/shared-utils';
 import { DockviewReact, DockviewDefaultTab } from 'dockview';
 import { debugGroup, debugLog, debugGroupEnd } from '@/utils/debug';
@@ -460,31 +459,26 @@ export function LayoutBuilderModal({
     listingMode,
   };
 
+  const chromeClass = adminChromeClassNames(applyThemeEverywhere).content;
+  const chromeStyle = adminChromeStyles(applyThemeEverywhere, themeId);
   return (
     <AdminChromeProvider applyThemeEverywhere={applyThemeEverywhere}>
+      {/* [P81-A] The builder and the framework controls inside read the framework's tokens, so they take the chrome's palette here. */}
+      <MullionProvider mode={applyThemeEverywhere ? 'follow' : 'lock'}>
       <Modal
       opened={opened}
       onClose={handleClose}
       fullScreen
       withCloseButton={false}
       closeOnEscape={false}
-      padding={0}
-      classNames={adminChromeClassNames(applyThemeEverywhere)}
-      attributes={adminChromeAttributes(applyThemeEverywhere, themeId)}
-      styles={(() => {
-        // Merge rather than replace: the chrome variables and this modal's own
-        // layout styles both target `content`.
-        const chrome = adminChromeStyles(applyThemeEverywhere, themeId);
-        return {
-          body: { height: '100vh', display: 'flex', flexDirection: 'column' },
-          inner: chrome.inner,
-          content: { ...chrome.content, overflow: 'hidden' },
-        };
-      })()}
+      // The Mantine parts still inside resolve the chrome's palette from these.
+      {...(chromeClass ? { className: chromeClass } : {})}
+      {...adminChromeAttributes(applyThemeEverywhere, themeId).content}
+      style={{ ...chromeStyle.inner, ...chromeStyle.content }}
+      // The builder lays out its own columns and scrolls them itself.
+      scrollBody={false}
       aria-label={tr('lb_mod_aria', 'Layout Builder')}
     >
-      {/* [P81-A] The framework controls inside read the framework's tokens, so they take the chrome's palette here. */}
-      <MullionProvider mode={applyThemeEverywhere ? 'follow' : 'lock'}>
       <ErrorBoundary
         fallback={
           <Box
@@ -711,8 +705,8 @@ export function LayoutBuilderModal({
         </div>
       </div>
       </ErrorBoundary>
-      </MullionProvider>
       </Modal>
+      </MullionProvider>
     </AdminChromeProvider>
   );
 }

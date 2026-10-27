@@ -10713,3 +10713,12 @@ msgstr "Насыщенность {{saturation}}%, яркость {{brightness}}%
 
 msgid "Page {{page}}"
 msgstr "Страница {{page}}"
+
+msgid "More actions for {{title}}"
+msgstr "Другие действия для {{title}}"
+
+msgid "Edit gallery config"
+msgstr "Изменить настройки галереи"
+
+msgid "Manage media"
+msgstr "Управление медиа"

@@ -4,7 +4,7 @@ import { PresetGalleryModal } from './PresetGalleryModal';
 
 describe('PresetGalleryModal', () => {
     it('renders the modal title when opened', () => {
-        const { container } = render(
+        render(
             <PresetGalleryModal
                 opened={true}
                 onClose={vi.fn()}
@@ -13,7 +13,7 @@ describe('PresetGalleryModal', () => {
         );
 
         const title = screen.getByText('Start from Template');
-        expect(container).toContainElement(title);
+        expect(screen.getByRole('dialog')).toContainElement(title);
     });
 
 	it('renders preset cards', () => {

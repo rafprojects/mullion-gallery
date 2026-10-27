@@ -1,8 +1,8 @@
 
-import { Modal, Table, Kbd } from '@mantine/core';
+import { Table, Kbd } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Group, Stack, Text } from '@/ui';
+import { uiRem, Group, Stack, Text, Modal } from '@/ui';
 
 interface BuilderKeyboardShortcutsModalProps {
   opened: boolean;

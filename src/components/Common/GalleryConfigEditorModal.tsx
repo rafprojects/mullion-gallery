@@ -1,8 +1,7 @@
-import type { DrawerProps } from '@mantine/core';
-import { Accordion, Drawer, Tabs } from '@mantine/core';
-import { Group, Stack, Text, Button, NumberInput, TextInput, MullionProvider, Menu, ColorInput, Select } from '@/ui';
+import { Accordion, Tabs } from '@mantine/core';
+import { Group, Stack, Text, Button, NumberInput, TextInput, MullionProvider, Menu, ColorInput, Select, Drawer } from '@/ui';
 import { IconChevronDown } from '@tabler/icons-react';
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { tFieldLabel, tFieldDescription, tFieldPlaceholder, tFieldOptions } from '@/utils/adapterSchemaI18n';
@@ -21,7 +20,6 @@ import {
 } from '@/types';
 import { useLazyAccordion } from '@mullion/shared-utils';
 import { cloneGalleryConfig } from '@/utils/galleryConfig';
-import { getMullionDebugProps } from '@/utils/mullionDebug';
 
 import {
   GALLERY_BREAKPOINTS,
@@ -64,19 +62,12 @@ interface GalleryConfigEditorModalProps {
   /** A number, or a `--mullion-layer-*` token reference from `uiLayer()` (P79-C). */
   zIndex?: string | number | undefined;
   blurEnabled?: boolean | undefined;
-  /**
-   * P77-D: where the editor's Drawer renders. Inline (the default) keeps it in
-   * the caller's tree, which is right inside the shadow-mounted CampaignViewer.
-   * The Settings panel must pass `withinPortal` instead: rendered inline there
-   * it sits inside the outer Drawer's transformed, scrolling content, so
-   * `position: fixed` resolves against that box and the editor scrolls out of
-   * view with the outer body. Measured in e2e/mantine8-runtime-qa.spec.ts.
-   */
-  withinPortal?: boolean | undefined;
-  /** Mantine Drawer props the caller needs on a portaled editor (admin chrome scoping). */
-  drawerProps?: Pick<DrawerProps, 'classNames' | 'attributes' | 'styles' | 'portalProps'> | undefined;
-  /** The admin chrome's mode, so the framework controls inside take its palette (P81-A). */
+  /** The admin chrome's mode, so the editor and the framework controls inside take its palette (P81-A). */
   chromeMode?: 'lock' | 'follow' | undefined;
+  /** The chrome's class, attributes and variables, for the Mantine parts still inside the editor. */
+  chromeClassName?: string | undefined;
+  chromeAttributes?: Record<string, string> | undefined;
+  chromeStyle?: CSSProperties | undefined;
 }
 
 /**
@@ -300,10 +291,11 @@ export function GalleryConfigEditorModal({
   unifiedAdapterEnabled = true,
   unifiedAdapterDescription,
   zIndex,
-  withinPortal = false,
-  drawerProps,
   blurEnabled,
   chromeMode,
+  chromeClassName,
+  chromeAttributes,
+  chromeStyle,
 }: GalleryConfigEditorModalProps) {
   const { t } = useTranslation('mullion');
   const resolvedSaveLabel = saveLabel ?? t('set_ad_gce_save', 'Apply Gallery Config');
@@ -362,13 +354,14 @@ export function GalleryConfigEditorModal({
   const activeBreakpointLabel = tBreakpointLabel(activeBreakpoint);
 
   return (
+    <ChromeScope mode={chromeMode}>
     <Drawer
       opened={opened}
       onClose={onClose}
-      withinPortal={withinPortal}
-      {...drawerProps}
+      {...(chromeClassName ? { className: chromeClassName } : {})}
+      {...chromeAttributes}
+      {...(chromeStyle ? { style: chromeStyle } : {})}
       title={
-        <ChromeScope mode={chromeMode}>
         <Group style={{ width: '100%' }} justify="space-between" wrap="nowrap" gap="sm">
           <Text weight={600} size="sm" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</Text>
           <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
@@ -395,20 +388,13 @@ export function GalleryConfigEditorModal({
             <Button size="sm" onClick={handleSaveDraft}>{resolvedSaveLabel}</Button>
           </Group>
         </Group>
-        </ChromeScope>
       }
       position="right"
       size="lg"
       {...(zIndex !== undefined ? { zIndex } : {})}
-      transitionProps={{ transition: 'slide-left', duration: 200 }}
-      overlayProps={{
-        backgroundOpacity: 0.6,
-        blur: blurEnabled !== false ? 4 : 0,
-        ...getMullionDebugProps('GalleryConfigEditorModal', 'overlay'),
-      }}
-      closeButtonProps={getMullionDebugProps('GalleryConfigEditorModal', 'close')}
+      transitionDuration={200}
+      overlayBlur={blurEnabled !== false ? 4 : 0}
     >
-      <ChromeScope mode={chromeMode}>
       <Stack gap="md">
         <GalleryConfigEditorIntro
           contextSummary={contextSummary}
@@ -930,8 +916,8 @@ export function GalleryConfigEditorModal({
         </Accordion>
 
       </Stack>
-      </ChromeScope>
     </Drawer>
+    </ChromeScope>
   );
 }
 

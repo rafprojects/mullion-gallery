@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Modal } from '@mantine/core';
-import { Group, Stack, Text, Button, Checkbox } from '@/ui';
+import { Group, Stack, Text, Button, Checkbox, Modal } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
@@ -31,7 +30,6 @@ export function AdminCampaignBulkDeleteModal({
       opened={opened}
       onClose={onClose}
       title={t('admin_bulk_delete_title', 'Delete {{count}} campaign?', { count })}
-      withinPortal={false}
       padding="md"
     >
       <Stack gap="sm">

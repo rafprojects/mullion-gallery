@@ -1,6 +1,5 @@
 
-import { Modal } from '@mantine/core';
-import { Group, Stack, Button, TextInput, Textarea } from '@/ui';
+import { Group, Stack, Button, TextInput, Textarea, Modal } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { useDirtyGuard } from '@mullion/shared-utils';
 import { ConfirmModal } from '@/components/Common/ConfirmModal';
@@ -101,8 +100,6 @@ export function MediaEditModal({
         onClose={guardedClose}
         title={<span {...getMullionDebugProps('MediaEditModal', 'title')}>{t('admin_media_edit_modal_title', 'Edit Media')}</span>}
         padding="md"
-        closeButtonProps={getMullionDebugProps('MediaEditModal', 'close')}
-        overlayProps={getMullionDebugProps('MediaEditModal', 'overlay')}
       >
         <MediaEditForm
           editingTitle={editingTitle}

@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconCalendar, IconPencil, IconTag } from '@tabler/icons-react';
-import { Modal, Image, Loader } from '@mantine/core';
+import { IconAdjustments, IconArchive, IconCalendar, IconDots, IconPencil, IconPhoto, IconTag } from '@tabler/icons-react';
+import { Image, Loader } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import type { Campaign, GalleryBehaviorSettings, GalleryConfig } from '@/types';
 import type { ApiClient } from '@/services/apiClient';
@@ -26,7 +26,7 @@ import {
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { UnifiedGallerySection } from './UnifiedGallerySection';
 import { PerTypeGallerySection } from './PerTypeGallerySection';
-import { uiRem, Group, Stack, Title, Text, SimpleGrid, Box, Center, Badge, Paper, Alert, inkOn, Switch, Button, notify } from '@/ui';
+import { uiRem, Group, Stack, Title, Text, SimpleGrid, Box, Center, Badge, Paper, Alert, inkOn, Switch, Button, notify, Modal, CloseButton, ActionIcon, Menu } from '@/ui';
 import styles from './CampaignViewer.module.scss';
 
 /** A settings length in the size basis: a number is pixels, as Mantine's `h` read it. */
@@ -62,21 +62,65 @@ interface CampaignViewerCoverHeaderProps {
   campaignTitleStyle: React.CSSProperties | undefined;
   campaignDateStyle: React.CSSProperties | undefined;
   coverHeights: { base: string | number; sm: string | number; md: string | number };
-  /** An admin's "Edit campaign", on the title's meta line; absent for visitors. */
-  onEdit?: (() => void) | undefined;
+  /** An admin's actions, on the title's meta line; absent for visitors. */
+  adminActions?: CampaignAdminActionHandlers | undefined;
+}
+
+interface CampaignAdminActionHandlers {
+  onEdit: () => void;
+  onEditGalleryConfig?: (() => void) | undefined;
+  onManageMedia?: (() => void) | undefined;
+  onArchive?: (() => void) | undefined;
 }
 
 /**
- * [P81-A] An admin's way into the campaign editor from the viewer (designer,
- * 2026-10-26). In words rather than a third gear, and with the campaign's name
- * rather than the window's controls; the editor opens over the viewer.
+ * [P81-A] An admin's actions on the campaign, from inside the viewer. "Edit
+ * campaign" is in words rather than a third gear (designer, 2026-10-26). The
+ * viewer is a modal dialog, so the floating Admin menu behind it is out of
+ * reach while it is open, and its other campaign actions sit in a menu beside
+ * the edit action (user decision, 2026-10-26); what they open stacks over the viewer.
  */
-function EditCampaignAction({ onEdit }: { onEdit: () => void }) {
+function CampaignAdminActions({ actions, title }: { actions: CampaignAdminActionHandlers; title: string }) {
   const { t } = useTranslation('mullion');
+  const { onEdit, onEditGalleryConfig, onManageMedia, onArchive } = actions;
   return (
-    <Button variant="subtle" size="xs" leftSection={<IconPencil size={14} />} onClick={onEdit}>
-      {t('cv_edit_campaign', 'Edit campaign')}
-    </Button>
+    <Group gap="3xs" wrap="nowrap">
+      <Button variant="subtle" size="xs" leftSection={<IconPencil size={14} />} onClick={onEdit}>
+        {t('cv_edit_campaign', 'Edit campaign')}
+      </Button>
+      {(onEditGalleryConfig || onManageMedia || onArchive) && (
+        <Menu>
+          <Menu.Trigger
+            render={
+              <ActionIcon
+                size="sm"
+                variant="subtle"
+                aria-label={t('cv_more_actions', 'More actions for {{title}}', { title })}
+              />
+            }
+          >
+            <IconDots size={14} />
+          </Menu.Trigger>
+          <Menu.Content side="bottom" align="start">
+            {onEditGalleryConfig && (
+              <Menu.Item leftSection={<IconAdjustments size={14} />} onClick={onEditGalleryConfig}>
+                {t('cv_edit_gallery_config', 'Edit gallery config')}
+              </Menu.Item>
+            )}
+            {onManageMedia && (
+              <Menu.Item leftSection={<IconPhoto size={14} />} onClick={onManageMedia}>
+                {t('cv_manage_media', 'Manage media')}
+              </Menu.Item>
+            )}
+            {onArchive && (
+              <Menu.Item tone="danger" leftSection={<IconArchive size={14} />} onClick={onArchive}>
+                {t('auth_archive', 'Archive')}
+              </Menu.Item>
+            )}
+          </Menu.Content>
+        </Menu>
+      )}
+    </Group>
   );
 }
 
@@ -88,7 +132,7 @@ function CampaignViewerCoverHeader({
   campaignTitleStyle,
   campaignDateStyle,
   coverHeights,
-  onEdit,
+  adminActions,
 }: CampaignViewerCoverHeaderProps) {
   const { t } = useTranslation('mullion');
   return (
@@ -156,7 +200,7 @@ function CampaignViewerCoverHeader({
         <Title order={2} size={3} style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))', ...campaignTitleStyle }}>
           {displayedCampaign.title}
         </Title>
-        {(settings.showCampaignDate !== false || onEdit) && (
+        {(settings.showCampaignDate !== false || adminActions) && (
           <Group gap="lg" wrap="wrap" align="center">
             {settings.showCampaignDate !== false && (
             <Group gap="3xs">
@@ -178,7 +222,7 @@ function CampaignViewerCoverHeader({
                 </Text>
               </Group>
             )}
-            {onEdit && <EditCampaignAction onEdit={onEdit} />}
+            {adminActions && <CampaignAdminActions actions={adminActions} title={displayedCampaign.title} />}
           </Group>
         )}
       </Box>
@@ -317,7 +361,7 @@ export function CampaignViewer({
 }: CampaignViewerProps) {
   const { t } = useTranslation('mullion');
   const s = galleryBehaviorSettings;
-  const { setActiveCampaign, setOnEditGalleryConfig, onEditCampaign } = useCampaignContext();
+  const { setActiveCampaign, setOnEditGalleryConfig, onEditCampaign, onAddExternalMedia, onArchiveCampaign } = useCampaignContext();
   const [viewerCampaign, setViewerCampaign] = useState(campaign);
   const [galleryConfigEditorOpen, setGalleryConfigEditorOpen] = useState(false);
   const [galleryConfigEditorValue, setGalleryConfigEditorValue] = useState<Partial<GalleryConfig> | undefined>(undefined);
@@ -493,42 +537,41 @@ export function CampaignViewer({
     return undefined; // 'theme' = no override
   }, [useFullscreen, s.modalBgType, s.modalBgColor, s.modalBgGradient]);
   const showCover = !galleriesOnly && s.showCampaignCoverImage !== false;
-  const onEdit = isAdmin && onEditCampaign ? () => onEditCampaign(displayedCampaign) : undefined;
+  const adminActions: CampaignAdminActionHandlers | undefined = isAdmin && onEditCampaign
+    ? {
+        onEdit: () => onEditCampaign(displayedCampaign),
+        onEditGalleryConfig: () => openGalleryConfigEditor(displayedCampaign),
+        onManageMedia: onAddExternalMedia ? () => onAddExternalMedia(displayedCampaign) : undefined,
+        onArchive: onArchiveCampaign ? () => onArchiveCampaign(displayedCampaign) : undefined,
+      }
+    : undefined;
   return (
     <Modal
       {...getMullionDebugProps('CampaignViewer')}
       opened={opened}
       onClose={onClose}
-      withinPortal={false}
       closeOnEscape={true}
       closeOnClickOutside={true}
       size={modalSize}
       padding={0}
-      withCloseButton
-      classNames={{ close: styles.close ?? '' }}
-      closeButtonProps={{
-        ...getMullionDebugProps('CampaignViewer', 'close'),
-        'aria-label': t('cv_close_aria', 'Close campaign viewer'),
-        size: 'lg',
-      }}
-      overlayProps={getMullionDebugProps('CampaignViewer', 'overlay')}
-      transitionProps={{ transition, duration: s.modalTransitionDuration }}
+      // P60-D: the campaign draws its own cover header, so the dialog is named
+      // rather than titled, and its close button floats over the cover.
+      withCloseButton={false}
+      aria-label={t('cv_modal_title', 'Campaign details for {{title}}', { title: displayedCampaign.title })}
+      transition={transition}
+      transitionDuration={s.modalTransitionDuration}
       radius={useFullscreen ? 0 : 'lg'}
       fullScreen={useFullscreen}
-      styles={{
-        body: { padding: 0 },
-        content: useFullscreen
-          ? { overflow: 'auto', maxHeight: '100dvh', ...modalBgStyle }
-          : { overflow: 'auto', maxHeight: `${clampedMaxHeight}dvh` },
-        header: { position: 'absolute', top: 8, right: 8, zIndex: 10, background: 'transparent', padding: 0 },
-        close: { width: 36, height: 36 },
-        // P60-D: the dialog's accessible name comes from `title` (aria-labelledby).
-        // The campaign uses a custom cover header, so hide the title text visually
-        // (sr-only) while keeping it exposed to assistive tech.
-        title: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 },
-      }}
-      title={t('cv_modal_title', 'Campaign details for {{title}}', { title: displayedCampaign.title })}
+      style={useFullscreen ? { maxHeight: '100dvh', ...modalBgStyle } : { maxHeight: `${clampedMaxHeight}dvh` }}
     >
+      <CloseButton
+        {...getMullionDebugProps('CampaignViewer', 'close')}
+        className={styles.close}
+        size="lg"
+        onClick={onClose}
+        aria-label={t('cv_close_aria', 'Close campaign viewer')}
+        style={{ position: 'absolute', top: uiRem(0.5), right: uiRem(0.5), zIndex: 10, width: uiRem(2.25), height: uiRem(2.25) }}
+      />
       {/* Cover Image Header — hidden in galleries-only mode or when cover image disabled */}
       {showCover && (
         <CampaignViewerCoverHeader
@@ -539,7 +582,7 @@ export function CampaignViewer({
           campaignTitleStyle={campaignTitleStyle}
           campaignDateStyle={campaignDateStyle}
           coverHeights={coverHeights}
-          onEdit={onEdit}
+          adminActions={adminActions}
         />
       )}
 
@@ -551,9 +594,9 @@ export function CampaignViewer({
       >
         <Stack gap="lg" style={{ width: '100%' }}>
           {/* With the cover hidden there is no meta line, so the admin's action leads the content. */}
-          {onEdit && !showCover && (
+          {adminActions && !showCover && (
             <Group>
-              <EditCampaignAction onEdit={onEdit} />
+              <CampaignAdminActions actions={adminActions} title={displayedCampaign.title} />
             </Group>
           )}
           {/* Description — hidden in galleries-only mode */}
@@ -641,7 +684,6 @@ export function CampaignViewer({
             clearLabel={t('cv_config_clear', 'Preview Inherited Gallery Settings')}
             clearMode="draft"
             unifiedAdapterDescription={t('cv_unified_desc', 'Adapter applied when this campaign renders images and videos together.')}
-            zIndex={500}
             blurEnabled={s.settingsDrawerBlurEnabled}
           />
         </Suspense>

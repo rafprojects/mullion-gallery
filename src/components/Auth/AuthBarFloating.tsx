@@ -4,6 +4,7 @@ import i18n from 'i18next';
 import { ActionIcon, Popover, Stack, Text, Button, Divider, Group } from '@mantine/core';
 import { IconMenu2, IconSettings, IconLogout, IconDashboard, IconGripVertical, IconLogin, IconEdit, IconPhoto, IconArchive, IconAdjustments } from '@tabler/icons-react';
 import { safeLocalStorage, spaceColor } from '@mullion/shared-utils';
+import { uiLayer } from '@/ui';
 import { SpaceSwitcher, type SpaceSwitcherSpace } from './SpaceSwitcher';
 
 const STORAGE_KEY = 'mullion-authbar-pos';
@@ -386,12 +387,13 @@ export function AuthBarFloating<TCampaign extends AuthBarCampaignItem = AuthBarC
   const color = instanceId ? spaceColor(activeInstanceId ?? instanceId) : undefined;
   const colorRing = color ? `, 0 0 0 4px var(--mantine-color-${color}-5)` : '';
 
+  // [P81-A] Above the page, below any dialog: over an open one it is inert, so it must not paint above the backdrop.
   const buttonStyle: React.CSSProperties = draggable
     ? {
       position: 'fixed',
       left: pos?.x ?? 0,
       top: pos?.y ?? 0,
-      zIndex: 9999,
+      zIndex: uiLayer('overlay'),
       cursor: dragging ? 'grabbing' : 'grab',
       touchAction: 'none',
     }
@@ -399,7 +401,7 @@ export function AuthBarFloating<TCampaign extends AuthBarCampaignItem = AuthBarC
       position: 'fixed',
       right: 24,
       bottom: 24,
-      zIndex: 9999,
+      zIndex: uiLayer('overlay'),
     };
 
   // Don't render until position is computed (prevents flash at wrong location)

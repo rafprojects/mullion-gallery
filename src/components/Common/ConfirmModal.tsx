@@ -1,6 +1,5 @@
 
-import { Modal } from '@mantine/core';
-import { Group, Stack, Text, Button } from '@/ui';
+import { Group, Stack, Text, Button, Modal } from '@/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
@@ -78,10 +77,7 @@ export function ConfirmModal({
       {...getMullionDebugProps('ConfirmModal')}
       opened={opened}
       onClose={onClose}
-      withinPortal={false}
       title={<span {...getMullionDebugProps('ConfirmModal', 'title')}>{title}</span>}
-      closeButtonProps={getMullionDebugProps('ConfirmModal', 'close')}
-      overlayProps={getMullionDebugProps('ConfirmModal', 'overlay')}
       padding="md"
     >
       <ConfirmModalContent

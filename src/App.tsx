@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader, Modal } from '@mantine/core';
-import { Stack, Alert, Center, Container, Button, notify } from '@/ui';
+import { Loader } from '@mantine/core';
+import { Stack, Alert, Center, Container, Button, notify, Modal } from '@/ui';
 import { useDisclosure, useLocalStorage } from '@mantine/hooks';
 import { CardGallery } from './components/CampaignGallery/CardGallery';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -393,7 +393,7 @@ function AppContent({
         style={resolvedSettings.viewerBgType === 'transparent' ? { background: 'transparent' } : undefined}
       >
         {!isAuthenticated && isReady && (
-          <Modal opened={isSignInOpen} onClose={closeSignIn} title={t('auth_sign_in', 'Sign in')} centered withinPortal={false}>
+          <Modal opened={isSignInOpen} onClose={closeSignIn} title={t('auth_sign_in', 'Sign in')} centered>
             <LoginForm onSubmit={handleLogin} compact minPasswordLength={resolvedSettings.loginMinPasswordLength} />
           </Modal>
         )}

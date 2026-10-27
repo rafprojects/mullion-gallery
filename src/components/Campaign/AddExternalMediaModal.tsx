@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { RefObject } from 'react';
 
 import { MediaAddModal } from '@/components/Admin/MediaAddModal';
@@ -28,8 +29,10 @@ interface AddExternalMediaModalProps {
   externalPreview: OEmbedResponse | null;
 }
 
+// [P81-A] No z-index of its own: dialogs share the modal layer and one opened later paints on top.
 export function AddExternalMediaModal(props: AddExternalMediaModalProps) {
-  return <MediaAddModal {...props} title="Manage Media" zIndex={550} />;
+  const { t } = useTranslation('mullion');
+  return <MediaAddModal {...props} title={t('auth_manage_media', 'Manage Media')} />;
 }
 
 setMullionDebugDisplayName(AddExternalMediaModal, 'AddExternalMediaModal');

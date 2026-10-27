@@ -184,7 +184,9 @@ test('shadow DOM settings drawer and nested gallery editor remain usable', async
   // P75-E renamed the panel; its accessible name is "Settings" plus an optional space badge.
   const settingsPanel = page.getByRole('dialog', { name: /^Settings/ });
   await expect(settingsPanel).toBeVisible();
-  await expect(page.locator('[data-mullion-component="SettingsPanel"][data-mullion-slot="overlay"]')).toBeVisible();
+  // P81-A: the framework drawer's backdrop; the debug attributes went with Mantine's overlay props.
+  await expect(page.locator('.mullion-overlay-backdrop')).toHaveCount(1);
+  await expect(page.locator('.mullion-overlay-backdrop')).toBeVisible();
 
   const tabMetrics = await settingsPanel.getByRole('tab').evaluateAll((tabs) =>
     tabs.map((tab) => {
@@ -211,8 +213,10 @@ test('shadow DOM settings drawer and nested gallery editor remain usable', async
 
   const galleryConfigEditor = page.getByRole('dialog', { name: 'Responsive Gallery Config' });
   await expect(galleryConfigEditor).toBeVisible();
-  await expect(settingsPanel).toBeVisible();
-  await expect(page.locator('[data-mullion-component="GalleryConfigEditorModal"][data-mullion-slot="overlay"]')).toBeVisible();
+  // P81-A: still painted, but hidden from assistive tech under the dialog stacked on it.
+  await expect(page.getByRole('dialog', { name: /^Settings/, includeHidden: true })).toBeVisible();
+  // Stacked: the editor's backdrop over the panel's.
+  await expect(page.locator('.mullion-overlay-backdrop')).toHaveCount(2);
 
   await selectOption(page, galleryConfigEditor, 'Gallery Mode', 'Unified');
   await expect(galleryConfigEditor.getByText('Each breakpoint tab controls its own unified adapter and responsive settings.')).toBeVisible();
@@ -224,7 +228,7 @@ test('shadow DOM settings drawer and nested gallery editor remain usable', async
   await settingsPanel.getByRole('button', { name: 'Save Changes' }).click();
   await expect(page.getByText('Settings saved successfully.')).toBeVisible();
 
-  await page.locator('[data-mullion-component="SettingsPanel"][data-mullion-slot="close"]').click();
+  await settingsPanel.getByRole('button', { name: 'Close' }).click();
   await expect(settingsPanel).toBeHidden();
 });
 
@@ -245,13 +249,15 @@ test('campaign viewer nested overlays stay usable in shadow DOM', async ({ page 
   await inContextToggle.click();
   await expect(page.getByText('About Section')).toBeVisible();
 
-  await openAdminMenu(page);
-  await page.getByRole('button', { name: 'Edit gallery config for Admin Campaign' }).click();
+  // P81-A: from the viewer's own actions; the Admin menu behind a modal viewer is out of reach.
+  await page.getByRole('button', { name: 'More actions for Admin Campaign' }).click();
+  await page.getByRole('menuitem', { name: 'Edit gallery config' }).click();
 
   const galleryConfigEditor = page.getByRole('dialog', { name: 'Campaign Gallery Config' });
   await expect(galleryConfigEditor).toBeVisible();
   await expect(campaignViewer).toBeVisible();
-  await expect(page.locator('[data-mullion-component="GalleryConfigEditorModal"][data-mullion-slot="overlay"]')).toBeVisible();
+  // Stacked: the editor's backdrop over the viewer's.
+  await expect(page.locator('.mullion-overlay-backdrop')).toHaveCount(2);
 
   await selectOption(page, galleryConfigEditor, 'Gallery Mode', 'Unified');
   await galleryConfigEditor.getByRole('button', { name: 'Save Campaign Gallery Config' }).click();

@@ -1,6 +1,5 @@
 
-import { Modal } from '@mantine/core';
-import { Group, Text } from '@/ui';
+import { Group, Text, Modal } from '@/ui';
 import { IconStack2 } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { ApiClient } from '@/services/apiClient';

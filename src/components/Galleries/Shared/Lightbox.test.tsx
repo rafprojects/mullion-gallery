@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, createEvent } from '../../../test/test-utils';
+import { render, screen, fireEvent, waitFor } from '../../../test/test-utils';
 import { Lightbox } from './Lightbox';
 import type { MediaItem } from '@/types';
 
@@ -81,12 +81,20 @@ describe('Lightbox', () => {
     await waitFor(() => expect(screen.getByText('Image A')).toBeInTheDocument());
   });
 
-  it('calls onClose when backdrop is clicked', async () => {
+  it('calls onClose when the space beside the image is clicked', async () => {
     const onClose = vi.fn();
     open({ onClose });
     await waitFor(() => screen.getByRole('dialog'));
-    fireEvent.click(screen.getByRole('dialog'));
+    // P81-B: the dialog fills the screen, so the "backdrop" is its stage around the media.
+    fireEvent.click(screen.getByRole('img').parentElement!);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not close when the image itself is clicked', async () => {
+    const onClose = vi.fn();
+    open({ onClose });
+    fireEvent.click(await screen.findByRole('img'));
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('calls onClose when close button is clicked', async () => {
@@ -101,23 +109,23 @@ describe('Lightbox', () => {
     const onClose = vi.fn();
     open({ onClose });
     await waitFor(() => screen.getByRole('dialog'));
-    fireEvent.keyDown(window, { key: 'Escape' });
+    // P81-B: Escape is the dialog's, which closes only the top dialog.
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('calls onPrev on ArrowLeft key', async () => {
     const onPrev = vi.fn();
     open({ onPrev, currentIndex: 1 });
-    await waitFor(() => screen.getByRole('dialog'));
-    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    // P81-B: on the dialog, where a key pressed inside it arrives; a dialog stops it before `window`.
+    fireEvent.keyDown(await screen.findByLabelText('Close lightbox'), { key: 'ArrowLeft' });
     expect(onPrev).toHaveBeenCalledTimes(1);
   });
 
   it('calls onNext on ArrowRight key', async () => {
     const onNext = vi.fn();
     open({ onNext });
-    await waitFor(() => screen.getByRole('dialog'));
-    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    fireEvent.keyDown(await screen.findByLabelText('Close lightbox'), { key: 'ArrowRight' });
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
@@ -258,17 +266,21 @@ describe('Lightbox', () => {
   it('moves focus to the close button when opened', async () => {
     open();
     const closeBtn = await screen.findByLabelText('Close lightbox');
-    expect(document.activeElement).toBe(closeBtn);
+    // The dialog moves initial focus a frame after it opens.
+    await waitFor(() => expect(document.activeElement).toBe(closeBtn));
   });
 
-  it('Shift+Tab from the close button wraps focus within the dialog (FocusTrap active)', async () => {
-    // Close button is the first tabbable element. Shift+Tab from it would normally
-    // escape the dialog; FocusTrap's scopeTab intercepts and calls preventDefault().
-    open();
-    const closeBtn = await screen.findByLabelText('Close lightbox');
-    const event = createEvent.keyDown(closeBtn, { key: 'Tab', shiftKey: true });
-    fireEvent(closeBtn, event);
-    expect(event.defaultPrevented).toBe(true);
+  it('is modal: the page behind it leaves the accessibility tree while it is open', async () => {
+    // P81-B: the framework dialog contains focus with guards rather than a Tab handler,
+    // and hides the rest of the page from assistive technology (e2e/lightbox.spec.ts walks Tab).
+    render(
+      <>
+        <button type="button">Behind the lightbox</button>
+        <Lightbox isOpen media={MEDIA} currentIndex={0} onPrev={vi.fn()} onNext={vi.fn()} onClose={vi.fn()} />
+      </>,
+    );
+    await screen.findByRole('dialog');
+    expect(screen.queryByRole('button', { name: 'Behind the lightbox' })).toBeNull();
   });
 
   it('uses hardcoded defaults when no sizing props provided', async () => {

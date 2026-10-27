@@ -64,6 +64,19 @@ async function installHostileHost(page: Page) {
   await page.route('**/wp-json/mullion-gallery/v1/campaigns**', json({ items: [] }));
 }
 
+/**
+ * The Admin menu's Settings item, by keyboard. The menu is still Mantine's,
+ * inside the transformed host wrapper, so the host's sticky header covers its
+ * top whenever it opens tall: measured with the Settings item at y=53 under a
+ * 60px header. That is the auth bar's to fix (P81-B); these tests are about the drawer.
+ */
+async function openSettingsItem(page: Page) {
+  const item = page.getByRole('button', { name: /^Settings$/ });
+  await expect(item).toBeVisible();
+  await item.focus();
+  await page.keyboard.press('Enter');
+}
+
 test.describe('portal mode: overlay-root under a hostile host page', () => {
   test('drawer stays in the viewport, isolated from host CSS, and dismisses', async ({ page }) => {
     await installHostileHost(page);
@@ -74,13 +87,13 @@ test.describe('portal mode: overlay-root under a hostile host page', () => {
 
     await page.evaluate(() => window.scrollTo(0, 600));
     await page.getByRole('button', { name: 'Admin menu' }).click();
-    await page.getByRole('button', { name: /^Settings$/ }).click();
+    await openSettingsItem(page);
     const dialog = page.getByRole('dialog', { name: /^Settings/ });
     await expect(dialog.getByRole('tab', { name: 'Appearance' })).toBeVisible();
 
     const drawer = await dialog.evaluate((el) => {
-      const inner = el.closest('.mantine-Drawer-inner') ?? el.parentElement!;
-      const r = inner.getBoundingClientRect();
+      // P81-A: the framework drawer is the fixed element itself; Mantine's had an inner wrapper.
+      const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
       const host = (el.getRootNode() as ShadowRoot).host as HTMLElement | undefined;
       return {
@@ -107,7 +120,7 @@ test.describe('portal mode: overlay-root under a hostile host page', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await page.getByRole('button', { name: 'Admin menu' }).click();
-    await page.getByRole('button', { name: /^Settings$/ }).click();
+    await openSettingsItem(page);
     await expect(dialog.getByRole('tab', { name: 'Appearance' })).toBeVisible();
     await page.mouse.click(200, 500);
     await expect(dialog).toBeHidden();
@@ -119,7 +132,7 @@ test.describe('portal mode: overlay-root under a hostile host page', () => {
     await installHostileHost(page);
     await page.goto('/?portal=overlay-root');
     await page.getByRole('button', { name: 'Admin menu' }).click();
-    await page.getByRole('button', { name: /^Settings$/ }).click();
+    await openSettingsItem(page);
     const dialog = page.getByRole('dialog', { name: /^Settings/ });
     await expect(dialog.getByRole('tab', { name: 'Appearance' })).toBeVisible();
 
@@ -163,7 +176,7 @@ test.describe('portal mode: overlay-root under a hostile host page', () => {
     await page.goto('/?shadow=0&portal=overlay-root');
     await expect(page.getByRole('button', { name: 'Admin menu' })).toBeVisible();
     await page.getByRole('button', { name: 'Admin menu' }).click();
-    await page.getByRole('button', { name: /^Settings$/ }).click();
+    await openSettingsItem(page);
     const dialog = page.getByRole('dialog', { name: /^Settings/ });
     await expect(dialog.getByRole('tab', { name: 'Appearance' })).toBeVisible();
     expect(await dialog.evaluate((el) => el.getRootNode() === document)).toBe(true);

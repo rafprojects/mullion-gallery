@@ -182,8 +182,10 @@ test.describe('accessibility baseline', () => {
     await expect(page.getByText('A11y Test Campaign')).toBeVisible();
     await page.getByRole('button', { name: 'Open campaign A11y Test Campaign' }).click();
 
-    // Wait for carousel then click the zoom / image to open lightbox
-    await expect(page.getByRole('region').first()).toBeVisible({ timeout: 10_000 });
+    // Wait for the carousel inside the viewer, then open the lightbox. Scoped to the viewer: the toast
+    // region, empty and hidden, comes first in the page now that the viewer portals (P81-A).
+    const viewer = page.getByRole('dialog', { name: /A11y Test Campaign/ });
+    await expect(viewer.getByRole('region').first()).toBeVisible({ timeout: 10_000 });
     await page.getByRole('button', { name: 'Open lightbox' }).click();
 
     // Wait for lightbox dialog

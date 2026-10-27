@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { beforeEach, describe, it, expect, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { fireEvent, render, screen, waitFor } from '../../test/test-utils';
 
 let capturedGalleryConfigEditorZIndex: number | undefined;
@@ -167,7 +168,9 @@ describe('CampaignViewer', () => {
     ).toBeInTheDocument();
   });
 
-  it('fires admin actions via CampaignContext when opened', () => {
+  it('offers an admin the campaign actions from inside the viewer', async () => {
+    // [P81-A] The viewer is modal, so the floating Admin menu behind it is out of reach while it is open.
+    const user = userEvent.setup();
     const onEditCampaign = vi.fn();
     const onArchiveCampaign = vi.fn();
     const onAddExternalMedia = vi.fn();
@@ -189,9 +192,38 @@ describe('CampaignViewer', () => {
       </CampaignContextProvider>,
     );
 
-    // Admin actions are now in AuthBarFloating (via CampaignContext).
-    // Verify the dialog rendered successfully.
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit campaign' }));
+    expect(onEditCampaign).toHaveBeenCalledWith(expect.objectContaining({ id: campaign.id }));
+
+    const more = () => user.click(screen.getByRole('button', { name: `More actions for ${campaign.title}` }));
+    await more();
+    await user.click(await screen.findByRole('menuitem', { name: 'Manage media' }));
+    expect(onAddExternalMedia).toHaveBeenCalledWith(expect.objectContaining({ id: campaign.id }));
+    await more();
+    await user.click(await screen.findByRole('menuitem', { name: 'Archive' }));
+    expect(onArchiveCampaign).toHaveBeenCalledWith(expect.objectContaining({ id: campaign.id }));
+    // The viewer's own gallery editor, with the campaign previewed behind it.
+    await more();
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit gallery config' }));
+    // By its heading, with hidden included: this stand-in is not a framework dialog, so the viewer hides it.
+    expect(await screen.findByRole('heading', { name: 'Campaign Gallery Config', hidden: true })).toBeInTheDocument();
+  });
+
+  it('offers a visitor none of them', () => {
+    render(
+      <CampaignContextProvider onEditCampaign={vi.fn()}>
+        <CampaignViewer
+          campaign={campaign}
+          opened
+          hasAccess
+          galleryBehaviorSettings={DEFAULT_GALLERY_BEHAVIOR_SETTINGS}
+          isAdmin={false}
+          onClose={() => undefined}
+        />
+      </CampaignContextProvider>,
+    );
+    expect(screen.queryByRole('button', { name: 'Edit campaign' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /More actions/ })).toBeNull();
   });
 
   it('registers the active campaign in context when opened', async () => {
@@ -240,11 +272,12 @@ describe('CampaignViewer', () => {
       </CampaignContextProvider>,
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Open Gallery Config' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Gallery Config', hidden: true }));
 
     await screen.findByRole('dialog', { name: 'Campaign Gallery Config' });
 
-    expect(capturedGalleryConfigEditorZIndex).toBe(500);
+    // [P81-A] No literal layer: it shares the modal layer and paints above the viewer by opening later.
+    expect(capturedGalleryConfigEditorZIndex).toBeUndefined();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Save Campaign Gallery Config' }));
 
@@ -288,7 +321,7 @@ describe('CampaignViewer', () => {
     expect(screen.getByTestId('per-type-gallery-section')).toBeInTheDocument();
     expect(screen.queryByTestId('unified-gallery-section')).not.toBeInTheDocument();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Open Gallery Config' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Gallery Config', hidden: true }));
     await screen.findByRole('dialog', { name: 'Campaign Gallery Config' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Preview Unified Gallery Config' }));

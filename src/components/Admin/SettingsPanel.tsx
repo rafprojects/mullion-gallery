@@ -3,9 +3,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { useStore } from 'zustand';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  Drawer,
   Loader,
-  NativeScrollArea,
   Tabs,
 } from '@mantine/core';
 import {
@@ -32,7 +30,7 @@ import {
   type SettingsData,
   type SettingsDataInput,
 } from '@/contexts/SettingsStore';
-import { uiLayer, Group, Stack, Text, Title, Box, Center, Badge, Button, MullionProvider, confirm, notify } from '@/ui';
+import { uiLayer, Group, Stack, Text, Title, Box, Center, Badge, Button, MullionProvider, confirm, notify, Drawer } from '@/ui';
 import { SettingTooltip } from './SettingTooltip';
 import type { CustomFontEntry } from '../Common/TypographyEditor';
 import type { UpdateGallerySetting } from '../Settings/GalleryAdapterSettingsSection';
@@ -49,7 +47,6 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/hooks/useTheme';
 import { AdminChromeProvider } from '@/components/Admin/AdminChromeProvider';
 import { adminChromeAttributes, adminChromeClassNames, adminChromeStyles } from '@/themes/chromeTheme';
-import { getMullionDebugProps } from '@/utils/mullionDebug';
 import { useRootId } from '@mullion/shared-utils';
 import { useScrollRestore } from '@/hooks/useScrollRestore';
 import { getErrorMessage, spaceColor } from '@mullion/shared-utils';
@@ -139,8 +136,6 @@ interface SettingsPanelProps {
   spaceName?: string;
   /** P48-I: stable instance ID used to derive the per-space accent color. */
   instanceId?: string | undefined;
-  /** Render the Drawer via a React portal (to document.body). Defaults true so the Drawer escapes any CSS transform/contain stacking context on the shortcode host. */
-  withinPortal?: boolean;
   /** P53-A: gates the system-admin-only Integrations + System & Admin tabs (global mode only). */
   isSystemAdmin?: boolean;
 }
@@ -334,7 +329,7 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
 
 SettingsPanelTabsContent.displayName = 'SettingsPanel:TabsContent';
 
-export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettingsSaved, initialSettings, spaceId, spaceName, instanceId, withinPortal = true, isSystemAdmin = false }: SettingsPanelProps) {
+export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettingsSaved, initialSettings, spaceId, spaceName, instanceId, isSystemAdmin = false }: SettingsPanelProps) {
   const { t } = useTranslation('mullion');
   const color = instanceId ? spaceColor(instanceId) : undefined;
   // P57-B: Read the exact badge/accent colors from the shadow host element.
@@ -587,23 +582,29 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
   /*
    * [P81-A] The framework controls in this drawer read the framework's tokens,
    * which `AdminChromeProvider` (a Mantine provider) never sets, so they painted
-   * the gallery's theme inside locked chrome. A nested provider in the title and
-   * the body gives them the chrome's palette; it renders `display: contents`.
+   * the gallery's theme inside locked chrome. A nested provider round the drawer
+   * gives it and them the chrome's palette; it renders `display: contents`.
    */
   const chromeMode = applyThemeEverywhere ? 'follow' : 'lock';
+  const chromeClass = adminChromeClassNames(applyThemeEverywhere).content;
+  const chromeAttributes = adminChromeAttributes(applyThemeEverywhere, themeId).content;
+  const chromeStyle = adminChromeStyles(applyThemeEverywhere, themeId);
+  const panelTransition = resolveSettingsPanelTransition(settings.settingsPanelAnimation);
 
   return (
     <AdminChromeProvider applyThemeEverywhere={applyThemeEverywhere}>
       {/* P57-B: inline sentinel (lives in the shadow tree) used to resolve the
           shadow-DOM portal target for the Drawer below. */}
       <span ref={shadowSentinelRef} style={{ display: 'none' }} aria-hidden="true" />
+      <MullionProvider mode={chromeMode}>
       <Drawer
       opened={internalOpened}
       onClose={handleClose}
-      classNames={adminChromeClassNames(applyThemeEverywhere)}
-      attributes={adminChromeAttributes(applyThemeEverywhere, themeId)}
+      // The Mantine parts still inside the drawer resolve the chrome's palette from these.
+      {...(chromeClass ? { className: chromeClass } : {})}
+      {...chromeAttributes}
+      style={{ ...chromeStyle.inner, ...chromeStyle.content, ...(colorHex ? { borderInlineStart: `2px solid ${colorHex}` } : {}) }}
       title={
-        <MullionProvider mode={chromeMode}>
         <Group style={{ width: '100%' }} justify="space-between" wrap="nowrap" gap="sm">
           <Group gap="sm">
             <IconSettings size={22} />
@@ -628,7 +629,6 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
             </Button>
           </Group>
         </Group>
-        </MullionProvider>
       }
       position="right"
       size={isSmallScreen ? '100%' : toCss(settings.settingsPanelWidth ?? 600, settings.settingsPanelWidthUnit ?? 'px')}
@@ -637,34 +637,15 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
       // logged-in admin; the embed raises `--mullion-layer-host-offset` when
       // the bar is showing and every layer moves with it.
       zIndex={uiLayer('modal')}
-      withinPortal={withinPortal}
       closeOnClickOutside={!hasChanges}
       closeOnEscape={!hasChanges}
-      transitionProps={resolveSettingsPanelTransition(settings.settingsPanelAnimation)}
+      transition={panelTransition.transition}
+      transitionDuration={panelTransition.duration}
       onExitTransitionEnd={onClose}
-      overlayProps={{
-        backgroundOpacity: 0.6,
-        blur: settings.settingsDrawerBlurEnabled !== false ? 4 : 0,
-        ...getMullionDebugProps('SettingsPanel', 'overlay'),
-      }}
-      closeButtonProps={getMullionDebugProps('SettingsPanel', 'close')}
-      scrollAreaComponent={NativeScrollArea}
-      styles={(() => {
-        // Merge rather than replace: the chrome variables, the space accent
-        // rail, and this drawer's own layout styles all target `content`.
-        const chrome = adminChromeStyles(applyThemeEverywhere, themeId);
-        const contentStyle = {
-          ...chrome.content,
-          ...(colorHex ? { borderLeft: `2px solid ${colorHex}` } : {}),
-        };
-        return {
-          body: { display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: 0 },
-          inner: chrome.inner,
-          content: contentStyle,
-        };
-      })()}
+      overlayBlur={settings.settingsDrawerBlurEnabled !== false ? 4 : 0}
+      // The tab bar stays put while the settings below it scroll, so the content owns its scrolling.
+      scrollBody={false}
     >
-      <MullionProvider mode={chromeMode}>
       {isLoading ? (
         <Center paddingBlock="xl">
           <Loader size="lg" />
@@ -707,21 +688,18 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
                 }}
                 zIndex={uiLayer('popover')}
                 blurEnabled={settings.settingsDrawerBlurEnabled}
-                withinPortal={withinPortal}
-                drawerProps={{
-                  classNames: adminChromeClassNames(applyThemeEverywhere),
-                  attributes: adminChromeAttributes(applyThemeEverywhere, themeId),
-                  styles: adminChromeStyles(applyThemeEverywhere, themeId),
-                }}
                 chromeMode={chromeMode}
+                {...(chromeClass ? { chromeClassName: chromeClass } : {})}
+                chromeAttributes={chromeAttributes}
+                chromeStyle={{ ...chromeStyle.inner, ...chromeStyle.content }}
               />
             </Suspense>
           )}
 
         </>
       )}
-      </MullionProvider>
       </Drawer>
+      </MullionProvider>
     </AdminChromeProvider>
   );
 }

@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Modal,
-} from '@mantine/core';
 import { IconArrowsExchange, IconInfoCircle } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { AdminCampaign, SpaceInfo } from '@/services/adminQuery';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Group, Stack, Text, Alert, Button, Select } from '@/ui';
+import { uiRem, Group, Stack, Text, Alert, Button, Select, Modal } from '@/ui';
 
 export interface CampaignMoveSpaceModalProps {
   /** Campaign to move; null when modal is closed. */
@@ -62,8 +59,6 @@ export function CampaignMoveSpaceModal({
       title={<span {...getMullionDebugProps('CampaignMoveSpaceModal', 'title')}>{t('admin_move_title', 'Move Campaign to Space')}</span>}
       size="sm"
       aria-label={t('admin_move_aria', 'Move campaign to space')}
-      closeButtonProps={getMullionDebugProps('CampaignMoveSpaceModal', 'close')}
-      overlayProps={getMullionDebugProps('CampaignMoveSpaceModal', 'overlay')}
     >
       <Stack {...getMullionDebugProps('CampaignMoveSpaceModal', 'stack')} gap="md">
         <div>

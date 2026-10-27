@@ -1,8 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
 import {
-  Modal,
-} from '@mantine/core';
-import {
   Group,
   Stack,
   Text,
@@ -12,6 +9,7 @@ import {
   Checkbox,
   TextInput,
   Select,
+  Modal,
 } from '@/ui';
 import { IconUserPlus } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
@@ -245,8 +243,6 @@ export function QuickAddUserModal({
       title={<span {...getMullionDebugProps('QuickAddUserModal', 'title')}>{t('admin_qau_title', 'Quick Add User')}</span>}
       size="md"
       padding="md"
-      closeButtonProps={getMullionDebugProps('QuickAddUserModal', 'close')}
-      overlayProps={getMullionDebugProps('QuickAddUserModal', 'overlay')}
     >
       <Stack {...getMullionDebugProps('QuickAddUserModal', 'stack')} gap="md">
         {quickAddResult ? (

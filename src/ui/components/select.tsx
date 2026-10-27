@@ -226,7 +226,8 @@ function popupStyle({ width, maxHeight }: PopupChromeProps) {
   return customProperties({
     '--mullion-select-popup-width': typeof width === 'number' ? `${width}px` : spacingValue(width),
     '--mullion-select-popup-max-height': maxHeight !== undefined ? `${maxHeight}px` : undefined,
-    '--mullion-overlay-layer': uiLayer('dropdown'),
+    // Above `modal`, with menus and popovers: a list opened inside a dialog must paint over it (P81-A).
+    '--mullion-overlay-layer': uiLayer('popover'),
   });
 }
 

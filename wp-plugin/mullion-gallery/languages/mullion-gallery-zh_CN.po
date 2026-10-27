@@ -10713,3 +10713,12 @@ msgstr "饱和度 {{saturation}}%，亮度 {{brightness}}%"
 
 msgid "Page {{page}}"
 msgstr "第 {{page}} 页"
+
+msgid "More actions for {{title}}"
+msgstr "{{title}} 的更多操作"
+
+msgid "Edit gallery config"
+msgstr "编辑图库配置"
+
+msgid "Manage media"
+msgstr "管理媒体"

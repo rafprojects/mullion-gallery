@@ -199,7 +199,9 @@ function pressKey(
 ) {
   const builderDiv = document.body.querySelector('[data-testid="builder-keyboard-handler"]') as Element | null;
   if (!builderDiv) throw new Error('builder-keyboard-handler not found in document.body');
-  fireEvent.keyDown(builderDiv, { key, bubbles: true, ...options });
+  // `composed`, as a real key press is: the builder renders in the overlay root, a shadow root,
+  // and an event that is not composed never reaches the document listener.
+  fireEvent.keyDown(builderDiv, { key, bubbles: true, composed: true, ...options });
 }
 
 // ── Test suites ──────────────────────────────────────────────────────────────

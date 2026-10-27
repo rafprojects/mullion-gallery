@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Modal,
   Divider,
   Loader,
 } from '@mantine/core';
@@ -17,6 +16,7 @@ import {
   Textarea,
   Tooltip,
   Select,
+  Modal,
 } from '@/ui';
 import { IconTrash, IconPlus } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';

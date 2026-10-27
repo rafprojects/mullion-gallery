@@ -27,7 +27,9 @@ import { SCOPE_ATTR } from '../provider/scope';
 import { resolveAnchorContainer } from '../components/anchor';
 import { registerModal } from '../components/modalStack';
 import { listUiStyles, uiStylesText } from '../styles/uiStyles';
-import { Button, Drawer, Menu, Modal, Popover, Tooltip, FOCUS_ATTR } from '../components';
+import { Button, Drawer, Menu, Modal, Popover, Select, Tooltip, FOCUS_ATTR } from '../components';
+import { buildTokenSheet } from '../provider/tokenSheet';
+import { BRAND_THEME_ID, getThemeEntry } from '../provider/registry';
 
 function mount(ui: React.ReactNode) {
   return render(<MullionProvider>{ui}</MullionProvider>);
@@ -294,6 +296,40 @@ describe('the dialog shell', () => {
    * it apart from the 0.60 backdrop), moves on the arrow keys, which a dialog
    * stops before they reach `window`, and opens with focus on its close button.
    */
+  /*
+   * [P81-A] A dialog opened from inside another dims it, as one opened beside it does.
+   * Base UI skips a nested dialog's backdrop, so the config editor opened inside the
+   * Settings drawer left the drawer undimmed while the editor over the viewer dimmed it.
+   */
+  it('a dialog opened inside another has its own backdrop', async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [inner, setInner] = useState(false);
+      return (
+        <Modal opened onClose={() => {}} title="Outer">
+          <Button onClick={() => setInner(true)}>Open inner</Button>
+          <Modal opened={inner} onClose={() => setInner(false)} title="Inner">
+            body
+          </Modal>
+        </Modal>
+      );
+    }
+    mount(<Harness />);
+    await user.click(screen.getByRole('button', { name: 'Open inner' }));
+    await screen.findByRole('dialog', { name: 'Inner' });
+    expect(document.querySelectorAll('.mullion-overlay-backdrop')).toHaveLength(2);
+  });
+
+  it('closes from a neutral button, as Mantine\'s quiet grey one was', () => {
+    // [P81-A] It inherited the primary tone and drew the dialog's cross in the brand colour.
+    mount(
+      <Modal opened onClose={() => {}} title="M">
+        body
+      </Modal>,
+    );
+    expect(screen.getByRole('button', { name: 'Close' }).getAttribute('data-mullion-tone')).toBe('default');
+  });
+
   it('can leave out its backdrop, for a dialog that paints its own ground', () => {
     mount(
       <Modal opened onClose={() => {}} aria-label="L" withCloseButton={false} withBackdrop={false} fullScreen>
@@ -322,6 +358,46 @@ describe('the dialog shell', () => {
     fireEvent.keyDown(target, { key: 'ArrowRight' });
     expect(onKeyDown).toHaveBeenCalledTimes(1);
     expect(onKeyDown.mock.calls[0]![0].key).toBe('ArrowRight');
+  });
+
+  /*
+   * [P81-A] A menu or a select opened from inside a dialog must paint above it.
+   * Both sat on the `dropdown` step, under `modal`, so the Settings drawer's
+   * theme list opened behind the drawer, where its own fields took the clicks.
+   */
+  it('a menu or a select opened inside a dialog takes a layer above the dialog', async () => {
+    const steps = Object.fromEntries(
+      [...buildTokenSheet(getThemeEntry(BRAND_THEME_ID), ':root').matchAll(/--mullion-layer-([a-z]+):[^;]*\+ (\d+)\)/g)].map(
+        ([, name, step]) => [name!, Number(step)],
+      ),
+    );
+    const stepOf = (el: Element) => {
+      const ref = vars(el)['--mullion-overlay-layer'] ?? '';
+      const name = /--mullion-layer-([a-z]+)/.exec(ref)?.[1];
+      expect(name, `no layer on ${el.className}`).toBeTruthy();
+      return steps[name!]!;
+    };
+    const user = userEvent.setup();
+    mount(
+      <Modal opened onClose={() => {}} title="M">
+        <Menu>
+          <Menu.Trigger render={<Button>Actions</Button>} />
+          <Menu.Content>
+            <Menu.Item>Reset</Menu.Item>
+          </Menu.Content>
+        </Menu>
+        <Select label="Theme" data={['Light', 'Dark']} />
+      </Modal>,
+    );
+    const dialog = stepOf(screen.getByRole('dialog'));
+    // Opened after the dialog, as a person opens them.
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    const menu = stepOf((await screen.findByRole('menu')).closest('.mullion-overlay-positioner')!);
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('combobox', { name: 'Theme' }));
+    const list = stepOf((await screen.findByRole('listbox')).closest('.mullion-overlay-positioner')!);
+    expect(menu, 'the menu sits under the dialog it opened in').toBeGreaterThan(dialog);
+    expect(list, 'the select list sits under the dialog it opened in').toBeGreaterThan(dialog);
   });
 
   it('a drawer carries its edge as a data attribute the sheet keys on', () => {

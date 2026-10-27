@@ -4,7 +4,7 @@ import { AdminCampaignRestoreModal } from './AdminCampaignRestoreModal';
 
 describe('AdminCampaignRestoreModal', () => {
     it('renders restore confirmation content when opened', () => {
-        const { container } = render(
+        render(
             <AdminCampaignRestoreModal
                 opened={true}
                 campaign={{ id: '2', title: 'Winter Promo' }}
@@ -14,7 +14,7 @@ describe('AdminCampaignRestoreModal', () => {
         );
 
         const title = screen.getByText('Restore campaign');
-        expect(container).toContainElement(title);
+        expect(screen.getByRole('dialog')).toContainElement(title);
     });
 
     it('renders with null campaign without crashing', () => {

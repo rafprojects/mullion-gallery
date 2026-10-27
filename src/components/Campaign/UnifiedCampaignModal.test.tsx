@@ -1,5 +1,6 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within, pickOption, shownOption } from '../../test/test-utils';
+import { Modal as UiModal } from '@/ui';
 import { UnifiedCampaignModal } from './UnifiedCampaignModal';
 import type { UnifiedCampaignModalHandle } from '@/hooks/useUnifiedCampaignModal';
 import { getAdapterSelectOptions } from '@/components/Galleries/Adapters/adapterRegistry';
@@ -43,8 +44,10 @@ vi.mock('@/components/Common/GalleryConfigEditorModal', () => ({
     const initialMode = props.value?.mode ?? 'per-type';
     const initialAdapterId = props.value?.breakpoints?.desktop?.unified?.adapterId ?? '';
 
+    // [P81-A] A framework dialog, as the real editor is, so it stacks over the campaign modal
+    // rather than being hidden behind it with the rest of the page.
     return (
-      <div role="dialog" aria-label={props.title}>
+      <UiModal opened onClose={() => {}} aria-label={props.title} withCloseButton={false}>
         <h2>{props.title}</h2>
         {props.contextSummary ? <p>{props.contextSummary}</p> : null}
         <div>Shared Section Spacing</div>
@@ -86,7 +89,7 @@ vi.mock('@/components/Common/GalleryConfigEditorModal', () => ({
         >
           {props.saveLabel ?? 'Apply Campaign Gallery Config'}
         </button>
-      </div>
+      </UiModal>
     );
   },
 }));
@@ -158,10 +161,11 @@ async function openCampaignResponsiveConfigDialog() {
 
   await screen.findByText('Campaign Responsive Gallery Config', {}, { timeout: 10000 });
 
+  // [P81-A] A dialog opened over another hides the lower one from assistive tech, so the editor is
+  // the one dialog a role query sees, and the parent is still there behind it.
   return await waitFor(() => {
-    const dialogs = screen.getAllByRole('dialog');
-    expect(dialogs.length).toBeGreaterThan(1);
-    const dialog = dialogs[dialogs.length - 1];
+    expect(screen.getAllByRole('dialog', { hidden: true }).length).toBeGreaterThan(1);
+    const dialog = screen.getByRole('dialog', { name: 'Campaign Responsive Gallery Config' });
     expect(within(dialog).getByText('Campaign Responsive Gallery Config')).toBeInTheDocument();
     return dialog as HTMLElement;
   });
@@ -266,7 +270,8 @@ describe('UnifiedCampaignModal', () => {
 
     await openCampaignResponsiveConfigDialog();
 
-    expect(capturedGalleryConfigEditorZIndex).toBe(500);
+    // [P81-A] No literal layer: it shares the modal layer and paints above the parent by opening later.
+    expect(capturedGalleryConfigEditorZIndex).toBeUndefined();
     expect(screen.getByRole('dialog', { name: 'Campaign Responsive Gallery Config' })).toBeInTheDocument();
   });
 

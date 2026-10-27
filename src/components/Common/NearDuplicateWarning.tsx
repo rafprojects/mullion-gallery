@@ -1,6 +1,6 @@
 
-import { Image, Modal } from '@mantine/core';
-import { Group, Stack, Text, Badge, Button } from '@/ui';
+import { Image } from '@mantine/core';
+import { Group, Stack, Text, Badge, Button, Modal } from '@/ui';
 import { Trans, useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import type { UploadDuplicateCampaign } from '@/types';
@@ -50,10 +50,7 @@ export function NearDuplicateWarning({
       {...getMullionDebugProps('NearDuplicateWarning')}
       opened={opened}
       onClose={onDismiss}
-      withinPortal={false}
       title={<span {...getMullionDebugProps('NearDuplicateWarning', 'title')}>{t('ndw_title', 'Visually similar image found')}</span>}
-      closeButtonProps={getMullionDebugProps('NearDuplicateWarning', 'close')}
-      overlayProps={getMullionDebugProps('NearDuplicateWarning', 'overlay')}
       padding="md"
     >
       <Stack {...getMullionDebugProps('NearDuplicateWarning', 'stack')}>

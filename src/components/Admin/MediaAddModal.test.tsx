@@ -32,9 +32,11 @@ function makeMutableDropRef() {
 
 describe('MediaAddModal', () => {
   it('keeps the media modal inside the active render tree', () => {
-    const { container } = render(<MediaAddModal {...defaults} />);
+    render(<MediaAddModal {...defaults} />);
     const content = screen.getByText('Add External URL');
-    expect(container).toContainElement(content);
+    // [P81-A] Dialogs portal into their provider's overlay root (P80-F), which carries its tokens,
+    // so the guarantee is a provider scope above the dialog rather than the render container.
+    expect(content.closest('[data-mullion-scope]')).not.toBeNull();
   });
 
   it('shows default hint text when not dragging', () => {

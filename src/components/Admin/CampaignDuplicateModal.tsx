@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
-  Modal,
   Divider,
 } from '@mantine/core';
 import { IconCopy } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { AdminCampaign } from '@/services/adminQuery';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Group, Stack, Text, Button, Switch, TextInput } from '@/ui';
+import { uiRem, Group, Stack, Text, Button, Switch, TextInput, Modal } from '@/ui';
 
 export interface CampaignDuplicateModalProps {
   /** Source campaign to duplicate; null when modal is closed. */
@@ -145,8 +144,6 @@ export function CampaignDuplicateModal({
       title={<span {...getMullionDebugProps('CampaignDuplicateModal', 'title')}>{t('admin_dup_title', 'Duplicate Campaign')}</span>}
       size="sm"
       aria-label={t('admin_dup_aria', 'Duplicate campaign')}
-      closeButtonProps={getMullionDebugProps('CampaignDuplicateModal', 'close')}
-      overlayProps={getMullionDebugProps('CampaignDuplicateModal', 'overlay')}
     >
       <CampaignDuplicateModalOptions
         source={source}

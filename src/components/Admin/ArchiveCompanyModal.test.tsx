@@ -15,7 +15,7 @@ const mockCompany = {
 
 describe('ArchiveCompanyModal', () => {
     it('renders company name in the confirmation when opened', () => {
-        const { container } = render(
+        render(
             <ArchiveCompanyModal
                 opened={true}
                 company={mockCompany}
@@ -28,7 +28,7 @@ describe('ArchiveCompanyModal', () => {
         );
 
         const title = screen.getByText('Archive all company campaigns');
-        expect(container).toContainElement(title);
+        expect(screen.getByRole('dialog')).toContainElement(title);
     });
 
     it('renders with null company without crashing', () => {

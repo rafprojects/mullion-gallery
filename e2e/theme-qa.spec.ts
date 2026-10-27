@@ -513,7 +513,7 @@ test.describe('phase-1 visual snapshots', () => {
 test.describe('campaign viewer', () => {
   test.use({ viewport: { width: 1280, height: 860 } });
 
-  test('the admin affordances follow the designer', async ({ page }) => {
+  async function openViewer(page: Page) {
     await installThemeSession(page, { themeId: 'default-light' });
     const campaign = {
       id: '101', companyId: 'acme', title: 'Harbour at dusk', description: 'A campaign with a photo',
@@ -529,6 +529,11 @@ test.describe('campaign viewer', () => {
     const viewer = page.getByRole('dialog', { name: /Harbour at dusk/ });
     await expect(viewer).toBeVisible();
     await page.waitForTimeout(400);
+    return viewer;
+  }
+
+  test('the admin affordances follow the designer', async ({ page }) => {
+    const viewer = await openViewer(page);
 
     const edit = viewer.getByRole('button', { name: 'Edit campaign' });
     const date = viewer.getByText(/2025|2026/).first();
@@ -568,10 +573,39 @@ test.describe('campaign viewer', () => {
     await expect(page.getByRole('dialog', { name: /Edit Campaign/i })).toBeVisible();
   });
 
-  // Mantine closes every open modal on Escape, so these wait for the framework
-  // dialogs, which close only the top one (designer, 2026-10-26).
-  test.fixme('Escape closes only the editor, and focus returns to Edit campaign', async () => {
-    // With the dialogs: open the viewer, press Edit campaign, press Escape; the
-    // editor closes, the viewer stays, and Edit campaign has focus again.
+  // [P81-A] A dialog makes the page behind it inert, so nothing behind it may paint above its backdrop.
+  // The floating Admin button sat at z-index 9999 and did.
+  test('the floating Admin button sits over the page and under an open dialog', async ({ page }) => {
+    const hitAt = (box: { x: number; y: number; width: number; height: number }) =>
+      page.evaluate(({ x, y }) => {
+        let el: Element | null = document.elementFromPoint(x, y);
+        while (el?.shadowRoot) {
+          const inner = el.shadowRoot.elementFromPoint(x, y);
+          if (!inner || inner === el) break;
+          el = inner;
+        }
+        return el?.closest('button')?.getAttribute('aria-label') ?? el?.className ?? null;
+      }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+    const viewer = await openViewer(page);
+    // By attribute: the open dialog hides it from the accessibility tree, which is the point.
+    const admin = page.locator('button[aria-label="Admin menu"]');
+    const box = (await admin.boundingBox())!;
+    expect(await hitAt(box), 'the Admin button painted above the backdrop').not.toBe('Admin menu');
+    await viewer.getByRole('button', { name: 'Close campaign viewer' }).click();
+    await expect(viewer).toBeHidden();
+    await expect.poll(() => hitAt(box), { message: 'the Admin button sank under the page' }).toBe('Admin menu');
+  });
+
+  // Mantine closed every open modal on Escape; a framework dialog closes only the top one (designer, 2026-10-26).
+  test('Escape closes only the editor, and focus returns to Edit campaign', async ({ page }) => {
+    const viewer = await openViewer(page);
+    const edit = viewer.getByRole('button', { name: 'Edit campaign' });
+    await edit.click();
+    const editor = page.getByRole('dialog', { name: /Edit Campaign/i });
+    await expect(editor).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(editor).toBeHidden();
+    await expect(viewer, 'one Escape closed the viewer under the editor too').toBeVisible();
+    await expect(edit).toBeFocused();
   });
 });

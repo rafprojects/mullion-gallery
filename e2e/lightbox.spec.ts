@@ -81,9 +81,8 @@ test.describe('the lightbox over the campaign viewer', () => {
     await expect(lightbox.getByText('1 / 3')).toBeVisible();
   });
 
-  // Fails today: Mantine's viewer closes on any Escape, from a capture listener on `window` that
-  // nothing inside it can stop. Enabled with the dialogs, when the viewer and the lightbox move.
-  test.fixme('Escape closes only the lightbox, and focus returns to what opened it', async ({ page }) => {
+  // Mantine's viewer closed on any Escape, from a capture listener on `window` nothing inside it could stop.
+  test('Escape closes only the lightbox, and focus returns to what opened it', async ({ page }) => {
     const { viewer, lightbox, opener } = await openLightboxOverViewer(page);
     await page.keyboard.press('Escape');
     await expect(lightbox).toBeHidden();

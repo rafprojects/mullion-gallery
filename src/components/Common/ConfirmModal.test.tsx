@@ -5,7 +5,7 @@ import { ConfirmModal } from './ConfirmModal';
 
 describe('ConfirmModal', () => {
     it('keeps confirmation dialogs inside the active render tree', () => {
-        const { container } = render(
+        render(
             <ConfirmModal
                 opened={true}
                 onClose={vi.fn()}
@@ -16,10 +16,10 @@ describe('ConfirmModal', () => {
             />,
         );
 
-        // With withinPortal={false}, the modal content renders inside our
-        // component tree rather than being portaled to document.body.
         const content = screen.getByText('Unsaved changes will be lost.');
-        expect(container).toContainElement(content);
+        // [P81-A] Dialogs portal into their provider's overlay root (P80-F), which carries its tokens,
+        // so the guarantee is a provider scope above the dialog rather than the render container.
+        expect(content.closest('[data-mullion-scope]')).not.toBeNull();
     });
 
     it('has no structural a11y violations', async () => {

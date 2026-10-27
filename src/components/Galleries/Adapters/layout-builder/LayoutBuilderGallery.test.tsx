@@ -14,6 +14,24 @@ function QueryWrapper({ children }: PropsWithChildren) {
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }
 
+/**
+ * The gallery and the framework provider from the same module registry, which tests below reset.
+ * [P81-B] The gallery's lightbox is a framework dialog, so it needs that copy's provider.
+ */
+async function loadGallery() {
+  const [{ LayoutBuilderGallery }, { MullionProvider }] = await Promise.all([
+    import('@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'),
+    import('@/ui'),
+  ]);
+  return function Gallery(props: React.ComponentProps<typeof LayoutBuilderGallery>) {
+    return (
+      <MullionProvider>
+        <LayoutBuilderGallery {...props} />
+      </MullionProvider>
+    );
+  };
+}
+
 // ─── useLayoutTemplate hook tests (unit) ─────────────────────────────────────
 
 describe('useLayoutTemplate', () => {
@@ -222,9 +240,7 @@ describe('LayoutBuilderGallery', () => {
       }),
     }));
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -247,9 +263,7 @@ describe('LayoutBuilderGallery', () => {
       }),
     }));
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -263,9 +277,7 @@ describe('LayoutBuilderGallery', () => {
   });
 
   it('renders slots with assigned media after template loads', async () => {
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -294,9 +306,7 @@ describe('LayoutBuilderGallery', () => {
       { id: 'm3', type: 'image' as const, source: 'upload' as const, url: '/img3.jpg', title: 'Image 3', order: 2 },
     ];
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -320,9 +330,7 @@ describe('LayoutBuilderGallery', () => {
       { id: 'm3', type: 'image' as const, source: 'upload' as const, url: '/img3.jpg', title: 'Image 3', order: 2 },
     ];
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -343,9 +351,7 @@ describe('LayoutBuilderGallery', () => {
     // 1 media for 2 slots
     const lessMedia = [mockMedia[0]];
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -464,13 +470,17 @@ describe('UnifiedCampaignModal layout selector', () => {
 
   it('renders layout template selector when templates are provided', async () => {
     const { UnifiedCampaignModal } = await import('@/components/Campaign/UnifiedCampaignModal');
+    // An earlier test reset the module registry, so the modal brings its own copy of `@/ui`; wrap it in that copy's provider.
+    const { MullionProvider } = await import('@/ui');
     const modal = makeMockModal();
 
     render(
+      <MullionProvider>
       <UnifiedCampaignModal
         modal={modal as never}
         layoutTemplates={mockTemplates}
-      />,
+      />
+      </MullionProvider>,
     );
 
     expect(screen.getByText('Layout Template')).toBeInTheDocument();
@@ -478,13 +488,17 @@ describe('UnifiedCampaignModal layout selector', () => {
 
   it('does not render layout selector when no templates', async () => {
     const { UnifiedCampaignModal } = await import('@/components/Campaign/UnifiedCampaignModal');
+    // An earlier test reset the module registry, so the modal brings its own copy of `@/ui`; wrap it in that copy's provider.
+    const { MullionProvider } = await import('@/ui');
     const modal = makeMockModal();
 
     render(
+      <MullionProvider>
       <UnifiedCampaignModal
         modal={modal as never}
         layoutTemplates={[]}
-      />,
+      />
+      </MullionProvider>,
     );
 
     expect(screen.queryByText('Layout Template')).not.toBeInTheDocument();
@@ -492,15 +506,19 @@ describe('UnifiedCampaignModal layout selector', () => {
 
   it('shows Edit Layout button when a template is selected', async () => {
     const { UnifiedCampaignModal } = await import('@/components/Campaign/UnifiedCampaignModal');
+    // An earlier test reset the module registry, so the modal brings its own copy of `@/ui`; wrap it in that copy's provider.
+    const { MullionProvider } = await import('@/ui');
     const onEditLayout = vi.fn();
     const modal = makeMockModal({ layoutTemplateId: 'tpl-1' });
 
     render(
+      <MullionProvider>
       <UnifiedCampaignModal
         modal={modal as never}
         layoutTemplates={mockTemplates}
         onEditLayout={onEditLayout}
-      />,
+      />
+      </MullionProvider>,
     );
 
     const editBtn = screen.getByText('Edit Layout');
@@ -710,9 +728,7 @@ describe('LayoutBuilderGallery overlay rendering', () => {
       tileBorderColor: '#fff',
     } as unknown as import('@/types').GalleryBehaviorSettings;
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -743,9 +759,7 @@ describe('LayoutBuilderGallery overlay rendering', () => {
       tileBorderColor: '#fff',
     } as unknown as import('@/types').GalleryBehaviorSettings;
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -781,9 +795,7 @@ describe('LayoutBuilderGallery overlay rendering', () => {
       tileBorderColor: '#fff',
     } as unknown as import('@/types').GalleryBehaviorSettings;
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -842,9 +854,7 @@ describe('LayoutBuilderGallery overlay rendering', () => {
       tileBorderColor: '#fff',
     } as unknown as import('@/types').GalleryBehaviorSettings;
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -948,9 +958,7 @@ describe('LayoutBuilderGallery clip-path slots', () => {
       json: () => Promise.resolve(makeClipTemplate('circle')),
     }) as unknown as typeof globalThis.fetch;
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -979,9 +987,7 @@ describe('LayoutBuilderGallery clip-path slots', () => {
       json: () => Promise.resolve(makeClipTemplate('circle', 5)),
     }) as unknown as typeof globalThis.fetch;
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -1014,9 +1020,7 @@ describe('LayoutBuilderGallery clip-path slots', () => {
       json: () => Promise.resolve(makeClipTemplate('hexagon')),
     }) as unknown as typeof globalThis.fetch;
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -1042,9 +1046,7 @@ describe('LayoutBuilderGallery clip-path slots', () => {
       json: () => Promise.resolve(makeClipTemplate('diamond')),
     }) as unknown as typeof globalThis.fetch;
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
 
     render(
       <LayoutBuilderGallery
@@ -1127,9 +1129,7 @@ describe('LayoutBuilderGallery — slot rotation CSS (P57-F)', () => {
       json: () => Promise.resolve(makeRotationTemplate(45)),
     }) as unknown as typeof globalThis.fetch;
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
     render(<LayoutBuilderGallery media={mockMedia} settings={defaultSettings} templateId="tpl-rot" />);
 
     await waitFor(() => expect(screen.getByText('Images (1)')).toBeInTheDocument());
@@ -1145,9 +1145,7 @@ describe('LayoutBuilderGallery — slot rotation CSS (P57-F)', () => {
       json: () => Promise.resolve(makeRotationTemplate(undefined)),
     }) as unknown as typeof globalThis.fetch;
 
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
     render(<LayoutBuilderGallery media={mockMedia} settings={defaultSettings} templateId="tpl-rot" />);
 
     await waitFor(() => expect(screen.getByText('Images (1)')).toBeInTheDocument());
@@ -1221,9 +1219,7 @@ describe('LayoutBuilderGallery — breakpoint override resolution (P58-B fix-up)
   });
 
   it('uses runtime.breakpoint (desktop) over the measured tablet width — renders base position', async () => {
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
     render(<LayoutBuilderGallery media={mockMedia} settings={defaultSettings} templateId="tpl-bp" runtime={makeRuntime('desktop')} />);
 
     await waitFor(() => expect(screen.getByText('Images (1)')).toBeInTheDocument());
@@ -1235,9 +1231,7 @@ describe('LayoutBuilderGallery — breakpoint override resolution (P58-B fix-up)
   });
 
   it('applies the tablet override when runtime.breakpoint is tablet', async () => {
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
     render(<LayoutBuilderGallery media={mockMedia} settings={defaultSettings} templateId="tpl-bp" runtime={makeRuntime('tablet')} />);
 
     await waitFor(() => expect(screen.getByText('Images (1)')).toBeInTheDocument());
@@ -1248,9 +1242,7 @@ describe('LayoutBuilderGallery — breakpoint override resolution (P58-B fix-up)
   });
 
   it('falls back to measured container width when no runtime is provided', async () => {
-    const { LayoutBuilderGallery } = await import(
-      '@/components/Galleries/Adapters/layout-builder/LayoutBuilderGallery'
-    );
+    const LayoutBuilderGallery = await loadGallery();
     render(<LayoutBuilderGallery media={mockMedia} settings={defaultSettings} templateId="tpl-bp" />);
 
     await waitFor(() => expect(screen.getByText('Images (1)')).toBeInTheDocument());

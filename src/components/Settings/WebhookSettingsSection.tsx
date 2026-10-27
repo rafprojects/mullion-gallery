@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Divider,
   Loader,
-  Modal,
 } from '@mantine/core';
 import {
   Group,
@@ -22,6 +21,7 @@ import {
   VisuallyHidden,
   Tooltip,
   MultiSelect,
+  Modal,
 } from '@/ui';
 import { IconCopy, IconRefresh, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';

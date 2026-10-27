@@ -46,10 +46,12 @@ export {
   confirm,
   Container,
   CopyButton,
+  Drawer,
   FileButton,
   Grid,
   Group,
   Menu,
+  Modal,
   MultiSelect,
   Notifications,
   notify,
@@ -73,6 +75,8 @@ export {
   type ActionIconProps,
   type AutocompleteProps,
   type ColorInputProps,
+  type DrawerProps,
+  type ModalProps,
   type SelectProps,
   type UiRenderOption,
   type UiSelectData,
@@ -100,8 +104,6 @@ export {
 export {
   Accordion,
   Collapse,
-  Drawer,
-  Modal,
   Pagination,
   Tabs,
 } from '@mantine/core';
@@ -128,7 +130,6 @@ export {
 
 // ── Component types ────────────────────────────────────────────────────────
 export type {
-  DrawerProps,
   NumberInputProps,
 } from '@mantine/core';
 

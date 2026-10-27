@@ -592,7 +592,6 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
         onClose={() => setSettingsPanelOpen(false)}
         onNotify={onNotify}
         spaceId={selectedSpace.id}
-        withinPortal
         isSystemAdmin={isSystemAdmin}
       />
     )}

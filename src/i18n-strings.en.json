@@ -2889,5 +2889,8 @@
   "ui_pagination": "Pagination",
   "ui_previous_page": "Previous page",
   "ui_next_page": "Next page",
-  "ui_page": "Page {{page}}"
+  "ui_page": "Page {{page}}",
+  "cv_more_actions": "More actions for {{title}}",
+  "cv_edit_gallery_config": "Edit gallery config",
+  "cv_manage_media": "Manage media"
 }

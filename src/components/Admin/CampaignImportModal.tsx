@@ -1,14 +1,12 @@
 import { useState, useRef } from 'react';
 import {
-  Modal,
-} from '@mantine/core';
-import {
   Group,
   Stack,
   Text,
   Alert,
   Button,
   FileButton,
+  Modal,
 } from '@/ui';
 import { IconUpload, IconInfoCircle } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
@@ -185,8 +183,6 @@ export function CampaignImportModal({
       title={<span {...getMullionDebugProps('CampaignImportModal', 'title')}>{t('admin_import_title', 'Import Campaign')}</span>}
       size="sm"
       centered
-      closeButtonProps={getMullionDebugProps('CampaignImportModal', 'close')}
-      overlayProps={getMullionDebugProps('CampaignImportModal', 'overlay')}
     >
       <CampaignImportModalContent
         parsed={parsed}

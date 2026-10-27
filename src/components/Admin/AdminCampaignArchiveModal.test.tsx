@@ -4,7 +4,7 @@ import { AdminCampaignArchiveModal } from './AdminCampaignArchiveModal';
 
 describe('AdminCampaignArchiveModal', () => {
     it('renders archive confirmation content when opened', () => {
-        const { container } = render(
+        render(
             <AdminCampaignArchiveModal
                 opened={true}
                 campaign={{ id: '1', title: 'Summer Sale' }}
@@ -14,7 +14,7 @@ describe('AdminCampaignArchiveModal', () => {
         );
 
         const title = screen.getByText('Archive campaign');
-        expect(container).toContainElement(title);
+        expect(screen.getByRole('dialog')).toContainElement(title);
     });
 
     it('renders with null campaign without crashing', () => {

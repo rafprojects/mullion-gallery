@@ -1,6 +1,5 @@
 
-import { Modal } from '@mantine/core';
-import { Group, Stack, Text, Button } from '@/ui';
+import { Group, Stack, Text, Button, Modal } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import type { Campaign } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
@@ -55,9 +54,7 @@ export function ArchiveCampaignModal({
       opened={opened}
       onClose={onClose}
       title={t('campmodal_archive_title', 'Archive Campaign')}
-      zIndex={300}
       padding="md"
-      withinPortal={false}
     >
       <ArchiveCampaignModalContent campaign={campaign} onClose={onClose} onConfirm={onConfirm} />
     </Modal>

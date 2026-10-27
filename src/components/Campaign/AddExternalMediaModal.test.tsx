@@ -14,7 +14,7 @@ vi.mock('@/components/Admin/MediaAddModal', () => ({
 import { AddExternalMediaModal } from './AddExternalMediaModal';
 
 describe('AddExternalMediaModal', () => {
-  it('raises the shared manage media modal above the campaign viewer stack', () => {
+  it('opens the shared manage media modal on the modal layer, so it stacks by opening order', () => {
     capturedProps = undefined;
 
     render(
@@ -42,9 +42,8 @@ describe('AddExternalMediaModal', () => {
       />,
     );
 
-    expect(capturedProps).toEqual(expect.objectContaining({
-      title: 'Manage Media',
-      zIndex: 550,
-    }));
+    // [P81-A] Dialogs share the modal layer and a later one paints on top; 550 was a Mantine-era number.
+    expect(capturedProps).toEqual(expect.objectContaining({ title: 'Manage Media' }));
+    expect(capturedProps?.zIndex).toBeUndefined();
   });
 });

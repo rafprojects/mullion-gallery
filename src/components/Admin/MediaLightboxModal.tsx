@@ -1,10 +1,10 @@
 
-import { Image, Modal } from '@mantine/core';
+import { Image } from '@mantine/core';
 import { IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { MediaItem } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Text, Box, ActionIcon } from '@/ui';
+import { uiRem, Text, Box, ActionIcon, Modal } from '@/ui';
 
 interface MediaLightboxModalProps {
   opened: boolean;
@@ -35,7 +35,7 @@ export function MediaLightboxModal({
       padding={0}
       withCloseButton={false}
       centered
-      styles={{ body: { background: 'color-mix(in srgb, var(--mullion-color-background) 90%, transparent)' } }}
+      style={{ background: 'color-mix(in srgb, var(--mullion-color-background) 90%, transparent)' }}
       aria-label={ariaLabel}
     >
       {imageItems.length > 0 && currentItem && (

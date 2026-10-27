@@ -96,33 +96,34 @@ test('admin actions call REST endpoints', async ({ page }) => {
     await page.getByRole('button', { name: 'Open campaign Admin Campaign' }).click();
   };
 
-  const openAdminMenu = async () => {
-    await page.getByRole('button', { name: 'Admin menu' }).click();
+  // P81-A: the viewer is modal, so its campaign actions are inside it rather than in the Admin menu behind.
+  // Each action's dialog opens over the viewer, which stays open, so the next one starts from it.
+  const moreActions = async () => {
+    await page.getByRole('button', { name: /^More actions for / }).click();
   };
 
   await page.goto('/');
 
   await openCampaign();
 
-  await openAdminMenu();
-  await page.getByRole('button', { name: 'Edit Admin Campaign' }).click();
+  await page.getByRole('button', { name: 'Edit campaign' }).click();
   await page.getByRole('textbox', { name: /^Title/ }).fill('Updated Title');
   await page.getByRole('textbox', { name: /^Description/ }).fill('Updated Description');
   await page.getByRole('button', { name: 'Save Changes' }).click();
   await expect(page.getByText('Campaign updated.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /Edit Campaign/ })).toBeHidden();
 
-  await openCampaign();
-  await openAdminMenu();
-  await page.getByRole('button', { name: 'Manage media for Admin Campaign' }).click();
+  await moreActions();
+  await page.getByRole('menuitem', { name: 'Manage media' }).click();
   const manageMediaDialog = page.getByRole('dialog', { name: 'Manage Media' });
   await expect(manageMediaDialog).toBeVisible();
   await manageMediaDialog.getByLabel('External media URL').fill('https://example.com/video');
   await manageMediaDialog.getByRole('button', { name: 'Add external media' }).click();
   await expect(page.getByText('Media added.')).toBeVisible();
+  await expect(manageMediaDialog).toBeHidden();
 
-  await openCampaign();
-  await openAdminMenu();
-  await page.getByRole('button', { name: 'Archive Admin Campaign' }).click();
+  await moreActions();
+  await page.getByRole('menuitem', { name: 'Archive' }).click();
   await page.getByRole('button', { name: 'Archive campaign Admin Campaign' }).click();
   await expect(page.getByText('Campaign archived.')).toBeVisible();
 

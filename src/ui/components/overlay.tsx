@@ -306,7 +306,9 @@ function DialogShell({
     >
       <Dialog.Portal container={target}>
         {withBackdrop && (
+          // Forced when nested, so a dialog opened inside another dims it as one opened beside it does.
           <Dialog.Backdrop
+            forceRender
             className="mullion-overlay-backdrop"
             style={{
               ...layerStyle(layer, zIndex),
@@ -340,6 +342,7 @@ function DialogShell({
                   render={
                     <CloseButton
                       variant="subtle"
+                      tone="default"
                       {...(closeButtonLabel !== undefined ? { 'aria-label': closeButtonLabel } : {})}
                     />
                   }
@@ -784,7 +787,8 @@ function MenuContent({
         side={side}
         align={align}
         sideOffset={offset}
-        style={layerStyle('dropdown', zIndex)}
+        // Above `modal`, as popovers are: a menu opened inside a dialog must paint over it (P81-A).
+        style={layerStyle('popover', zIndex)}
       >
         <BaseMenu.Popup
           className={cx('mullion-menu', className)}

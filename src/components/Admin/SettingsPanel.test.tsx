@@ -269,7 +269,7 @@ describe('SettingsPanel', () => {
     );
 
     await waitForTabs();
-    const closeButton = document.querySelector('.mantine-Drawer-close') as HTMLButtonElement;
+    const closeButton = screen.getByRole('button', { name: 'Close' });
     expect(closeButton).not.toBeNull();
     fireEvent.click(closeButton);
     // P57-A: onClose now fires after the exit animation (Transition onExited).
@@ -829,7 +829,7 @@ describe('SettingsPanel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Select Solarized Dark' }));
 
-    const closeButton = document.querySelector('.mantine-Drawer-close') as HTMLButtonElement;
+    const closeButton = screen.getByRole('button', { name: 'Close' });
     expect(closeButton).not.toBeNull();
     fireEvent.click(closeButton);
 

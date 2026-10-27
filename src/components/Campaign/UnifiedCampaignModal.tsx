@@ -2,7 +2,6 @@ import { Suspense, lazy, useCallback, useEffect, useState, type ReactElement } f
 import {
   Image,
   Loader,
-  Modal,
   Progress,
   Tabs,
 } from '@mantine/core';
@@ -31,7 +30,7 @@ import {
   setCampaignBreakpointScopeAdapterOverride,
   syncCampaignGalleryOverrideMode,
 } from '@/utils/campaignGalleryOverrides';
-import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput } from '@/ui';
+import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal } from '@/ui';
 
 
 const LazyGalleryConfigEditorModal = lazy(() =>
@@ -634,7 +633,6 @@ export function UnifiedCampaignModal({
       <Modal
         opened={opened}
         onClose={guardedClose}
-        withinPortal={false}
         title={
           <Group style={{ width: '100%' }} justify="space-between" wrap="nowrap" gap="sm">
             <span>{isEdit ? t('admin_camp_edit_title', 'Edit Campaign') : t('admin_camp_new_title', 'New Campaign')}</span>
@@ -648,7 +646,6 @@ export function UnifiedCampaignModal({
         }
         size={isExtraSmall ? '100%' : 'xl'}
         fullScreen={!!isExtraSmall}
-        zIndex={300}
       >
         <Tabs value={activeTab} onChange={setActiveTab} aria-label={t('admin_camp_tabs_aria', 'Campaign modal tabs')}>
           <UnifiedCampaignModalTabList isEdit={isEdit} mediaCount={mediaItems.length} />
@@ -756,7 +753,6 @@ export function UnifiedCampaignModal({
             saveLabel={t('admin_camp_gconfig_save', 'Apply Campaign Gallery Config')}
             clearLabel={t('admin_camp_gconfig_clear', 'Clear Campaign Overrides')}
             unifiedAdapterDescription={t('admin_camp_gconfig_unified_desc', 'Adapter applied when this campaign renders images and videos together.')}
-            zIndex={500}
           />
         </Suspense>
       )}
