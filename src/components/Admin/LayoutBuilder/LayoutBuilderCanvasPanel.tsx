@@ -11,7 +11,7 @@ import type { IDockviewPanelProps } from 'dockview';
 import { useBuilderDock } from './BuilderDockContext';
 import { LayoutCanvas } from './LayoutCanvas';
 import type { ContextualToolbarCallbacks } from './ContextualToolbar';
-import { CanvasTransformContext, useRootId } from '@mullion/shared-ui';
+import { CanvasTransformContext, useRootId } from '@mullion/shared-utils';
 import { SNAP_MODE_LABELS, type SnapMode } from '@mullion/shared-utils';
 import { safeLocalStorage, fitRectsIntoBand } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';

@@ -79,7 +79,7 @@ const images: MediaItem[] = [
 
 describe('ImageCarousel', () => {
   beforeAll(async () => {
-    await import('@mullion/shared-ui');
+    await import('./Lightbox');
   });
 
   beforeEach(() => {

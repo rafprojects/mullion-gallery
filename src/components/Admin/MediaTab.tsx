@@ -32,7 +32,7 @@ import type { MediaItem, OEmbedResponse } from '@/types';
 import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { useRootId } from '@mullion/shared-ui';
+import { useRootId } from '@mullion/shared-utils';
 import {
   buildMediaGridShellVars,
   mapToMediaGridBreakpoint,

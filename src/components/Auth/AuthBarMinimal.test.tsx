@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
-import { AuthBarMinimal, type SpaceSwitcherSpace } from '@mullion/shared-ui';
+import { AuthBarMinimal } from './AuthBarMinimal';
+import { type SpaceSwitcherSpace } from './SpaceSwitcher';
 
 type Win = typeof window & { [key: string]: unknown };
 

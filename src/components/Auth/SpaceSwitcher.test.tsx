@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@/test/test-utils';
-import { SpaceSwitcher, type SpaceSwitcherSpace } from '@mullion/shared-ui';
+import { SpaceSwitcher, type SpaceSwitcherSpace } from './SpaceSwitcher';
 
-// [P51-J] SpaceSwitcher moved to shared-ui and now takes `pageSpaces` as a prop
+// [P51-J] SpaceSwitcher takes `pageSpaces` as a prop
 // (the WP-global read via usePageSpaces lives app-side, injected by AuthBar).
 const SPACE_A: SpaceSwitcherSpace = { instanceId: 'space-a', name: 'Hero Gallery' };
 const SPACE_B: SpaceSwitcherSpace = { instanceId: 'space-b', name: 'Products' };

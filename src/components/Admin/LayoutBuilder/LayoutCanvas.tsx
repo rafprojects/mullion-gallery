@@ -14,7 +14,7 @@ import {
   pctRectsIntersect,
   type PctRect,
 } from '@mullion/shared-utils';
-import { useCanvasTransform } from '@mullion/shared-ui';
+import { useCanvasTransform } from '@mullion/shared-utils';
 import { useViewportHeight } from '@mullion/shared-utils';
 import { useLatestRef } from '@mullion/shared-utils';
 import { LayoutSlotComponent } from './LayoutSlotComponent';

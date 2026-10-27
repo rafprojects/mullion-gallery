@@ -136,7 +136,6 @@ export default defineConfig({
     alias: {
       '@': new URL('./src', import.meta.url).pathname,
       '@mullion/shared-utils': new URL('./packages/shared-utils/src/index.ts', import.meta.url).pathname,
-      '@mullion/shared-ui': new URL('./packages/shared-ui/src/index.ts', import.meta.url).pathname,
       '@mullion/theme-engine': new URL('./packages/theme-engine/src/index.ts', import.meta.url).pathname,
     },
   },

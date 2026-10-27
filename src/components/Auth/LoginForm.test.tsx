@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '../../test/test-utils';
-import { LoginForm } from '@mullion/shared-ui';
+import { LoginForm } from './LoginForm';
 
 describe('LoginForm', () => {
   it('shows provider error message on failed submit', async () => {

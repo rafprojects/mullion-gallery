@@ -50,7 +50,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { AdminChromeProvider } from '@/components/Admin/AdminChromeProvider';
 import { adminChromeAttributes, adminChromeClassNames, adminChromeStyles } from '@/themes/chromeTheme';
 import { getMullionDebugProps } from '@/utils/mullionDebug';
-import { useRootId } from '@mullion/shared-ui';
+import { useRootId } from '@mullion/shared-utils';
 import { useScrollRestore } from '@/hooks/useScrollRestore';
 import { getErrorMessage, spaceColor } from '@mullion/shared-utils';
 

@@ -5,7 +5,7 @@ import { Text } from '@/ui';
 import { IconLock } from '@tabler/icons-react';
 import type { LayoutSlot, MaskLayer, MediaItem } from '@/types';
 import { getClipPath } from '@/utils/clipPath';
-import { useCanvasTransform } from '@mullion/shared-ui';
+import { useCanvasTransform } from '@mullion/shared-utils';
 import { buildFilterCss, getBlendModeCss, buildOverlayBg } from '@mullion/shared-utils';
 import { useFeatheredMask } from '@/hooks/useFeatheredMask';
 import { useBuilderOverlayColors } from '@/hooks/useBuilderOverlayColors';

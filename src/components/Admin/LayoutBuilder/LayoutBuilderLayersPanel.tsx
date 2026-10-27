@@ -23,7 +23,7 @@ import { LayerPanel } from './LayerPanel';
 import { DEFAULT_MASK_LAYER } from '@/types';
 import { buildLayerList } from '@/utils/layerList';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { useRootId } from '@mullion/shared-ui';
+import { useRootId } from '@mullion/shared-utils';
 import { useMullionLicense } from '@/hooks/useMullionLicense';
 import { showProUpsell } from '@/utils/mullionUpsell';
 

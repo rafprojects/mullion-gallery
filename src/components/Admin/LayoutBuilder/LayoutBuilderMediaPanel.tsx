@@ -10,7 +10,7 @@ import { MediaPickerSidebar } from './MediaPickerSidebar';
 import { DesignAssetsGrid } from './DesignAssetsGrid';
 import { MediaUploadController, GENERAL_LIBRARY_TARGET } from '../MediaUploadController';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { useRootId } from '@mullion/shared-ui';
+import { useRootId } from '@mullion/shared-utils';
 import { uiRem, Group, Text, Box, Button, Select } from '@/ui';
 
 export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {

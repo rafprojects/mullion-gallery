@@ -479,12 +479,6 @@ for (const file of [...walk('src'), ...walk('packages')]) {
       for (const m of moved) local.delete(m.name.text);
       continue;
     }
-    if (file.startsWith('packages/shared-ui/')) {
-      // That package cannot import `@/ui` (P78 Decision J); batch zero rehomes it.
-      report.blocked.push(`${file}: ${moved.map((m) => m.getText()).join(', ')} stays on Mantine until batch zero`);
-      for (const m of moved) local.delete(m.name.text);
-      continue;
-    }
     const kept = nb.elements.filter((el) => !moved.includes(el)).map((el) => el.getText());
     // Keep a multi-line import multi-line, one name per line as it was.
     const multiline = nb.getText().includes('\n');

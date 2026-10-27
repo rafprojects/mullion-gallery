@@ -1,4 +1,4 @@
-import { Lightbox } from '@mullion/shared-ui';
+import { Lightbox } from '@/components/Galleries/Shared/Lightbox';
 import type { GalleryBehaviorSettings, MediaItem } from '@/types';
 
 interface AdapterLightboxProps {

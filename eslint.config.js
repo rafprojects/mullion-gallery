@@ -119,7 +119,7 @@ export default tseslint.config({
 }, storybook.configs["flat/recommended"], {
   // P61-G: TERMINAL STATE — blanket enforcement. The front-end-completeness
   // sweep (P61-A–F) closed the last raw-literal gaps, so the whole front end
-  // (all of src/** plus the shared-ui package) is now enforced with ONE glob
+  // (all of src/**) is now enforced with ONE glob
   // instead of the per-directory allow-list that had to be extended by hand for
   // every new component family. No future directory needs manual registration:
   // a new file anywhere under src/ is protected the moment it is created.
@@ -129,10 +129,7 @@ export default tseslint.config({
   // remaining families (Common, CampaignGallery, CardViewer, Auth, Settings,
   // contexts, Galleries/Shared, App.tsx, ErrorBoundary.tsx) and flipped to this
   // blanket rule.
-  files: [
-    'src/**/*.{ts,tsx}',
-    'packages/shared-ui/src/**/*.{ts,tsx}',
-  ],
+  files: ['src/**/*.{ts,tsx}'],
   // Test/story fixtures render literal JSX intentionally — keep them exempt.
   // [P79-C] `src/ui/showcase/` is the e2e fixture for the framework's
   // presentational set: it is never imported by the app and never built, and

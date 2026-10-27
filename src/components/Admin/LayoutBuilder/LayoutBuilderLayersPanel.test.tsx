@@ -17,7 +17,10 @@ vi.mock('@/utils/mullionUpsell', () => ({
 // Isolate the toolbar: stub the heavy layer tree and its data builder.
 vi.mock('./LayerPanel', () => ({ LayerPanel: () => null }));
 vi.mock('@/utils/layerList', () => ({ buildLayerList: () => [] }));
-vi.mock('@mullion/shared-ui', () => ({ useRootId: () => 'test-root' }));
+vi.mock('@mullion/shared-utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@mullion/shared-utils')>()),
+  useRootId: () => 'test-root',
+}));
 
 const addText = vi.fn(() => 'new-text-id');
 

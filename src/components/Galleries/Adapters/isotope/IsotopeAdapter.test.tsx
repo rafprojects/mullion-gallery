@@ -44,7 +44,7 @@ vi.mock('@mullion/shared-utils', async () => {
   };
 });
 
-vi.mock('@mullion/shared-ui', () => ({
+vi.mock('@/components/Galleries/Shared/Lightbox', () => ({
   Lightbox: ({ isOpen }: { isOpen: boolean }) =>
     isOpen ? <div data-testid="lightbox-open" /> : null,
 }));

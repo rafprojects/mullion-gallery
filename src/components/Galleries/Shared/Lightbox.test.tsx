@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, createEvent } from '../../../test/test-utils';
-import { Lightbox } from '@mullion/shared-ui';
+import { Lightbox } from './Lightbox';
 import type { MediaItem } from '@/types';
 
 const image = (id: string, caption?: string): MediaItem => ({

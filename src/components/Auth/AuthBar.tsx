@@ -7,7 +7,9 @@ import type { GalleryBehaviorSettings } from '@/types';
 import { getMullionDebugProps } from '@/utils/mullionDebug';
 import { useCampaignContext } from '@/contexts/CampaignContext';
 import { usePageSpaces } from '@/hooks/usePageSpaces';
-import { AuthBarFloating, AuthBarMinimal, SpaceSwitcher } from '@mullion/shared-ui';
+import { AuthBarFloating } from './AuthBarFloating';
+import { AuthBarMinimal } from './AuthBarMinimal';
+import { SpaceSwitcher, type SpaceSwitcherSpace } from './SpaceSwitcher';
 import { spaceColor } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
@@ -59,7 +61,7 @@ export function AuthBar({
 }: AuthBarProps) {
   const { activeCampaign, onEditCampaign, onEditGalleryConfig, onArchiveCampaign, onAddExternalMedia } = useCampaignContext();
   // [P51-J] The WP-global page-spaces read stays app-side; inject into the
-  // (now generic, shared-ui) AuthBar variants + SpaceSwitcher as a prop.
+  // generic AuthBar variants + SpaceSwitcher as a prop.
   const pageSpaces = usePageSpaces();
 
   // On multi-space pages all floating buttons share the same fixed viewport position, so the
@@ -180,7 +182,7 @@ function AuthBarFull({
   onLogout,
   instanceId,
   pageSpaces,
-}: Omit<AuthBarProps, 'displayMode' | 'dragMargin'> & { autoHide?: boolean; pageSpaces?: import('@mullion/shared-ui').SpaceSwitcherSpace[] | undefined }) {
+}: Omit<AuthBarProps, 'displayMode' | 'dragMargin'> & { autoHide?: boolean; pageSpaces?: SpaceSwitcherSpace[] | undefined }) {
   const { t } = useTranslation('mullion');
   const [activeInstanceId, setActiveInstanceId] = useState(instanceId);
   const color = instanceId ? spaceColor(activeInstanceId ?? instanceId) : undefined;

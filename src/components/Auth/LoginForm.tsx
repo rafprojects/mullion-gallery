@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput, PasswordInput, Button, Paper, Title, Text, Stack, Alert } from '@mantine/core';
+import { uiRem } from '@/ui';
 import { useForm } from '@mantine/form';
 
 interface LoginFormProps {
@@ -96,7 +97,7 @@ export function LoginForm({ onSubmit, compact = false, minPasswordLength = 6 }: 
       withBorder
       component="form"
       onSubmit={handleSubmit}
-      style={{ maxWidth: 'calc(26rem * var(--mullion-scale, 1))', marginInline: 'auto', marginBlock: 'var(--mullion-spacing-xl, var(--mantine-spacing-xl))' }}
+      style={{ maxWidth: uiRem(26), marginInline: 'auto', marginBlock: 'var(--mullion-spacing-xl, var(--mantine-spacing-xl))' }}
     >
       {content}
     </Paper>

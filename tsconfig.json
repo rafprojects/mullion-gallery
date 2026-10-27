@@ -22,7 +22,6 @@
     "paths": {
       "@/*": ["./src/*"],
       "@mullion/shared-utils": ["./packages/shared-utils/src/index.ts"],
-      "@mullion/shared-ui": ["./packages/shared-ui/src/index.ts"],
       "@mullion/theme-engine": ["./packages/theme-engine/src/index.ts"]
     }
   },

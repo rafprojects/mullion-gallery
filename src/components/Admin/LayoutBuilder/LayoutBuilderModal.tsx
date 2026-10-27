@@ -41,7 +41,7 @@ import { BuilderHistoryPanel } from './BuilderHistoryPanel';
 import { BuilderHistoryDropdown } from './BuilderHistoryDropdown';
 import { useAssetLibrary } from '@/services/layoutTemplateQuery';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { useRootId } from '@mullion/shared-ui';
+import { useRootId } from '@mullion/shared-utils';
 import { useBuilderWorkspacePrefs } from '@/hooks/useBuilderWorkspacePrefs';
 import { useBuilderCampaignMedia } from '@/hooks/useBuilderCampaignMedia';
 import { useBroadcastStaleness } from '@/hooks/useBroadcastStaleness';

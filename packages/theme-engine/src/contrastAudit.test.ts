@@ -77,8 +77,8 @@ describe('fixed overlays (P81-A)', () => {
   it('is what the components paint', () => {
     const src = (path: string) => readFileSync(join(__dirname, '../../..', path), 'utf8');
     const scrim = `rgba(0,0,0,${OVERLAY_SCRIM_OPACITY})`;
-    expect(src('packages/shared-ui/src/Lightbox.tsx')).toContain(scrim);
-    expect(src('packages/shared-ui/src/Lightbox.tsx')).toContain(`rgba(0,0,0,${LIGHTBOX_BACKDROP_OPACITY})`);
+    expect(src('src/components/Galleries/Shared/Lightbox.tsx')).toContain(scrim);
+    expect(src('src/components/Galleries/Shared/Lightbox.tsx')).toContain(`rgba(0,0,0,${LIGHTBOX_BACKDROP_OPACITY})`);
     expect(src('src/components/Admin/LayoutBuilder/MediaPickerSidebar.tsx')).toContain(scrim);
   });
 });

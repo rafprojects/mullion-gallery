@@ -24,6 +24,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FocusTrap, Portal, ActionIcon, Box, Stack, Text } from '@mantine/core';
+import { uiRem } from '@/ui';
 import { IconX, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { toCss } from '@mullion/shared-utils';
 import { useSwipe } from '@mullion/shared-utils';
@@ -176,7 +177,7 @@ export function Lightbox({ isOpen, media, currentIndex, onPrev, onNext, onClose,
             size="lg"
             variant="light"
             aria-label={t('lightbox_close', 'Close lightbox')}
-            style={{ position: 'absolute', top: 'calc(1rem * var(--mullion-scale, 1))', right: 'calc(1rem * var(--mullion-scale, 1))', zIndex: 1 }}
+            style={{ position: 'absolute', top: uiRem(1), right: uiRem(1), zIndex: 1 }}
             onClick={(e) => {
               e.stopPropagation();
               onClose();
@@ -253,7 +254,7 @@ export function Lightbox({ isOpen, media, currentIndex, onPrev, onNext, onClose,
                 size="xl"
                 variant="light"
                 aria-label={t('lightbox_prev', 'Previous image (lightbox)')}
-                style={{ position: 'absolute', top: '50%', left: 'calc(1rem * var(--mullion-scale, 1))', transform: 'translateY(-50%)' }}
+                style={{ position: 'absolute', top: '50%', left: uiRem(1), transform: 'translateY(-50%)' }}
                 onClick={(e) => {
                   e.stopPropagation();
                   onPrev();
@@ -265,7 +266,7 @@ export function Lightbox({ isOpen, media, currentIndex, onPrev, onNext, onClose,
                 size="xl"
                 variant="light"
                 aria-label={t('lightbox_next', 'Next image (lightbox)')}
-                style={{ position: 'absolute', top: '50%', right: 'calc(1rem * var(--mullion-scale, 1))', transform: 'translateY(-50%)' }}
+                style={{ position: 'absolute', top: '50%', right: uiRem(1), transform: 'translateY(-50%)' }}
                 onClick={(e) => {
                   e.stopPropagation();
                   onNext();

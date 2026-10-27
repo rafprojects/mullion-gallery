@@ -1,5 +1,5 @@
 import { useReloadSafeView as useReloadSafeViewBase } from '@mullion/shared-utils';
-import { useRootId } from '@mullion/shared-ui';
+import { useRootId } from '@mullion/shared-utils';
 
 /**
  * App-side wrapper around the context-free

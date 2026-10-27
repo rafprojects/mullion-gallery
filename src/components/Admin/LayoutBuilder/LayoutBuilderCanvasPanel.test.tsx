@@ -21,8 +21,8 @@ vi.mock('react-zoom-pan-pinch', () => ({
   TransformComponent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('./LayoutCanvas', () => ({ LayoutCanvas: () => null }));
-vi.mock('@mullion/shared-ui', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@mullion/shared-ui')>()),
+vi.mock('@mullion/shared-utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@mullion/shared-utils')>()),
   useRootId: () => 'test-root',
 }));
 

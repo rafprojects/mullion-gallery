@@ -10,7 +10,7 @@
  * the ruler always reflect true canvas dimensions.
  */
 import { useMemo } from 'react';
-import { useCanvasTransform } from '@mullion/shared-ui';
+import { useCanvasTransform } from '@mullion/shared-utils';
 import { rulerTickIntervals } from '@mullion/shared-utils';
 import type { PctRect } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
