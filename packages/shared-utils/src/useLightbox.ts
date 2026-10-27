@@ -5,9 +5,6 @@ import { acquireBodyScrollLock, releaseBodyScrollLock } from './scrollLock';
 
 interface UseLightboxOptions {
   initialOpen?: boolean;
-  onPrev?: () => void;
-  onNext?: () => void;
-  enableArrowNavigation?: boolean;
 }
 
 interface UseLightboxResult {
@@ -18,13 +15,13 @@ interface UseLightboxResult {
   toggle: () => void;
 }
 
+/**
+ * Open state and the body-scroll lock for a gallery's lightbox. No keys: the
+ * lightbox component owns them, and a second listener here advanced the photo
+ * twice per arrow press in six adapters (P81-B).
+ */
 export function useLightbox(options: UseLightboxOptions = {}): UseLightboxResult {
-  const {
-    initialOpen = false,
-    onPrev,
-    onNext,
-    enableArrowNavigation = false,
-  } = options;
+  const { initialOpen = false } = options;
 
   const [isOpen, setIsOpen] = useState(initialOpen);
 
@@ -51,34 +48,6 @@ export function useLightbox(options: UseLightboxOptions = {}): UseLightboxResult
       releaseBodyScrollLock();
     };
   }, [isOpen]);
-
-  // Keyboard navigation
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        close();
-        return;
-      }
-
-      if (!enableArrowNavigation) return;
-
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        onPrev?.();
-      }
-
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        onNext?.();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [close, enableArrowNavigation, isOpen, onNext, onPrev]);
 
   return { isOpen, setIsOpen, open, close, toggle };
 }

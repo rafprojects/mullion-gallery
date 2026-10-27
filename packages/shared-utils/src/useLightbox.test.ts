@@ -61,59 +61,15 @@ describe('useLightbox', () => {
     expect(result.current.isOpen).toBe(true);
   });
 
-  it('Escape key closes lightbox when open', () => {
+  it('listens for no keys, because the lightbox component owns them (P81-B)', () => {
+    // A second listener here advanced the photo twice per arrow press.
     const { result } = renderHook(() => useLightbox({ initialOpen: true }));
     act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      for (const key of ['Escape', 'ArrowLeft', 'ArrowRight']) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      }
     });
-    expect(result.current.isOpen).toBe(false);
-  });
-
-  it('arrow keys call onPrev/onNext when enableArrowNavigation=true', () => {
-    const onPrev = vi.fn();
-    const onNext = vi.fn();
-    renderHook(() =>
-      useLightbox({ initialOpen: true, enableArrowNavigation: true, onPrev, onNext }),
-    );
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    });
-    expect(onPrev).toHaveBeenCalledTimes(1);
-    expect(onNext).toHaveBeenCalledTimes(1);
-  });
-
-  it('arrow keys do NOT fire when enableArrowNavigation=false', () => {
-    const onPrev = vi.fn();
-    const onNext = vi.fn();
-    renderHook(() =>
-      useLightbox({ initialOpen: true, enableArrowNavigation: false, onPrev, onNext }),
-    );
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    });
-    expect(onPrev).not.toHaveBeenCalled();
-    expect(onNext).not.toHaveBeenCalled();
-  });
-
-  it('keyboard listener is removed when closed', () => {
-    const onPrev = vi.fn();
-    const onNext = vi.fn();
-    const { result } = renderHook(() =>
-      useLightbox({ initialOpen: true, enableArrowNavigation: true, onPrev, onNext }),
-    );
-    // Close the lightbox — effect should clean up and not re-register the listener
-    act(() => {
-      result.current.close();
-    });
-    // Arrow keys must no longer fire callbacks
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    });
-    expect(onPrev).not.toHaveBeenCalled();
-    expect(onNext).not.toHaveBeenCalled();
+    expect(result.current.isOpen).toBe(true);
   });
 });
 

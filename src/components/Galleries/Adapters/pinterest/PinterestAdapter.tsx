@@ -65,11 +65,7 @@ export function PinterestAdapter({
 }: PinterestAdapterProps) {
   const { t } = useTranslation('mullion');
   const { currentIndex, setCurrentIndex, next, prev } = useCarousel(media.length);
-  const { isOpen: lightboxOpen, open: openLightbox, close: closeLightbox } = useLightbox({
-    enableArrowNavigation: true,
-    onPrev: prev,
-    onNext: next,
-  });
+  const { isOpen: lightboxOpen, open: openLightbox, close: closeLightbox } = useLightbox();
 
   const mediaWithDims = useMediaDimensions(media);
 

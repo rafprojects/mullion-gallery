@@ -140,11 +140,7 @@ export function IsotopeAdapter({ media, settings, runtime }: IsotopeAdapterProps
   // ── Lightbox ───────────────────────────────────────────────────────────────
 
   const { currentIndex, setCurrentIndex, next, prev } = useCarousel(media.length);
-  const { isOpen: lightboxOpen, open: openLightbox, close: closeLightbox } = useLightbox({
-    enableArrowNavigation: true,
-    onPrev: prev,
-    onNext: next,
-  });
+  const { isOpen: lightboxOpen, open: openLightbox, close: closeLightbox } = useLightbox();
 
   const openAt = useCallback(
     (mediaIndex: number) => {

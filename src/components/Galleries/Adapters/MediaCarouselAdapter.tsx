@@ -347,10 +347,7 @@ export function MediaCarouselInner({ media, settings, commonSettings, breakpoint
 
   // ── Lightbox ─────────────────────────────────────────────────────
 
-  const { isOpen: isLightboxOpen, open: openLightbox, close: closeLightbox } = useLightbox({
-    onPrev: scrollPrev,
-    onNext: scrollNext,
-  });
+  const { isOpen: isLightboxOpen, open: openLightbox, close: closeLightbox } = useLightbox();
 
   // P25-K: Pause autoplay when lightbox opens, resume on close (only if it was running)
   const autoplayWasRunningRef = useRef(false);
