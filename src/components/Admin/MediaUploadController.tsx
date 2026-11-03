@@ -34,6 +34,12 @@ import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 /** Sentinel target value for the campaign-agnostic general asset library. */
 export const GENERAL_LIBRARY_TARGET = '__general__';
 
+/** A file the server refused, and why. */
+interface FailedUpload {
+  file: File;
+  error: string;
+}
+
 export interface MediaUploadControllerProps {
   opened: boolean;
   onClose: () => void;
@@ -63,7 +69,7 @@ export function MediaUploadController({
   const { t } = useTranslation('mullion');
   const queryClient = useQueryClient();
   const dropRef = useRef<HTMLDivElement>(null);
-  const { uploadMany, batchProgress, isUploading } = useXhrUpload();
+  const { uploadMany, batchProgress, isUploading, resetProgress } = useXhrUpload();
 
   const initialTarget = defaultTarget ?? (allowGeneral ? GENERAL_LIBRARY_TARGET : '');
   const [target, setTarget] = useState<string>(initialTarget);
@@ -125,11 +131,13 @@ export function MediaUploadController({
 
   const handleRemoveFile = useCallback((index: number) => {
     setSelectedFiles((current) => current.filter((_, i) => i !== index));
+    // A failed file's reason goes with it, so the reasons stay beside their files.
+    setUploadErrors((current) => current.filter((_, i) => i !== index));
   }, []);
 
   // ── General library upload (per file → asset-library) ──────────────
   const uploadToGeneral = useCallback(async () => {
-    let failures = 0;
+    const failures: FailedUpload[] = [];
     for (const file of selectedFiles) {
       try {
         const formData = new FormData();
@@ -138,13 +146,13 @@ export function MediaUploadController({
         if (markUniversal) formData.append('is_universal', '1');
         if (tags.length) formData.append('tags', JSON.stringify(tags));
         await apiClient.postForm('/wp-json/mullion-gallery/v1/admin/asset-library', formData);
-      } catch {
-        failures += 1;
+      } catch (err) {
+        failures.push({ file, error: err instanceof Error && err.message ? err.message : t('admin_upload_failed_generic', 'Upload failed.') });
       }
     }
     await queryClient.invalidateQueries({ queryKey: getAssetLibraryQueryKey(apiClient) });
     return failures;
-  }, [selectedFiles, uploadTitle, markUniversal, tags, apiClient, queryClient]);
+  }, [selectedFiles, uploadTitle, markUniversal, tags, apiClient, queryClient, t]);
 
   // ── Campaign upload (batch → media/upload → addCampaignMediaBatch) ────
   const uploadToCampaign = useCallback(async (campaignId: string) => {
@@ -175,15 +183,19 @@ export function MediaUploadController({
       await apiClient.addCampaignMediaBatch(campaignId, batchItems);
       await queryClient.invalidateQueries({ queryKey: getMediaItemsQueryKey(apiClient, campaignId) });
     }
-    return response.results.filter((r) => !r.success).length;
-  }, [apiClient, uploadMany, selectedFiles, uploadCaption, uploadTitle, queryClient]);
+    return response.results
+      .map((result, index) => ({ result, file: selectedFiles[index] }))
+      .filter((entry): entry is { result: typeof entry.result; file: File } => Boolean(entry.file) && !entry.result.success)
+      .map(({ result, file }) => ({ file, error: result.error || t('admin_upload_failed_generic', 'Upload failed.') }));
+  }, [apiClient, uploadMany, selectedFiles, uploadCaption, uploadTitle, queryClient, t]);
 
   const handleUpload = useCallback(async () => {
     if (selectedFiles.length === 0 || !target) return;
     setBusy(true);
     setUploadErrors([]);
     try {
-      const failures = isGeneral ? await uploadToGeneral() : await uploadToCampaign(target);
+      const failed = isGeneral ? await uploadToGeneral() : await uploadToCampaign(target);
+      const failures = failed.length;
       const total = selectedFiles.length;
       const succeeded = total - failures;
       if (succeeded > 0) {
@@ -197,6 +209,9 @@ export function MediaUploadController({
         onUploaded?.(target);
       }
       if (failures > 0) {
+        // Only the failures stay, each with its reason, so Upload retries just those (P81-A).
+        setSelectedFiles(failed.map((entry) => entry.file));
+        setUploadErrors(failed.map((entry) => entry.error));
         notify.show({
           title: t('admin_upload_some_failed_title', 'Some uploads failed'),
           message: t('admin_upload_failed_msg', '{{failures}} of {{total}} file could not be uploaded.', { failures, total, count: total }),
@@ -216,8 +231,10 @@ export function MediaUploadController({
       });
     } finally {
       setBusy(false);
+      // A finished batch leaves no bars behind: at 100% a failed file read as uploaded.
+      resetProgress();
     }
-  }, [selectedFiles, target, isGeneral, uploadToGeneral, uploadToCampaign, onUploaded, resetState, onClose, t]);
+  }, [selectedFiles, target, isGeneral, uploadToGeneral, uploadToCampaign, onUploaded, resetState, onClose, resetProgress, t]);
 
   // ── External URL (direct image registration) ─────────────────────────
   const handleFetchExternal = useCallback(() => {

@@ -44,6 +44,13 @@
     font-style: italic;
   }
 
+  /* The role glyph leads the words inline, so a clamped or truncated line keeps it (P81-A). */
+  .mullion-text-glyph {
+    display: inline-block;
+    margin-inline-end: 0.25em;
+    vertical-align: -0.2em;
+  }
+
   .mullion-text[data-truncate] {
     overflow: hidden;
     text-overflow: ellipsis;

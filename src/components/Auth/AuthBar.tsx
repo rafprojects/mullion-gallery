@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Group, Text, Box, Container, Button, ActionIcon, Menu, Tooltip } from '@/ui';
-import { useMediaQuery } from '@mantine/hooks';
+import { Group, Text, Box, Container, Button, ActionIcon, Menu, Tooltip, useMediaQuery } from '@/ui';
 import { IconSettings, IconLogout, IconDashboard, IconDotsVertical } from '@tabler/icons-react';
 import type { GalleryBehaviorSettings } from '@/types';
 import { getMullionDebugProps } from '@/utils/mullionDebug';

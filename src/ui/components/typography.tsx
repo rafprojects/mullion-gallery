@@ -17,6 +17,7 @@
 import type { ReactNode } from 'react';
 import { renderElement, cx, focusable, type UiAttributes, type UiElementProps, type UiTone } from './element';
 import { customProperties, fontSizeValue, type UiFontSize } from './scale';
+import { isRoleTone, resolveRoleGlyph } from './roleGlyph';
 
 type TextAlign = 'left' | 'center' | 'right' | 'justify' | 'start' | 'end';
 
@@ -38,6 +39,8 @@ export interface TextProps extends UiElementProps, UiAttributes<HTMLParagraphEle
   font?: 'body' | 'mono' | undefined;
   /** Render a `<span>` rather than a `<p>`. */
   span?: boolean | undefined;
+  /** Lead with the tone's role glyph, for a status said in words (rule 5). Opt-in, so no existing text changes. */
+  glyph?: boolean | undefined;
   children?: ReactNode;
 }
 
@@ -56,8 +59,10 @@ export function Text({
   italic,
   font,
   span,
+  glyph,
   ...rest
 }: TextProps) {
+  const lead = glyph && isRoleTone(tone) ? <span className="mullion-text-glyph">{resolveRoleGlyph(tone, undefined)}</span> : null;
   return renderElement(
     span ? 'span' : 'p',
     {
@@ -81,7 +86,14 @@ export function Text({
         }),
         ...style,
       },
-      children,
+      children: lead ? (
+        <>
+          {lead}
+          {children}
+        </>
+      ) : (
+        children
+      ),
     },
     render,
   );

@@ -244,10 +244,11 @@ export function MediaAddModal({
                           </ActionIcon>
                         )}
                         <Text id={`${fileNameId}-${index}`} size="xs" lineClamp={1} title={file.name} style={{ marginTop: uiRem(0.125) }}>{file.name}</Text>
-                        {error && <Text size="xs" tone="danger" lineClamp={2}>{error}</Text>}
                         {progress !== null && (
                           <Progress value={progress} size="xs" tone={error ? 'danger' : undefined} aria-labelledby={`${fileNameId}-${index}`} style={{ marginTop: uiRem(0.125) }} striped animated={uploading && progress < 100} />
                         )}
+                        {/* A failure says so under the bar, with the glyph (designer, 2026-11-03). */}
+                        {error && <Text size="xs" tone="danger" glyph lineClamp={2}>{error}</Text>}
                       </div>
                     );
                   })}

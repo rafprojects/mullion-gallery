@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getHotkeyHandler, useElementSize, useMergedRef } from '@mantine/hooks';
 import type { ResponsiveBreakpoint } from '@/types';
 import { IconHandGrab, IconArrowsMaximize, IconSeparatorVertical, IconSeparatorHorizontal } from '@tabler/icons-react';
 import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
@@ -14,7 +13,7 @@ import { safeLocalStorage, fitRectsIntoBand } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { useMullionLicense } from '@/hooks/useMullionLicense';
 import { showProUpsell } from '@/utils/mullionUpsell';
-import { uiRem, Group, Text, Box, Alert, Button, ActionIcon, Switch, Slider, SegmentedControl, NumberInput, VisuallyHidden, Tooltip, Divider } from '@/ui';
+import { uiRem, Group, Text, Box, Alert, Button, ActionIcon, Switch, Slider, SegmentedControl, NumberInput, VisuallyHidden, Tooltip, Divider, getHotkeyHandler, useElementSize, useMergedRef } from '@/ui';
 
 // ── P30-C: Device preview presets ────────────────────────────────────────────
 
@@ -265,19 +264,18 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
     if (!shown) transformRef.current?.zoomToElement(slot, transformRef.current.instance.transformState.scale, 200);
   }, [selectedSlotIds]);
 
-  // react-hooks/refs: getHotkeyHandler (@mantine/hooks) just registers these
-  // callbacks for a later keydown event — it doesn't invoke them synchronously
-  // during this call, so the transformRef.current reads inside never actually
-  // happen during render. The rule can't see into Mantine's implementation to
-  // confirm that.
+  // react-hooks/refs: getHotkeyHandler only stores these callbacks for a later
+  // keydown and never calls them during render, so the transformRef reads inside
+  // never happen in render. The rule cannot see that through the call.
   /* eslint-disable react-hooks/refs */
+  // ARIA's shortcut syntax (P81-A). `Plus` fires now; Mantine's parser read a bare `+` as its separator.
   const handleCanvasHotkeys = getHotkeyHandler([
-    ['h', () => setIsHandTool((v) => !v)],
-    ['v', () => setIsHandTool(false)],
+    ['H', () => setIsHandTool((v) => !v)],
+    ['V', () => setIsHandTool(false)],
     ['0', () => transformRef.current?.resetTransform()],
-    ['f', handleFitCanvas],
+    ['F', handleFitCanvas],
     ['=', () => transformRef.current?.zoomIn()],
-    ['+', () => transformRef.current?.zoomIn()],
+    ['Plus', () => transformRef.current?.zoomIn()],
     ['-', () => transformRef.current?.zoomOut()],
   ]);
   /* eslint-enable react-hooks/refs */

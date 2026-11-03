@@ -68,21 +68,17 @@ describe('the @/ui surface', () => {
     expect(unresolved).toEqual([]);
   });
 
-  it('names Mantine in the barrel and nowhere else under src/ui', () => {
+  it('names Mantine nowhere under src/ui, the barrel included', () => {
     // Mantine only: `@base-ui/react` is restricted from the app but belongs in
     // any framework module, which is where P80-A's components are built. A
     // framework component that reached for Mantine would be building the new
-    // layer on the one being removed, and that is what this pins.
-    const barrel = join(projectRoot, 'src/ui/index.ts');
-    expect(hasImportFrom(readFileSync(barrel, 'utf8'), MANTINE_PACKAGES)).toBe(true);
-
+    // layer on the one being removed, and that is what this pins. [P81-A] The
+    // barrel's last re-exports, the hooks, moved to the framework.
     const inside = listSourceFiles(BOUNDARY_DIR);
     expect(inside).toContain('src/ui/index.ts');
 
-    const others = inside
-      .filter((file) => file !== 'src/ui/index.ts')
-      .filter((file) => hasImportFrom(readFileSync(join(projectRoot, file), 'utf8'), MANTINE_PACKAGES));
-    expect(others).toEqual([]);
+    const naming = inside.filter((file) => hasImportFrom(readFileSync(join(projectRoot, file), 'utf8'), MANTINE_PACKAGES));
+    expect(naming).toEqual([]);
   });
 
   it('keeps the primitive inside the boundary, and out of the app', () => {

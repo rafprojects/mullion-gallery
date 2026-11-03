@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { normalizeShortcut } from '@/ui';
 
 export type ShortcutActionId = 'openHelp' | 'newCampaign' | 'importJson' | 'bulkSelect';
 
@@ -19,9 +20,9 @@ export interface ShortcutConfigHandle {
 
 export const ACTION_DEFAULTS: Record<ShortcutActionId, ShortcutActionDef> = {
   openHelp:    { defaultKey: '?',           label: 'Open keyboard shortcuts help' },
-  newCampaign: { defaultKey: 'mod+n',       label: 'New campaign' },
-  importJson:  { defaultKey: 'mod+i',       label: 'Import campaign from JSON' },
-  bulkSelect:  { defaultKey: 'mod+shift+a', label: 'Select all / deselect all' },
+  newCampaign: { defaultKey: 'Mod+N',       label: 'New campaign' },
+  importJson:  { defaultKey: 'Mod+I',       label: 'Import campaign from JSON' },
+  bulkSelect:  { defaultKey: 'Mod+Shift+A', label: 'Select all / deselect all' },
 };
 
 export const ACTION_IDS = Object.keys(ACTION_DEFAULTS) as ShortcutActionId[];
@@ -29,11 +30,12 @@ export const ACTION_IDS = Object.keys(ACTION_DEFAULTS) as ShortcutActionId[];
 const STORAGE_KEY = 'mullion_admin_shortcuts';
 
 // Keys that cannot be remapped: navigation fundamentals and common browser shortcuts.
+// Shortcuts are in ARIA's syntax (P81-A); `normalizeShortcut` also reads Mantine's older form.
 const RESERVED_KEYS = new Set([
-  'escape', 'tab',
-  'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12',
-  'mod+r', 'mod+w', 'mod+t', 'mod+f', 'mod+l', 'mod+q', 'mod+h',
-  'mod+shift+i', 'mod+shift+j',
+  'Escape', 'Tab',
+  'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12',
+  'Mod+R', 'Mod+W', 'Mod+T', 'Mod+F', 'Mod+L', 'Mod+Q', 'Mod+H',
+  'Mod+Shift+I', 'Mod+Shift+J',
 ]);
 
 function loadOverrides(): Partial<ShortcutEffectiveMap> {
@@ -45,7 +47,9 @@ function loadOverrides(): Partial<ShortcutEffectiveMap> {
     const result: Partial<ShortcutEffectiveMap> = {};
     for (const id of ACTION_IDS) {
       const val = (parsed as Record<string, unknown>)[id];
-      if (typeof val === 'string' && val.trim()) result[id] = val.trim();
+      const key = typeof val === 'string' ? normalizeShortcut(val) : null;
+      // A saved key that converts to the default is no longer an override.
+      if (key && key !== ACTION_DEFAULTS[id].defaultKey) result[id] = key;
     }
     return result;
   } catch {
@@ -69,6 +73,17 @@ function saveOverrides(overrides: Partial<ShortcutEffectiveMap>): void {
 export function useShortcutConfig(): ShortcutConfigHandle {
   const [overrides, setOverrides] = useState<Partial<ShortcutEffectiveMap>>(loadOverrides);
 
+  // Keys saved in Mantine's form are read converted; write them back converted, once.
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored !== null && stored !== JSON.stringify(overrides)) saveOverrides(overrides);
+    } catch {
+      // localStorage may be unavailable in some environments
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only what was loaded on mount
+  }, []);
+
   const effectiveMap = useMemo<ShortcutEffectiveMap>(() => {
     const map = {} as ShortcutEffectiveMap;
     for (const id of ACTION_IDS) {
@@ -83,7 +98,7 @@ export function useShortcutConfig(): ShortcutConfigHandle {
   );
 
   const updateShortcut = useCallback((id: ShortcutActionId, key: string): string | null => {
-    const normalized = key.trim().toLowerCase();
+    const normalized = normalizeShortcut(key);
 
     if (!normalized) {
       return 'Shortcut key cannot be empty';
@@ -97,7 +112,7 @@ export function useShortcutConfig(): ShortcutConfigHandle {
     for (const otherId of ACTION_IDS) {
       if (otherId === id) continue;
       const otherKey = overrides[otherId] ?? ACTION_DEFAULTS[otherId].defaultKey;
-      if (otherKey.toLowerCase() === normalized) {
+      if (normalizeShortcut(otherKey) === normalized) {
         return `"${key}" is already used by "${ACTION_DEFAULTS[otherId].label}"`;
       }
     }

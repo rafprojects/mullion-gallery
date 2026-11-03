@@ -149,6 +149,25 @@ describe('layout primitives', () => {
 });
 
 describe('typography', () => {
+  it('leads a status said in words with its role glyph when asked, and only then', () => {
+    // [P81-A] Designer, 2026-11-03: a failed upload shows the danger glyph and the reason (rule 5).
+    const { container } = render(
+      <>
+        <Text tone="danger" glyph data-testid="failed">Upload failed</Text>
+        <Text tone="danger" data-testid="plain">Required</Text>
+        <Text tone="muted" glyph data-testid="neutral">no role</Text>
+      </>,
+    );
+    const failed = screen.getByTestId('failed');
+    const glyph = failed.querySelector('svg.mullion-role-glyph')!;
+    expect(glyph.getAttribute('aria-hidden')).toBe('true');
+    expect(failed.textContent).toBe('Upload failed');
+    expect(screen.getByTestId('plain').querySelector('svg')).toBeNull();
+    // A tone with no status meaning has no glyph to give.
+    expect(screen.getByTestId('neutral').querySelector('svg')).toBeNull();
+    expect(container.querySelectorAll('.mullion-text-glyph')).toHaveLength(1);
+  });
+
   it('turns the colour role into an attribute and never into a value', () => {
     const { container } = render(<Text tone="muted">quiet</Text>);
     const text = container.querySelector('.mullion-text')!;
@@ -610,6 +629,20 @@ describe('feedback and display', () => {
     expect((container.querySelectorAll('.mullion-progress-indicator')[0] as HTMLElement).style.width).toBe('40%');
   });
 
+  it('shows a progress bar\'s percentage beside it, as the text it reports', () => {
+    // [P81-A] Designer, 2026-11-03: on default-dark the fill's end is 2.69:1 against its track, so the number carries the value.
+    const { container } = render(<Progress value={40} label="harbour.jpg" />);
+    const value = container.querySelector('.mullion-progress-value')!;
+    expect(value.textContent).toBe('40%');
+    // The bar already reports it; the text is its picture, not a second announcement.
+    expect(value.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe('40%');
+    const rule = uiStylesText().split('}').find((b) => /(^|\n)\s*\.mullion-progress-value\s*\{/.test(b)) ?? '';
+    expect(rule).toContain('font-size: var(--mullion-font-size-xs);');
+    expect(rule).toContain('font-variant-numeric: tabular-nums;');
+    expect(rule).toContain('color: var(--mullion-color-text);');
+  });
+
   it('sizes a progress bar as Mantine did, 3 to 16px, and draws it as the slider\'s track', () => {
     const css = uiStylesText();
     const size = (step: string) =>
@@ -777,18 +810,19 @@ describe('structural utilities', () => {
     expect(viewport.querySelector('p')!.textContent).toBe('row');
   });
 
-  it('shows a scroll area\'s bars on hover by default, and takes Mantine\'s other three modes', () => {
+  it('shows a scroll area\'s bars whenever it overflows by default, and takes Mantine\'s other modes', () => {
+    // [P81-A] Designer, 2026-11-03: a bar shown only under the pointer hid that the history list had more.
     const { container } = render(
       <>
         <ScrollArea>a</ScrollArea>
-        <ScrollArea type="auto">b</ScrollArea>
+        <ScrollArea type="hover">b</ScrollArea>
         <ScrollArea type="always" scrollbars="y" offsetScrollbars>c</ScrollArea>
         <ScrollArea scrollbarSize={4}>d</ScrollArea>
       </>,
     );
-    const [hover, auto, always, thin] = Array.from(container.querySelectorAll('.mullion-scroll-area'));
-    expect(hover!.getAttribute('data-type')).toBe('hover');
-    expect(auto!.getAttribute('data-type')).toBe('auto');
+    const [plain, auto, always, thin] = Array.from(container.querySelectorAll('.mullion-scroll-area'));
+    expect(plain!.getAttribute('data-type')).toBe('auto');
+    expect(auto!.getAttribute('data-type')).toBe('hover');
     expect(always!.getAttribute('data-type')).toBe('always');
     // A vertical-only area clips sideways instead of scrolling, as Mantine's did.
     expect(always!.getAttribute('data-scrollbars')).toBe('y');
@@ -797,7 +831,7 @@ describe('structural utilities', () => {
     // `always` keeps the bar mounted before anything has measured an overflow.
     expect(always!.querySelector('.mullion-scroll-area-scrollbar[data-orientation="vertical"]')).not.toBeNull();
     expect(always!.querySelector('.mullion-scroll-area-scrollbar[data-orientation="horizontal"]')).toBeNull();
-    expect(vars(hover!)['--mullion-scrollbar-size']).toBeUndefined();
+    expect(vars(plain!)['--mullion-scrollbar-size']).toBeUndefined();
     expect(vars(thin!)['--mullion-scrollbar-size']).toBe('calc(0.25rem * var(--mullion-scale, 1))');
   });
 

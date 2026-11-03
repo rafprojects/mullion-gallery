@@ -236,7 +236,10 @@ worth over-engineering.
    slot's outline, handles and badge have been that blue since February, and the focus grid is
    `blue.7`. The audit pairs `primaryStroke` with the grounds, but the builder does not read it.
    The builder batch (P81-B) draws selection as the focus ring is, a `primaryStroke` core with
-   the `focusHalo`, and gives each of the builder's fixed colours a role.
+   the `focusHalo`, and gives each of the builder's fixed colours a role: anything drawn over the
+   artboard's content (selection, guides, drop targets) takes that two-tone construction, and the
+   layers and history lists, which sit on our own grounds, take the select list's selected-row
+   treatment, the rail and `primary-text` (rule 8), not a filled ground. *(2026-11-03.)*
 
 ## 8. Standing rules
 
@@ -436,6 +439,16 @@ stroke is a tenth of the loader's size and never under 2px: 2px at 18 and 22, th
 5.8px. In a loading control the arc takes the control's ink and turns without a track. Under
 reduced motion it turns more slowly, never still, because a still loader reads as frozen.
 *(2026-11-03.)*
+
+A scroll area's thumb is `borderStrong` (4.50:1 on default-dark, 3.12 on default-light), stepping to
+`textMuted` while the pointer is on the bar, with no track. In the admin a bar shows whenever its
+list overflows, because a bar shown only under the pointer hides that there is more; hover-only is
+for a call site that asks for it, such as a dense picker. A progress bar is drawn as the slider's
+track, `primaryStroke` on `border`, but with no thumb the end of the fill is the value, and on
+default-dark it measures 2.69:1 against the track. So every progress bar shows its percentage beside
+it, in 12px tabular figures in `text`, and reports it as its value. Its stripes are the fill's own
+ink at 20% and stop under reduced motion. A failed upload says so in words under the bar, led by the
+danger glyph. *(2026-11-03.)*
 
 **19. A field has one look.** There is no `filled` variant: a grey ground with no border leaves a
 field's boundary to one rung step (ΔE00 2.80 on default-light), the quietest edge in the product on

@@ -87,7 +87,10 @@ export interface ScrollAreaProps extends UiAttributes<HTMLDivElement> {
   className?: string | undefined;
   style?: UiStyle | undefined;
   children?: ReactNode;
-  /** Mantine's default, `hover`, shows the bars while the pointer is over the area or it is scrolling. */
+  /**
+   * `auto` by default: a bar shows whenever there is more, since one shown only under the
+   * pointer hid that a list had more (designer, 2026-11-03). Mantine's default was `hover`.
+   */
   type?: UiScrollbarType | undefined;
   /** The axes that scroll. An axis left out clips. */
   scrollbars?: 'x' | 'y' | 'xy' | undefined;
@@ -109,7 +112,7 @@ function ScrollAreaRoot({
   className,
   style,
   children,
-  type = 'hover',
+  type = 'auto',
   scrollbars = 'xy',
   offsetScrollbars,
   scrollbarSize,

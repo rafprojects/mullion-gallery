@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import { useLocalStorage } from '@mantine/hooks';
 import { safeLocalStorage } from '@mullion/shared-utils';
 import type { MediaSortMode } from '@/components/Admin/applySortMode';
+import { useLocalStorage } from '@/ui';
 
 export type ViewMode = 'grid' | 'list' | 'compact';
 export type CardSize = 'small' | 'medium' | 'large';
@@ -24,27 +24,22 @@ export function useMediaViewPrefs(campaignId: string, rootId: string): MediaView
   const [viewMode, setViewMode] = useLocalStorage<ViewMode>({
     key: `mullion_media_viewMode_${campaignId}`,
     defaultValue: 'grid',
-    getInitialValueInEffect: false,
   });
   const [cardSize, setCardSize] = useLocalStorage<CardSize>({
     key: `mullion_media_cardSize_${campaignId}`,
     defaultValue: 'medium',
-    getInitialValueInEffect: false,
   });
   const [listPage, setListPage] = useLocalStorage<number>({
     key: `mullion_media_listPage_${campaignId}`,
     defaultValue: 1,
-    getInitialValueInEffect: false,
   });
   const [sortMode, setSortMode] = useLocalStorage<MediaSortMode>({
     key: `mullion_media_sortMode_${rootId}`,
     defaultValue: 'order',
-    getInitialValueInEffect: false,
   });
   const [orphanFilter, setOrphanFilter] = useLocalStorage<boolean>({
     key: `mullion_media_orphanFilter_${campaignId}`,
     defaultValue: false,
-    getInitialValueInEffect: false,
   });
 
   // P37-KS1: one-time migration of legacy global sort mode key to root-scoped key.

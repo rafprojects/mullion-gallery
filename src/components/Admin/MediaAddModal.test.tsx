@@ -123,4 +123,15 @@ describe('MediaAddModal', () => {
     // If el is null (modal not rendered), the test passes implicitly — listeners cannot attach
     expect(el).toBeNull();
   });
+
+  it('says a failed upload in words with the danger glyph, and names each bar by its file', () => {
+    // [P81-A] Designer, 2026-11-03: a failure is not left to the colour red (rule 5).
+    const files = [new File(['a'], 'harbour.jpg', { type: 'image/jpeg' }), new File(['b'], 'dusk.jpg', { type: 'image/jpeg' })];
+    render(
+      <MediaAddModal {...defaults} selectedFiles={files} uploadProgresses={[40, 100]} uploadErrors={[null, 'File too large']} />,
+    );
+    const failure = screen.getByText('File too large');
+    expect(failure.querySelector('svg.mullion-role-glyph')).not.toBeNull();
+    expect(screen.getByRole('progressbar', { name: 'harbour.jpg' }).getAttribute('aria-valuenow')).toBe('40');
+  });
 });

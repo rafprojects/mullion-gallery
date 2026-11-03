@@ -28,8 +28,8 @@ import {
   Select,
   Accordion,
   Divider,
+  useDisclosure,
 } from '@/ui';
-import { useDisclosure } from '@mantine/hooks';
 import {
   IconArrowBigDownLine,
   IconArrowBigUpLine,

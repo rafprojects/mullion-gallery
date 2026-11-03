@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput, PasswordInput, Button, Paper, Title, Text, Stack, Alert } from '@mantine/core';
 import { uiRem } from '@/ui';
-import { useForm } from '@mantine/form';
 
 interface LoginFormProps {
   onSubmit: (email: string, password: string) => Promise<void>;
@@ -12,23 +11,36 @@ interface LoginFormProps {
 
 export function LoginForm({ onSubmit, compact = false, minPasswordLength = 6 }: LoginFormProps) {
   const { t } = useTranslation('mullion');
-  const form = useForm({
-    initialValues: {
-      email: '',
-      password: '',
-    },
-    validate: {
-      email: (value: string) => (/^\S+@\S+\.\S+$/.test(value) ? null : t('login_email_error', 'Enter a valid email')),
-      password: (value: string) =>
-        value.trim().length >= minPasswordLength
-          ? null
-          : t('login_password_error', `Password must be at least ${minPasswordLength} character${minPasswordLength === 1 ? '' : 's'}`, { count: minPasswordLength }),
-    },
-  });
+  // [P81-A] Two fields need no form library: Mantine's `useForm` checked both on submit and
+  // cleared a field's error as it was edited, and so does this.
+  const [values, setValues] = useState({ email: '', password: '' });
+  const [errors, setErrors] = useState<Record<'email' | 'password', string | null>>({ email: null, password: null });
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = form.onSubmit(async (values) => {
+  const check = (next: typeof values) => ({
+    email: /^\S+@\S+\.\S+$/.test(next.email) ? null : t('login_email_error', 'Enter a valid email'),
+    password:
+      next.password.trim().length >= minPasswordLength
+        ? null
+        : t('login_password_error', `Password must be at least ${minPasswordLength} character${minPasswordLength === 1 ? '' : 's'}`, { count: minPasswordLength }),
+  });
+
+  const field = (name: 'email' | 'password') => ({
+    value: values[name],
+    error: errors[name],
+    onChange: (event: ChangeEvent<HTMLInputElement>) => {
+      const value = event.currentTarget.value;
+      setValues((current) => ({ ...current, [name]: value }));
+      setErrors((current) => ({ ...current, [name]: null }));
+    },
+  });
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const found = check(values);
+    setErrors(found);
+    if (found.email || found.password) return;
     setError(null);
     setIsSubmitting(true);
     try {
@@ -42,7 +54,7 @@ export function LoginForm({ onSubmit, compact = false, minPasswordLength = 6 }: 
     } finally {
       setIsSubmitting(false);
     }
-  });
+  };
 
   const content = (
     <Stack gap="lg">
@@ -60,14 +72,14 @@ export function LoginForm({ onSubmit, compact = false, minPasswordLength = 6 }: 
         type="email"
         placeholder={t('login_email_placeholder', 'you@example.com')}
         required
-        {...form.getInputProps('email')}
+        {...field('email')}
       />
 
       <PasswordInput
         label={t('login_password_label', 'Password')}
         placeholder={t('login_password_placeholder', 'Enter your password')}
         required
-        {...form.getInputProps('password')}
+        {...field('password')}
       />
 
       {error && (

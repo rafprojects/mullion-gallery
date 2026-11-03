@@ -3,32 +3,7 @@ import { IconEdit, IconCheck, IconX, IconRotateClockwise } from '@tabler/icons-r
 import { useTranslation } from 'react-i18next';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { ACTION_IDS, ACTION_DEFAULTS, type ShortcutActionId, type ShortcutConfigHandle } from '@/hooks/useShortcutConfig';
-import { uiRem, Stack, Group, Text, Badge, Button, ActionIcon, TextInput, Tooltip, Modal, Table } from '@/ui';
-
-// ── Key display helpers ───────────────────────────────────────────────────────
-
-const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform);
-
-function formatKeyParts(hotkeyStr: string): string[] {
-  return hotkeyStr.split('+').map((k) => {
-    if (k === 'mod') return isMac ? '⌘' : 'Ctrl';
-    if (k === 'shift') return 'Shift';
-    if (k === 'alt') return isMac ? '⌥' : 'Alt';
-    return k.toUpperCase();
-  });
-}
-
-function recordKeyFromEvent(e: React.KeyboardEvent): string | null {
-  if (['Control', 'Meta', 'Alt', 'Shift'].includes(e.key)) return null;
-  const parts: string[] = [];
-  if (e.ctrlKey || e.metaKey) parts.push('mod');
-  if (e.altKey) parts.push('alt');
-  if (e.shiftKey) parts.push('shift');
-  // Produce a lowercase key name; normalize Space to 'space'
-  const key = e.key === ' ' ? 'space' : e.key.toLowerCase();
-  parts.push(key);
-  return parts.join('+');
-}
+import { uiRem, Stack, Group, Text, Badge, Button, ActionIcon, TextInput, Tooltip, Modal, Table, shortcutFromEvent, shortcutKeys } from '@/ui';
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -117,7 +92,7 @@ function EditRow({ id, currentKey, defaultKey, config }: EditRowProps) {
           <Stack gap="3xs">
             <TextInput
               ref={inputRef}
-              value={pendingKey ? formatKeyParts(pendingKey).join('+') : ''}
+              value={pendingKey ? shortcutKeys(pendingKey).join('+') : ''}
               placeholder={t('admin_ksc_press_combo_ph', 'Press a key combo…')}
               readOnly
               size="xs"
@@ -125,7 +100,7 @@ function EditRow({ id, currentKey, defaultKey, config }: EditRowProps) {
               onKeyDown={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                const combo = recordKeyFromEvent(e);
+                const combo = shortcutFromEvent(e);
                 if (!combo) return;
                 setPendingKey(combo);
                 setError(null);
@@ -148,7 +123,7 @@ function EditRow({ id, currentKey, defaultKey, config }: EditRowProps) {
           </Stack>
         ) : (
           <Group gap="2xs" wrap="nowrap">
-            <Keys keys={formatKeyParts(currentKey)} />
+            <Keys keys={shortcutKeys(currentKey)} />
             {isCustomized && (
               <Badge tone="info" size="xs" variant="outline">{t('admin_ksc_custom', 'custom')}</Badge>
             )}
@@ -281,7 +256,7 @@ export function KeyboardShortcutsModal({ opened, onClose, config }: KeyboardShor
                   const key = config ? config.effectiveMap[id] : ACTION_DEFAULTS[id].defaultKey;
                   return (
                     <Table.Tr key={id}>
-                      <Table.Td style={{ width: uiRem(11.25) }}><Keys keys={formatKeyParts(key)} /></Table.Td>
+                      <Table.Td style={{ width: uiRem(11.25) }}><Keys keys={shortcutKeys(key)} /></Table.Td>
                       <Table.Td><Text size="sm">{ACTION_DEFAULTS[id].label}</Text></Table.Td>
                     </Table.Tr>
                   );

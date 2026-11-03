@@ -403,7 +403,10 @@ function FeedbackSizes({ prefix }: { prefix: string }) {
           <Progress key={size} size={size} value={60} label={`progress ${size}`} />
         ))}
         <Progress size="sm" value={40} striped label="striped" />
-        <Progress size="sm" value={100} tone="danger" label="failed" />
+        {/* A failed upload, as the upload lists show one: its bar is gone and the reason is in words. */}
+        <Text size="xs" tone="danger" glyph>
+          File too large
+        </Text>
       </Stack>
       <ScrollArea type="always" style={{ maxHeight: 120, maxWidth: 320 }} data-testid={`${prefix}-feedback-scroll`}>
         <Stack gap="3xs">

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useDebouncedValue } from '@mantine/hooks';
 import type { ApiClient } from '@/services/apiClient';
 import type { CompanyInfo, CompanyAccessGrant as CompanyAccessGrantType } from '@/services/adminQuery';
 import { getErrorMessage } from '@mullion/shared-utils';
+import { useDebouncedValue } from '@/ui';
 
 export interface WpUser {
   id: number;

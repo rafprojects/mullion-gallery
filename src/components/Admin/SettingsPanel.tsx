@@ -1,5 +1,4 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { useMediaQuery } from '@mantine/hooks';
 import { useStore } from 'zustand';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -26,7 +25,7 @@ import {
   type SettingsData,
   type SettingsDataInput,
 } from '@/contexts/SettingsStore';
-import { uiLayer, Group, Stack, Text, Title, Box, Center, Badge, Button, MullionProvider, confirm, notify, Drawer, Tabs, Loader } from '@/ui';
+import { uiLayer, Group, Stack, Text, Title, Box, Center, Badge, Button, MullionProvider, confirm, notify, Drawer, Tabs, Loader, useMediaQuery } from '@/ui';
 import { SettingTooltip } from './SettingTooltip';
 import type { CustomFontEntry } from '../Common/TypographyEditor';
 import type { UpdateGallerySetting } from '../Settings/GalleryAdapterSettingsSection';

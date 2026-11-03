@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Stack, Alert, Center, Container, Button, notify, Modal, Loader } from '@/ui';
-import { useDisclosure, useLocalStorage } from '@mantine/hooks';
+import { Stack, Alert, Center, Container, Button, notify, Modal, Loader, useDisclosure, useLocalStorage } from '@/ui';
 import { CardGallery } from './components/CampaignGallery/CardGallery';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthProvider } from './contexts/AuthContext';
@@ -122,7 +121,6 @@ function AppContent({
   const [localAccessMode, setLocalAccessMode] = useLocalStorage<'lock' | 'hide'>({
     key: ACCESS_MODE_STORAGE_KEY,
     defaultValue: accessMode,
-    getInitialValueInEffect: false,
     deserialize: (value) => (value === 'hide' || value === 'lock' ? value : accessMode),
   });
   const [campaignLoadProgress, setCampaignLoadProgress] = useState<{ total: number; completed: number }>({ total: 0, completed: 0 });

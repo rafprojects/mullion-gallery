@@ -188,8 +188,10 @@ export interface ProgressProps extends Omit<UiAttributes<HTMLDivElement>, 'aria-
 
 /**
  * A determinate bar on Base UI's `Progress`, which reports the value as a
- * `progressbar`. The stripes move on the duration token, so reduced motion
- * stops them; the filled part still grows, which is the progress itself.
+ * `progressbar`, with its percentage written beside it: on default-dark the
+ * fill's end is 2.69:1 against its track, so the number carries the value. The
+ * stripes move on the duration token, so reduced motion stops them; the
+ * filled part still grows, which is the progress itself.
  */
 export function Progress({
   className,
@@ -222,6 +224,8 @@ export function Progress({
       <BaseProgress.Track className="mullion-progress-track">
         <BaseProgress.Indicator className="mullion-progress-indicator" />
       </BaseProgress.Track>
+      {/* The number is the value; the fill is its picture (designer, 2026-11-03). The bar reports it already. */}
+      <BaseProgress.Value className="mullion-progress-value" aria-hidden />
     </BaseProgress.Root>
   );
 }

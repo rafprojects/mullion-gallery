@@ -7,11 +7,10 @@
  * `@mantine/*` import anywhere else except the files on the allow-list in
  * `eslint-rules/mantine-boundary-allowlist.json`, which only shrinks.
  *
- * In this phase every name below is a thin re-export: no behaviour is
- * re-implemented and nothing renders differently. As the in-house framework
- * lands (Phase 79 onward) a name moves one line at a time from
- * `@mantine/core` to a sibling module in this directory, so the export list
- * doubles as the migration ledger.
+ * In Phase 78 every name below was a thin re-export. As the in-house
+ * framework landed (Phase 79 onward) each name moved from `@mantine/core` to a
+ * sibling module in this directory, and since P81-A's last batch none is left:
+ * the barrel reaches for no Mantine package.
  *
  * Mantine's theme plumbing is deliberately absent. `MantineProvider`,
  * `useMantineTheme`, `mergeThemeOverrides` and the other eight are adapter
@@ -108,35 +107,31 @@ export {
   type TitleProps,
 } from './components';
 
-// ── Component types ────────────────────────────────────────────────────────
-export type {
-  NumberInputProps,
-} from '@mantine/core';
-
-/**
- * Vendor-named types renamed at the boundary. Nothing imports `@/ui` yet, so
- * the framework's own names can be established now rather than after 154
- * consumers have spelled the Mantine ones.
- */
-export type {
-  MantineSize as UiSize,
-  MantineTransition as UiTransition,
-  Primitive as UiPrimitiveValue,
-} from '@mantine/core';
-
-// ── Hooks ──────────────────────────────────────────────────────────────────
+// ── Hooks and shortcuts (P81-A) ────────────────────────────────────────────
+// Written for the framework, replacing the seven the app took from
+// `@mantine/hooks`; shortcuts are in ARIA's `aria-keyshortcuts` syntax. `useForm`
+// had one caller, the login form, which keeps its own two fields.
 export {
-  getHotkeyHandler,
   useDebouncedValue,
   useDisclosure,
   useElementSize,
   useLocalStorage,
   useMediaQuery,
   useMergedRef,
-} from '@mantine/hooks';
-
-// ── Imperative surfaces ────────────────────────────────────────────────────
-export { useForm } from '@mantine/form';
+  type UiDisclosureHandlers,
+  type UiLocalStorageOptions,
+} from './hooks';
+export {
+  ariaKeyshortcuts,
+  getHotkeyHandler,
+  matchesShortcut,
+  normalizeShortcut,
+  shortcutFromEvent,
+  shortcutKeys,
+  type UiHotkeyItem,
+  type UiHotkeyOptions,
+  type UiPlatform,
+} from './hotkeys';
 
 // ── Framework: provider and theme registry (P79-A) ─────────────────────────
 // The first names on this surface that are ours rather than re-exports. The

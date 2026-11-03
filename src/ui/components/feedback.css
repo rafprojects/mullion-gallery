@@ -204,9 +204,14 @@
   .mullion-progress {
     --mullion-progress-size: initial;
     --mullion-radius: initial;
+    display: flex;
+    align-items: center;
+    gap: var(--mullion-spacing-2xs);
   }
 
   .mullion-progress-track {
+    flex: 1 1 auto;
+    min-inline-size: 0;
     overflow: hidden;
     block-size: var(--mullion-progress-size, 0.5rem);
     border-radius: var(--mullion-radius, var(--mullion-radius-md));
@@ -241,6 +246,17 @@
 
   .mullion-progress[data-animated] .mullion-progress-indicator {
     animation: mullion-progress-stripes calc(var(--mullion-duration-base) * 5) linear infinite;
+  }
+
+  /* Its percentage, as the builder sliders' readouts are: 12px tabular figures in `text`, wide enough for 100%. */
+  .mullion-progress-value {
+    flex: none;
+    min-inline-size: 4ch;
+    font-size: var(--mullion-font-size-xs);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    color: var(--mullion-color-text);
   }
 
   .mullion-progress[data-size='xs'] {

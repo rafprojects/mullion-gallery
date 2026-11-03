@@ -13,6 +13,7 @@ vi.mock('@/ui', async (importOriginal) => ({
 // now lives in the shared-utils barrel (P51-B), so spread the real module and
 // override just useXhrUpload.
 const uploadMany = vi.fn();
+const resetProgress = vi.fn();
 vi.mock('@mullion/shared-utils', async () => {
   const actual = await vi.importActual<typeof import('@mullion/shared-utils')>('@mullion/shared-utils');
   return {
@@ -23,7 +24,7 @@ vi.mock('@mullion/shared-utils', async () => {
       progress: null,
       batchProgress: null,
       isUploading: false,
-      resetProgress: vi.fn(),
+      resetProgress,
       abort: vi.fn(),
     }),
   };
@@ -119,5 +120,31 @@ describe('MediaUploadController', () => {
     expect((apiClient.addCampaignMediaBatch as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('1');
     // General-library endpoint must not be touched on the campaign path.
     expect(apiClient.postForm).not.toHaveBeenCalled();
+  });
+
+  it('keeps only the files that failed, each with its reason, and clears the bars', async () => {
+    // [P81-A] Every file had stayed selected at a full bar, so a retry re-sent the ones that had
+    // already arrived, and a failed file looked finished. The other three upload paths keep only the failures.
+    uploadMany.mockResolvedValue({
+      results: [
+        { filename: 'harbour.jpg', success: true, attachmentId: 9, url: 'https://wp.test/harbour.jpg' },
+        { filename: 'dusk.tiff', success: false, error: 'File type not allowed' },
+      ],
+      total: 2,
+      succeeded: 1,
+      failed: 1,
+    });
+    render(<MediaUploadController opened onClose={vi.fn()} apiClient={makeApiClient()} campaigns={campaigns} defaultTarget="1" />);
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, {
+      target: { files: [new File(['a'], 'harbour.jpg', { type: 'image/jpeg' }), new File(['b'], 'dusk.tiff', { type: 'image/tiff' })] },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Upload/i }));
+
+    const reason = await screen.findByText('File type not allowed');
+    expect(reason.querySelector('svg.mullion-role-glyph')).not.toBeNull();
+    expect(screen.getAllByText('dusk.tiff').length).toBeGreaterThan(0);
+    expect(screen.queryAllByText('harbour.jpg')).toHaveLength(0);
+    expect(resetProgress).toHaveBeenCalled();
   });
 });

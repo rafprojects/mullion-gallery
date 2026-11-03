@@ -3,7 +3,6 @@ import type { CampaignCategoryEntry } from '@/services/apiClient';
 import type { TagEntry } from '@/services/api/campaignsApi';
 import type { CompanyInfo } from '@/services/adminQuery';
 import { CompanyCombobox } from '@/components/Common/CompanyCombobox';
-import { useMediaQuery } from '@mantine/hooks';
 import { useTranslation } from 'react-i18next';
 import { IconLink, IconTrash, IconUpload } from '@tabler/icons-react';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS, type GalleryBehaviorSettings, type LayoutTemplate, type MediaItem } from '@/types';
@@ -24,7 +23,7 @@ import {
   setCampaignBreakpointScopeAdapterOverride,
   syncCampaignGalleryOverrideMode,
 } from '@/utils/campaignGalleryOverrides';
-import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs, Image, Loader, Progress } from '@/ui';
+import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs, Image, Loader, Progress, useMediaQuery } from '@/ui';
 
 
 const LazyGalleryConfigEditorModal = lazy(() =>
@@ -865,13 +864,10 @@ function MediaTabContent({
 
                 return (
                   <Stack key={identity} gap="3xs">
-                    <Group justify="space-between" wrap="nowrap" gap="sm">
-                      <Text id={`${fileNameId}-${index}`} size="sm" lineClamp={1}>{file.name}</Text>
-                      <Text size="xs" tone={error ? 'danger' : 'muted'}>
-                        {error ?? (progress !== null ? `${progress}%` : '')}
-                      </Text>
-                    </Group>
+                    <Text id={`${fileNameId}-${index}`} size="sm" lineClamp={1}>{file.name}</Text>
+                    {/* The bar writes its own percentage; a failure says so under it, with the glyph (designer, 2026-11-03). */}
                     {progress !== null && <Progress value={progress} size="sm" striped animated={uploadLoading && progress < 100} tone={error ? 'danger' : undefined} aria-labelledby={`${fileNameId}-${index}`} />}
+                    {error && <Text size="xs" tone="danger" glyph>{error}</Text>}
                   </Stack>
                 );
               })}

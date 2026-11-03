@@ -4,9 +4,10 @@ import { useAdminAccessState } from './useAdminAccessState';
 import type { ApiClient } from '@/services/apiClient';
 import type { CompanyAccessGrant } from '@/services/adminQuery';
 
-// Mock @mantine/hooks so useDebouncedValue returns the value immediately
-vi.mock('@mantine/hooks', () => ({
-  useDebouncedValue: (value: unknown) => [value],
+// The search settles at once, so a test need not wait out the debounce.
+vi.mock('@/ui', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/ui')>()),
+  useDebouncedValue: (value: unknown) => [value, () => {}],
 }));
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

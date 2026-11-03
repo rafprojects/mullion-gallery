@@ -1,8 +1,7 @@
 import { forwardRef, useCallback, type ReactNode } from 'react';
 import { IconSettings } from '@tabler/icons-react';
-import { useDisclosure } from '@mantine/hooks';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Box, ActionIcon, Popover, ScrollArea } from '@/ui';
+import { uiRem, Box, ActionIcon, Popover, ScrollArea, useDisclosure } from '@/ui';
 
 interface InContextEditorProps {
   /** Position relative to the nearest positioned parent, or `inline` to sit in its parent's flow. */

@@ -8,9 +8,9 @@ function makeConfig(overrides: Partial<ShortcutConfigHandle> = {}): ShortcutConf
   return {
     effectiveMap: {
       openHelp: '?',
-      newCampaign: 'mod+n',
-      importJson: 'mod+i',
-      bulkSelect: 'mod+shift+a',
+      newCampaign: 'Mod+N',
+      importJson: 'Mod+I',
+      bulkSelect: 'Mod+Shift+A',
     },
     actionDefs: ACTION_DEFAULTS,
     hasCustomizations: false,
@@ -73,12 +73,29 @@ describe('KeyboardShortcutsModal', () => {
 
     it('shows effective key bindings from config', () => {
       const config = makeConfig({
-        effectiveMap: { ...makeConfig().effectiveMap, newCampaign: 'mod+m' },
+        effectiveMap: { ...makeConfig().effectiveMap, newCampaign: 'Mod+M' },
         hasCustomizations: true,
       });
       render(<KeyboardShortcutsModal opened onClose={vi.fn()} config={config} />);
       // mod+m → displayed as CTRL+M or ⌘+M
       expect(screen.getByText('M')).toBeInTheDocument();
+    });
+
+    it('records a key press in ARIA form, the Shift before a symbol left out', () => {
+      // [P81-A] What it records is what it matches: `Mod+Shift+K`, and `?` however it was typed.
+      const config = makeConfig();
+      render(<KeyboardShortcutsModal opened onClose={vi.fn()} config={config} />);
+      fireEvent.click(screen.getByRole('button', { name: /edit shortcuts/i }));
+      const record = (init: KeyboardEventInit) => {
+        fireEvent.click(screen.getAllByRole('button', { name: /remap/i })[0]!);
+        const input = screen.getByPlaceholderText('Press a key combo…');
+        fireEvent.keyDown(input, init);
+        fireEvent.mouseDown(screen.getByRole('button', { name: 'Confirm key binding' }));
+      };
+      record({ key: 'K', ctrlKey: true, shiftKey: true });
+      expect(config.updateShortcut).toHaveBeenLastCalledWith(expect.any(String), 'Mod+Shift+K');
+      record({ key: '?', shiftKey: true });
+      expect(config.updateShortcut).toHaveBeenLastCalledWith(expect.any(String), '?');
     });
 
     it('shows "customized" badge when hasCustomizations is true', () => {
