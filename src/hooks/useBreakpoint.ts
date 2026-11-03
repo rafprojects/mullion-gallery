@@ -1,6 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
-import { useMantineTheme } from '@mantine/core';
-import { useLatestRef } from '@mullion/shared-utils';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { uiBreakpointPx } from '@/ui';
 import type { ResponsiveBreakpoint } from '@/types';
 
 /**
@@ -13,18 +12,15 @@ interface UseBreakpointOptions {
   source?: 'container' | 'viewport';
 }
 
-/**
- * Converts a Mantine `em`-string (e.g. "48em") to pixels using the standard 16px base.
- */
-function emToPx(em: string): number {
-  const num = parseFloat(em);
-  return Number.isFinite(num) ? num * 16 : 0;
-}
+/** [P81-A] The framework's `sm` and `lg`, 768px and 1200px, where Mantine's theme carried the same. */
+const MOBILE_MAX = uiBreakpointPx('sm');
+const TABLET_MAX = uiBreakpointPx('lg');
 
-/** Fallback breakpoints (px) if Mantine theme breakpoints are unavailable.
- *  Align with Mantine v7 defaults: sm=48em=768px, lg=75em=1200px. */
-const FALLBACK_MOBILE_MAX = 768;
-const FALLBACK_TABLET_MAX = 1200;
+function resolve(width: number): Breakpoint {
+  if (width < MOBILE_MAX) return 'mobile';
+  if (width < TABLET_MAX) return 'tablet';
+  return 'desktop';
+}
 
 export interface UseBreakpointResult {
   breakpoint: Breakpoint;
@@ -66,8 +62,8 @@ export interface UseBreakpointResult {
  * `width: 0`. Callers that need a definitive measurement before the container
  * is rendered should switch to `source: 'viewport'` instead.
  *
- * Thresholds are sourced from the Mantine theme (`sm` → mobile/tablet boundary,
- * `lg` → tablet/desktop boundary) for consistency with the rest of the design system.
+ * Thresholds are the framework's breakpoints: `sm` is the mobile/tablet
+ * boundary and `lg` the tablet/desktop one, the widths the grid sheet uses.
  *
  * @param containerRef - React ref to the DOM element to observe.
  * @param options - Controls whether breakpoint resolution uses the container or viewport width.
@@ -77,31 +73,10 @@ export function useBreakpoint(
   containerRef: React.RefObject<HTMLElement | null>,
   options: UseBreakpointOptions = {},
 ): UseBreakpointResult {
-  const theme = useMantineTheme();
   const source = options.source ?? 'container';
-
-  // Resolve Mantine breakpoints → pixel thresholds
-  const mobileMax = theme.breakpoints?.sm
-    ? emToPx(theme.breakpoints.sm)
-    : FALLBACK_MOBILE_MAX;
-  const tabletMax = theme.breakpoints?.lg
-    ? emToPx(theme.breakpoints.lg)
-    : FALLBACK_TABLET_MAX;
-
-  const resolve = useCallback(
-    (width: number): Breakpoint => {
-      if (width < mobileMax) return 'mobile';
-      if (width < tabletMax) return 'tablet';
-      return 'desktop';
-    },
-    [mobileMax, tabletMax],
-  );
 
   const [breakpoint, setBreakpoint] = useState<Breakpoint>('desktop');
   const [width, setWidth] = useState<number>(0);
-
-  // Keep a ref to avoid stale closures inside the ResizeObserver callback.
-  const resolveRef = useLatestRef(resolve);
 
   // ── Viewport mode ──────────────────────────────────────────────────────────
   // Straightforward: measure on mount, update on window resize.
@@ -112,7 +87,7 @@ export function useBreakpoint(
     const updateFromViewport = () => {
       const w = window.innerWidth;
       setWidth(w);
-      setBreakpoint(resolveRef.current(w));
+      setBreakpoint(resolve(w));
     };
 
     updateFromViewport();
@@ -121,7 +96,7 @@ export function useBreakpoint(
     return () => {
       window.removeEventListener('resize', updateFromViewport);
     };
-  }, [source, resolveRef]);
+  }, [source]);
 
   // ── Container mode — Cases 1 & 2 (mount and late-bind) ────────────────────
   //
@@ -177,7 +152,7 @@ export function useBreakpoint(
     // Case 1 & 2: Measure synchronously before the browser paints.
     const w = el.clientWidth;
     setWidth(w);
-    setBreakpoint(resolveRef.current(w));
+    setBreakpoint(resolve(w));
 
     // Case 3: Steady-state updates via ResizeObserver.
     const observer = new ResizeObserver((entries) => {
@@ -185,7 +160,7 @@ export function useBreakpoint(
         const entryWidth =
           entry.contentBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
         setWidth(entryWidth);
-        setBreakpoint(resolveRef.current(entryWidth));
+        setBreakpoint(resolve(entryWidth));
       }
     });
     observer.observe(el);

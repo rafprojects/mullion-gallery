@@ -1,8 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { type PropsWithChildren } from 'react';
-import { MantineProvider } from '@mantine/core';
-import { theme } from '../theme';
 import { useBreakpoint } from './useBreakpoint';
 
 // ── ResizeObserver mock ──────────────────────────────────────
@@ -55,10 +52,6 @@ function triggerResizeContentRectOnly(width: number) {
 
 // ── Helpers ──────────────────────────────────────────────────
 
-function Wrapper({ children }: PropsWithChildren) {
-  return <MantineProvider theme={theme}>{children}</MantineProvider>;
-}
-
 /** Create a ref object pointing to a fake container with the given clientWidth. */
 function makeContainerRef(clientWidth: number) {
   const el = document.createElement('div');
@@ -66,9 +59,9 @@ function makeContainerRef(clientWidth: number) {
   return { current: el } as React.RefObject<HTMLElement>;
 }
 
-// ── Mantine breakpoint thresholds ────────────────────────────
-// Mantine default breakpoints: sm = "48em" → 768px, lg = "75em" → 1200px
-// mobile < 768, tablet ∈ [768, 1200), desktop ≥ 1200
+// ── Breakpoint thresholds ────────────────────────────────────
+// [P81-A] The framework's sm (48em, 768px) and lg (75em, 1200px), with no provider:
+// mobile below 768, tablet from 768 to below 1200, desktop from 1200.
 
 const originalResizeObserver = globalThis.ResizeObserver;
 const originalInnerWidth = window.innerWidth;
@@ -90,7 +83,7 @@ afterEach(() => {
 describe('useBreakpoint', () => {
   it('returns mobile when container width < 768px', () => {
     const ref = makeContainerRef(600);
-    const { result } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref));
 
     // Initial measurement from el.clientWidth
     expect(result.current.breakpoint).toBe('mobile');
@@ -99,21 +92,21 @@ describe('useBreakpoint', () => {
 
   it('returns tablet when container width >= 768 and < 1200', () => {
     const ref = makeContainerRef(900);
-    const { result } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref));
 
     expect(result.current.breakpoint).toBe('tablet');
   });
 
   it('returns desktop when container width >= 1200', () => {
     const ref = makeContainerRef(1400);
-    const { result } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref));
 
     expect(result.current.breakpoint).toBe('desktop');
   });
 
   it('returns desktop for initial state before ref mounts', () => {
     const ref = { current: null } as React.RefObject<HTMLElement | null>;
-    const { result } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref));
 
     // No element → stays at default ('desktop')
     expect(result.current.breakpoint).toBe('desktop');
@@ -122,7 +115,7 @@ describe('useBreakpoint', () => {
 
   it('updates breakpoint when ResizeObserver fires', () => {
     const ref = makeContainerRef(1400);
-    const { result } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref));
 
     expect(result.current.breakpoint).toBe('desktop');
 
@@ -142,7 +135,7 @@ describe('useBreakpoint', () => {
 
   it('uses contentRect.width fallback when contentBoxSize is unavailable', () => {
     const ref = makeContainerRef(1400);
-    const { result } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref));
 
     act(() => triggerResizeContentRectOnly(500));
     expect(result.current.breakpoint).toBe('mobile');
@@ -150,7 +143,7 @@ describe('useBreakpoint', () => {
 
   it('handles exact boundary at 768px (returns tablet, not mobile)', () => {
     const ref = makeContainerRef(768);
-    const { result } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref));
 
     // 768 is NOT less than 768, so it's tablet
     expect(result.current.breakpoint).toBe('tablet');
@@ -158,7 +151,7 @@ describe('useBreakpoint', () => {
 
   it('handles exact boundary at 1200px (returns desktop, not tablet)', () => {
     const ref = makeContainerRef(1200);
-    const { result } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref));
 
     // 1200 is NOT less than 1200, so it's desktop
     expect(result.current.breakpoint).toBe('desktop');
@@ -166,14 +159,14 @@ describe('useBreakpoint', () => {
 
   it('handles width of 0 as mobile', () => {
     const ref = makeContainerRef(0);
-    const { result } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref));
 
     expect(result.current.breakpoint).toBe('mobile');
   });
 
   it('disconnects observer on unmount', () => {
     const ref = makeContainerRef(1000);
-    const { unmount } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { unmount } = renderHook(() => useBreakpoint(ref));
 
     expect(observerDisconnected).toBe(false);
     unmount();
@@ -184,7 +177,7 @@ describe('useBreakpoint', () => {
     Object.defineProperty(window, 'innerWidth', { value: 1360, configurable: true, writable: true });
     const ref = { current: null } as React.RefObject<HTMLElement | null>;
 
-    const { result } = renderHook(() => useBreakpoint(ref, { source: 'viewport' }), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref, { source: 'viewport' }));
 
     expect(result.current.breakpoint).toBe('desktop');
   });
@@ -193,7 +186,7 @@ describe('useBreakpoint', () => {
     Object.defineProperty(window, 'innerWidth', { value: 1360, configurable: true, writable: true });
     const ref = { current: null } as React.RefObject<HTMLElement | null>;
 
-    const { result } = renderHook(() => useBreakpoint(ref, { source: 'viewport' }), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref, { source: 'viewport' }));
 
     expect(result.current.breakpoint).toBe('desktop');
 
@@ -236,7 +229,7 @@ describe('useBreakpoint – first-render and late-ref contract', () => {
     // useLayoutEffect fires before the browser paints, so the breakpoint
     // should be correct by the time act() resolves — no 'desktop' flash.
     const ref = makeContainerRef(500);
-    const { result } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result } = renderHook(() => useBreakpoint(ref));
 
     expect(result.current.breakpoint).toBe('mobile');
     expect(result.current.width).toBe(500);
@@ -245,7 +238,7 @@ describe('useBreakpoint – first-render and late-ref contract', () => {
   it('Case 2: picks up the correct breakpoint when the container ref attaches after first render', () => {
     const ref = { current: null } as React.MutableRefObject<HTMLElement | null>;
 
-    const { result, rerender } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result, rerender } = renderHook(() => useBreakpoint(ref));
 
     // Initially no element → documented fallback.
     expect(result.current.breakpoint).toBe('desktop');
@@ -267,7 +260,7 @@ describe('useBreakpoint – first-render and late-ref contract', () => {
 
   it('resets to the documented fallback when the container element is removed', () => {
     const ref = makeContainerRef(1400) as React.MutableRefObject<HTMLElement | null>;
-    const { result, rerender } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result, rerender } = renderHook(() => useBreakpoint(ref));
 
     expect(result.current.breakpoint).toBe('desktop');
 
@@ -291,7 +284,7 @@ describe('useBreakpoint – first-render and late-ref contract', () => {
     const { result, rerender } = renderHook(
       ({ src }: { src: 'container' | 'viewport' }) =>
         useBreakpoint(ref, { source: src }),
-      { initialProps: { src: 'container' as const }, wrapper: Wrapper },
+      { initialProps: { src: 'container' as const } },
     );
     expect(result.current.breakpoint).toBe('mobile'); // container-measured
 
@@ -307,7 +300,7 @@ describe('useBreakpoint – first-render and late-ref contract', () => {
     Object.defineProperty(refA, 'clientWidth', { value: 1400, configurable: true });
     const ref = { current: refA } as React.MutableRefObject<HTMLElement | null>;
 
-    const { result, rerender } = renderHook(() => useBreakpoint(ref), { wrapper: Wrapper });
+    const { result, rerender } = renderHook(() => useBreakpoint(ref));
     expect(result.current.breakpoint).toBe('desktop');
 
     const refB = document.createElement('div');

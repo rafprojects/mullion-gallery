@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { HELD_ON_MANTINE } from './mantine-boundary.mjs';
 
 /** Numeric gaps onto the spacing rungs (designer, 2026-10-25). `review` sites are listed. */
 const GAP_RUNGS = {
@@ -512,13 +513,8 @@ function* walk(dir) {
 
 const report = { files: new Set(), edits: 0, imports: [], review: [], blocked: [] };
 
-/** Files whose flipped names stay on Mantine for now, and why. Reported, never skipped silently. */
-const STAYS_ON_MANTINE = {
-  'src/components/Common/UnitScrubField.tsx': 'P81-B rewrites it onto the unit slot with the Typography redesign',
-  // Mantine's default accordion look, flat rows under a rule, which the designer has not specified yet.
-  'src/components/Admin/LayoutBuilder/SlotPropertiesPanel.tsx': "its flat accordion waits for the designer's builder look",
-  'src/components/Admin/LayoutBuilder/LayoutBuilderMediaPanel.tsx': "its flat accordion waits for the designer's builder look",
-};
+/** Files whose flipped names stay on Mantine for now, and why: the boundary's ledger. Reported, never skipped silently. */
+const STAYS_ON_MANTINE = HELD_ON_MANTINE;
 
 for (const file of [...walk('src'), ...walk('packages')]) {
   if (file.split(path.sep).slice(0, 2).join('/') === 'src/ui') continue;

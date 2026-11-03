@@ -188,14 +188,15 @@ export { uiLayer, type UiLayer } from './styles/layers';
 // `uiRem` writes an inline length in that basis. See src/ui/styles/rootScale.ts.
 export { measureRootScale, uiRem, useRootScale } from './styles/rootScale';
 
+// ── Framework: the breakpoints (P81-A) ─────────────────────────────────────
+// Constants, since a media query cannot read a token. See src/ui/styles/breakpoints.ts.
+export { UI_BREAKPOINTS, uiBreakpointPx, type UiBreakpoint } from './styles/breakpoints';
+
 // ── Framework: ink on a colour the theme does not own (P81-A) ──────────────
 // Black or white against a user's colour, the better of two rather than a
 // guarantee. See packages/theme-engine/src/componentTokens.ts.
 export { inkOn } from '@mullion/theme-engine';
 
-// The presentational components (P79-C) live in `./components` and are
-// deliberately not re-exported here yet: this list is the migration ledger,
-// and moving `Text` onto the framework here would move all 92 files that
-// import it in one commit. Phase 81 flips them, name by name, with the
-// consumers. Until then Storybook, the unit suite and the e2e showcase import
-// `@/ui/components` directly.
+// The framework's own tests, stories and the e2e showcase import `./components`
+// directly. [P81-A] Every name above is the framework's; the boundary test fails
+// a file that takes one from Mantine, apart from the held files P81-B moves.

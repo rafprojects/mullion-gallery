@@ -1,14 +1,14 @@
 # Phase 81 - Consumer migration and Mantine removal
 
-**Status:** In progress (P81-A pass 1)
+**Status:** In progress (P81-A and P81-F done; P81-B next)
 **Created:** 2026-09-10
-**Last updated:** 2026-10-25 (P81-E added from Phase 80's audit). 2026-10-02 (P80-F settled the manager hosts and the tooltip rule, and placed the 22 tooltips that break it into B; earlier the same day Phase 80's follow-ons were placed into B and D, including `useBroadcastStaleness` and the notification and confirm migration; the Settings panel clipping defect added to B on 2026-09-14)
+**Last updated:** 2026-11-03 (P81-A closed: the last missed name moved, the held files listed for P81-B). 2026-10-25 (P81-E added from Phase 80's audit). 2026-10-02 (P80-F settled the manager hosts and the tooltip rule, and placed the 22 tooltips that break it into B; earlier the same day Phase 80's follow-ons were placed into B and D, including `useBroadcastStaleness` and the notification and confirm migration; the Settings panel clipping defect added to B on 2026-09-14)
 
 ### Tracks
 
 | Track | Description | Status | Effort |
 |-------|-------------|--------|--------|
-| P81-A | Style props and the size and variant scales: the mechanical bulk of the migration | In progress: pass 1 landed, pass 2 rides each name flip | Large |
+| P81-A | Style props and the size and variant scales: the mechanical bulk of the migration | Done 2026-11-03: every name flipped; seven files held on Mantine move with P81-B | Large |
 | P81-B | Migrate the consumers, theming-critical surfaces first | Planned | Large |
 | P81-C | Test, story and e2e harness migration | Planned | Medium |
 | P81-D | Remove Mantine and delete the workarounds it required | Planned | Small-Medium |
@@ -646,11 +646,25 @@ The Mantine allow-list falls from 54 files to 44. The work folder's `captures/p8
 
 **Validation.** Typecheck, lint and both i18n checks clean. On the final tree the full unit run passes (4599) and the full e2e run 278 of 278, with no other server on the dev port. An earlier full run, which overlapped edits to the upload dialog under the dev server, failed the lightbox's Tab-containment test once (it paces Tab at 50ms for a focus trap that redirects over a frame or two); it passed on its re-run, in the final run, and 45 of 45 with the lightbox spec repeated five times. The theme captures against `fb1` differ in 3 of 16, by 2 to 4 antialiased pixels at the same spot in the display settings. Letter: `bars-numbers-and-failures-2026-11-03.md`.
 
+### Closing the track (2026-11-03)
+
+Checked against the acceptance criteria before marking the track done.
+
+- **One file the flips missed.** `LayoutTemplateList` took `VisuallyHidden` from Mantine, though the framework's has been in the barrel since 2026-10-27 and its other six consumers moved. That name was flipped by hand with the lightbox, and this file's import stood apart from its `@/ui` one. Nothing caught it because the allow-list exempts a whole file, so a file listed for one held component could take any flipped name from Mantine unseen. The boundary test now fails a file that takes a name the barrel exports from `@mantine/core`, its type names included, unless the file is in `HELD_ON_MANTINE` (`scripts/mantine-boundary.mjs`), which names the batch that moves each; a held file that has moved fails it too, so the list only shrinks. The codemod reads the same list. The test was red on that one file first.
+- **The breakpoints are the framework's.** `useBreakpoint` read `sm` and `lg` from Mantine's theme. The grid sheet already wrote the breakpoints as constants, since a media query cannot read a token, and they are now a module as well (`UI_BREAKPOINTS`, `uiBreakpointPx`). A new test holds the module, the grid sheet's media queries and the theme definitions to one set, and pins that no theme overrides them. The hook's thresholds stay 768px and 1200px; its tests now run with no provider, and failed on Mantine's missing provider first. The theme type still accepts a `breakpoints` override, which only Mantine ever read and no theme sets.
+- **Two Mantine types.** `MediaTab` typed its segmented controls' handlers with Mantine's `Primitive`, where the framework's control hands a `string`. `DimensionInput` typed a pass-through with `NumberInputProps`; it now names `UnitScrubField`'s own prop, so the Mantine type sits only in that held file.
+- **A dead mock.** `useBuilderDraftRestore`'s test mocked Mantine's `Text`, which the hook has taken from `@/ui` since the Text flip.
+- **A workaround for P81-D.** `MediaTab` wraps `SegmentedControl` in `memo` against Mantine's ref callbacks setting state, which the framework's control does not do (it measures in a layout effect). The comment now says so, and the workaround is listed in P81-D.
+
+**Against the criteria.** No framework component takes a Mantine style prop, and the scale mapping is a document plus a codemod. Nine style props remain, all in the four auth bar files and all on Mantine's own components with their Mantine scale props, so they leave with those components in P81-B's auth bar batch, as the held unit field and the builder's two accordions do in theirs (listed in P81-B). The allow-list falls from 31 files to 25. The barrel's closing comment, which still described the components as not yet flipped, now says what holds them.
+
+**Validation.** Typecheck, lint, the allow-list check and both i18n checks clean. The full unit run passes (4603, the four new tests among them) and the full e2e run 278 of 278, with no other server on the dev port. No pixel was meant to move, and the one rendered change is a visually hidden span, so no theme captures were taken.
+
 ### Acceptance criteria
 
-- No file outside `src/ui/` uses a Mantine style prop.
-- The scale mapping is a document plus a codemod, not 3,000 individual judgements.
-- Every batch passes the full suites, with `theme-qa` diffs reviewed rather than auto-accepted.
+- No file outside `src/ui/` uses a Mantine style prop. **Met for every framework component (2026-11-03).** The nine left are on the Mantine components of the four auth bar files, held for P81-B.
+- The scale mapping is a document plus a codemod, not 3,000 individual judgements. **Met.**
+- Every batch passes the full suites, with `theme-qa` diffs reviewed rather than auto-accepted. **Met**, batch by batch in the sections above.
 
 ### Validation
 
@@ -674,6 +688,8 @@ Six of those entries are in `packages/shared-ui`, and they are not an ordering p
 **Batch zero, done (2026-10-26).** The four auth components are in `src/components/Auth/` and the lightbox with its keyboard hints in `src/components/Galleries/Shared/`, beside the tests that already lived there; `RootIdContext` and `CanvasTransformContext` are in `shared-utils`, which already takes React as a peer. The package is gone with its build config, its aliases in `vite.config.ts` and `tsconfig.json`, its ESLint glob, the codemod's special case and its two lockfile entries. Imports and eleven test mocks point at the new homes, and the two mocks of `useRootId` keep the rest of `shared-utils`. The allow-list keeps 119 entries, six under new paths, and the seven inline lengths that carried `calc()` literally now go through `uiRem`, which writes the same string. The six components still import Mantine and move with their surfaces, the lightbox first, because the dialogs wait on it (P81-A, the dialogs). Typecheck, lint, the full unit run (4516), the production build and the full e2e run (247, one skipped) pass, and the theme captures are identical to the select batch's (16 compared, 0 differ).
 
 Then batch by surface, not by component. Settings panel, Layout Builder chrome, admin panel, then the gallery and viewer surfaces, then the wp-admin Spaces and Assets apps. Each batch shrinks the ESLint allow-list, which the P78-A test requires to be monotonic.
+
+**Held from P81-A (2026-11-03).** Seven files still take names the barrel exports from Mantine, listed in `HELD_ON_MANTINE` with their batch; the boundary test fails any other file that does, and fails a held file once it has moved. The auth bar batch takes `LoginForm`, `AuthBarFloating`, `AuthBarMinimal` and `SpaceSwitcher`, whose nine Mantine style props (`c="dimmed"` five times, `py` twice, `px`, `p`) and Mantine `size`, `variant`, `color` and `radius` props go with their components, through the mapping. The Settings batch takes `UnitScrubField` with the Typography redesign. The builder batch takes the two flat accordions in `SlotPropertiesPanel` and `LayoutBuilderMediaPanel`, which the brief below specifies.
 
 The Settings batch carries one piece of design work with it: the **Typography panel redesign**, filed in [FUTURE_TASKS.md](FUTURE_TASKS.md) under Design & Brand from a user report on 2026-09-11. Its four problems all live in files this batch rewrites anyway (`TypographyEditor.tsx`, `CssValueInput.tsx`, `UnitScrubField.tsx`), and Decision B already permits the pixels to move here, so porting them forward and fixing them afterwards would be doing the same file twice. It depends on P80-A shipping a number field with a unit slot.
 
@@ -786,6 +802,8 @@ Delete them, drop `@mantine/core`, `@mantine/hooks`, `@mantine/modals`, `@mantin
 Strip the `--mantine-*` fallbacks P81-A's pass 1 wrote into inline styles (`var(--mullion-spacing-sm, var(--mantine-spacing-sm))` becomes `var(--mullion-spacing-sm)`), once the wp-admin apps have a provider. A grep for `var(--mantine-` outside `src/themes/` finds them, along with 146 direct `--mantine-*` reads in `.tsx` files that predate this phase and need tokens chosen by hand.
 
 Retire `option-checked-bg` and `option-checked-color` from the component-token tier. The framework's select marks a selected option with a check and `primary-text` rather than a fill (P80-B, under standing rule 8), so the only readers left are the Mantine adapter and `chrome-portable.scss`, and both go in this track.
+
+Delete the `memo` around `MediaTab`'s `SegmentedControl` (found closing P81-A, 2026-11-03). It stopped Mantine's control looping on state set in its ref callbacks; the framework's measures in a layout effect, so the wrapper has no subject.
 
 `@mantine/dates` goes too, and it can go at any time: P78-A found it has zero importers anywhere in `src/`, `packages/`, `e2e/` or the stories, so it is a dependency the tree already does not use. It is excluded from the P78-A lint rule for the same reason, a rule with no subject being noise.
 

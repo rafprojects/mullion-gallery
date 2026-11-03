@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, useRef, memo } from 'react';
-import { type Primitive } from '@mantine/core';
 
-// Mantine's SegmentedControl calls setState inside its ref callbacks, which triggers
-// React's "maximum update depth" error when the component re-renders rapidly.
-// Wrapping in memo (with stable data/onChange props) prevents re-renders during cascades.
+// The memo worked around Mantine's SegmentedControl, whose ref callbacks set state and
+// looped under rapid re-renders. [P81-A] The framework's measures in a layout effect
+// instead, so P81-D deletes the workaround.
 const StableSegmentedControl = memo(SegmentedControl);
 import {
   DndContext,
@@ -295,8 +294,8 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
     { value: 'usage', label: t('admin_media_sort_usage', 'Usage count'), disabled: usageSummaryLoading },
   ], [usageSummaryLoading, t]);
 
-  const handleViewModeChange = useCallback((v: Primitive) => setViewMode(v as unknown as ViewMode), [setViewMode]);
-  const handleCardSizeChange = useCallback((v: Primitive) => setCardSize(v as unknown as CardSize), [setCardSize]);
+  const handleViewModeChange = useCallback((v: string) => setViewMode(v as ViewMode), [setViewMode]);
+  const handleCardSizeChange = useCallback((v: string) => setCardSize(v as CardSize), [setCardSize]);
 
   // Shared props passed to both sortable sub-components (stable references prevent remounts).
   // P34-B: hide drag handles when a non-order sort is active (dragging would

@@ -13,11 +13,13 @@ import { join } from 'node:path';
 import * as ui from '@/ui';
 import {
   BOUNDARY_DIR,
+  HELD_ON_MANTINE,
   RESTRICTED_PACKAGES,
   findDirectImporters,
   hasRestrictedImport,
   hasImportFrom,
   MANTINE_PACKAGES,
+  namedImports,
   PRIMITIVE_PACKAGES,
   listSourceFiles,
   projectRoot,
@@ -79,6 +81,31 @@ describe('the @/ui surface', () => {
 
     const naming = inside.filter((file) => hasImportFrom(readFileSync(join(projectRoot, file), 'utf8'), MANTINE_PACKAGES));
     expect(naming).toEqual([]);
+  });
+
+  it('is where every name it exports is taken from, but in the held files', () => {
+    // [P81-A] A name taken from Mantine after the barrel flipped it keeps its
+    // file on the old component, unseen: the allow-list exempts the whole file.
+    // The barrel's export clauses add its type names to its values.
+    const exported = new Set([
+      ...Object.keys(ui),
+      ...namedImports(readFileSync(join(projectRoot, BOUNDARY_DIR, 'index.ts'), 'utf8')).map((spec) => spec.name),
+    ]);
+    const takenFromMantine = (file: string) =>
+      namedImports(readFileSync(join(projectRoot, file), 'utf8'))
+        .filter((spec) => spec.from === '@mantine/core' && exported.has(spec.name))
+        .map((spec) => spec.name);
+
+    const app = listSourceFiles('src')
+      .concat(listSourceFiles('packages'))
+      .filter((file) => !file.startsWith(`${BOUNDARY_DIR}/`));
+    const unheld = app
+      .filter((file) => !(file in HELD_ON_MANTINE))
+      .flatMap((file) => takenFromMantine(file).map((name) => `${file}: ${name}`));
+    expect(unheld).toEqual([]);
+
+    const released = Object.keys(HELD_ON_MANTINE).filter((file) => !existsSync(join(projectRoot, file)) || takenFromMantine(file).length === 0);
+    expect(released, 'a held file that has moved leaves the list').toEqual([]);
   });
 
   it('keeps the primitive inside the boundary, and out of the app', () => {

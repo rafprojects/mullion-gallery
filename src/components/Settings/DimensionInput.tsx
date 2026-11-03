@@ -1,6 +1,5 @@
 import { type ReactNode } from 'react';
-import { type NumberInputProps } from '@mantine/core';
-import { UnitScrubField } from '@/components/Common/UnitScrubField';
+import { UnitScrubField, type UnitScrubFieldProps } from '@/components/Common/UnitScrubField';
 
 export interface DimensionInputProps {
   /** Current numeric value */
@@ -27,8 +26,8 @@ export interface DimensionInputProps {
   placeholder?: string;
   /** Whether to allow negative values (default false). When true, min defaults to -max instead of 0. */
   allowNegative?: boolean;
-  /** Extra NumberInput props passed through */
-  numberInputProps?: Partial<NumberInputProps>;
+  /** Extra NumberInput props passed through, as the field takes them */
+  numberInputProps?: UnitScrubFieldProps['numberInputProps'];
 }
 
 /**

@@ -115,6 +115,39 @@ export function hasRestrictedImport(source) {
   return hasImportFrom(source, RESTRICTED_PACKAGES);
 }
 
+/** A named `import { … } from` or `export { … } from`, type-only included. */
+const NAMED_SPECIFIER_PATTERN =
+  /(?:import|export)\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g;
+
+/** Every name `source` imports or re-exports by name, with the module it names. */
+export function namedImports(source) {
+  const found = [];
+  NAMED_SPECIFIER_PATTERN.lastIndex = 0;
+  let match;
+  while ((match = NAMED_SPECIFIER_PATTERN.exec(source)) !== null) {
+    for (const part of match[1].split(',')) {
+      const name = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0];
+      if (name) found.push({ name, from: match[2] });
+    }
+  }
+  return found;
+}
+
+/**
+ * [P81-A] Files that still take a name the barrel exports from Mantine, and
+ * the batch that moves each. Every other file takes those names from `@/ui`,
+ * which the boundary test enforces; this list only shrinks.
+ */
+export const HELD_ON_MANTINE = {
+  'src/components/Auth/AuthBarFloating.tsx': "P81-B's auth bar batch",
+  'src/components/Auth/AuthBarMinimal.tsx': "P81-B's auth bar batch",
+  'src/components/Auth/LoginForm.tsx': "P81-B's auth bar batch",
+  'src/components/Auth/SpaceSwitcher.tsx': "P81-B's auth bar batch",
+  'src/components/Common/UnitScrubField.tsx': "P81-B's Typography redesign, onto the number field's unit slot",
+  'src/components/Admin/LayoutBuilder/SlotPropertiesPanel.tsx': "P81-B's builder batch, with the flat accordion",
+  'src/components/Admin/LayoutBuilder/LayoutBuilderMediaPanel.tsx': "P81-B's builder batch, with the flat accordion",
+};
+
 function* walk(dir) {
   let entries;
   try {
