@@ -135,3 +135,98 @@ test('the Media tab\'s toolbar controls keep their whole focus ring, at every wi
     }
   }
 });
+
+/** The campaign a multipart upload was sent for. */
+function campaignOf(route: Route): string | undefined {
+  return /name="campaign_id"\r?\n\r?\n(\w+)/.exec(route.request().postData() ?? '')?.[1];
+}
+
+async function chooseFiles(page: Page, dialog: Locator, names: string[]) {
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), dialog.getByRole('button', { name: /^Choose file/ }).click()]);
+  await chooser.setFiles(names.map((name) => ({ name, mimeType: 'image/jpeg', buffer: Buffer.from(name) })));
+}
+
+// [P81-B] User decision, 2026-11-03: a list kept behind a dialog closed mid-upload belongs to the campaign it was
+// started for. Adding media to another campaign opens that campaign's own list, and the first upload goes on.
+test('each campaign row\'s Add media keeps its own list', async ({ page }) => {
+  await openAdminPanel(page);
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const sent: Array<string | undefined> = [];
+  await page.route('**/wp-json/mullion-gallery/v1/media/upload', async (route) => {
+    sent.push(campaignOf(route));
+    await gate;
+    await route.abort('connectionreset');
+  });
+  const table = page.getByRole('table', { name: 'Campaign list' });
+  const addMedia = async (title: string) => {
+    await table.getByRole('button', { name: `More actions for ${title}` }).click();
+    await page.getByRole('menuitem', { name: 'Add media' }).click();
+    return page.getByRole('dialog', { name: new RegExp(`${title}$`) });
+  };
+
+  const harbour = await addMedia('Harbour at dusk');
+  await chooseFiles(page, harbour, ['harbour.jpg', 'dusk.jpg']);
+  await harbour.getByRole('button', { name: 'Upload 2 files' }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  await harbour.getByRole('button', { name: 'Close', exact: true }).last().click();
+  await expect(harbour).toBeHidden();
+
+  const oldTown = await addMedia('Old town');
+  await expect(oldTown).toBeVisible();
+  await expect(oldTown.getByText('harbour.jpg')).toHaveCount(0);
+  await expect(oldTown.getByRole('button', { name: /^Retry/ })).toHaveCount(0);
+  await expect(oldTown.getByRole('button', { name: /^Upload/ })).toBeDisabled();
+  await oldTown.getByRole('button', { name: 'Close', exact: true }).last().click();
+
+  release();
+  const toast = page.locator('.mullion-toast', { hasText: 'The connection dropped before the upload finished.' });
+  await toast.getByRole('button', { name: 'Open' }).click();
+  await expect(harbour.getByRole('button', { name: 'Retry 2 files' })).toBeVisible();
+  expect(sent).toEqual(['101']);
+});
+
+// [P81-B] The same decision on the Media tab, whose campaign is chosen above the list: a retry goes to the
+// campaign its files were for, and a list stays with its campaign when another is chosen.
+test('the Media tab keeps a list per campaign, and a retry goes where its files were going', async ({ page }) => {
+  await openAdminPanel(page);
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const sent: Array<string | undefined> = [];
+  await page.route('**/wp-json/mullion-gallery/v1/media/upload', async (route) => {
+    sent.push(campaignOf(route));
+    if (sent.length === 1) {
+      await gate;
+      return route.abort('connectionreset');
+    }
+    return json({ results: ['harbour.jpg', 'dusk.jpg'].map((name, i) => ({ filename: name, success: true, attachmentId: i + 1, url: `https://example.com/${name}` })) }, 201)(route);
+  });
+  await page.route('**/wp-json/mullion-gallery/v1/campaigns/*/media/batch', async (route) => {
+    const body = route.request().postDataJSON() as { items?: Array<Record<string, unknown>> };
+    await json({ added: (body.items ?? []).map((item, i) => ({ id: `n${i}`, ...item })), failed: [] }, 201)(route);
+  });
+  await page.getByRole('tab', { name: 'Media' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add Media' });
+
+  await page.getByRole('button', { name: 'Add Media' }).click();
+  await chooseFiles(page, dialog, ['harbour.jpg', 'dusk.jpg']);
+  await dialog.getByRole('button', { name: 'Upload 2 files' }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole('combobox', { name: 'Campaign' }).click();
+  await page.getByRole('option', { name: 'Old town (acme)' }).click();
+  await page.getByRole('button', { name: 'Add Media' }).click();
+  await expect(dialog.getByText('harbour.jpg')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+
+  release();
+  const toast = page.locator('.mullion-toast', { hasText: 'The connection dropped before the upload finished.' });
+  await toast.getByRole('button', { name: 'Open' }).click();
+  await dialog.getByRole('button', { name: 'Retry 2 files' }).click();
+  await expect(dialog).toBeHidden();
+  expect(sent).toEqual(['101', '101']);
+  // "Open" showed the campaign the list was for; the open dialog hid the tab behind it until now.
+  await expect(page.getByRole('combobox', { name: 'Campaign' })).toHaveText(/Harbour at dusk/);
+});

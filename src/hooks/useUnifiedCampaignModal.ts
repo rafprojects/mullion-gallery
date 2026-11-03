@@ -126,6 +126,7 @@ export function useUnifiedCampaignModal({
   const [addMediaLoading, setAddMediaLoading] = useState(false);
   const uploadQueue = useUploadQueue();
   const openedRef = useLatestRef(opened);
+  const editingCampaignIdRef = useLatestRef(editingCampaignId);
   const { clear: clearUploads } = uploadQueue;
   const { uploadMany, batchProgress: uploadProgresses, isUploading: uploadLoading, resetProgress } = useXhrUpload();
 
@@ -433,7 +434,8 @@ export function useUnifiedCampaignModal({
         const batchAddResponse = await apiClient.addCampaignMediaBatch(editingCampaignId, batchItems);
         addedMedia = batchAddResponse.added;
         batchAddFailures = batchAddResponse.failed.length;
-        if (addedMedia.length > 0) {
+        // [P81-B] Only into the editor that sent them: one closed mid-upload may have opened on another campaign.
+        if (addedMedia.length > 0 && editingCampaignIdRef.current === editingCampaignId) {
           setMediaItems((prev) => sortByOrder([...prev, ...addedMedia]));
         }
       }
@@ -466,7 +468,7 @@ export function useUnifiedCampaignModal({
     } finally {
       resetProgress();
     }
-  }, [editingCampaignId, mediaItems, apiClient, uploadMany, resetProgress, onNotify, onMutate, settleUploads, failUploads, openedRef]);
+  }, [editingCampaignId, mediaItems, apiClient, uploadMany, resetProgress, onNotify, onMutate, settleUploads, failUploads, openedRef, editingCampaignIdRef]);
 
   const handleUploadMedia = useCallback(async (value: File | File[] | null) => {
     if (!editingCampaignId) return;

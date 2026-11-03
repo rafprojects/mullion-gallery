@@ -32,6 +32,7 @@ import { useUnifiedCampaignModal } from '@/hooks/useUnifiedCampaignModal';
 import { UnifiedCampaignModal } from '@/components/Campaign/UnifiedCampaignModal';
 import { useCampaignsRows } from '@/hooks/useCampaignsRows';
 import { useLayoutTemplates } from '@/services/layoutTemplateQuery';
+import { useUploadDialogs } from '@/hooks/useUploadDialogs';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { useAuth } from '@/hooks/useAuth';
 import { useTranslation } from 'react-i18next';
@@ -115,17 +116,12 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
   const [selectedSpaceId, setSelectedSpaceId] = useReloadSafeView<string>('admin_space', initialSpaceId ?? 'all');
   const [spaceManagementOpen, setSpaceManagementOpen] = useState(false);
 
-  // P50-I: campaign targeted by the per-row "Add media" unified upload modal.
-  // Not media-tab-local: its setter feeds useCampaignsRows (Campaigns tab) and
-  // its modal (MediaUploadController) renders at the panel root — so it stays here.
-  const [addMediaCampaign, setAddMediaCampaign] = useState<AdminCampaign | null>(null);
-  // [P81-B] Open apart from the campaign, so a dialog closed mid-upload stays mounted and its upload goes on;
-  // unmounting it aborted the request. A toast's "Open" brings it back with its list.
-  const [addMediaOpen, setAddMediaOpen] = useState(false);
-  const openAddMedia = useCallback((campaign: AdminCampaign) => {
-    setAddMediaCampaign(campaign);
-    setAddMediaOpen(true);
-  }, []);
+  // P50-I: the per-row "Add media" upload dialogs, rendered at the panel root. [P81-B] One per campaign, kept while
+  // it holds anything, so a dialog closed mid-upload goes on uploading and another campaign's opens on its own list
+  // (user decision, 2026-11-03); unmounting one aborted its request.
+  const addMediaDialogs = useUploadDialogs<AdminCampaign>();
+  const { open: openAddMediaDialog } = addMediaDialogs;
+  const openAddMedia = useCallback((campaign: AdminCampaign) => openAddMediaDialog(String(campaign.id), campaign), [openAddMediaDialog]);
   // P30-D: seed pendingEditLayoutId from deep-link (stable initializer only runs once)
   const [pendingEditLayoutId, setPendingEditLayoutId] = useState<string | null>(
     () => initialBuilderTemplateId ?? null,
@@ -658,18 +654,20 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
           />
         </Suspense>
       )}
-      {addMediaCampaign && (
+      {addMediaDialogs.entries.map(({ key, value: campaign, open }) => (
         <MediaUploadController
-          opened={addMediaOpen}
-          onClose={() => setAddMediaOpen(false)}
-          onReopen={() => setAddMediaOpen(true)}
+          key={key}
+          opened={open}
+          onClose={() => addMediaDialogs.close(key)}
+          onReopen={() => openAddMedia(campaign)}
+          onRelease={() => addMediaDialogs.release(key)}
           apiClient={apiClient}
           campaigns={allCampaigns}
-          defaultTarget={String(addMediaCampaign.id)}
+          defaultTarget={key}
           onUploaded={onCampaignsUpdated}
-          title={t('admin_add_media_title', 'Add media — {{title}}', { title: addMediaCampaign.title })}
+          title={t('admin_add_media_title', 'Add media — {{title}}', { title: campaign.title })}
         />
-      )}
+      ))}
       {!!campaignActions.duplicateSource && (
         <Suspense fallback={null}>
           <CampaignDuplicateModal

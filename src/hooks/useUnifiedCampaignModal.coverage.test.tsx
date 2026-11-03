@@ -274,6 +274,27 @@ describe('useUnifiedCampaignModal — what a failed upload leaves', () => {
     expect(sent(1)).toEqual(['a.jpg', 'b.jpg']);
   });
 
+  // [P81-B] User decision, 2026-11-03: an upload belongs to the campaign it was started for. The editor clears its
+  // list on close, but a request still under way finishes into its own campaign, not the editor opened next.
+  it('keeps an upload that finishes after the editor moved on out of the next campaign\'s media', async () => {
+    let finish: (value: unknown) => void = () => {};
+    h.uploadMany.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    const addCampaignMediaBatch = vi.fn().mockResolvedValue({ added: [{ id: 'harbour-photo', order: 1 }], failed: [] });
+    const { hook } = setup({ api: makeApi({ addCampaignMediaBatch }) });
+    await act(async () => { await hook.result.current.openForEdit({ id: '7' } as never); });
+    let pending: Promise<void> = Promise.resolve();
+    act(() => { pending = hook.result.current.handleUploadMedia([image('harbour.jpg')]); });
+    act(() => hook.result.current.close());
+    await act(async () => { await hook.result.current.openForEdit({ id: '8' } as never); });
+
+    await act(async () => {
+      finish({ results: [{ success: true, attachmentId: 1, url: 'harbour.jpg' }] });
+      await pending;
+    });
+    expect(addCampaignMediaBatch).toHaveBeenCalledWith('7', expect.anything());
+    expect(hook.result.current.mediaItems.map((m) => m.id)).toEqual([]);
+  });
+
   it('keeps a refused file listed, uploads a later choice alone, and clears the list on Done', async () => {
     h.uploadMany.mockResolvedValueOnce({ results: [{ success: false, error: 'Too large' }] });
     const { hook } = setup({ api: makeApi() });

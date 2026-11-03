@@ -17,10 +17,9 @@ import {
 } from '@dnd-kit/sortable';
 import { getEventCoordinates } from '@dnd-kit/utilities';
 import { MediaLightboxModal } from './MediaLightboxModal';
-import { MediaAddModal } from './MediaAddModal';
+import { MediaTabUploadDialog } from './MediaTabUploadDialog';
 import { MediaEditModal } from './MediaEditModal';
 import { MediaDeleteModal } from './MediaDeleteModal';
-import { NearDuplicateWarning } from '@/components/Common/NearDuplicateWarning';
 import { IconPlus, IconRefresh, IconLayoutGrid, IconList, IconGridDots } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -31,7 +30,7 @@ import type { MediaItem, OEmbedResponse } from '@/types';
 import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { useRootId } from '@mullion/shared-utils';
+import { useLatestRef, useRootId } from '@mullion/shared-utils';
 import {
   buildMediaGridShellVars,
   mapToMediaGridBreakpoint,
@@ -45,8 +44,7 @@ import { useMediaViewPrefs, type ViewMode, type CardSize } from '@/hooks/useMedi
 import { useMediaLightbox } from '@mullion/shared-utils';
 import { useMediaUsageSummary } from '@/hooks/useMediaUsageSummary';
 import { type MediaSortMode } from './applySortMode';
-import { useMediaUpload } from '@/hooks/useMediaUpload';
-import { useMediaExternal } from '@/hooks/useMediaExternal';
+import { useUploadDialogs } from '@/hooks/useUploadDialogs';
 import { useMediaCrud } from '@/hooks/useMediaCrud';
 import { useMediaDisplay } from '@/hooks/useMediaDisplay';
 import styles from './MediaTab.module.scss';
@@ -73,9 +71,15 @@ const snapThumbnailToCursor: Modifier = ({ activatorEvent, draggingNodeRect, tra
 
 const LIST_MIN_WIDTH = 720;
 
-type Props = { campaignId: string; apiClient: ApiClient; onCampaignsUpdated?: () => void };
+type Props = {
+  campaignId: string;
+  apiClient: ApiClient;
+  onCampaignsUpdated?: () => void;
+  /** Shows another campaign: a toast's "Open" for an upload left running in it. */
+  onSelectCampaign?: (campaignId: string) => void;
+};
 
-export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: Props) {
+export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, onSelectCampaign }: Props) {
   const { t } = useTranslation('mullion');
   const rootId = useRootId();
   // P13-C: Query-cached media fetch — instant render on campaign revisit.
@@ -85,8 +89,10 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
   const { mediaItems, mediaLoading: mediaQueryLoading, mutateMedia } = useMediaItems(apiClient, campaignId);
   const { data: settingsResponse } = useGetSettings(apiClient);
   const [media, setMedia] = useState<MediaItem[]>([]);
-  const [addOpen, setAddOpen] = useState(false);
-  const dropRef = useRef<HTMLDivElement | null>(null);
+  // [P81-B] Add Media dialogs, one per campaign while it holds anything (user decision, 2026-11-03): an upload left
+  // running goes on into its own campaign, and another campaign's dialog opens on its own list.
+  const uploadDialogs = useUploadDialogs<string>();
+  const shownCampaignRef = useLatestRef(campaignId);
 
   const maxBatchUploadSize = settingsResponse?.maxBatchUploadSize ?? 20;
 
@@ -205,38 +211,6 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
       }
     }
   }, [mediaItems, mediaQueryLoading, campaignId, enrichOEmbedMetadata]);
-
-  const {
-    selectedFiles,
-    uploadErrors,
-    interruption,
-    uploadTitle,
-    setUploadTitle,
-    uploadCaption,
-    setUploadCaption,
-    batchProgress,
-    uploading,
-    pendingNearDuplicates,
-    nearDupLoading,
-    handleSelectFiles,
-    handleRemoveFile,
-    handleClearFiles,
-    handleCloseDialog,
-    handleUpload,
-    handleNearDupUseExisting,
-    handleNearDupUploadAnyway,
-    handleNearDupDismiss,
-  } = useMediaUpload({ apiClient, campaignId, maxBatchUploadSize, media, setMedia, queryClient, onCampaignsUpdated, setAddOpen, addOpen });
-
-  const {
-    externalUrl,
-    setExternalUrl,
-    externalPreview,
-    externalLoading,
-    externalError,
-    handleAddExternal,
-    handleFetchOEmbed,
-  } = useMediaExternal({ apiClient, campaignId, setMedia, queryClient, onCampaignsUpdated, setAddOpen });
 
   const {
     editOpen,
@@ -364,7 +338,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
           >
             {t('admin_media_rescan_types', 'Rescan Types')}
           </Button>
-          <Button leftSection={<IconPlus />} onClick={() => setAddOpen(true)} style={{ flex: '0 0 auto' }}>
+          <Button leftSection={<IconPlus />} onClick={() => uploadDialogs.open(campaignId, campaignId)} style={{ flex: '0 0 auto' }}>
             {t('admin_media_add', 'Add Media')}
           </Button>
         </Group>
@@ -495,31 +469,27 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
         onNext={() => navigateLightbox('next')}
       />
 
-      <MediaAddModal
-        opened={addOpen}
-        onClose={handleCloseDialog}
-        dropRef={dropRef}
-        selectedFiles={selectedFiles}
-        onSelectFiles={handleSelectFiles}
-        onRemoveFile={handleRemoveFile}
-        onClearFiles={handleClearFiles}
-        uploadTitle={uploadTitle}
-        onUploadTitleChange={setUploadTitle}
-        uploadCaption={uploadCaption}
-        onUploadCaptionChange={setUploadCaption}
-        uploadProgresses={batchProgress}
-        uploadErrors={uploadErrors}
-        interruption={interruption}
-        uploading={uploading}
-        onUpload={handleUpload}
-        externalUrl={externalUrl}
-        onExternalUrlChange={setExternalUrl}
-        externalError={externalError}
-        onFetchOEmbed={handleFetchOEmbed}
-        externalLoading={externalLoading}
-        onAddExternal={handleAddExternal}
-        externalPreview={externalPreview}
-      />
+      {uploadDialogs.entries.map(({ key, open }) => (
+        <MediaTabUploadDialog
+          key={key}
+          apiClient={apiClient}
+          queryClient={queryClient}
+          campaignId={key}
+          opened={open && key === campaignId}
+          current={key === campaignId}
+          media={media}
+          setMedia={(update) => { if (shownCampaignRef.current === key) setMedia(update); }}
+          maxBatchUploadSize={maxBatchUploadSize}
+          onCampaignsUpdated={onCampaignsUpdated}
+          onOpenChange={(next) => {
+            if (!next) return uploadDialogs.close(key);
+            // Read when called: a toast's "Open" keeps the handler from the render that started the upload.
+            if (key !== shownCampaignRef.current) onSelectCampaign?.(key);
+            uploadDialogs.open(key, key);
+          }}
+          onRelease={() => uploadDialogs.release(key)}
+        />
+      ))}
 
       <MediaEditModal
         opened={editOpen}
@@ -541,21 +511,6 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
         usageCount={Math.max(0, (usageSummary[deleteItem?.id ?? ''] ?? 1) - 1)}
       />
 
-      {pendingNearDuplicates.length > 0 && (
-        <NearDuplicateWarning
-          opened
-          filename={pendingNearDuplicates[0]!.filename}
-          similarUrl={pendingNearDuplicates[0]!.similarUrl}
-          similarId={pendingNearDuplicates[0]!.similarId}
-          distance={pendingNearDuplicates[0]!.distance}
-          originalName={pendingNearDuplicates[0]!.similarName}
-          campaigns={pendingNearDuplicates[0]!.campaigns}
-          onUseExisting={handleNearDupUseExisting}
-          onUploadAnyway={handleNearDupUploadAnyway}
-          onDismiss={handleNearDupDismiss}
-          loading={nearDupLoading}
-        />
-      )}
     </div>
   );
 }

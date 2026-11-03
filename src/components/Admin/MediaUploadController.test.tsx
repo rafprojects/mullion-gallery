@@ -62,6 +62,20 @@ describe('MediaUploadController', () => {
     });
   });
 
+  // [P81-B] A host keeps one dialog per campaign (user decision, 2026-11-03) and drops it once it holds nothing.
+  it('asks to be released once closed with nothing listed, and not while it keeps a list', () => {
+    const onRelease = vi.fn();
+    const props = { onClose: vi.fn(), onRelease, apiClient: makeApiClient(), campaigns, defaultTarget: '1' };
+    const { rerender } = render(<MediaUploadController opened {...props} />);
+    selectFile();
+    rerender(<MediaUploadController opened={false} {...props} />);
+    expect(onRelease).not.toHaveBeenCalled();
+    rerender(<MediaUploadController opened {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    rerender(<MediaUploadController opened={false} {...props} />);
+    expect(onRelease).toHaveBeenCalled();
+  });
+
   it('shows the "Add to" selector with a general-library option', () => {
     render(
       <MediaUploadController

@@ -11,7 +11,7 @@ import { LoginForm } from '@/components/Auth/LoginForm';
 import { AuthBar } from './components/Auth/AuthBar';
 import { UnifiedCampaignModal } from './components/Campaign/UnifiedCampaignModal';
 import { ArchiveCampaignModal } from './components/Campaign/ArchiveCampaignModal';
-import { AddExternalMediaModal } from './components/Campaign/AddExternalMediaModal';
+import { ManageMediaDialog } from './components/Campaign/ManageMediaDialog';
 import { ApiClient } from './services/apiClient';
 import { fetchAllPages } from './services/pagination';
 import { useLayoutTemplates } from './services/layoutTemplateQuery';
@@ -33,7 +33,7 @@ import { useNonceHeartbeat } from './hooks/useNonceHeartbeat';
 import { useIdleTimeout } from '@mullion/shared-utils';
 import { useUnifiedCampaignModal } from './hooks/useUnifiedCampaignModal';
 import { useArchiveModal } from './hooks/useArchiveModal';
-import { useExternalMediaModal } from './hooks/useExternalMediaModal';
+import { useUploadDialogs } from './hooks/useUploadDialogs';
 import {
   DEFAULT_RESOLVED_SETTINGS,
   setSettingsQueryData,
@@ -324,7 +324,17 @@ function AppContent({
   // picker appears here too (not just in the Admin Panel edit path).
   const { data: layoutTemplates } = useLayoutTemplates(apiClient, isAdmin);
   const archiveModal = useArchiveModal({ apiClient, isAdmin, onMutate: campaignsMutator, onNotify: handleAdminNotify });
-  const externalMediaModal = useExternalMediaModal({ apiClient, isAdmin, onMutate: campaignsMutator, onNotify: handleAdminNotify });
+  // [P81-B] Manage Media, one dialog per campaign while it holds anything (user decision, 2026-11-03): an upload left
+  // running goes on into its own campaign, and another campaign's dialog opens on its own list.
+  const manageMedia = useUploadDialogs<Campaign>();
+  const { open: openManageMedia } = manageMedia;
+  const handleAddExternalMedia = useCallback((campaign: Campaign) => {
+    if (!isAdmin) {
+      handleAdminNotify({ type: 'error', text: 'Admin permissions required.' });
+      return;
+    }
+    openManageMedia(String(campaign.id), campaign);
+  }, [isAdmin, handleAdminNotify, openManageMedia]);
 
   const resolvedSettings = settingsResponse ?? DEFAULT_RESOLVED_SETTINGS;
   // [P81-B] Offered in Settings > Typography since P21-I and never applied until now.
@@ -386,7 +396,7 @@ function AppContent({
     <CampaignContextProvider
       onEditCampaign={editModal.openForEdit}
       onArchiveCampaign={archiveModal.handleArchiveCampaign}
-      onAddExternalMedia={externalMediaModal.handleAddExternalMedia}
+      onAddExternalMedia={handleAddExternalMedia}
     >
       <div
         className="mullion-gallery"
@@ -508,31 +518,19 @@ function AppContent({
           onConfirm={archiveModal.confirmArchiveCampaign}
         />
 
-        <AddExternalMediaModal
-          opened={externalMediaModal.opened}
-          dropRef={externalMediaModal.dropRef}
-          selectedFiles={externalMediaModal.selectedFiles}
-          onSelectFiles={externalMediaModal.setSelectedFiles}
-          onRemoveFile={externalMediaModal.removeSelectedFile}
-          previewUrl={externalMediaModal.previewUrl}
-          uploadTitle={externalMediaModal.uploadTitle}
-          onUploadTitleChange={externalMediaModal.setUploadTitle}
-          uploadCaption={externalMediaModal.uploadCaption}
-          onUploadCaptionChange={externalMediaModal.setUploadCaption}
-          uploadProgresses={externalMediaModal.uploadProgresses}
-          uploadErrors={externalMediaModal.uploadErrors}
-          interruption={externalMediaModal.interruption}
-          uploading={externalMediaModal.uploading}
-          onUpload={externalMediaModal.confirmUploadMedia}
-          externalUrl={externalMediaModal.externalMediaUrl}
-          onExternalUrlChange={externalMediaModal.setExternalMediaUrl}
-          externalError={externalMediaModal.externalMediaError}
-          onFetchOEmbed={externalMediaModal.fetchExternalPreview}
-          externalLoading={externalMediaModal.externalMediaLoading}
-          onAddExternal={externalMediaModal.confirmAddExternalMedia}
-          externalPreview={externalMediaModal.externalMediaPreview}
-          onClose={externalMediaModal.closeExternalMediaModal}
-        />
+        {manageMedia.entries.map(({ key, value: campaign, open }) => (
+          <ManageMediaDialog
+            key={key}
+            apiClient={apiClient}
+            campaign={campaign}
+            opened={open}
+            onClose={() => manageMedia.close(key)}
+            onReopen={() => openManageMedia(key, campaign)}
+            onRelease={() => manageMedia.release(key)}
+            onMutate={campaignsMutator}
+            onNotify={handleAdminNotify}
+          />
+        ))}
       </div>
     </CampaignContextProvider>
   );

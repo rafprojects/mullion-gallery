@@ -51,7 +51,10 @@ function makeImageFile(name: string): File {
 }
 
 const baseOptions = {
-  isAdmin: true,
+  campaign: makeCampaign(),
+  opened: true,
+  onClose: vi.fn(),
+  onReopen: vi.fn(),
   onMutate: vi.fn().mockResolvedValue(undefined),
   onNotify: vi.fn(),
 };
@@ -161,7 +164,6 @@ describe('useExternalMediaModal', () => {
       );
 
       act(() => {
-        result.current.handleAddExternalMedia(makeCampaign());
         result.current.setExternalMediaUrl('http://example.com/video.mp4');
       });
 
@@ -199,7 +201,6 @@ describe('useExternalMediaModal', () => {
       );
 
       act(() => {
-        result.current.handleAddExternalMedia(makeCampaign());
         result.current.setSelectedFiles([file1, file2]);
       });
 
@@ -218,9 +219,7 @@ describe('useExternalMediaModal', () => {
   // file stays for the record with a way to remove it, a dropped connection is retried, and Done ends it.
   describe('after a failed upload', () => {
     function opened(apiClient = makeApiClient()) {
-      const hook = renderHook(() => useExternalMediaModal({ apiClient, ...baseOptions }));
-      act(() => hook.result.current.handleAddExternalMedia(makeCampaign()));
-      return hook;
+      return renderHook(() => useExternalMediaModal({ apiClient, ...baseOptions }));
     }
 
     it('adds a later choice to the list, beside a refused file, and sends only the new one', async () => {
@@ -234,7 +233,7 @@ describe('useExternalMediaModal', () => {
       expect(result.current.selectedFiles.map((f) => f.name)).toEqual(['big.jpg', 'pier.jpg']);
       await act(async () => { await result.current.confirmUploadMedia(); });
       expect((mockUploadMany.mock.calls[1]![0].files as File[]).map((f) => f.name)).toEqual(['pier.jpg']);
-      expect(result.current.externalMediaCampaign, 'the refusal keeps the dialog open').not.toBeNull();
+      expect(baseOptions.onClose, 'the refusal keeps the dialog open').not.toHaveBeenCalled();
 
       act(() => result.current.removeSelectedFile(0));
       expect(result.current.selectedFiles).toEqual([]);
@@ -257,7 +256,6 @@ describe('useExternalMediaModal', () => {
       const onNotify = vi.fn();
       mockUploadMany.mockRejectedValueOnce(new UploadRequestError('Upload failed.', 0));
       const { result } = renderHook(() => useExternalMediaModal({ apiClient: makeApiClient(), ...baseOptions, onNotify }));
-      act(() => result.current.handleAddExternalMedia(makeCampaign()));
       act(() => result.current.setSelectedFiles([makeImageFile('a.jpg')]));
       await act(async () => { await result.current.confirmUploadMedia(); });
       expect(result.current.interruption).toBe('The connection dropped before the upload finished.');
@@ -269,40 +267,24 @@ describe('useExternalMediaModal', () => {
       const show = vi.spyOn(notify, 'show');
       let fail: (err: unknown) => void = () => {};
       mockUploadMany.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
-      const { result } = renderHook(() => useExternalMediaModal({ apiClient: makeApiClient(), ...baseOptions }));
-      act(() => result.current.handleAddExternalMedia(makeCampaign()));
+      const { result, rerender } = renderHook((props: { opened: boolean }) =>
+        useExternalMediaModal({ apiClient: makeApiClient(), ...baseOptions, ...props }), { initialProps: { opened: true } });
       act(() => result.current.setSelectedFiles([makeImageFile('a.jpg')]));
       let pending: Promise<void> = Promise.resolve();
       act(() => { pending = result.current.confirmUploadMedia(); });
       act(() => result.current.closeExternalMediaModal());
-      expect(result.current.opened).toBe(false);
+      expect(baseOptions.onClose).toHaveBeenCalled();
+      rerender({ opened: false });
+      expect(result.current.holding, 'a request under way is kept').toBe(true);
 
       await act(async () => { fail(new UploadRequestError('Upload failed.', 0)); await pending; });
       const options = show.mock.calls.at(-1)![0]!;
       expect(options.action?.label).toBe('Open');
       act(() => options.action!.onClick());
-      expect(result.current.opened).toBe(true);
+      expect(baseOptions.onReopen).toHaveBeenCalled();
       expect(result.current.selectedFiles.map((f) => f.name)).toEqual(['a.jpg']);
+      expect(result.current.holding).toBe(true);
       show.mockRestore();
-    });
-
-    // [P81-B] Designer, 2026-11-03: "Open" must not be the only way back; opened the normal way, the dialog shows
-    // the kept list too, so a dismissed toast loses nothing.
-    it('shows the kept list when opened the normal way for the same campaign', async () => {
-      let fail: (err: unknown) => void = () => {};
-      mockUploadMany.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
-      const campaign = makeCampaign();
-      const { result } = renderHook(() => useExternalMediaModal({ apiClient: makeApiClient(), ...baseOptions }));
-      act(() => result.current.handleAddExternalMedia(campaign));
-      act(() => result.current.setSelectedFiles([makeImageFile('a.jpg')]));
-      let pending: Promise<void> = Promise.resolve();
-      act(() => { pending = result.current.confirmUploadMedia(); });
-      act(() => result.current.closeExternalMediaModal());
-      await act(async () => { fail(new UploadRequestError('Upload failed.', 0)); await pending; });
-
-      act(() => result.current.handleAddExternalMedia(campaign));
-      expect(result.current.opened).toBe(true);
-      expect(result.current.selectedFiles.map((f) => f.name)).toEqual(['a.jpg']);
     });
   });
 
@@ -312,15 +294,11 @@ describe('useExternalMediaModal', () => {
         useExternalMediaModal({ apiClient: makeApiClient(), ...baseOptions }),
       );
 
-      const campaign = makeCampaign();
-
       act(() => {
-        result.current.handleAddExternalMedia(campaign);
         result.current.setSelectedFiles([makeImageFile('test.jpg')]);
         result.current.setExternalMediaUrl('https://example.com');
       });
 
-      expect(result.current.externalMediaCampaign).toBe(campaign);
       expect(result.current.selectedFiles).toHaveLength(1);
       expect(result.current.externalMediaUrl).toBe('https://example.com');
 
@@ -328,7 +306,8 @@ describe('useExternalMediaModal', () => {
         result.current.closeExternalMediaModal();
       });
 
-      expect(result.current.externalMediaCampaign).toBeNull();
+      expect(baseOptions.onClose).toHaveBeenCalled();
+      expect(result.current.holding, 'nothing left to keep').toBe(false);
       expect(result.current.selectedFiles).toHaveLength(0);
       expect(result.current.externalMediaUrl).toBe('');
       expect(result.current.externalMediaError).toBeNull();

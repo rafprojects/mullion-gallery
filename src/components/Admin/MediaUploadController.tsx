@@ -49,6 +49,8 @@ export interface MediaUploadControllerProps {
   onUploaded?: (target: string) => void;
   /** Reopens the dialog from a toast raised after it was closed mid-upload ("Open"). */
   onReopen?: () => void;
+  /** Called once the dialog is closed and holds nothing, so a host that keeps one per campaign can drop it. */
+  onRelease?: () => void;
   title?: string;
   zIndex?: number;
 }
@@ -62,6 +64,7 @@ export function MediaUploadController({
   allowGeneral = true,
   onUploaded,
   onReopen,
+  onRelease,
   title,
   zIndex,
 }: MediaUploadControllerProps) {
@@ -94,6 +97,11 @@ export function MediaUploadController({
   }, [opened, defaultTarget, allowGeneral, listedRef]);
 
   const isGeneral = target === GENERAL_LIBRARY_TARGET;
+
+  const holding = busy || isUploading || queue.files.length > 0;
+  useEffect(() => {
+    if (!opened && !holding) onRelease?.();
+  }, [opened, holding, onRelease]);
 
   const targetOptions = [
     ...(allowGeneral ? [{ value: GENERAL_LIBRARY_TARGET, label: t('admin_upload_general_lib', 'General library (all campaigns)') }] : []),

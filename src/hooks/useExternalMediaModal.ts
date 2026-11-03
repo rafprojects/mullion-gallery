@@ -1,7 +1,8 @@
 /**
  * useExternalMediaModal
  *
- * Encapsulates state and handlers for the shared campaign media-entry modal in App.tsx.
+ * State and handlers for one campaign's Manage Media dialog. [P81-B] App keeps a dialog per campaign while it holds
+ * anything (user decision, 2026-11-03), so this hook is given its campaign and its open state rather than holding them.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ApiClient } from '@/services/apiClient';
@@ -30,22 +31,25 @@ function normalizeSelectedFiles(value: File | File[] | null): File[] {
 
 interface UseExternalMediaModalOptions {
   apiClient: ApiClient;
-  isAdmin: boolean;
+  /** The campaign the dialog adds to, for as long as it is mounted. */
+  campaign: Campaign;
+  opened: boolean;
+  onClose: () => void;
+  /** Opens the dialog again from a toast raised after it was closed mid-upload ("Open"). */
+  onReopen: () => void;
   onMutate: () => Promise<unknown>;
   onNotify: (msg: { type: 'error' | 'success'; text: string }) => void;
 }
 
 export function useExternalMediaModal({
   apiClient,
-  isAdmin,
+  campaign: externalMediaCampaign,
+  opened,
+  onClose,
+  onReopen,
   onMutate,
   onNotify,
 }: UseExternalMediaModalOptions) {
-  const [externalMediaCampaign, setExternalMediaCampaign] =
-    useState<Campaign | null>(null);
-  // [P81-B] Closed mid-upload: the campaign and the list are kept, and the upload goes on, until it ends.
-  const [hidden, setHidden] = useState(false);
-  const opened = externalMediaCampaign !== null && !hidden;
   const openRef = useLatestRef(opened);
   const busyRef = useRef(false);
   const [externalMediaUrl, setExternalMediaUrl] = useState('');
@@ -152,27 +156,11 @@ export function useExternalMediaModal({
     }
   }
 
-  const handleAddExternalMedia = (campaign: Campaign) => {
-    if (!isAdmin) {
-      onNotify({ type: 'error', text: 'Admin permissions required.' });
-      return;
-    }
-    // [P81-B] A list kept behind a closed dialog comes back when the dialog is opened again for its campaign,
-    // so the toast's "Open" is a shortcut and a dismissed toast loses nothing (designer, 2026-11-03).
-    if (hidden && externalMediaCampaign?.id === campaign.id) {
-      setHidden(false);
-      return;
-    }
-    resetModalState();
-    setHidden(false);
-    setExternalMediaCampaign(campaign);
-  };
-
   /** For a toast raised while the dialog is closed: "Open" brings the list back as it was left. */
-  const reopen = { label: i18n.t('upload_open', 'Open'), onClick: () => setHidden(false) };
+  const reopen = { label: i18n.t('upload_open', 'Open'), onClick: onReopen };
 
   const confirmAddExternalMedia = async () => {
-    if (!externalMediaCampaign || !externalMediaUrl) return;
+    if (!externalMediaUrl) return;
     if (!isValidExternalUrl(externalMediaUrl)) {
       setExternalMediaError('Please enter a valid https URL.');
       onNotify({ type: 'error', text: 'Please enter a valid https URL.' });
@@ -198,7 +186,7 @@ export function useExternalMediaModal({
         },
       );
       onNotify({ type: 'success', text: 'Media added.' });
-      setExternalMediaCampaign(null);
+      onClose();
       resetModalState();
       await onMutate();
     } catch (err) {
@@ -237,7 +225,7 @@ export function useExternalMediaModal({
   const confirmUploadMedia = async () => {
     // [P81-B] Only the queued files go: a refused file stays listed, and is not sent again.
     const selectedFiles = queue.queued;
-    if (!externalMediaCampaign || selectedFiles.length === 0) return;
+    if (selectedFiles.length === 0) return;
 
     busyRef.current = true;
     try {
@@ -284,8 +272,7 @@ export function useExternalMediaModal({
       for (const entry of failedUploadEntries) outcomes.set(entry.file, { kind: 'refused', reason: entry.error });
       const left = queue.settle(outcomes);
       if (left.entries.length === 0) {
-        setExternalMediaCampaign(null);
-        setHidden(false);
+        onClose();
         resetModalState();
       }
 
@@ -312,19 +299,12 @@ export function useExternalMediaModal({
 
   // [P81-B] Close ends the list, or, mid-upload, hides it until the upload ends (designer, 2026-11-03).
   const closeExternalMediaModal = () => {
-    if (busyRef.current) {
-      setHidden(true);
-      return;
-    }
-    setExternalMediaCampaign(null);
-    setHidden(false);
-    resetModalState();
+    if (!busyRef.current) resetModalState();
+    onClose();
   };
 
   return {
     opened,
-    externalMediaCampaign,
-    setExternalMediaCampaign,
     closeExternalMediaModal,
     dropRef,
     selectedFiles,
@@ -346,7 +326,8 @@ export function useExternalMediaModal({
     externalMediaPreview,
     externalMediaLoading,
     fetchExternalPreview,
-    handleAddExternalMedia,
     confirmAddExternalMedia,
+    /** Whether the dialog has anything to keep: files listed, or a request under way. */
+    holding: uploading || selectedFiles.length > 0,
   };
 }

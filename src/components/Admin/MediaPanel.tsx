@@ -131,7 +131,7 @@ export function MediaPanel({
       </Group>
       <ErrorBoundary isAdmin={true}>
         <Suspense fallback={<Center paddingBlock="md"><Loader /></Center>}>
-          <MediaTab campaignId={mediaCampaignId} apiClient={apiClient} onCampaignsUpdated={onCampaignsUpdated} />
+          <MediaTab campaignId={mediaCampaignId} apiClient={apiClient} onCampaignsUpdated={onCampaignsUpdated} onSelectCampaign={setMediaCampaignId} />
         </Suspense>
       </ErrorBoundary>
     </>
