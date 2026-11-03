@@ -34,6 +34,10 @@ rule's text changed. The copy before this change is archived in
 **2026-10-27: rules 22, 23 and 24 added.** From the designer's answers of 2026-10-27
 (`designer-answers-lightbox-and-seven-2026-10-27.md`). No earlier rule's text changed.
 
+**2026-11-03: rule 21 extended.** The 44px band under a coarse pointer, from the designer's answers
+of 2026-10-27 and 2026-11-03 (`designer-answers-cross-archive-builder-2026-11-03.md`). The rule's
+earlier text is unchanged; a paragraph follows it.
+
 ## 1. Theme tokens — what the plugin consumes
 
 Shipped as theme **`default-dark`** ("Mullion") in
@@ -477,6 +481,15 @@ button included, draws above `--mullion-backdrop`. In the campaign viewer an adm
 editor is a subtle "Edit campaign" text button with a pencil, on the title's meta line; the editor
 opens over the viewer, Escape closes only it, and focus returns to the button. The cover's admin
 gear sits clear of the company badge by at least `xs`. *(2026-10-26.)*
+
+Under `(pointer: coarse)`, chosen by pointer rather than screen width, the band grows to 44px, and
+nothing that is drawn changes. Where two controls are closer than that, each band stops at the
+midpoint between them, so neither takes the other's taps, and no band reaches past the screen or the
+scroll container it sits in. No band is ever capped below 24px: a neighbour that close is a layout
+to change, and the touch-emulated tap walk fails it. A band that ends below 44px marks a row whose
+spacing should change under a coarse pointer, which is a call for each site. The gallery header's
+admin gear sits in the header's first row, `xs` after the access control, as the cover gear does. The
+old site-wide 36/44px rule retires as the remaining Mantine buttons move. *(2026-11-03.)*
 
 ---
 

@@ -800,7 +800,10 @@ describe('the sheet', () => {
 
   it('names no z-index literal: every step is a layer token', () => {
     const overlay = uiStylesText();
-    const zIndexLines = overlay.split('\n').filter((l) => /z-index\s*:/.test(l));
+    // [P81-A] The one exemption: the field's touch band sits at -1 inside the field, which isolates
+    // its own stacking, so it orders the band behind the row and can never reach the host's layers.
+    const zIndexLines = overlay.split('\n').filter((l) => /z-index\s*:/.test(l) && l.trim() !== 'z-index: -1;');
+    expect(overlay).toMatch(/\.mullion-field\[data-mullion-band\]\s*\{\s*isolation:\s*isolate;/);
     expect(zIndexLines.length).toBeGreaterThan(0);
     for (const line of zIndexLines) {
       expect(line, `a z-index literal bypasses the host offset: ${line}`).toMatch(

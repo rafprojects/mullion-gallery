@@ -1,0 +1,36 @@
+/*
+ * The 44px touch band (P81-A; designer, 2026-10-27; COLOR-SPEC rule 21).
+ *
+ * Under a coarse pointer `touchBands.ts` measures each framework control and
+ * writes its band's insets on the element that draws it. The band is that
+ * element's `::after`, which no framework control otherwise uses. It is
+ * invisible and moves nothing: it only widens where a tap lands.
+ */
+@layer mullion.components {
+  @media (pointer: coarse) {
+    /* Zero specificity, so a control that is positioned already stays so. */
+    :where([data-mullion-band]) {
+      position: relative;
+    }
+
+    [data-mullion-band]::after {
+      content: '';
+      position: absolute;
+      inset: var(--mullion-band-top, 0) var(--mullion-band-right, 0) var(--mullion-band-bottom, 0)
+        var(--mullion-band-left, 0);
+    }
+
+    /*
+     * A field's row clips, so its band hangs from the field behind the row:
+     * the row and its controls keep their own taps, and the manager passes a
+     * tap on the band to the field's control.
+     */
+    .mullion-field[data-mullion-band] {
+      isolation: isolate;
+    }
+
+    .mullion-field[data-mullion-band]::after {
+      z-index: -1;
+    }
+  }
+}

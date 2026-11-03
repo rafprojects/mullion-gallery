@@ -45,6 +45,7 @@ import colorCss from './color.css?inline';
 import notificationCss from './notification.css?inline';
 import utilityCss from './utility.css?inline';
 import focusCss from '../styles/focus.css?inline';
+import touchCss from '../styles/touch.css?inline';
 
 // Sheets are per family rather than per component: a `.mullion-stack` and a
 // `.mullion-group` differ by two declarations and share their padding idiom,
@@ -77,6 +78,8 @@ registerUiStyles('ui/utility', utilityCss);
 // component rule that also sets `box-shadow`: `Paper` and `Card` both do, and
 // a focusable card would otherwise lose its halo to its own elevation.
 registerUiStyles('ui/focus', focusCss);
+// [P81-A] The 44px touch band; `attachTouchBands` writes its insets.
+registerUiStyles('ui/touch', touchCss);
 
 export {
   cx,

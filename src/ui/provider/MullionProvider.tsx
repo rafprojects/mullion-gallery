@@ -59,6 +59,7 @@ import { PORTAL_ATTR, SCOPE_ATTR, createScopeId, isShadowRoot, scopeSelector } f
 import { attachSheet, buildTokenSheet, sheetRootOf, type SheetHandle, type SheetRoot } from './tokenSheet';
 import { useRootScale } from '../styles/rootScale';
 import { adoptUiStyles } from '../styles/uiStyles';
+import { attachTouchBands } from '../styles/touchBands';
 
 export type MullionScope = HTMLElement | ShadowRoot | 'document';
 export type MullionMode = 'lock' | 'follow';
@@ -263,6 +264,8 @@ export function MullionProvider({
   const scale = useRootScale();
   const handlesRef = useRef<SheetHandle[]>([]);
   const adoptedRef = useRef<Map<SheetRoot, () => void>>(new Map());
+  // [P81-A] The 44px touch bands, one manager per root, released with the sheets.
+  const bandsRef = useRef<Map<SheetRoot, () => void>>(new Map());
   // [P79-0] Written as a function the two effects below share. The layout
   // effect paints before the first frame; a passive effect repeats the pass
   // when a target had no tree yet, because a nested provider's container is
@@ -285,11 +288,14 @@ export function MullionProvider({
     const roots = new Set(targets.map((t) => t.root));
     for (const root of roots) {
       if (!adoptedRef.current.has(root)) adoptedRef.current.set(root, adoptUiStyles(root));
+      if (!bandsRef.current.has(root)) bandsRef.current.set(root, attachTouchBands(root));
     }
-    for (const [root, release] of adoptedRef.current) {
-      if (!roots.has(root)) {
-        release();
-        adoptedRef.current.delete(root);
+    for (const held of [adoptedRef.current, bandsRef.current]) {
+      for (const [root, release] of held) {
+        if (!roots.has(root)) {
+          release();
+          held.delete(root);
+        }
       }
     }
 
@@ -340,6 +346,8 @@ export function MullionProvider({
       handlesRef.current = [];
       for (const release of adoptedRef.current.values()) release();
       adoptedRef.current.clear();
+      for (const release of bandsRef.current.values()) release();
+      bandsRef.current.clear();
     },
     [],
   );

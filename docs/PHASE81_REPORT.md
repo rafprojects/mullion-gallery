@@ -495,6 +495,38 @@ The settings drawer's sections and every tab bar, flipped in the barrel with the
 
 **Validation.** Typecheck and lint clean; the allow-list falls from 105 to 97. The full unit run passes (4534) and the full e2e run passes (260 of 260). The first full run had two failures, both reported above: the tight Theme-field snapshot, which found the metrics, and the style delivery test's Mantine tab half. The theme captures against the answers batch's (`ans2`) differ in 10 of 16: the Settings drawer in all seven themes (about 31,000 pixels each, the tab bar and the section labels at 500), the open theme list in both (about 3,300, the same parts showing beside the list) and 27 antialiased pixels along the tight snapshot's top edge, which the e2e check still passes at zero tolerance against its committed baseline. Measured on the captures, every section header sits on the line it held under Mantine and the fields are 532px wide; the tab bar's rule is the framework's 1px where Mantine drew 2px. Letter: `accordion-and-tabs-moved-2026-10-27.md`.
 
+### The 44px touch band (2026-11-03)
+
+The designer approved 44px targets on 2026-10-27, chosen by `(pointer: coarse)` rather than screen width, with each band stopping at the midpoint to its nearest neighbour so none steals another's taps; on 2026-11-03 they added that no band may be capped below 24px, that the test should fail one that would be, and asked for the list of bands that end short of 44px.
+
+**Measured first.** A survey (`~/projects/mullion-gallery-work/research/touch-targets/`) walked the gallery, the Admin menu, the campaign viewer, the lightbox, the Settings drawer and the admin panel under touch emulation at 390 and 1024px wide, recording each reachable control's drawn size, how far its target already reached, and its gap to the nearest control on each side. About half the framework controls were under 44px; a band capped at the midpoint would bring about two thirds of those to 44.
+
+**Measured, not published by the layouts.** The letter of 2026-10-27 proposed that a row container cap its children's bands at half its gap, and the designer approved it. Building it showed three things it cannot do: a `Group` knows its gap on one axis only, and a child's reach across the other depends on a container two levels up, which custom properties cannot pass down without a cycle; it covers only layouts the framework owns, and many controls sit in app CSS, inline flex or Mantine layouts; and it cannot see the screen's edge, where a band past the edge would widen the page on a phone. So the bands are measured, by the same rule. `src/ui/styles/touchBands.ts` runs one manager per root the provider paints, attached and released beside `adoptUiStyles`, only while `(pointer: coarse)` matches. Once the DOM settles (80ms after the last change, at most 500ms after the first, so a page that never stops changing is still measured) it reads every framework control and every other tappable thing in the root, computes each band's four reaches with `bandReaches`, and writes them as four custom properties on the element whose `::after` draws the band (`src/ui/styles/touch.css`). `bandReaches` is a pure function with its own tests: reach out to 44px, cap each pair at the midpoint along their wider separation (so diagonal neighbours stay apart too), stay inside the viewport and every scroll container, then restore the 24px floor. On a fine pointer nothing is attached and the CSS 24px bands of rule 21 stand as they were.
+
+**Fields.** A field's row has `overflow: hidden`, which would clip a band of its own, and an input cannot carry a pseudo-element. So a field's band hangs from its wrapper, at `z-index: -1` inside the wrapper's own isolated stacking, which puts it behind the row: the input and its buttons keep their own taps, and the manager passes a tap on the band to the field's input, or clicks its trigger for a select. The overlay test's rule against z-index literals exempts that one `-1`, with the reason, since it cannot reach the host's layers.
+
+**The tap walk** (`e2e/touch-targets.spec.ts`) checks the result, as the designer asked. On all six surfaces at phone and tablet sizes it hit-tests a 3 by 3 grid inside every tappable control's visible box and fails any point that reaches something else; fails any framework control whose target is under 24px either way; requires the viewer's close button and the lightbox's three controls to reach 44px; taps 3px above the gallery's search field and requires the input to take focus; and fails any band that widens the page. With a mouse it requires that no band is written at all. It passes 27 of 27 when repeated three times under load.
+
+**Found by the walk: the gallery header's gear covered "Hide".** The admin gear was placed absolutely, 8px from the header's top-right corner, over whatever the header's centred content put there; at 390 and 1024px wide that was the right end of the Lock and Hide access control, so a tap on that end of "Hide" reached the gear, with or without bands. The gear now sits in the header's first row, `xs` after the access control, as the viewer's cover gear sits after its badge (rule 21). The first walk also had two faults of its own, now fixed: it sampled the corners of the round floating Admin button, which lie outside the circle, and the clipped part of a tab scrolled out of its bar.
+
+**Where the bands end short of 44px** (the list for the designer, `short-bands-2026-11-03.txt` in the research folder):
+
+| Where | Control | Target | What stops it |
+|---|---|---|---|
+| Campaign viewer | More actions | 35 x 44 | "Edit campaign", 4px away |
+| Gallery header | the admin gear | 40 x 44 | "Hide", 14px away |
+| Gallery header | Lock, Hide | 42, 41 x 44 | each other: segments touch |
+| Settings drawer | Close | 40 x 44 | Save Changes, 12px away; on a phone, the screen edge 7px away |
+| Settings drawer | switches | 44 x 40 | the field above, 16px away |
+| Settings drawer | tabs | 38 tall | the tab bar scrolls sideways, so it clips its tabs on both axes |
+| Admin panel | row buttons (Edit, Duplicate, Export, Archive, Delete) | 40 to 42 tall | each other, stacked 10px apart |
+| Admin panel | row checkboxes | 42 x 44 | the table's scroll container |
+| Gallery | search field | 36 to 40 tall | the filter row's `overflow: hidden` |
+
+Nothing is under 24px. The stacked number steppers stay at their drawn 17px: they are `aria-hidden` and out of the tab order, typing and the arrow keys are their equivalent (rule 19), and the field's band surrounds the row they sit in.
+
+**Validation.** Typecheck and lint clean. The full unit run passes (4544, with ten geometry tests for `bandReaches`, red first for the 24px floor), and the full e2e run passes 269 of 269, with the tap walk 27 of 27 when repeated three times under load. The theme captures (taken with a mouse, so no band is drawn) against the accordion batch's (`acc3`) differ in 9 of 16: the six gallery shells by about 4,000 pixels each at the header's top right, where the gear moved into the row, and three drawer shots by 2 to 21 antialiased pixels on the drawer's left edge. A first capture run in the verification agent (`tt1`) showed the whole drawer as Mantine's, which this branch no longer has: another app answered on the reused dev port for that one step. A fresh run (`tt3`) is the one reported here, and `tt1` is kept beside it, marked as such.
+
 ### Acceptance criteria
 
 - No file outside `src/ui/` uses a Mantine style prop.

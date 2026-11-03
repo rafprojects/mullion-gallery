@@ -259,77 +259,81 @@ export function CardGallery({
   // ── resetKey for CardGalleryHostPagination ────────────────────────────────
   const resetKey = `${filter}__${searchQuery}__${accessMode}__${s.cardDisplayMode ?? 'load-more'}`;
 
+  // [P81-A] The header's admin gear sits in the header's first row, after the access control, rather
+  // than over the header's top-right corner, where it covered "Hide" at widths up to 1024px. The
+  // viewer's cover gear is placed the same way, so it cannot overlap its badge (rule 21).
+  const headerEditorVisible = !!isAdmin && galleryBehaviorSettings.showInContextEditors;
+  const headerEditor = (
+    <InContextEditor visible={headerEditorVisible} position="inline">
+      <Stack gap="sm">
+        <Text weight={600} size="xs">{t('cardgal_hdr_settings', 'Viewer Header Settings')}</Text>
+        <Switch
+          label={t('cardgal_show_title', 'Show Title')}
+          checked={galleryBehaviorSettings.showGalleryTitle}
+          onChange={(checked) => inContextSave('showGalleryTitle', checked)}
+          size="xs"
+        />
+        <Switch
+          label={t('cardgal_show_subtitle', 'Show Subtitle')}
+          checked={galleryBehaviorSettings.showGallerySubtitle}
+          onChange={(checked) => inContextSave('showGallerySubtitle', checked)}
+          size="xs"
+        />
+        <TextInput
+          label={t('cardgal_title_text', 'Title Text')}
+          value={galleryBehaviorSettings.galleryTitleText}
+          onChange={(e) => inContextSave('galleryTitleText', e.currentTarget.value)}
+          size="xs"
+        />
+        <TextInput
+          label={t('cardgal_subtitle_text', 'Subtitle Text')}
+          value={galleryBehaviorSettings.gallerySubtitleText}
+          onChange={(e) => inContextSave('gallerySubtitleText', e.currentTarget.value)}
+          size="xs"
+        />
+        <Select
+          label={t('cardgal_bg_type', 'Background Type')}
+          value={galleryBehaviorSettings.viewerBgType}
+          onChange={(v) => inContextSave('viewerBgType', v)}
+          data={[
+            { value: 'theme', label: t('cardgal_bg_theme', 'Theme') },
+            { value: 'transparent', label: t('cardgal_bg_transparent', 'Transparent') },
+            { value: 'solid', label: t('cardgal_bg_solid', 'Solid Color') },
+            { value: 'gradient', label: t('cardgal_bg_gradient', 'Gradient') },
+          ]}
+          size="xs"
+        />
+        {galleryBehaviorSettings.viewerBgType === 'solid' && (
+          <ColorInput
+            label={t('cardgal_bg_color', 'Background Color')}
+            value={galleryBehaviorSettings.viewerBgColor}
+            onChange={(v) => inContextSave('viewerBgColor', v)}
+            size="xs"
+          />
+        )}
+        <Text weight={500} size="xs" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('cardgal_title_typo', 'Title Typography')}</Text>
+        <TypographyEditor
+          value={galleryBehaviorSettings.typographyOverrides['viewerTitle'] ?? {}}
+          onChange={(v) => {
+            const overrides = { ...galleryBehaviorSettings.typographyOverrides };
+            if (Object.keys(v).length === 0) delete overrides['viewerTitle'];
+            else overrides['viewerTitle'] = v;
+            inContextSave('typographyOverrides', overrides);
+          }}
+        />
+      </Stack>
+    </InContextEditor>
+  );
+
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <Box {...(styles.gallery ? { className: styles.gallery } : {})} style={galleryStyle}>
       {/* Header */}
       <Box render={<header />} {...(styles.header ? { className: styles.header } : {})} style={{ ...headerStyle, position: 'relative' }}>
-        <InContextEditor
-          visible={!!isAdmin && galleryBehaviorSettings.showInContextEditors}
-          position="top-right"
-        >
-          <Stack gap="sm">
-            <Text weight={600} size="xs">{t('cardgal_hdr_settings', 'Viewer Header Settings')}</Text>
-            <Switch
-              label={t('cardgal_show_title', 'Show Title')}
-              checked={galleryBehaviorSettings.showGalleryTitle}
-              onChange={(checked) => inContextSave('showGalleryTitle', checked)}
-              size="xs"
-            />
-            <Switch
-              label={t('cardgal_show_subtitle', 'Show Subtitle')}
-              checked={galleryBehaviorSettings.showGallerySubtitle}
-              onChange={(checked) => inContextSave('showGallerySubtitle', checked)}
-              size="xs"
-            />
-            <TextInput
-              label={t('cardgal_title_text', 'Title Text')}
-              value={galleryBehaviorSettings.galleryTitleText}
-              onChange={(e) => inContextSave('galleryTitleText', e.currentTarget.value)}
-              size="xs"
-            />
-            <TextInput
-              label={t('cardgal_subtitle_text', 'Subtitle Text')}
-              value={galleryBehaviorSettings.gallerySubtitleText}
-              onChange={(e) => inContextSave('gallerySubtitleText', e.currentTarget.value)}
-              size="xs"
-            />
-            <Select
-              label={t('cardgal_bg_type', 'Background Type')}
-              value={galleryBehaviorSettings.viewerBgType}
-              onChange={(v) => inContextSave('viewerBgType', v)}
-              data={[
-                { value: 'theme', label: t('cardgal_bg_theme', 'Theme') },
-                { value: 'transparent', label: t('cardgal_bg_transparent', 'Transparent') },
-                { value: 'solid', label: t('cardgal_bg_solid', 'Solid Color') },
-                { value: 'gradient', label: t('cardgal_bg_gradient', 'Gradient') },
-              ]}
-              size="xs"
-            />
-            {galleryBehaviorSettings.viewerBgType === 'solid' && (
-              <ColorInput
-                label={t('cardgal_bg_color', 'Background Color')}
-                value={galleryBehaviorSettings.viewerBgColor}
-                onChange={(v) => inContextSave('viewerBgColor', v)}
-                size="xs"
-              />
-            )}
-            <Text weight={500} size="xs" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('cardgal_title_typo', 'Title Typography')}</Text>
-            <TypographyEditor
-              value={galleryBehaviorSettings.typographyOverrides['viewerTitle'] ?? {}}
-              onChange={(v) => {
-                const overrides = { ...galleryBehaviorSettings.typographyOverrides };
-                if (Object.keys(v).length === 0) delete overrides['viewerTitle'];
-                else overrides['viewerTitle'] = v;
-                inContextSave('typographyOverrides', overrides);
-              }}
-            />
-          </Stack>
-        </InContextEditor>
         <Container {...getMullionDebugProps('CardGallery', 'header-shell')} {...(containerSize !== undefined ? { size: containerSize } : {})} fluid={containerFluid} className={styles.headerShell} style={containerPaddingStyle}>
           <Stack {...getMullionDebugProps('CardGallery', 'header-stack')} gap="lg">
             {/* Title and subtitle */}
-            {(galleryBehaviorSettings.showGalleryTitle || galleryBehaviorSettings.showGallerySubtitle || (isAdmin && galleryBehaviorSettings.showAccessMode)) && (
+            {(galleryBehaviorSettings.showGalleryTitle || galleryBehaviorSettings.showGallerySubtitle || (isAdmin && galleryBehaviorSettings.showAccessMode) || headerEditorVisible) && (
               <Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
                 {(galleryBehaviorSettings.showGalleryTitle || galleryBehaviorSettings.showGallerySubtitle) && (
                   <Stack gap={0}>
@@ -337,19 +341,24 @@ export function CardGallery({
                     {galleryBehaviorSettings.showGallerySubtitle && galleryBehaviorSettings.gallerySubtitleText && <Text tone="muted" size="sm" style={viewerSubtitleStyle}>{galleryBehaviorSettings.gallerySubtitleText}</Text>}
                   </Stack>
                 )}
-                {isAdmin && galleryBehaviorSettings.showAccessMode && (
-                  <Group gap="sm" align="center">
-                    <Text size="xs" weight={600} transform="uppercase" tone="muted">{t('cardgal_access_mode', 'Access mode')}</Text>
-                    <SegmentedControl
-                      value={accessMode}
-                      onChange={(v) => onAccessModeChange?.(v as 'lock' | 'hide')}
-                      data={[
-                        { label: t('cardgal_lock', 'Lock'), value: 'lock' },
-                        { label: t('cardgal_hide', 'Hide'), value: 'hide' },
-                      ]}
-                      size="xs"
-                      aria-label={t('cardgal_access_mode', 'Access mode')}
-                    />
+                {((isAdmin && galleryBehaviorSettings.showAccessMode) || headerEditorVisible) && (
+                  <Group gap="xs" align="center" wrap="nowrap" style={{ marginInlineStart: 'auto' }}>
+                    {isAdmin && galleryBehaviorSettings.showAccessMode && (
+                      <Group gap="sm" align="center">
+                        <Text size="xs" weight={600} transform="uppercase" tone="muted">{t('cardgal_access_mode', 'Access mode')}</Text>
+                        <SegmentedControl
+                          value={accessMode}
+                          onChange={(v) => onAccessModeChange?.(v as 'lock' | 'hide')}
+                          data={[
+                            { label: t('cardgal_lock', 'Lock'), value: 'lock' },
+                            { label: t('cardgal_hide', 'Hide'), value: 'hide' },
+                          ]}
+                          size="xs"
+                          aria-label={t('cardgal_access_mode', 'Access mode')}
+                        />
+                      </Group>
+                    )}
+                    {headerEditor}
                   </Group>
                 )}
               </Group>
