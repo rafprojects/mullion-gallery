@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@/test/test-utils';
+import { render, screen } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 import { CssValueInput } from './CssValueInput';
@@ -17,7 +17,7 @@ describe('CssValueInput', () => {
 			/>,
 		);
 		expect(screen.getByLabelText('Font Size')).toHaveValue('28');
-		expect(screen.getByRole('combobox', { name: 'Unit' })).toHaveValue('px');
+		expect(screen.getByRole('combobox', { name: 'Unit' })).toHaveTextContent('px');
 	});
 
 	it('renders an empty field when value is undefined', () => {
@@ -42,7 +42,7 @@ describe('CssValueInput', () => {
 			/>,
 		);
 		expect(screen.getByLabelText('Glow Blur')).toHaveValue('10');
-		expect(screen.getByRole('combobox', { name: 'Unit' })).toHaveValue('px');
+		expect(screen.getByRole('combobox', { name: 'Unit' })).toHaveTextContent('px');
 	});
 
 	it('emits a complete CSS string on numeric edit', async () => {
@@ -91,7 +91,8 @@ describe('CssValueInput', () => {
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		await user.click(unitSelect);
-		fireEvent.click(screen.getByRole('option', { name: 'em' }));
+		await screen.findByRole('listbox');
+		await user.click(screen.getByRole('option', { name: 'em' }));
 		expect(onChange).toHaveBeenCalledWith('4em');
 	});
 
@@ -108,9 +109,10 @@ describe('CssValueInput', () => {
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		await user.click(unitSelect);
+		await screen.findByRole('listbox');
 		// em max is 100, so 400 must clamp to 100 — and the stored string must be
 		// the clamped value with the new unit, not the stale '400em'.
-		fireEvent.click(screen.getByRole('option', { name: 'em' }));
+		await user.click(screen.getByRole('option', { name: 'em' }));
 		expect(onChange).toHaveBeenLastCalledWith('100em');
 	});
 
@@ -128,7 +130,8 @@ describe('CssValueInput', () => {
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		await user.click(unitSelect);
-		fireEvent.click(screen.getByRole('option', { name: 'em' }));
+		await screen.findByRole('listbox');
+		await user.click(screen.getByRole('option', { name: 'em' }));
 		// No number yet, so no override exists to emit.
 		expect(onChange).not.toHaveBeenCalled();
 

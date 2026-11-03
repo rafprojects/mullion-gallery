@@ -1,0 +1,63 @@
+/**
+ * P81-B: the header gear's in-context editor keeps every control's whole focus ring.
+ *
+ * Its controls sit in a scroll area, whose viewport clips. Show Title and Show
+ * Subtitle were flush with its left edge, so the outset ring and its halo lost
+ * their left side (a P80 follow-on, carried into P81-B's Settings batch).
+ */
+
+import { test, expect } from '@playwright/test';
+
+test('every control in the header gear keeps its focus ring inside the scroll area', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => {
+    const g = window as Window & { __MULLION_AUTH_PROVIDER__?: string; __MULLION_API_BASE__?: string; __MULLION_CONFIG__?: Record<string, unknown> };
+    g.__MULLION_AUTH_PROVIDER__ = 'wp-jwt';
+    g.__MULLION_API_BASE__ = 'http://127.0.0.1:5173';
+    g.__MULLION_CONFIG__ = { enableJwt: true, restNonce: 'test-nonce' };
+    localStorage.setItem('mullion_access_token', 'fake-token');
+    localStorage.setItem('mullion_user', JSON.stringify({ id: '1', email: 'admin@example.com', role: 'admin' }));
+  });
+  const json = (body: unknown) => (route: { fulfill: (r: { status: number; contentType: string; body: string }) => Promise<void> }) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/wp-json/jwt-auth/v1/token/validate', json({}));
+  await page.route('**/wp-json/mullion-gallery/v1/permissions', json({ campaignIds: [], isAdmin: true }));
+  await page.route('**/wp-json/mullion-gallery/v1/settings', json({ theme: 'default-dark', authBarDisplayMode: 'floating', showInContextEditors: true }));
+  await page.route('**/wp-json/mullion-gallery/v1/campaigns**', json({ items: [] }));
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Edit settings' }).first().click();
+  await expect(page.getByRole('switch', { name: 'Show Title' })).toBeVisible();
+
+  for (const name of ['Show Title', 'Show Subtitle']) {
+    const control = page.getByRole('switch', { name });
+    await control.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+    const cut = await control.evaluate((input) => {
+      // The ring is drawn on the switch's visible track, the element carrying the outline.
+      const nodes = [input, ...Array.from(input.parentElement?.querySelectorAll('*') ?? [])] as HTMLElement[];
+      const ring = nodes.find((n) => getComputedStyle(n).outlineStyle !== 'none') ?? (input as HTMLElement);
+      const cs = getComputedStyle(ring);
+      const halo = Number((cs.boxShadow.match(/(\d+(?:\.\d+)?)px\s*$/) ?? [0, 0])[1]);
+      const reach = Math.max(parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth), halo);
+      const box = ring.getBoundingClientRect();
+      let clip: DOMRect | null = null;
+      for (let n: Element | null = ring.parentElement; n && !clip; n = n.parentElement) {
+        const s = getComputedStyle(n);
+        if (s.overflowX !== 'visible' || s.overflowY !== 'visible') clip = n.getBoundingClientRect();
+      }
+      if (!clip) return { reach, cut: [] };
+      const sides = {
+        left: clip.left - (box.left - reach),
+        right: box.right + reach - clip.right,
+        top: clip.top - (box.top - reach),
+        bottom: box.bottom + reach - clip.bottom,
+      };
+      return { reach, cut: Object.entries(sides).filter(([, px]) => px > 0.5).map(([side, px]) => `${side} ${px.toFixed(1)}px`) };
+    });
+    expect(cut.reach, 'the ring was found').toBeGreaterThan(0);
+    expect(cut.cut, `${name}'s ring is cut`).toEqual([]);
+  }
+});

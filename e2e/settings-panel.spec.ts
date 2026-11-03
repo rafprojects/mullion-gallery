@@ -1,0 +1,144 @@
+/**
+ * P81-B: the Settings panel, measured in a browser.
+ *
+ * The panel was reported cut off on its right by about 20px (2026-09-14), under
+ * Mantine. It moved to the framework drawer in P81-A; these tests hold that
+ * nothing in it passes its content box on any tab, at two widths, with every
+ * section open. They also drive the unit field, which became a part of the
+ * framework's number field here, by keyboard and by its scrub label.
+ */
+
+import { test, expect, type Locator, type Page } from '@playwright/test';
+
+async function admin(page: Page) {
+  await page.addInitScript(() => {
+    const g = window as Window & { __MULLION_AUTH_PROVIDER__?: string; __MULLION_API_BASE__?: string; __MULLION_CONFIG__?: Record<string, unknown> };
+    g.__MULLION_AUTH_PROVIDER__ = 'wp-jwt';
+    g.__MULLION_API_BASE__ = 'http://127.0.0.1:5173';
+    g.__MULLION_CONFIG__ = { enableJwt: true, restNonce: 'test-nonce' };
+    localStorage.setItem('mullion_access_token', 'fake-token');
+    localStorage.setItem('mullion_user', JSON.stringify({ id: '1', email: 'admin@example.com', role: 'admin' }));
+  });
+  const json = (body: unknown) => (route: { fulfill: (r: { status: number; contentType: string; body: string }) => Promise<void> }) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/wp-json/jwt-auth/v1/token/validate', json({}));
+  await page.route('**/wp-json/mullion-gallery/v1/permissions', json({ campaignIds: [], isAdmin: true }));
+  await page.route('**/wp-json/mullion-gallery/v1/settings', json({ theme: 'default-dark', authBarDisplayMode: 'floating', advancedSettingsEnabled: true }));
+  await page.route('**/wp-json/mullion-gallery/v1/campaigns**', json({ items: [] }));
+}
+
+async function openSettings(page: Page): Promise<Locator> {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Admin menu' }).click();
+  await page.getByRole('button', { name: /^Settings$/ }).click();
+  const dialog = page.getByRole('dialog', { name: /^Settings/ });
+  await expect(dialog.getByRole('tab', { name: 'Appearance' })).toBeVisible();
+  return dialog;
+}
+
+/**
+ * Open each section of the visible tab in turn, from inside the page, and call `check` after each.
+ * Some tabs allow one open section at a time, so opening them all at once would leave only the last.
+ */
+async function eachSection(dialog: Locator, check: (section: string) => Promise<void>) {
+  const headers = '[role="tabpanel"]:not([hidden]) .mullion-accordion-header button';
+  const count = await dialog.locator(headers).count();
+  for (let i = 0; i < count; i += 1) {
+    const name = await dialog.evaluate((el, [selector, index]) => {
+      const button = el.querySelectorAll<HTMLButtonElement>(selector as string)[index as number]!;
+      if (button.getAttribute('aria-expanded') === 'false') button.click();
+      return (button.textContent ?? '').trim();
+    }, [headers, i] as const);
+    await dialog.page().waitForTimeout(250);
+    await check(name);
+  }
+}
+
+async function openSection(dialog: Locator, name: string) {
+  const header = dialog.getByRole('button', { name, exact: true });
+  if ((await header.getAttribute('aria-expanded')) === 'false') await header.click();
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
+}
+
+/** Field rows and labels past the dialog's content box, and any sideways scroll inside it. */
+function overflow(dialog: Locator) {
+  return dialog.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    const right = box.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+    const past = Array.from(el.querySelectorAll<HTMLElement>('.mullion-field-control, .mullion-field-label'))
+      .filter((node) => node.getClientRects().length > 0 && node.getBoundingClientRect().right > right + 0.5)
+      .map((node) => (node.closest('.mullion-field')?.textContent ?? '').trim().slice(0, 40));
+    const sideways = Array.from(el.querySelectorAll<HTMLElement>('*'))
+      .filter((node) => !node.matches('[role="tablist"]'))
+      .filter((node) => ['auto', 'scroll'].includes(getComputedStyle(node).overflowX) && node.scrollWidth > node.clientWidth + 1)
+      .map((node) => node.className.toString().slice(0, 40));
+    return { inViewport: box.right <= window.innerWidth + 0.5 && box.left >= -0.5, past, sideways };
+  });
+}
+
+for (const width of [1280, 480]) {
+  test(`at ${width}px, nothing in the panel passes its edge on any tab with every section open`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width, height: 900 });
+    await admin(page);
+    const dialog = await openSettings(page);
+    const tabs = (await dialog.getByRole('tab').allTextContents()).map((name) => name.trim());
+    expect(tabs.length, 'the panel lists its tabs').toBeGreaterThan(5);
+    let sections = 0;
+    for (const name of tabs) {
+      await dialog.getByRole('tab', { name }).click();
+      await eachSection(dialog, async (section) => {
+        sections += 1;
+        expect(await overflow(dialog), `${name}, ${section}`).toEqual({ inViewport: true, past: [], sideways: [] });
+      });
+    }
+    expect(sections, 'the walk opened the panel\'s sections').toBeGreaterThan(20);
+  });
+}
+
+test('a unit is chosen from the keyboard, from a list in the drawer\'s own root', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await admin(page);
+  const dialog = await openSettings(page);
+  await dialog.getByRole('tab', { name: 'Campaign Viewer' }).click();
+  await openSection(dialog, 'Open Mode & Sizing');
+  const field = dialog.locator('.mullion-field', { hasText: 'Content Max Width' }).filter({ hasNotText: 'Fullscreen' }).first();
+  const picker = field.getByRole('combobox', { name: 'Unit' });
+  await expect(picker).toHaveText('px');
+
+  await picker.focus();
+  await page.keyboard.press('ArrowDown');
+  const list = page.getByRole('listbox', { name: 'Unit' });
+  await expect(list).toBeVisible();
+  const sameRoot = await picker.evaluate((el, listEl) => el.getRootNode() === (listEl as Element).getRootNode(), await list.elementHandle());
+  expect(sameRoot, 'the list mounts in its trigger\'s root, so its ARIA references resolve').toBe(true);
+
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await expect(list).toBeHidden();
+  await expect(picker).not.toHaveText('px');
+  await expect(dialog.getByRole('button', { name: 'Save Changes' })).toBeEnabled();
+});
+
+test('dragging a unit field\'s label changes its value', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await admin(page);
+  const dialog = await openSettings(page);
+  await dialog.getByRole('tab', { name: 'Campaign Viewer' }).click();
+  await openSection(dialog, 'Open Mode & Sizing');
+  const field = dialog.locator('.mullion-field', { hasText: 'Content Max Width' }).filter({ hasNotText: 'Fullscreen' }).first();
+  const input = field.getByRole('textbox');
+  const before = Number(await input.inputValue());
+
+  // Base UI locks the pointer for a mouse, which a headless browser cannot drive; a touch drag takes
+  // the same path without the lock.
+  await field.locator('.mullion-field-label-scrub').evaluate((area) => {
+    const at = area.getBoundingClientRect();
+    const init = { bubbles: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: at.left + 4, clientY: at.top + 4 };
+    area.dispatchEvent(new PointerEvent('pointerdown', init));
+    for (let i = 0; i < 5; i += 1) window.dispatchEvent(new PointerEvent('pointermove', { ...init, movementX: 4 }));
+    window.dispatchEvent(new PointerEvent('pointerup', { ...init, buttons: 0 }));
+  });
+  await expect.poll(async () => Number(await input.inputValue())).toBeGreaterThan(before);
+});

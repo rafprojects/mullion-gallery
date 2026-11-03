@@ -39,6 +39,7 @@ import { ActionIcon } from './control';
 import { FieldShell, isFieldError, type FieldShellProps, type FieldStyleProps } from './field';
 import { customProperties, radiusValue } from './scale';
 import { useUiLabels } from '../provider/hooks';
+import { UnitPicker } from './select';
 
 // ---------------------------------------------------------------------------
 // TextInput and PasswordInput
@@ -165,6 +166,7 @@ export const PasswordInput = forwardRef(function PasswordInput(
           {rightSection}
           {/* A 24px target, since a control inside a field has no spacing exception (designer, 2026-10-26). */}
           <ActionIcon
+            className="mullion-field-reveal"
             variant="subtle"
             size={24}
             aria-label={revealLabel ?? labels.showPassword}
@@ -313,6 +315,14 @@ export interface NumberInputProps extends FieldShellProps, FieldStyleProps, Numb
    */
   unit?: ReactNode | undefined;
   /**
+   * The units the value can take (P81-B). With more than one, the slot is a
+   * picker of them and `unit` names the current one; with one, it is text.
+   */
+  units?: readonly string[] | undefined;
+  onUnitChange?: ((unit: string) => void) | undefined;
+  /** The picker's name. Defaults to the provider's `labels`. */
+  unitLabel?: string | undefined;
+  /**
    * The steppers. `stacked` chevrons at the right edge by default, as Mantine
    * drew them, out of the tab order because the arrow keys are the keyboard
    * path (designer, 2026-10-26). `flank` puts a minus before the value and a
@@ -369,6 +379,9 @@ export function NumberInput({
   readOnly,
   decimalScale,
   unit,
+  units,
+  onUnitChange,
+  unitLabel,
   controls = 'stacked',
   incrementLabel,
   decrementLabel,
@@ -455,7 +468,19 @@ export function NumberInput({
          * The unit sits inside the field's border and shares its height, so
          * there is no second control to line up and no seam to hide.
          */}
-        {unit !== undefined && <span className="mullion-field-unit">{unit}</span>}
+        {typeof unit === 'string' && units !== undefined && units.length > 1 ? (
+          <span className="mullion-field-unit mullion-field-unit-pick">
+            <UnitPicker
+              units={units}
+              value={unit}
+              onChange={(next) => onUnitChange?.(next)}
+              label={unitLabel ?? labels.unit}
+              disabled={disabled}
+            />
+          </span>
+        ) : (
+          unit !== undefined && <span className="mullion-field-unit">{unit}</span>
+        )}
         {flank && (
           <NumberField.Increment
             className="mullion-field-step"

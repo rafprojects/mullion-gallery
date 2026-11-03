@@ -1,15 +1,15 @@
 # Phase 81 - Consumer migration and Mantine removal
 
-**Status:** In progress (P81-A and P81-F done; P81-B under way, the auth bar batch done)
+**Status:** In progress (P81-A and P81-F done; P81-B under way, the auth bar and Settings batches done)
 **Created:** 2026-09-10
-**Last updated:** 2026-11-03 (P81-B's auth bar batch: the four auth files moved and the floating Admin control into the overlay root; earlier the same day P81-A closed). 2026-10-25 (P81-E added from Phase 80's audit). 2026-10-02 (P80-F settled the manager hosts and the tooltip rule, and placed the 22 tooltips that break it into B; earlier the same day Phase 80's follow-ons were placed into B and D, including `useBroadcastStaleness` and the notification and confirm migration; the Settings panel clipping defect added to B on 2026-09-14)
+**Last updated:** 2026-11-03 (P81-B's Settings batch: the unit field onto the framework, the clipping measured and held, the theme selector's snapshot exact. Earlier, the auth bar batch: the four auth files moved and the floating Admin control into the overlay root; earlier the same day P81-A closed). 2026-10-25 (P81-E added from Phase 80's audit). 2026-10-02 (P80-F settled the manager hosts and the tooltip rule, and placed the 22 tooltips that break it into B; earlier the same day Phase 80's follow-ons were placed into B and D, including `useBroadcastStaleness` and the notification and confirm migration; the Settings panel clipping defect added to B on 2026-09-14)
 
 ### Tracks
 
 | Track | Description | Status | Effort |
 |-------|-------------|--------|--------|
 | P81-A | Style props and the size and variant scales: the mechanical bulk of the migration | Done 2026-11-03: every name flipped; seven files held on Mantine move with P81-B | Large |
-| P81-B | Migrate the consumers, theming-critical surfaces first | In progress: the auth bar batch done 2026-11-03 | Large |
+| P81-B | Migrate the consumers, theming-critical surfaces first | In progress: the auth bar and Settings batches done 2026-11-03 | Large |
 | P81-C | Test, story and e2e harness migration | Planned | Medium |
 | P81-D | Remove Mantine and delete the workarounds it required | Planned | Small-Medium |
 | P81-E | Small defects found during Phase 80's audit: an escaped ampersand in every interface string, a flickering admin menu at 320px, alt text lost on export, a broken CLI, and three layout faults | Planned | Small-Medium |
@@ -711,8 +711,8 @@ The Settings batch carries one piece of design work with it: the **Typography pa
 
 | Batch | Item | Source |
 |-------|------|--------|
-| Settings | The panel is clipped about 20px on the right (above). | User report, 2026-09-14 |
-| Settings | `Show Title` and `Show Subtitle` in the Typography panel lose the focus ring's left edge. Same class as the menu row: a 6px outset ring inside a container that clips. Fix with the redesign the batch already carries. | P80 follow-on; held for this phase by user decision 2026-09-14 |
+| Settings | ~~The panel is clipped about 20px on the right (above).~~ **Not reproduced on the framework drawer, and now held by a test (the Settings batch, 2026-11-03).** | User report, 2026-09-14 |
+| Settings | ~~`Show Title` and `Show Subtitle` in the Typography panel lose the focus ring's left edge. Same class as the menu row: a 6px outset ring inside a container that clips. Fix with the redesign the batch already carries.~~ **Done 2026-11-03 (the Settings batch):** they are in the header gear's in-context editor, whose scroll area cut 6px of the ring; it now has room for it. | P80 follow-on; held for this phase by user decision 2026-09-14 |
 | Layout Builder | ~~`useLayoutBuilderKeyboardHandlers` handles ArrowUp and ArrowDown on `document` with no guard for an event from an `input`, `textarea` or `contenteditable`, so typing in any builder field moves the selected slots.~~ **Done 2026-10-26 (P81-A):** the guard reads the event's real origin and skips fields and arrow-owning widgets. | P80 follow-on |
 | Admin Panel | Three filled controls sit flush with their container, which standing rule 8 calls a layout defect: `Add Media` and `Rescan Types` (0px clearance) and the Media sort mode (3px). Give each 6px of clearance for the outset ring. | Designer, live Admin Panel, 2026-09-14 |
 | Gallery | Forward Tab moves backwards on screen: Typography icon, then Access Mode to its left, then the campaign filters further left. A WCAG 2.4.3 focus-order failure; fix the DOM order on the migrated surface rather than patching it twice. | P80-A manual pass, 2026-09-14 |
@@ -726,6 +726,10 @@ The Settings batch carries one piece of design work with it: the **Typography pa
 | The floating Admin menu | ~~Its Mantine popover renders inside the gallery, so a host's sticky header covers the top of a tall menu and takes its clicks (measured: the Settings item at y=53 under a 60px header). Portal it into the overlay root when the auth bar moves, as dialogs are.~~ **Done 2026-11-03 (the auth bar batch):** the button and its menu moved together, since a menu portalled away from its trigger loses its name and its Tab exit (P80-D). | The dialogs batch, 2026-10-26 |
 | The floating Admin menu | **Open.** After a choice in its space switcher, focus returns to the switcher but the next Tab goes to the menu's first action rather than Sign out. While focus was in the switcher's own menu, Base UI's popover focus manager set every action in the popover to `tabindex="-1"`, and it does not restore them when focus comes back. Focus never leaves the popover. A non-modal switcher menu made no difference. Fix it in the framework, where a popover holding a menu can be tested, then extend `e2e/auth-bars.spec.ts` past the choice. | The auth bar batch, 2026-11-03 |
 | `portal-mode` drawer test | **Open, watched.** Once in three full runs (2026-11-03), the second open of Settings from the floating Admin menu did nothing. The popover stayed open with Settings in it and no drawer appeared, so the item's handler never ran, since it closes the popover. The header that took this click before is ruled out: the new test holds every item topmost at its centre. It passed 20 of 20 repeated on four workers and in two more full runs. If it recurs, run with `--retries=1`, which keeps a trace on the retry, and read where the click went. | The auth bar batch, 2026-11-03 |
+| The auth bars, again | **Designer, 2026-11-03 (`designer-answers-retry-and-auth-2026-11-03.md`, section 2).** The floating button opens the same menu as the minimal bar's: the "Signed in as" line, Admin Panel, Settings, the space group, a separator and Sign out, as full-bleed 14px rows with the rail. The space group's heading becomes "Space". The space accent goes (rule 5), and the menu takes the ordinary edge. **One floating Admin button per page**, whose Space group lists every gallery; if that cannot land, the gallery's name goes in the button's name and the menu's first line. An admin-only skip link at the gallery's start, "Skip to admin menu" (WCAG 2.4.1). Sign out is neutral (rule 22). The sign-in error drops its "Error" title. Send the rebuilt floating menu beside the minimal bar's, both open, on one theme. | The auth bar batch's letter, 2026-11-03 |
+| The overlay root behind a modal | **Open.** Since the auth bar batch the floating Admin button lives in the overlay root beside the dialogs. Behind an open modal the modal stack gives it `aria-hidden`, but it still takes focus (measured: `focus()` lands on it with the Settings drawer open). Base UI leaves light-DOM content the same way and relies on its focus trap, and before the move the button sat in a gallery host marked the same way. Adding `inert` in the modal stack would close it, but focus has to return into a lower modal before that modal's `inert` is lifted. Test that order first. | The Settings batch, 2026-11-03 |
+| `lightbox` Tab test | **Open, watched.** "Tab stays inside the lightbox" failed once in a full run (2026-11-03): Tab 3 left the lightbox, and the retry passed. It passed 20 of 20 repeated on four workers. Its message now names the element focus went to, so a recurrence says whether it is the Admin button in the row above. | The Settings batch, 2026-11-03 |
+| Upload dialogs | **Designer, 2026-11-03, same letter, section 1.** The button names what pressing it does, and Retry is offered only where retrying can work. After a dropped connection or timeout, the files that did not arrive stay selected and the button reads "Retry N files". A file the server refused (duplicate, type, size) stays listed with its reason and a remove button, not selected. When only refused files remain, the button reads "Done". | `bars-numbers-and-failures-2026-11-03.md` |
 
 **The Layout Builder brief** (designer, `designer-builder-pass-2026-11-03.md` §4; the canvas, §4.1, is done in P81-A). For the batch that moves the builder:
 
@@ -744,7 +748,7 @@ The Settings batch carries one piece of design work with it: the **Typography pa
 | Broken media | A slot or thumbnail whose image fails takes the brand placeholder (three panes in the theme's `border`), with the media name only in the tooltip and the accessible name, never the browser's broken-image icon and alt text. A file deleted from the library behind a layout's back shows this. |
 | Footer | One row. Grid, Rulers, Measure, Guides and Indices go to the View menu as checkable items with their shortcuts; Snap and Sensitivity to Options; Max width and "Fit to container" (renamed "Use container width") to the properties panel's Canvas section, shown when nothing is selected. The breakpoint stays at the left; Hand, Fit and the zoom readout at the right. One view fit: the icon in the zoom group, named and tipped "Fit (F)". |
 | Fit slots | "Fit to canvas" moves slots back inside the canvas, so it joins the Arrange group with align and distribute: the Edit menu, and the multi-selection toolbar. Named for its object: "Fit selection to canvas" with slots selected, "Fit all slots to canvas" with none, and "Fit selection to Tablet" (or Mobile, or "Fit all slots to" the breakpoint) on those breakpoints. Three jobs, three names: Fit (F) changes the view, Fit … to canvas moves slots, Use container width clears the maximum width. |
-| History list | The bin icon on "Initial state" is decoration: the whole row jumps to the initial state, as every row jumps to its entry, and nothing is cleared. It reads as deleting. The designer has the fact (2026-11-03) and decides what the row shows. |
+| History list | The bin icon on "Initial state" is decoration: the whole row jumps to the initial state, as every row jumps to its entry, and nothing is cleared. **Designer, 2026-11-03 (`designer-answers-retry-and-auth-2026-11-03.md`): drop the bin and put nothing in its place**; the italic, muted label already marks the start. The row's tooltip becomes its accessible name, "Jump to initial state". |
 | Properties rows | At most two fields a row: Radius and Width share one as number fields, Color takes its own. |
 | Layers and dock tabs | The layer rows are one tab stop, the arrow keys moving through them, Enter selecting, the selected row reported. Dockview's tabs are a real tablist with the settings tabs' keyboard behaviour. react-zoom-pan-pinch's stylesheet does not reach the shadow root (its origin is set inline); its other defaults are checked when the builder moves. |
 | Slot Delete | Neutral by rule 22, since Undo restores the slot (held by a hook test). |
@@ -786,10 +790,49 @@ Both menus pass a full-page axe scan through both shadow roots, with Base UI's f
 
 **Validation.** Typecheck, lint, the allow-list check (21 files) and both i18n checks are clean. Vitest: 281 files, 4,617 tests. The first full Playwright run passed 282 of 283; the `portal-mode` drawer test failed once, as filed in the carried table. The two runs after it passed 284 of 284, with the focus-halo test added; that test failed with the module's focus rule switched off. Every new test was seen failing first except the drag guard, which holds Mantine's behaviour. Nothing was left listening on the test ports. Still to do for this batch's surfaces: the dev-site check in a real WordPress theme, and a screen reader on the switcher's radio items.
 
+### The Settings batch (2026-11-03)
+
+The Settings panel's carried rows, the unit field held from P81-A, and the parts of the Typography redesign that are not design questions. The designer's answers of the same day (`designer-answers-retry-and-auth-2026-11-03.md`) are filed in the carried table and the builder brief. Their two field rules landed here, in rule 19: the required asterisk and the password's reveal eye are `textMuted`, and the eye is `text` on hover.
+
+**The unit is a part of the number field.** `NumberInput` takes `units` and `onUnitChange`. With more than one unit, its unit slot holds a picker, and with one, the unit is text. The picker is a select-only listbox, the select module's own list, mounted in the trigger's root. Its trigger is the slot's text and chevron, with the inset ring inside the row's focus ring, so focus shows which part has it. It is named "Unit", a new framework label translated in the five locales. `UnitScrubField` is now that field with Base UI's scrub area on its label, where it had a Mantine field with a second field posted into its right section. It keeps the per-unit clamping its two adapters rely on, and is released from the held list, so the allow-list falls from 21 to 20. Its callers passed `numberInputProps` only for `disabled`, `error` and a 40% opacity standing in for a disabled look; they pass the first two, and the opacity went. So did a second fade wrapping a group of viewer controls that were already disabled, so a disabled field now looks disabled by rule 16 and nothing else.
+
+**Scrubbing is checked in a browser.** Base UI locks the pointer for a mouse, which jsdom cannot drive and a headless browser hangs on, so the six unit tests that drove the hand-rolled drag became one test of the wiring. `e2e/settings-panel.spec.ts` drags a width field's label as touch input, which takes the same path without the lock, and the value rises. It also chooses a unit from the keyboard and checks the list mounts in its trigger's root.
+
+**The clipping was not reproduced.** The drawer moved to the framework in P81-A. Measured now, every section of every tab, opened one at a time (some tabs allow one open section), at 1280px and 480px: no field row or label passes the dialog's content box, and nothing inside it scrolls sideways. A first draft opened every section at once and so measured only the last on those tabs. The new test holds this, and it does catch a fault: with one row widened to 900px, it reports that row.
+
+**The theme selector's snapshot is exact.** Under Mantine it drew one of two layouts 3px apart. Six exact captures on the framework differ only by one colour level in one channel, at rounded corners, in two of five comparisons, which Playwright's per-pixel threshold absorbs. The two baselines had drifted about 200,000 pixels from the rendering under the 10% tolerance. They were regenerated and now allow no differing pixel, and six runs pass. The other `theme-qa` snapshots are filed under P81-C.
+
+**P81-E's two Settings faults, and one line of copy.**
+- **The unit slot.** It no longer overhangs its field: on all four of the viewer's width fields it ends inside the row, before the steppers.
+- **The adapter grid.** Its selects repeated the grid's headings as visible labels ("Desktop Image Gallery Adapter"), which wrapped in a longer language. They keep that full name for assistive technology, and the headings label them on screen.
+- **The copy.** The breakpoint thresholds' description said "Defaults match Mantine (768 / 1200)". It now says "Defaults: 768 and 1200.", in all five locales.
+
+**The header gear's ring.** The carried row placed Show Title and Show Subtitle in the Typography panel; they are in the gallery header's in-context editor. Its scroll area clipped them, and 6px of the ring's left side was measured cut. The scroller now has 6px of room inside, taken back from the popover's padding so nothing moved, and `e2e/in-context-editor.spec.ts` failed before the change and passes after.
+
+**The Typography panel's four problems** (FUTURE_TASKS, 2026-09-11):
+- **Problem 4, the unit selector layered into another input.** Gone with the rewrite.
+- **Problem 3, the split fields taller than their neighbours.** It had a named cause: the editor's eight unit fields now take the panel's `xs`.
+- **Problem 2, Line Height in its own row.** It now scrubs like Letter Spacing and Word Spacing beside it. A new editor test failed on both before.
+- **Problem 1, the reset row.** It is a design question: an unlabelled red trash that resets every override appears above the field just edited. It goes to the designer with the rest of the panel's layout, and with one thing the rewrite lost: the ↔ mark that said a label can be dragged.
+
+The webhook's "Copied!" was already announced, by P81-A.
+
+**Before and after.** The captures (the unit field and its list, the viewer's widths, the adapter grid, the sign-in fields and the gear's ring) are in the working folder (`research/p81b-settings/pairs/`), and the designer has them.
+
+**Against the criteria.** The Settings panel's clipping criterion is met. The allow-list falls to 20, and `HELD_ON_MANTINE` holds the builder's two accordions. A unit list is keyboard-operable on a shadow mount (`e2e/settings-panel.spec.ts`), which is the dropdown criterion's last unmet case, apart from hearing it in a screen reader.
+
+**Validation.**
+- **Checks.** Typecheck, lint, the allow-list check (20 files) and both i18n checks (2,405 strings in each locale) are clean.
+- **Unit tests.** Vitest ran 282 files and 4,623 tests. Its lint step first caught three imports left unused when the unit tests moved off `fireEvent`; they are removed.
+- **Browser tests.** The full Playwright run with one retry passed 288 and was flaky on 1: "Tab stays inside the lightbox". That test passed 20 of 20 repeated, and it is filed in the carried table with the probe that followed it.
+- **New tests.** Every new test was seen failing first, except the Settings width tests. Their fault does not reproduce, so they were shown to catch a widened row instead.
+- **Ports.** Nothing was left listening on the test ports.
+- **Still to do.** A dev-site check of the Settings panel in a real WordPress theme, and a screen reader on the unit list.
+
 ### Acceptance criteria
 
 - **Every migrated dropdown is operable by keyboard on a shadow mount**, verified in a browser rather than jsdom: arrow keys move the highlight, Enter selects, and a screen reader announces the active option.
-- **The Settings panel is not clipped on any axis**, measured in a browser at more than one viewport width rather than eyeballed, since the reported symptom is the panel's own right edge being cut off.
+- **The Settings panel is not clipped on any axis**, measured in a browser at more than one viewport width rather than eyeballed, since the reported symptom is the panel's own right edge being cut off. **Met 2026-11-03:** every section of every tab, opened in turn, at 1280px and 480px (`e2e/settings-panel.spec.ts`).
 - **`useBroadcastStaleness`'s stale-tab warning stays on screen until dismissed**, checked in a browser after the notification sites move.
 - No call site uses `modals.open`, `modals.closeAll` or `modals.openConfirmModal`.
 - **On a page with two galleries, one `notify.show` renders one toast and one `confirm()` opens one dialog**, checked in a browser on the product rather than only on the showcase.
@@ -815,6 +858,8 @@ Both menus pass a full-page axe scan through both shadow roots, with Base UI's f
 ### Fix
 
 Re-point `src/test/test-utils.tsx` at `MullionProvider`, keeping the global `CloseButton` accessible-name default the axe tests mirror. Re-point the Storybook decorator. Retarget the e2e selectors at our own stable attributes.
+
+**Regenerate and tighten the `theme-qa` snapshots (found 2026-11-03, P81-B's Settings batch).** The two theme-selector baselines differed from the rendering by about 200,000 pixels, roughly 17% of the frame, and passed at the 10% tolerance. That tolerance is what hid P80-G's 41,000-pixel drift. The Settings batch regenerated those two and holds them at `maxDiffPixelRatio: 0`, which six runs passed. The other 14 snapshots are probably as stale. Regenerate them once P81-B's visual batches settle, measure the noise with the exact capture, and tighten each to the least tolerance it needs.
 
 ### Acceptance criteria
 
@@ -933,7 +978,7 @@ The user's partial pass of `ACCESSIBILITY_MANUAL_AUDIT.md` on 2026-10-25, and th
 - **Alt text on export and import:** carry `caption` both ways, with a round-trip test.
 - **The attachment alt:** a decision for the user, then the change.
 - **The CLI:** register each group's commands as real subcommands (a `Mullion_CLI_Campaign` class per group, or the `campaign` command dispatching on its first argument), with a test that runs each documented example.
-- **The layout faults:** fix with the P81-B surfaces they sit on, if that batch lands first; otherwise here.
+- **The layout faults:** fix with the P81-B surfaces they sit on, if that batch lands first; otherwise here. **Two of the three were fixed by P81-B's Settings batch (2026-11-03):** the unit slot is a part of the number field and stays inside it, and the adapter grid's selects no longer repeat its headings as visible labels. `Add Media` stays with the Admin panel batch.
 
 ### Acceptance criteria
 

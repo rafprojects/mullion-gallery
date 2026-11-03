@@ -4873,8 +4873,8 @@ msgid "Breakpoint Pixel Thresholds"
 msgstr "Umbrales de píxeles de los puntos de interrupción"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1206
-msgid "Width thresholds (px) used by the classic carousel adapter to determine the active breakpoint. Defaults match Mantine (768 / 1200)."
-msgstr "Umbrales de ancho (px) usados por el adaptador de carrusel clásico para determinar el punto de interrupción activo. Los valores predeterminados coinciden con Mantine (768 / 1200)."
+msgid "Width thresholds (px) used by the classic carousel adapter to determine the active breakpoint. Defaults: 768 and 1200."
+msgstr "Umbrales de ancho (px) usados por el adaptador de carrusel clásico para determinar el punto de interrupción activo. Valores predeterminados: 768 y 1200."
 
 #: includes/i18n/class-mullion-frontend-strings.php:1207
 msgid "Mobile max (px)"
@@ -10695,6 +10695,9 @@ msgstr "Aumentar"
 
 msgid "Decrement"
 msgstr "Disminuir"
+
+msgid "Unit"
+msgstr "Unidad"
 
 msgid "Open the color picker"
 msgstr "Abrir el selector de color"

@@ -99,12 +99,14 @@ test.describe('the lightbox over the campaign viewer', () => {
       await page.keyboard.press('Tab');
       // Paced: a focus trap redirects from a guard over a frame or two.
       await page.waitForTimeout(50);
-      const inside = await lightbox.evaluate((el) => {
+      // [P81-B] The message names where focus went: this failed once in a full run (2026-11-03).
+      const where = await lightbox.evaluate((el) => {
         let active = (el.getRootNode() as Document | ShadowRoot).activeElement;
         while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-        return !!active && el.contains(active);
+        const name = active ? `${active.tagName.toLowerCase()} "${active.getAttribute('aria-label') ?? ''}"${active.hasAttribute('data-base-ui-focus-guard') ? ' (a focus guard)' : ''}` : 'nothing';
+        return { inside: !!active && el.contains(active), name };
       });
-      expect(inside, `Tab ${i + 1} left the lightbox`).toBe(true);
+      expect(where.inside, `Tab ${i + 1} left the lightbox for ${where.name}`).toBe(true);
     }
   });
 });

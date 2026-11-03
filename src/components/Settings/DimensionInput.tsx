@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { UnitScrubField, type UnitScrubFieldProps } from '@/components/Common/UnitScrubField';
+import { UnitScrubField } from '@/components/Common/UnitScrubField';
 
 export interface DimensionInputProps {
   /** Current numeric value */
@@ -10,7 +10,7 @@ export interface DimensionInputProps {
   onValueChange: (value: number) => void;
   /** Called when the unit changes. The component auto-clamps the current value to the new unit's max. */
   onUnitChange: (unit: string) => void;
-  /** Allowed unit options (e.g. CSS_WIDTH_UNITS). If single-element, the SegmentedControl is hidden. */
+  /** Allowed unit options (e.g. CSS_WIDTH_UNITS). If single-element, the unit is shown as text. */
   allowedUnits: readonly string[];
   /** Label for the NumberInput */
   label?: ReactNode;
@@ -26,12 +26,13 @@ export interface DimensionInputProps {
   placeholder?: string;
   /** Whether to allow negative values (default false). When true, min defaults to -max instead of 0. */
   allowNegative?: boolean;
-  /** Extra NumberInput props passed through, as the field takes them */
-  numberInputProps?: UnitScrubFieldProps['numberInputProps'];
+  disabled?: boolean | undefined;
+  /** The field's error message, or none. */
+  error?: ReactNode | undefined;
 }
 
 /**
- * Compound dimension control: NumberInput + unit Select, with drag-to-scrub on the label.
+ * Compound dimension control: a number field with its unit picker, and drag-to-scrub on the label.
  *
  * When the user switches units, the current value is clamped to the new unit's
  * sensible range (e.g. px 3000 → vw 100) and both onValueChange and
@@ -53,7 +54,8 @@ export function DimensionInput({
   step = 1,
   placeholder,
   allowNegative = false,
-  numberInputProps,
+  disabled,
+  error,
 }: DimensionInputProps) {
   return (
     <UnitScrubField
@@ -69,7 +71,8 @@ export function DimensionInput({
       step={step}
       placeholder={placeholder}
       allowNegative={allowNegative}
-      numberInputProps={numberInputProps}
+      disabled={disabled}
+      error={error}
     />
   );
 }

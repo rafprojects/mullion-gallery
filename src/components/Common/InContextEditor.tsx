@@ -61,8 +61,10 @@ function InContextEditorContent({ children }: InContextEditorContentProps) {
       style={{ backdropFilter: 'blur(8px)' }}
       {...getMullionDebugProps('InContextEditor', 'dropdown')}
     >
-      <ScrollArea.Autosize {...getMullionDebugProps('InContextEditor', 'content')} style={{ maxHeight: uiRem(25) }}>
-        {children}
+      {/* [P81-B] 6px of room inside the scroller for the outset ring (rule 8), taken back from the
+          popover's padding so nothing moves: a switch flush with the clipping edge lost its ring's left side. */}
+      <ScrollArea.Autosize {...getMullionDebugProps('InContextEditor', 'content')} style={{ maxHeight: uiRem(25), margin: uiRem(-0.375) }}>
+        <Box padding={6}>{children}</Box>
       </ScrollArea.Autosize>
     </Popover.Content>
   );

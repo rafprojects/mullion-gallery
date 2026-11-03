@@ -24,6 +24,8 @@ export interface UiLabels {
   showPassword: string;
   increment: string;
   decrement: string;
+  /** A number field's unit picker. */
+  unit: string;
   openColorPicker: string;
   pickFromScreen: string;
   /** A colour picker's swatch. `{color}` is the swatch's value. */
@@ -50,6 +52,7 @@ export const UI_LABELS_EN: UiLabels = {
   showPassword: 'Show password',
   increment: 'Increment',
   decrement: 'Decrement',
+  unit: 'Unit',
   openColorPicker: 'Open the color picker',
   pickFromScreen: 'Pick a color from the screen',
   useColor: 'Use {color}',

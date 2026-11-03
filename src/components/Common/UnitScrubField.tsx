@@ -1,6 +1,5 @@
-import { type ReactNode, useRef } from 'react';
-import { NumberInput, Select, type NumberInputProps } from '@mantine/core';
-import { IconArrowsHorizontal } from '@tabler/icons-react';
+import { type ReactNode } from 'react';
+import { NumberInput } from '@/ui';
 import { UNIT_MAX_DEFAULTS } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
@@ -22,29 +21,30 @@ export interface UnitScrubFieldProps {
    * single, consistent update instead of racing two callbacks.
    */
   onUnitChange: (unit: string, clampedValue: number | '') => void;
-  /** Allowed unit options. If single-element, the unit selector is hidden. */
+  /** Allowed unit options. If single-element, the unit is shown as text. */
   allowedUnits: readonly string[];
   /** Explicit minimum (default 0, or -max when allowNegative) */
   min?: number | undefined;
   /** Explicit maximum for the field's base unit. Overridden per-unit via UNIT_MAX_DEFAULTS. */
   max?: number | undefined;
-  /** Step increment for typing/arrow-keys, and the default scrub sensitivity. */
+  /** Step increment for typing, arrow keys and scrubbing. */
   step?: number | undefined;
-  /** Pixels-of-drag-per-step for scrubbing. Defaults to `step`. */
-  scrubStep?: number | undefined;
   /** Whether to allow negative values (default false). When true, min defaults to -max instead of 0. */
   allowNegative?: boolean | undefined;
   placeholder?: string | undefined;
-  numberInputProps?: Partial<NumberInputProps> | undefined;
+  disabled?: boolean | undefined;
+  error?: ReactNode | undefined;
+  /** The field's size, so a dense panel's unit fields match its other fields. */
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | undefined;
 }
 
 /**
- * Low-level shared control: a NumberInput with the unit selector embedded in its own
- * rightSection (Elementor-style — one bordered box, no separate boxed dropdown), plus
- * drag-to-scrub on the label.
+ * A number with its unit and a draggable label. [P81-B] The framework's number field, with the unit
+ * as a part of it and Base UI's scrub area on the label, replaces a Mantine field with a second
+ * field posted into its right section and a hand-rolled scrub.
  *
  * Internal building block for DimensionInput (number+unit contract) and CssValueInput
- * (CSS-string contract) — not intended to be used directly by feature code.
+ * (CSS-string contract), not intended to be used directly by feature code.
  */
 export function UnitScrubField({
   label,
@@ -57,15 +57,14 @@ export function UnitScrubField({
   min,
   max,
   step = 1,
-  scrubStep,
   allowNegative = false,
   placeholder,
-  numberInputProps,
+  disabled,
+  error,
+  size,
 }: UnitScrubFieldProps) {
   const resolvedMax = resolveMax(unit, max);
   const resolvedMin = min ?? (allowNegative ? -resolvedMax : 0);
-
-  const scrubRef = useRef<{ startX: number; startValue: number } | null>(null);
 
   const handleUnitChange = (newUnit: string) => {
     const newMax = resolveMax(newUnit, max);
@@ -76,86 +75,23 @@ export function UnitScrubField({
     onUnitChange(newUnit, clamped);
   };
 
-  const showUnitSelector = allowedUnits.length > 1;
-  const effectiveScrubStep = scrubStep ?? step;
-  const unitWidth = showUnitSelector
-    ? Math.max(34, Math.max(...allowedUnits.map((u) => u.length)) * 7 + 24)
-    : undefined;
-
   return (
     <NumberInput
-      label={
-        label ? (
-          <span
-            title="Drag to adjust"
-            style={{
-              cursor: 'ew-resize',
-              userSelect: 'none',
-              touchAction: 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 2,
-            }}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-              scrubRef.current = { startX: e.clientX, startValue: typeof value === 'number' ? value : 0 };
-            }}
-            onPointerMove={(e) => {
-              if (!scrubRef.current || !(e.buttons & 1)) return;
-              const delta = e.clientX - scrubRef.current.startX;
-              const raw = scrubRef.current.startValue + delta * effectiveScrubStep;
-              const rounded = Math.round(raw / step) * step;
-              const clamped = Math.max(resolvedMin, Math.min(resolvedMax, rounded));
-              onValueChange(Math.round(clamped * 100) / 100);
-            }}
-            onPointerUp={() => { scrubRef.current = null; }}
-            onPointerCancel={() => { scrubRef.current = null; }}
-          >
-            {label}
-            <IconArrowsHorizontal size={11} stroke={1.75} style={{ opacity: 0.55, flexShrink: 0 }} />
-          </span>
-        ) : undefined
-      }
+      label={label}
       description={description}
-      value={value}
-      onChange={(v) => onValueChange(typeof v === 'number' ? v : '')}
+      value={value === '' ? null : value}
+      onChange={(next) => onValueChange(next ?? '')}
       min={resolvedMin}
       max={resolvedMax}
       step={step}
       placeholder={placeholder}
-      rightSection={
-        showUnitSelector ? (
-          <Select
-            variant="unstyled"
-            data={allowedUnits.map((u) => ({ label: u, value: u }))}
-            value={unit}
-            onChange={(v) => v && handleUnitChange(v)}
-            allowDeselect={false}
-            withCheckIcon={false}
-            rightSection={null}
-            comboboxProps={{ withinPortal: false, width: 'max-content', position: 'bottom-end' }}
-            styles={{
-              root: { height: '100%' },
-              wrapper: { height: '100%' },
-              input: {
-                height: '100%',
-                minHeight: 'unset',
-                paddingInline: 0,
-                textAlign: 'center',
-                fontSize: 'var(--mantine-font-size-xs)',
-                color: 'var(--mantine-color-dimmed)',
-                cursor: 'pointer',
-                borderLeft: '1px solid var(--mantine-color-default-border)',
-                borderRadius: 0,
-              },
-            }}
-            aria-label="Unit"
-          />
-        ) : undefined
-      }
-      rightSectionWidth={unitWidth}
-      {...numberInputProps}
+      unit={unit}
+      units={allowedUnits}
+      onUnitChange={handleUnitChange}
+      scrubbable={label !== undefined}
+      disabled={disabled}
+      error={error}
+      size={size}
     />
   );
 }

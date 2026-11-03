@@ -202,7 +202,7 @@ function renderSettingFields(
             allowedUnits={field.allowedUnits}
             max={field.max}
             step={field.step}
-            {...(dimError ? { numberInputProps: { error: dimError } } : {})}
+            error={dimError}
           />
         );
       }
@@ -414,7 +414,6 @@ export function GalleryAdapterSettingsSection({ settings, updateSetting }: Galle
                   </Text>
                   <Select
                     size="xs"
-                    label={t('set_ad_unified_adapter_label', '{{bp}} Unified Gallery Adapter', { bp: bpLabel(breakpoint) })}
                     aria-label={t('set_ad_unified_adapter_label', '{{bp}} Unified Gallery Adapter', { bp: bpLabel(breakpoint) })}
                     value={getConfiguredAdapterId(resolvedGalleryConfig, breakpoint, 'unified') || null}
                     onChange={(value) => updateConfiguredAdapterId(
@@ -461,7 +460,6 @@ export function GalleryAdapterSettingsSection({ settings, updateSetting }: Galle
                   </Text>
                   <Select
                     size="xs"
-                    label={t('set_ad_image_adapter_label', '{{bp}} Image Gallery Adapter', { bp: bpLabel(breakpoint) })}
                     aria-label={t('set_ad_image_adapter_label', '{{bp}} Image Gallery Adapter', { bp: bpLabel(breakpoint) })}
                     value={getConfiguredAdapterId(resolvedGalleryConfig, breakpoint, 'image') || null}
                     onChange={(value) => updateConfiguredAdapterId(breakpoint, 'image', value ?? 'classic')}
@@ -470,7 +468,6 @@ export function GalleryAdapterSettingsSection({ settings, updateSetting }: Galle
                   />
                   <Select
                     size="xs"
-                    label={t('set_ad_video_adapter_label', '{{bp}} Video Gallery Adapter', { bp: bpLabel(breakpoint) })}
                     aria-label={t('set_ad_video_adapter_label', '{{bp}} Video Gallery Adapter', { bp: bpLabel(breakpoint) })}
                     value={getConfiguredAdapterId(resolvedGalleryConfig, breakpoint, 'video') || null}
                     onChange={(value) => updateConfiguredAdapterId(breakpoint, 'video', value ?? 'classic')}
@@ -492,7 +489,7 @@ export function GalleryAdapterSettingsSection({ settings, updateSetting }: Galle
       <Box>
         <Text size="sm" weight={500} style={{ marginBottom: uiRem(0.25) }}>{t('set_ad_thresholds_title', 'Breakpoint Pixel Thresholds')}</Text>
         <Text size="xs" tone="muted" style={{ marginBottom: uiRem(0.5) }}>
-          {t('set_ad_thresholds_desc', 'Width thresholds (px) used by the classic carousel adapter to determine the active breakpoint. Defaults match Mantine (768 / 1200).')}
+          {t('set_ad_thresholds_desc', 'Width thresholds (px) used by the classic carousel adapter to determine the active breakpoint. Defaults: 768 and 1200.')}
         </Text>
         <SimpleGrid cols={2} spacing="xs">
           <NumberInput

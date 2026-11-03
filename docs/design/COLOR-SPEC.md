@@ -34,6 +34,9 @@ rule's text changed. The copy before this change is archived in
 **2026-10-27: rules 22, 23 and 24 added.** From the designer's answers of 2026-10-27
 (`designer-answers-lightbox-and-seven-2026-10-27.md`). No earlier rule's text changed.
 
+**2026-11-03, last: rule 19 extended.** From `designer-answers-retry-and-auth-2026-11-03.md`:
+the required asterisk and the password reveal eye, both `textMuted`. No other rule's text changed.
+
 **2026-11-03, later: rules 16, 19, 21 and 22 revised again.** From
 `designer-builder-pass-2026-11-03.md`: rule 16 for a control with no ground at rest, rule 19 for
 16px text under a coarse pointer, rule 21 for which short bands change, and rule 22 for the words
@@ -468,6 +471,10 @@ Number steppers are stacked chevrons in `textMuted` with a `border` divider, out
 (arrow keys are the keyboard path), with a subtle icon button's hover, and rule 16 when disabled.
 *(2026-10-26.)* Under `(pointer: coarse)` a field's text is at least 16px, because iOS Safari zooms
 the page when a field with smaller text takes focus; the visitor-facing fields matter most.
+*(2026-11-03.)* Red belongs to the error. A required field's asterisk is `textMuted`, and the field
+reports that it is required to assistive technology. A password's reveal eye is `textMuted` at rest
+and `text` on hover, as the close cross is; its state is carried by the icon (eye, then eye-off) and
+`aria-pressed`, never by colour.
 *(2026-11-03.)*
 
 **23. A swatch is data, so its edge is ours; a picture of an action is not a target.** Every

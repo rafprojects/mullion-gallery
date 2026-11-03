@@ -4873,8 +4873,8 @@ msgid "Breakpoint Pixel Thresholds"
 msgstr "Пиксельные пороги контрольных точек"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1206
-msgid "Width thresholds (px) used by the classic carousel adapter to determine the active breakpoint. Defaults match Mantine (768 / 1200)."
-msgstr "Пороги ширины (px), используемые классическим адаптером карусели для определения активной контрольной точки. Значения по умолчанию соответствуют Mantine (768 / 1200)."
+msgid "Width thresholds (px) used by the classic carousel adapter to determine the active breakpoint. Defaults: 768 and 1200."
+msgstr "Пороги ширины (px), используемые классическим адаптером карусели для определения активной контрольной точки. Значения по умолчанию: 768 и 1200."
 
 #: includes/i18n/class-mullion-frontend-strings.php:1207
 msgid "Mobile max (px)"
@@ -10695,6 +10695,9 @@ msgstr "Увеличить"
 
 msgid "Decrement"
 msgstr "Уменьшить"
+
+msgid "Unit"
+msgstr "Единица измерения"
 
 msgid "Open the color picker"
 msgstr "Открыть выбор цвета"

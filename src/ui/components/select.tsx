@@ -432,6 +432,58 @@ export function Select({
   );
 }
 
+export interface UnitPickerProps {
+  units: readonly string[];
+  value: string;
+  onChange: (unit: string) => void;
+  label: string;
+  disabled?: boolean | undefined;
+}
+
+/**
+ * A number field's unit, as a part of that field (P81-B). The trigger is the
+ * unit slot's own text and the list is this module's popup, in the trigger's
+ * root. `UnitScrubField` posted a whole second field into a right section,
+ * which is where its seam, its computed width and its extra height came from.
+ */
+export function UnitPicker({ units, value, onChange, label, disabled }: UnitPickerProps) {
+  const { container: target, anchorRef } = useAnchorContainer(undefined);
+  const items = useMemo(() => units.map((unit) => ({ value: unit, label: unit })), [units]);
+  return (
+    <BaseSelect.Root<string, false>
+      items={items}
+      value={value}
+      onValueChange={(next: string | null) => {
+        if (next !== null) onChange(next);
+      }}
+      {...(disabled ? { disabled: true } : {})}
+      modal={false}
+    >
+      <BaseSelect.Trigger ref={anchorRef} aria-label={label} className="mullion-field-unit-picker" {...focusableInset}>
+        <BaseSelect.Value className="mullion-select-value" />
+        <BaseSelect.Icon className="mullion-select-icon">
+          <ChevronIcon />
+        </BaseSelect.Icon>
+      </BaseSelect.Trigger>
+      <BaseSelect.Portal container={target}>
+        <BaseSelect.Positioner
+          align="end"
+          className="mullion-overlay-positioner"
+          sideOffset={4}
+          alignItemWithTrigger={false}
+          style={popupStyle({})}
+        >
+          <BaseSelect.Popup className="mullion-select-popup">
+            <BaseSelect.List className="mullion-select-list" aria-label={label}>
+              <SelectOptions items={items} renderOption={undefined} />
+            </BaseSelect.List>
+          </BaseSelect.Popup>
+        </BaseSelect.Positioner>
+      </BaseSelect.Portal>
+    </BaseSelect.Root>
+  );
+}
+
 function SelectOptions({ items, renderOption }: { items: UiSelectOption[]; renderOption: UiRenderOption | undefined }) {
   return (
     <>

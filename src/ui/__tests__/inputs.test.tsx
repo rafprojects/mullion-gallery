@@ -95,6 +95,17 @@ describe('TextInput', () => {
 });
 
 describe('PasswordInput', () => {
+  it('marks its reveal toggle for the muted rule', () => {
+    mount(<PasswordInput label="Password" revealLabel="Show password" />);
+    expect(screen.getByRole('button', { name: 'Show password' }).classList.contains('mullion-field-reveal')).toBe(true);
+  });
+
+  it('reports required to assistive technology while its mark is hidden from it', () => {
+    mount(<PasswordInput label="Password" revealLabel="Show password" required />);
+    expect(screen.getByLabelText(/^Password/, { selector: 'input' })).toBeRequired();
+    expect(document.querySelector('.mullion-field-required')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('reveals and hides through a control a keyboard can reach', async () => {
     const user = userEvent.setup();
     mount(<PasswordInput label="Password" revealLabel="Show password" />);
@@ -141,6 +152,40 @@ describe('Textarea', () => {
 });
 
 describe('NumberInput', () => {
+  // [P81-B] The unit is a part of the number field, not a second field posted into its right section:
+  // that was `UnitScrubField`'s seam, its computed width and its extra height.
+  describe('with several units', () => {
+    it('puts a picker named "Unit" in the unit slot, showing the current unit', () => {
+      mount(<NumberInput label="Width" defaultValue={10} unit="px" units={['px', '%', 'em']} onUnitChange={() => {}} />);
+      const picker = screen.getByRole('combobox', { name: 'Unit' });
+      expect(picker.closest('.mullion-field-unit')).not.toBeNull();
+      expect(picker.closest('.mullion-field-control')).not.toBeNull();
+      expect(picker).toHaveTextContent('px');
+      expect(picker.getAttribute(FOCUS_ATTR)).toBe('inset');
+    });
+
+    it('lists the units and reports the one chosen', async () => {
+      const user = userEvent.setup();
+      const onUnitChange = vi.fn();
+      mount(<NumberInput label="Width" defaultValue={10} unit="px" units={['px', '%', 'em']} onUnitChange={onUnitChange} />);
+      await user.click(screen.getByRole('combobox', { name: 'Unit' }));
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['px', '%', 'em']);
+      await user.click(screen.getByRole('option', { name: '%' }));
+      expect(onUnitChange).toHaveBeenCalledWith('%');
+    });
+
+    it('keeps a single unit as static text', () => {
+      const { container } = mount(<NumberInput label="Width" defaultValue={10} unit="px" units={['px']} onUnitChange={() => {}} />);
+      expect(screen.queryByRole('combobox')).toBeNull();
+      expect(container.ownerDocument.querySelector('.mullion-field-unit')).toHaveTextContent('px');
+    });
+
+    it('takes its name from the labels, or from unitLabel', () => {
+      mount(<NumberInput label="Width" unit="px" units={['px', 'em']} onUnitChange={() => {}} unitLabel="Einheit" />);
+      expect(screen.getByRole('combobox', { name: 'Einheit' })).toBeTruthy();
+    });
+  });
+
   // [P81-A] Mantine showed digits ungrouped unless asked; Base UI groups by
   // locale, which put "1,200" in a pixel-width field.
   it('shows a number without digit grouping', () => {
@@ -247,6 +292,32 @@ describe('the sheet', () => {
     expect(css).toContain('var(--mullion-input-bd-focus)');
     expect(css).toContain('var(--mullion-input-bg)');
     expect(css).toContain('var(--mullion-input-placeholder-color)');
+  });
+
+  /** The declarations of the first rule whose selector list contains `selector` exactly. */
+  const ruleFor = (selector: string) =>
+    sheet()
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('}')
+      .find((block) => block.split('{')[0]!.split(',').some((part) => part.trim() === selector));
+
+  // [P81-B] Designer, 2026-11-03: a red mark before anything has gone wrong is the defect of a
+  // field drawn red too early, in a smaller mark. Red belongs to the error.
+  it('draws the required mark in textMuted, not in the error colour', () => {
+    const mark = ruleFor('.mullion-field-required');
+    expect(mark, 'the required mark rule is missing').toBeDefined();
+    expect(mark).toMatch(/color:\s*var\(--mullion-color-text-muted\)/);
+  });
+
+  // [P81-B] Designer, 2026-11-03: in the primary tone the eye read as switched on while the password
+  // was hidden. Its state is the icon and `aria-pressed`, so it takes the cross's colours.
+  it('draws the reveal eye in textMuted at rest and text on hover', () => {
+    const rest = ruleFor(".mullion-field-reveal[data-variant='subtle']");
+    const hover = ruleFor(".mullion-field-reveal[data-variant='subtle']:hover:not(:disabled)");
+    expect(rest, 'the reveal rule is missing').toBeDefined();
+    expect(rest).toMatch(/color:\s*var\(--mullion-color-text-muted\)/);
+    expect(hover, 'the reveal hover rule is missing').toBeDefined();
+    expect(hover).toMatch(/color:\s*var\(--mullion-color-text\)/);
   });
 
   it('the unit slot is separated by a border rather than by a second control', () => {

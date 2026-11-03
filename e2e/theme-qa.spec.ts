@@ -427,7 +427,9 @@ test.describe('phase-1 visual snapshots', () => {
     await page.addStyleTag({ content: '*, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; }' });
     const dialog = await openDisplaySettings(page);
     await dialog.getByRole('combobox', { name: 'Theme' }).click();
-    await expect(page).toHaveScreenshot('theme-selector-open-default-dark.png', { maxDiffPixelRatio: 0.1 });
+    // [P81-B] Exact: the Mantine select drew one of two layouts 3px apart; the framework's differs between
+    // runs only by one colour level at rounded corners, which the per-pixel threshold absorbs.
+    await expect(page).toHaveScreenshot('theme-selector-open-default-dark.png', { maxDiffPixelRatio: 0 });
   });
 
   // [P81-A] Framework controls inside locked chrome must take the brand
@@ -513,7 +515,9 @@ test.describe('phase-1 visual snapshots', () => {
     await page.addStyleTag({ content: '*, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; }' });
     const dialog = await openDisplaySettings(page);
     await dialog.getByRole('combobox', { name: 'Theme' }).click();
-    await expect(page).toHaveScreenshot('theme-selector-open-default-light.png', { maxDiffPixelRatio: 0.1 });
+    // [P81-B] Exact: the Mantine select drew one of two layouts 3px apart; the framework's differs between
+    // runs only by one colour level at rounded corners, which the per-pixel threshold absorbs.
+    await expect(page).toHaveScreenshot('theme-selector-open-default-light.png', { maxDiffPixelRatio: 0 });
   });
 });
 

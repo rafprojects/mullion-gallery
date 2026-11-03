@@ -1,5 +1,5 @@
 
-import { Stack, Text, Box, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion } from '@/ui';
+import { Stack, Text, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion } from '@/ui';
 import { useTranslation } from 'react-i18next';
 
 import { GradientEditor } from '@/components/Common/GradientEditor';
@@ -78,25 +78,21 @@ export function CampaignViewerSettingsSection({ settings, updateSetting }: Campa
                 max={3000}
                 step={50}
                 placeholder={t('set_viewer_fs_maxwidth_ph', '0 = full width')}
-                numberInputProps={{ disabled: !settings.campaignModalFullscreen, style: !settings.campaignModalFullscreen ? { opacity: 0.4 } : undefined }}
+                disabled={!settings.campaignModalFullscreen}
               />
-              <Box style={settings.campaignModalFullscreen ? { opacity: 0.4, pointerEvents: 'none' as const } : undefined}>
-                <Stack gap="md">
-                  <DimensionInput
-                    label={t('set_viewer_modal_maxwidth_label', 'Modal Max Width')}
-                    description={t('set_viewer_modal_maxwidth_desc', 'Maximum width of the campaign modal when not fullscreen (clamped 600-1600).')}
-                    value={settings.modalMaxWidth ?? 1200}
-                    unit={settings.modalMaxWidthUnit ?? 'px'}
-                    onValueChange={(value) => updateSetting('modalMaxWidth', value)}
-                    onUnitChange={(unit) => updateSetting('modalMaxWidthUnit', unit as GalleryBehaviorSettings['modalMaxWidthUnit'])}
-                    allowedUnits={CSS_WIDTH_UNITS}
-                    max={1600}
-                    step={50}
-                    placeholder="1200"
-                    numberInputProps={{ disabled: !!settings.campaignModalFullscreen }}
-                  />
-                </Stack>
-              </Box>
+              <DimensionInput
+                label={t('set_viewer_modal_maxwidth_label', 'Modal Max Width')}
+                description={t('set_viewer_modal_maxwidth_desc', 'Maximum width of the campaign modal when not fullscreen (clamped 600-1600).')}
+                value={settings.modalMaxWidth ?? 1200}
+                unit={settings.modalMaxWidthUnit ?? 'px'}
+                onValueChange={(value) => updateSetting('modalMaxWidth', value)}
+                onUnitChange={(unit) => updateSetting('modalMaxWidthUnit', unit as GalleryBehaviorSettings['modalMaxWidthUnit'])}
+                allowedUnits={CSS_WIDTH_UNITS}
+                max={1600}
+                step={50}
+                placeholder="1200"
+                disabled={!!settings.campaignModalFullscreen}
+              />
               <DimensionInput
                 label={t('set_viewer_content_maxwidth_label', 'Content Max Width')}
                 description={t('set_viewer_content_maxwidth_desc', 'Maximum width of the content area inside the modal. 0 = full width.')}
@@ -170,7 +166,6 @@ export function CampaignViewerSettingsSection({ settings, updateSetting }: Campa
                 max={95}
                 step={5}
                 disabled={!!settings.campaignModalFullscreen}
-                style={settings.campaignModalFullscreen ? { opacity: 0.4 } : undefined}
               />
             </Stack>
           ) : null}
@@ -182,73 +177,71 @@ export function CampaignViewerSettingsSection({ settings, updateSetting }: Campa
         <Accordion.Panel>
           {mounted.has('cv-visibility') ? (
             <Stack gap="md">
-              <Box style={settings.campaignOpenMode === 'galleries-only' ? { opacity: 0.4, pointerEvents: 'none' as const } : undefined}>
-                <Stack gap="md">
-                  <Switch
-                    label={t('set_viewer_show_company_label', 'Show Company Name')}
-                    description={t('set_viewer_show_company_desc', 'Show the company badge on the campaign cover image.')}
-                    checked={settings.showCampaignCompanyName ?? true}
-                    onChange={(checked) => updateSetting('showCampaignCompanyName', checked)}
-                    disabled={settings.campaignOpenMode === 'galleries-only'}
-                  />
-                  <Switch
-                    label={t('set_viewer_show_date_label', 'Show Date')}
-                    description={t('set_viewer_show_date_desc', 'Show the creation date under the campaign title.')}
-                    checked={settings.showCampaignDate ?? true}
-                    onChange={(checked) => updateSetting('showCampaignDate', checked)}
-                    disabled={settings.campaignOpenMode === 'galleries-only'}
-                  />
-                  <Switch
-                    label={t('set_viewer_show_about_label', 'Show About Section')}
-                    description={t('set_viewer_show_about_desc', 'Show the "About this Campaign" heading and description.')}
-                    checked={settings.showCampaignAbout ?? true}
-                    onChange={(checked) => updateSetting('showCampaignAbout', checked)}
-                    disabled={settings.campaignOpenMode === 'galleries-only'}
-                  />
-                  <TextInput
-                    label={t('set_viewer_about_heading_label', 'About Section Heading')}
-                    description={t('set_viewer_about_heading_desc', 'Heading for the campaign description section (default "About").')}
-                    value={settings.campaignAboutHeadingText}
-                    onChange={(event) => updateSetting('campaignAboutHeadingText', event.currentTarget.value)}
-                    disabled={settings.campaignOpenMode === 'galleries-only'}
-                  />
-                  <Switch
-                    label={t('set_viewer_show_desc_label', 'Show Description')}
-                    description={t('set_viewer_show_desc_desc', 'Show the campaign description text within the About section.')}
-                    checked={settings.showCampaignDescription ?? true}
-                    onChange={(checked) => updateSetting('showCampaignDescription', checked)}
-                    disabled={settings.campaignOpenMode === 'galleries-only'}
-                  />
-                  <Switch
-                    label={t('set_viewer_show_stats_label', 'Show Campaign Stats')}
-                    description={t('set_viewer_show_stats_desc', 'Show the statistics block (video count, image count, tags, visibility).')}
-                    checked={settings.showCampaignStats ?? true}
-                    onChange={(checked) => updateSetting('showCampaignStats', checked)}
-                    disabled={settings.campaignOpenMode === 'galleries-only'}
-                  />
-                  <Switch
-                    label={t('set_viewer_stats_admin_label', 'Stats Admin-Only')}
-                    description={t('set_viewer_stats_admin_desc', 'When enabled, only admins can see the statistics block.')}
-                    checked={settings.campaignStatsAdminOnly ?? true}
-                    onChange={(checked) => updateSetting('campaignStatsAdminOnly', checked)}
-                    disabled={settings.campaignOpenMode === 'galleries-only'}
-                  />
-                  <Switch
-                    label={t('set_viewer_show_cover_label', 'Show Cover Image')}
-                    description={t('set_viewer_show_cover_desc', 'Show the campaign cover image at the top of the viewer.')}
-                    checked={settings.showCampaignCoverImage ?? true}
-                    onChange={(checked) => updateSetting('showCampaignCoverImage', checked)}
-                    disabled={settings.campaignOpenMode === 'galleries-only'}
-                  />
-                  <Switch
-                    label={t('set_viewer_show_tags_label', 'Show Tags')}
-                    description={t('set_viewer_show_tags_desc', 'Show tags section in the campaign viewer.')}
-                    checked={settings.showCampaignTags ?? true}
-                    onChange={(checked) => updateSetting('showCampaignTags', checked)}
-                    disabled={settings.campaignOpenMode === 'galleries-only'}
-                  />
-                </Stack>
-              </Box>
+              <Stack gap="md">
+                <Switch
+                  label={t('set_viewer_show_company_label', 'Show Company Name')}
+                  description={t('set_viewer_show_company_desc', 'Show the company badge on the campaign cover image.')}
+                  checked={settings.showCampaignCompanyName ?? true}
+                  onChange={(checked) => updateSetting('showCampaignCompanyName', checked)}
+                  disabled={settings.campaignOpenMode === 'galleries-only'}
+                />
+                <Switch
+                  label={t('set_viewer_show_date_label', 'Show Date')}
+                  description={t('set_viewer_show_date_desc', 'Show the creation date under the campaign title.')}
+                  checked={settings.showCampaignDate ?? true}
+                  onChange={(checked) => updateSetting('showCampaignDate', checked)}
+                  disabled={settings.campaignOpenMode === 'galleries-only'}
+                />
+                <Switch
+                  label={t('set_viewer_show_about_label', 'Show About Section')}
+                  description={t('set_viewer_show_about_desc', 'Show the "About this Campaign" heading and description.')}
+                  checked={settings.showCampaignAbout ?? true}
+                  onChange={(checked) => updateSetting('showCampaignAbout', checked)}
+                  disabled={settings.campaignOpenMode === 'galleries-only'}
+                />
+                <TextInput
+                  label={t('set_viewer_about_heading_label', 'About Section Heading')}
+                  description={t('set_viewer_about_heading_desc', 'Heading for the campaign description section (default "About").')}
+                  value={settings.campaignAboutHeadingText}
+                  onChange={(event) => updateSetting('campaignAboutHeadingText', event.currentTarget.value)}
+                  disabled={settings.campaignOpenMode === 'galleries-only'}
+                />
+                <Switch
+                  label={t('set_viewer_show_desc_label', 'Show Description')}
+                  description={t('set_viewer_show_desc_desc', 'Show the campaign description text within the About section.')}
+                  checked={settings.showCampaignDescription ?? true}
+                  onChange={(checked) => updateSetting('showCampaignDescription', checked)}
+                  disabled={settings.campaignOpenMode === 'galleries-only'}
+                />
+                <Switch
+                  label={t('set_viewer_show_stats_label', 'Show Campaign Stats')}
+                  description={t('set_viewer_show_stats_desc', 'Show the statistics block (video count, image count, tags, visibility).')}
+                  checked={settings.showCampaignStats ?? true}
+                  onChange={(checked) => updateSetting('showCampaignStats', checked)}
+                  disabled={settings.campaignOpenMode === 'galleries-only'}
+                />
+                <Switch
+                  label={t('set_viewer_stats_admin_label', 'Stats Admin-Only')}
+                  description={t('set_viewer_stats_admin_desc', 'When enabled, only admins can see the statistics block.')}
+                  checked={settings.campaignStatsAdminOnly ?? true}
+                  onChange={(checked) => updateSetting('campaignStatsAdminOnly', checked)}
+                  disabled={settings.campaignOpenMode === 'galleries-only'}
+                />
+                <Switch
+                  label={t('set_viewer_show_cover_label', 'Show Cover Image')}
+                  description={t('set_viewer_show_cover_desc', 'Show the campaign cover image at the top of the viewer.')}
+                  checked={settings.showCampaignCoverImage ?? true}
+                  onChange={(checked) => updateSetting('showCampaignCoverImage', checked)}
+                  disabled={settings.campaignOpenMode === 'galleries-only'}
+                />
+                <Switch
+                  label={t('set_viewer_show_tags_label', 'Show Tags')}
+                  description={t('set_viewer_show_tags_desc', 'Show tags section in the campaign viewer.')}
+                  checked={settings.showCampaignTags ?? true}
+                  onChange={(checked) => updateSetting('showCampaignTags', checked)}
+                  disabled={settings.campaignOpenMode === 'galleries-only'}
+                />
+              </Stack>
               <Switch
                 label={t('set_viewer_show_admin_actions_label', 'Show Admin Actions')}
                 description={t('set_viewer_show_admin_actions_desc', 'Show admin action buttons (edit, archive, etc.) in the campaign viewer.')}

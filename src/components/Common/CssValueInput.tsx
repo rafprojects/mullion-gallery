@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { parseCss, toCss } from '@mullion/shared-utils';
-import { UnitScrubField } from '@/components/Common/UnitScrubField';
+import { UnitScrubField, type UnitScrubFieldProps } from '@/components/Common/UnitScrubField';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
 export interface CssValueInputProps {
@@ -16,6 +16,8 @@ export interface CssValueInputProps {
   step?: number;
   allowNegative?: boolean;
   placeholder?: string;
+  /** The field's size, so a dense panel's unit fields match its other fields. */
+  size?: UnitScrubFieldProps['size'];
 }
 
 /**
@@ -34,6 +36,7 @@ export function CssValueInput({
   step,
   allowNegative,
   placeholder,
+  size,
 }: CssValueInputProps) {
   const parsed = parseCss(value, defaultUnit);
   // Remembers a unit picked before any number has been typed (value is still undefined).
@@ -59,6 +62,7 @@ export function CssValueInput({
       step={step}
       allowNegative={allowNegative}
       placeholder={placeholder}
+      size={size}
     />
   );
 }

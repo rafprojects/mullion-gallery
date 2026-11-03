@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@/test/test-utils';
+import { render, screen } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 import { UnitScrubField } from './UnitScrubField';
@@ -46,7 +46,7 @@ describe('UnitScrubField', () => {
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		expect(unitSelect).toBeInTheDocument();
-		expect(unitSelect).toHaveValue('px');
+		expect(unitSelect).toHaveTextContent('px');
 	});
 
 	it('hides unit selector when only one unit is allowed', () => {
@@ -77,7 +77,8 @@ describe('UnitScrubField', () => {
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		await user.click(unitSelect);
-		fireEvent.click(screen.getByRole('option', { name: 'em' }));
+		await screen.findByRole('listbox');
+		await user.click(screen.getByRole('option', { name: 'em' }));
 		expect(onUnitChange).toHaveBeenCalledWith('em', 50);
 	});
 
@@ -97,7 +98,8 @@ describe('UnitScrubField', () => {
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		await user.click(unitSelect);
-		fireEvent.click(screen.getByRole('option', { name: 'vw' }));
+		await screen.findByRole('listbox');
+		await user.click(screen.getByRole('option', { name: 'vw' }));
 		expect(onValueChange).toHaveBeenCalledWith(100);
 		expect(onUnitChange).toHaveBeenCalledWith('vw', 100);
 	});
@@ -117,7 +119,8 @@ describe('UnitScrubField', () => {
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		await user.click(unitSelect);
-		fireEvent.click(screen.getByRole('option', { name: '%' }));
+		await screen.findByRole('listbox');
+		await user.click(screen.getByRole('option', { name: '%' }));
 		expect(onValueChange).not.toHaveBeenCalled();
 		expect(onUnitChange).toHaveBeenCalledWith('%', 50);
 	});
@@ -137,7 +140,8 @@ describe('UnitScrubField', () => {
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		await user.click(unitSelect);
-		fireEvent.click(screen.getByRole('option', { name: 'vw' }));
+		await screen.findByRole('listbox');
+		await user.click(screen.getByRole('option', { name: 'vw' }));
 		expect(onValueChange).not.toHaveBeenCalled();
 		expect(onUnitChange).toHaveBeenCalledWith('vw', '');
 	});
@@ -154,129 +158,23 @@ describe('UnitScrubField', () => {
 			/>,
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
-		expect(unitSelect).toHaveValue('vh');
+		expect(unitSelect).toHaveTextContent('vh');
 		await user.click(unitSelect);
+		await screen.findByRole('listbox');
 		for (const u of CSS_HEIGHT_UNITS) {
 			expect(screen.getByRole('option', { name: u })).toBeInTheDocument();
 		}
 	});
 
-	describe('drag-to-scrub', () => {
-		it('increases value when dragging the label right', () => {
-			const onValueChange = vi.fn();
-			render(
-				<UnitScrubField
-					label="Blur"
-					value={10}
-					unit="px"
-					onValueChange={onValueChange}
-					onUnitChange={() => { }}
-					allowedUnits={['px', 'em', 'rem']}
-					step={1}
-				/>,
-			);
-			const handle = screen.getByText('Blur');
-			fireEvent.pointerDown(handle, { clientX: 100, pointerId: 1, buttons: 1 });
-			fireEvent.pointerMove(handle, { clientX: 125, pointerId: 1, buttons: 1 });
-			expect(onValueChange).toHaveBeenCalledWith(35);
-		});
-
-		it('decreases value when dragging the label left, clamped at min', () => {
-			const onValueChange = vi.fn();
-			render(
-				<UnitScrubField
-					label="Blur"
-					value={10}
-					unit="px"
-					onValueChange={onValueChange}
-					onUnitChange={() => { }}
-					allowedUnits={['px', 'em', 'rem']}
-					step={1}
-				/>,
-			);
-			const handle = screen.getByText('Blur');
-			fireEvent.pointerDown(handle, { clientX: 100, pointerId: 1, buttons: 1 });
-			fireEvent.pointerMove(handle, { clientX: 50, pointerId: 1, buttons: 1 });
-			expect(onValueChange).toHaveBeenCalledWith(0);
-		});
-
-		it('does not update value on pointermove without an active drag', () => {
-			const onValueChange = vi.fn();
-			render(
-				<UnitScrubField
-					label="Blur"
-					value={10}
-					unit="px"
-					onValueChange={onValueChange}
-					onUnitChange={() => { }}
-					allowedUnits={['px', 'em', 'rem']}
-					step={1}
-				/>,
-			);
-			const handle = screen.getByText('Blur');
-			fireEvent.pointerMove(handle, { clientX: 125, pointerId: 1, buttons: 1 });
-			expect(onValueChange).not.toHaveBeenCalled();
-		});
-
-		it('stops updating after pointerup', () => {
-			const onValueChange = vi.fn();
-			render(
-				<UnitScrubField
-					label="Blur"
-					value={10}
-					unit="px"
-					onValueChange={onValueChange}
-					onUnitChange={() => { }}
-					allowedUnits={['px', 'em', 'rem']}
-					step={1}
-				/>,
-			);
-			const handle = screen.getByText('Blur');
-			fireEvent.pointerDown(handle, { clientX: 100, pointerId: 1, buttons: 1 });
-			fireEvent.pointerUp(handle, { clientX: 100, pointerId: 1 });
-			onValueChange.mockClear();
-			fireEvent.pointerMove(handle, { clientX: 200, pointerId: 1, buttons: 1 });
-			expect(onValueChange).not.toHaveBeenCalled();
-		});
-
-		it('respects allowNegative=false by clamping scrub at 0', () => {
-			const onValueChange = vi.fn();
-			render(
-				<UnitScrubField
-					label="Stroke"
-					value={2}
-					unit="px"
-					onValueChange={onValueChange}
-					onUnitChange={() => { }}
-					allowedUnits={['px', 'em', 'rem']}
-					step={1}
-					allowNegative={false}
-				/>,
-			);
-			const handle = screen.getByText('Stroke');
-			fireEvent.pointerDown(handle, { clientX: 100, pointerId: 1, buttons: 1 });
-			fireEvent.pointerMove(handle, { clientX: -1000, pointerId: 1, buttons: 1 });
-			expect(onValueChange).toHaveBeenCalledWith(0);
-		});
-
-		it('allows negative values when allowNegative=true', () => {
-			const onValueChange = vi.fn();
-			render(
-				<UnitScrubField
-					label="Offset X"
-					value={0}
-					unit="px"
-					onValueChange={onValueChange}
-					onUnitChange={() => { }}
-					allowedUnits={['px', 'em', 'rem']}
-					step={1}
-					allowNegative
-				/>,
-			);
-			const handle = screen.getByText('Offset X');
-			fireEvent.pointerDown(handle, { clientX: 100, pointerId: 1, buttons: 1 });
-			fireEvent.pointerMove(handle, { clientX: 70, pointerId: 1, buttons: 1 });
-			expect(onValueChange).toHaveBeenCalledWith(-30);
-		});
+	// [P81-B] Base UI's scrub area owns the drag (pointer lock and movement), which jsdom cannot drive,
+	// so the drag itself is checked in a browser (e2e/settings-panel.spec.ts). This holds the wiring.
+	it('makes the label of a labelled field the scrub area, and an unlabelled one has none', () => {
+		const { container, unmount } = render(
+			<UnitScrubField label="Blur" value={10} unit="px" onValueChange={() => { }} onUnitChange={() => { }} allowedUnits={['px', 'em']} />,
+		);
+		expect(screen.getByText('Blur').closest('.mullion-field-label-scrub')).not.toBeNull();
+		unmount();
+		render(<UnitScrubField value={10} unit="px" onValueChange={() => { }} onUnitChange={() => { }} allowedUnits={['px', 'em']} />);
+		expect(container.ownerDocument.querySelector('.mullion-field-label-scrub')).toBeNull();
 	});
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@/test/test-utils';
+import { render, screen } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 import { DimensionInput } from './DimensionInput';
@@ -33,7 +33,7 @@ describe('DimensionInput', () => {
 		// Select renders a combobox showing the current unit
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		expect(unitSelect).toBeInTheDocument();
-		expect(unitSelect).toHaveValue('px');
+		expect(unitSelect).toHaveTextContent('px');
 	});
 
 	it('hides unit selector when only one unit is allowed', () => {
@@ -65,7 +65,8 @@ describe('DimensionInput', () => {
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		await user.click(unitSelect);
-		fireEvent.click(screen.getByRole('option', { name: 'em' }));
+		await screen.findByRole('listbox');
+		await user.click(screen.getByRole('option', { name: 'em' }));
 		expect(onUnitChange).toHaveBeenCalledWith('em', 50);
 	});
 
@@ -86,7 +87,8 @@ describe('DimensionInput', () => {
 		// Switch to vw — max is 100
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		await user.click(unitSelect);
-		fireEvent.click(screen.getByRole('option', { name: 'vw' }));
+		await screen.findByRole('listbox');
+		await user.click(screen.getByRole('option', { name: 'vw' }));
 		expect(onValueChange).toHaveBeenCalledWith(100);
 		expect(onUnitChange).toHaveBeenCalledWith('vw', 100);
 	});
@@ -106,7 +108,8 @@ describe('DimensionInput', () => {
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
 		await user.click(unitSelect);
-		fireEvent.click(screen.getByRole('option', { name: '%' }));
+		await screen.findByRole('listbox');
+		await user.click(screen.getByRole('option', { name: '%' }));
 		// 50 fits within 0–100, so onValueChange should NOT be called
 		expect(onValueChange).not.toHaveBeenCalled();
 		expect(onUnitChange).toHaveBeenCalledWith('%', 50);
@@ -124,9 +127,10 @@ describe('DimensionInput', () => {
 			/>,
 		);
 		const unitSelect = screen.getByRole('combobox', { name: 'Unit' });
-		expect(unitSelect).toHaveValue('vh');
+		expect(unitSelect).toHaveTextContent('vh');
 		// Open dropdown and verify all options
 		await user.click(unitSelect);
+		await screen.findByRole('listbox');
 		for (const u of CSS_HEIGHT_UNITS) {
 			expect(screen.getByRole('option', { name: u })).toBeInTheDocument();
 		}

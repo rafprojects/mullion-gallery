@@ -21,6 +21,7 @@ export function frameworkLabels(): UiLabels {
     showPassword: t('ui_show_password', 'Show password'),
     increment: t('ui_increment', 'Increment'),
     decrement: t('ui_decrement', 'Decrement'),
+    unit: t('ui_unit', 'Unit'),
     openColorPicker: t('ui_open_color_picker', 'Open the color picker'),
     pickFromScreen: t('ui_pick_from_screen', 'Pick a color from the screen'),
     useColor: t('ui_use_color', 'Use {{color}}', { color: '{color}' }),

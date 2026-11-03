@@ -216,3 +216,21 @@ describe('GalleryAdapterSettingsSection – mobile adapter availability (P58-B f
     expect(screen.queryByText(/some adapters are unavailable on mobile/i)).not.toBeInTheDocument();
   });
 });
+
+// [P81-B] P81-E's layout fault: each select repeated its column and row headings as a visible label
+// ("Desktop Image Gallery Adapter"), which wrapped in a longer language and pushed it out of line.
+// The grid's headings label the cells; the selects keep the full name for assistive technology.
+describe('GalleryAdapterSettingsSection – the breakpoint adapter grid', () => {
+  it('names each select in full without repeating the headings as a visible label', () => {
+    render(
+      <GalleryAdapterSettingsSection
+        settings={DEFAULT_GALLERY_BEHAVIOR_SETTINGS}
+        updateSetting={vi.fn()}
+      />,
+    );
+    for (const name of ['Desktop Image Gallery Adapter', 'Mobile Video Gallery Adapter']) {
+      expect(screen.getByRole('combobox', { name })).toBeInTheDocument();
+      expect(screen.queryByText(name)).toBeNull();
+    }
+  });
+});

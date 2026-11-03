@@ -79,9 +79,21 @@
     color: var(--mullion-color-text);
   }
 
+  /* [P81-B] Muted, not the error colour (designer, 2026-11-03): red belongs to the error. The input
+     reports `required` to assistive technology, and this mark is hidden from it. */
   .mullion-field-required {
     margin-inline-start: 0.25em;
-    color: var(--mullion-error-text);
+    color: var(--mullion-color-text-muted);
+  }
+
+  /* [P81-B] The password reveal, in the cross's colours (designer, 2026-11-03): its state is the
+     icon and `aria-pressed`, and in the primary tone it read as switched on while hidden. */
+  .mullion-field-reveal[data-variant='subtle'] {
+    color: var(--mullion-color-text-muted);
+  }
+
+  .mullion-field-reveal[data-variant='subtle']:hover:not(:disabled) {
+    color: var(--mullion-color-text);
   }
 
   /*
@@ -269,6 +281,36 @@
     font-size: var(--mullion-font-size-xs);
     color: var(--mullion-color-text-muted);
     white-space: nowrap;
+  }
+
+  /*
+   * [P81-B] A unit slot holding a picker gives its padding to the trigger, so
+   * the whole slot is the target. The trigger is the slot's text with a
+   * chevron, `textMuted` and then `text` on hover, as the stepper chevrons are.
+   */
+  .mullion-field-unit-pick {
+    padding-inline: 0;
+  }
+
+  .mullion-field-unit-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    align-self: stretch;
+    padding-inline: var(--mullion-spacing-xs);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .mullion-field-unit-picker:hover:not([data-disabled]) {
+    color: var(--mullion-color-text);
+  }
+
+  .mullion-field-unit-picker[data-disabled] {
+    cursor: default;
   }
 
   .mullion-field-step {

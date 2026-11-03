@@ -375,6 +375,8 @@ P76-I-2, Option D, deferred 2026-08-28 as complementary to the chosen Option A.*
 
 **What to implement:** Redesign the panel rather than patching the four symptoms. The row grouping, the placement and labelling of reset, and the choice of control per field are design questions and should go to the designer with the current panel as the before. The number-plus-unit field is the one piece that is not a design question: it should become a single framework component with the unit as a first-class part, not a `Select` posted into another input's right section.
 
+**Status (2026-11-03, P81-B's Settings batch):** problems 2, 3 and 4 are done. The unit is a part of the framework's number field, the editor's unit fields take the panel's `xs`, and Line Height scrubs. Problem 1 and the panel's layout went to the designer with the panel as it now stands (`settings-moved-2026-11-03.md`), so this entry stays open until their answer is built.
+
 **Sequencing:** This is claimed by **P81-B's Settings-panel batch**, which is the first surface batch and is where `TypographyEditor`, `CssValueInput` and `UnitScrubField` are rewritten against the framework anyway. Phase 81 Decision B already makes that phase the one where pixels are allowed to move, with the designer, so the redesign lands with the migration instead of being ported forward and then fixed twice. It depends on **P80-A** shipping a number field with a unit slot; that dependency is noted in the track.
 
 **Files:** `src/components/Common/TypographyEditor.tsx`, `src/components/Common/CssValueInput.tsx`, `src/components/Common/UnitScrubField.tsx`, `src/components/Settings/TypographySettingsSection.tsx`.

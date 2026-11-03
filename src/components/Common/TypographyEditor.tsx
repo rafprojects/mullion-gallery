@@ -305,6 +305,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
 
       <Group grow gap="sm">
         <CssValueInput
+          size="xs"
           label={t('typo_font_size', 'Font Size')}
           value={value.fontSize}
           onChange={(v) => set('fontSize', v)}
@@ -364,8 +365,10 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
           step={0.1}
           decimalScale={2}
           size="xs"
+          scrubbable
         />
         <CssValueInput
+          size="xs"
           label={t('typo_letter_spacing', 'Letter Spacing')}
           value={value.letterSpacing}
           onChange={(v) => set('letterSpacing', v)}
@@ -375,6 +378,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
           max={20}
         />
         <CssValueInput
+          size="xs"
           label={t('typo_word_spacing', 'Word Spacing')}
           value={value.wordSpacing}
           onChange={(v) => set('wordSpacing', v)}
@@ -397,6 +401,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
           <Accordion.Panel>
             <Group grow gap="sm">
               <CssValueInput
+                size="xs"
                 label={t('typo_width', 'Width')}
                 value={value.textStrokeWidth}
                 onChange={(v) => set('textStrokeWidth', v)}
@@ -425,6 +430,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
             <Stack gap="sm">
               <Group grow gap="sm">
                 <CssValueInput
+                  size="xs"
                   label={t('typo_offset_x', 'Offset X')}
                   value={value.textShadowOffsetX}
                   onChange={(v) => set('textShadowOffsetX', v)}
@@ -433,6 +439,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
                   max={50}
                 />
                 <CssValueInput
+                  size="xs"
                   label={t('typo_offset_y', 'Offset Y')}
                   value={value.textShadowOffsetY}
                   onChange={(v) => set('textShadowOffsetY', v)}
@@ -443,6 +450,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
               </Group>
               <Group grow gap="sm">
                 <CssValueInput
+                  size="xs"
                   label={t('typo_blur', 'Blur')}
                   value={value.textShadowBlur}
                   onChange={(v) => set('textShadowBlur', v)}
@@ -478,6 +486,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
                 size="xs"
               />
               <CssValueInput
+                size="xs"
                 label={t('typo_glow_blur', 'Glow Blur')}
                 value={value.textGlowBlur}
                 onChange={(v) => set('textGlowBlur', v)}
