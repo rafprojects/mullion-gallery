@@ -1,0 +1,11 @@
+// [P81-B] In a narrow host, the 340px gear popover, two or three fields a row left a field no room for its text:
+// Letter Spacing had none, and Font Size cut its placeholder. Below 26rem every field takes a row of its own.
+.editor {
+  container-type: inline-size;
+}
+
+@container (max-width: 26rem) {
+  .editor :global(.mullion-group[data-grow]) > * {
+    flex-basis: 100%;
+  }
+}

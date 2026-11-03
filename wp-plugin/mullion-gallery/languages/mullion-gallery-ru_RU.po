@@ -4985,12 +4985,12 @@ msgid "Reset all typography"
 msgstr "Сбросить всю типографику"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1340
-msgid "Viewer Title"
-msgstr "Заголовок просмотрщика"
+msgid "Gallery Title"
+msgstr "Заголовок галереи"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1341
-msgid "Viewer Subtitle"
-msgstr "Подзаголовок просмотрщика"
+msgid "Gallery Subtitle"
+msgstr "Подзаголовок галереи"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1342
 msgid "Card Title"
@@ -9927,8 +9927,8 @@ msgid "No campaigns found matching your filter."
 msgstr "Не найдено кампаний, соответствующих вашему фильтру."
 
 #: includes/i18n/class-mullion-frontend-strings.php:2742
-msgid "Viewer Header Settings"
-msgstr "Настройки заголовка просмотра"
+msgid "Gallery Header Settings"
+msgstr "Настройки заголовка галереи"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2743
 msgid "Show Title"
@@ -10803,3 +10803,6 @@ msgstr "Архивировать и отозвать доступ для {{name}
 
 msgid "Revoked access is not restored if you restore these campaigns."
 msgstr "Отозванный доступ не восстанавливается при восстановлении этих кампаний."
+
+msgid "Not applied on the badge's own color."
+msgstr "Не применяется на собственном цвете значка."

@@ -4985,12 +4985,12 @@ msgid "Reset all typography"
 msgstr "重置所有排版"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1340
-msgid "Viewer Title"
-msgstr "查看器标题"
+msgid "Gallery Title"
+msgstr "图库标题"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1341
-msgid "Viewer Subtitle"
-msgstr "查看器副标题"
+msgid "Gallery Subtitle"
+msgstr "图库副标题"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1342
 msgid "Card Title"
@@ -9927,8 +9927,8 @@ msgid "No campaigns found matching your filter."
 msgstr "未找到与您的筛选条件匹配的广告系列。"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2742
-msgid "Viewer Header Settings"
-msgstr "查看器标题设置"
+msgid "Gallery Header Settings"
+msgstr "图库页眉设置"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2743
 msgid "Show Title"
@@ -10803,3 +10803,6 @@ msgstr "归档并撤销 {{name}} 的访问权限"
 
 msgid "Revoked access is not restored if you restore these campaigns."
 msgstr "恢复这些活动不会恢复已撤销的访问权限。"
+
+msgid "Not applied on the badge's own color."
+msgstr "不应用于徽章自身的底色。"

@@ -157,13 +157,6 @@ function CampaignViewerCoverHeader({
         loading="lazy"
       />
 
-      <Box
-        style={{ position: 'absolute', inset: '0',
-          background: 'linear-gradient(to top, var(--mullion-color-surface) 0%, color-mix(in srgb, var(--mullion-color-surface) 60%, transparent) 45%, transparent 80%)',
-          pointerEvents: 'none',
-        }}
-      />
-
       {/* The company badge, then the admin's cover gear clear of it by `xs` (designer, 2026-10-26). */}
       <Group gap="xs" style={{ position: 'absolute', top: uiRem(1), left: uiRem(1), zIndex: 10 }}>
         {settings.showCampaignCompanyName !== false && (
@@ -185,8 +178,8 @@ function CampaignViewerCoverHeader({
             <Text weight={600} size="xs">{t('cv_hdr', 'Campaign Header')}</Text>
             <Switch label={t('cv_show_company', 'Show Company Name')} checked={settings.showCampaignCompanyName !== false} onChange={(checked) => inContextSave('showCampaignCompanyName', checked)} size="xs" />
             <Switch label={t('cv_show_date', 'Show Date')} checked={settings.showCampaignDate !== false} onChange={(checked) => inContextSave('showCampaignDate', checked)} size="xs" />
-            <Text weight={500} size="xs" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('cv_title_typo', 'Title Typography')}</Text>
             <TypographyEditor
+              title={t('cv_title_typo', 'Title Typography')}
               value={settings.typographyOverrides.campaignTitle ?? {}}
               onChange={(value) => {
                 const overrides = { ...settings.typographyOverrides };
@@ -614,7 +607,6 @@ export function CampaignViewer({
                   <Text weight={600} size="xs">{t('cv_about_section', 'About Section')}</Text>
                   <Switch label={t('cv_show_about', 'Show About')} checked={Boolean(s.showCampaignAbout)} onChange={(checked) => inContextSave('showCampaignAbout', checked)} size="xs" />
                   <Switch label={t('cv_show_description', 'Show Description')} checked={Boolean(s.showCampaignDescription)} onChange={(checked) => inContextSave('showCampaignDescription', checked)} size="xs" />
-                  <Text weight={500} size="xs" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('cv_heading_typo', 'Heading Typography')}</Text>
                   {/* [P81-B] The heading beside this popover, read where it is drawn, fills the empty fields. */}
                   <TypographyInheritedProbe
                     elementId="campaignAboutHeading"
@@ -622,6 +614,7 @@ export function CampaignViewer({
                     onInherited={onAboutInherited}
                   />
                   <TypographyEditor
+                    title={t('cv_heading_typo', 'Heading Typography')}
                     inherited={aboutInherited}
                     value={s.typographyOverrides['campaignAboutHeading'] ?? {}}
                     onChange={(v) => {

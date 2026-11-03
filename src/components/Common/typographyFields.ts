@@ -37,7 +37,6 @@ const length = (n: number, places: number) => (round(n, places) === 0 ? '0' : `$
 export function readInherited(cs: CSSStyleDeclaration): InheritedTypography {
   const size = parseFloat(cs.fontSize);
   const lineHeight = parseFloat(cs.lineHeight);
-  const letterSpacing = parseFloat(cs.letterSpacing);
   return {
     fontFamily: (cs.fontFamily.split(',')[0] ?? '').trim().replace(/^["']|["']$/g, ''),
     fontSize: Number.isFinite(size) ? `${round(size, 1)}px` : cs.fontSize,
@@ -47,7 +46,8 @@ export function readInherited(cs: CSSStyleDeclaration): InheritedTypography {
     textDecoration: cs.textDecorationLine || 'none',
     // A line height is shown as the ratio the field takes, so a theme's 22.4px on 16px reads 1.4.
     lineHeight: Number.isFinite(lineHeight) && size > 0 ? String(round(lineHeight / size, 2)) : cs.lineHeight,
-    letterSpacing: Number.isFinite(letterSpacing) ? length(letterSpacing, 2) : cs.letterSpacing,
+    // "normal" is no value the field takes; the spacing it stands for is 0 (designer, 2026-11-03).
+    letterSpacing: length(parseFloat(cs.letterSpacing) || 0, 2),
     wordSpacing: length(parseFloat(cs.wordSpacing) || 0, 2),
     color: cs.color,
   };

@@ -9,7 +9,7 @@
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
-async function openViewerTitle(page: Page, theme: string): Promise<Locator> {
+async function openGalleryTitle(page: Page, theme: string): Promise<Locator> {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
     const g = window as Window & Record<string, unknown>;
@@ -31,7 +31,7 @@ async function openViewerTitle(page: Page, theme: string): Promise<Locator> {
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const dialog = page.getByRole('dialog', { name: /^Settings/ });
   await dialog.getByRole('tab', { name: 'Typography' }).click();
-  await dialog.getByRole('button', { name: /^Viewer Title/ }).click();
+  await dialog.getByRole('button', { name: /^Gallery Title/ }).click();
   return dialog;
 }
 
@@ -39,7 +39,7 @@ async function openViewerTitle(page: Page, theme: string): Promise<Locator> {
 const specimen = (dialog: Locator) => dialog.locator('[data-typography-target]').first();
 
 test('an empty field shows the theme value its specimen measures, and the specimen follows an edit', async ({ page }) => {
-  const dialog = await openViewerTitle(page, 'default-dark');
+  const dialog = await openGalleryTitle(page, 'default-dark');
   await expect(specimen(dialog)).toHaveText('Harbour Gallery');
   const computed = await specimen(dialog).evaluate((el) => {
     const cs = getComputedStyle(el);
@@ -53,7 +53,7 @@ test('an empty field shows the theme value its specimen measures, and the specim
   await size.fill('28');
   await size.press('Tab');
   await expect.poll(() => specimen(dialog).evaluate((el) => getComputedStyle(el).fontSize)).toBe('28px');
-  await expect(dialog.getByRole('button', { name: 'Reset Viewer Title' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Reset Gallery Title' })).toBeVisible();
 
   // The effects are flat sections inside the element's card, not cards of their own (rule 13's ceiling).
   const stroke = dialog.getByRole('button', { name: /^Stroke/ });
@@ -63,7 +63,7 @@ test('an empty field shows the theme value its specimen measures, and the specim
 });
 
 test('the specimen is drawn on the gallery theme while the drawer keeps the brand chrome', async ({ page }) => {
-  const dialog = await openViewerTitle(page, 'default-light');
+  const dialog = await openGalleryTitle(page, 'default-light');
   const grounds = await specimen(dialog).evaluate((el) => {
     const lum = (rgb: string) => {
       const [r, g, b] = (rgb.match(/[\d.]+/g) ?? []).map(Number);
@@ -91,7 +91,7 @@ test('a click on a number label focuses its field and locks nothing; a drag on i
       return request.apply(this, args);
     };
   });
-  const dialog = await openViewerTitle(page, 'default-dark');
+  const dialog = await openGalleryTitle(page, 'default-dark');
   const label = dialog.locator('.mullion-field-label-scrub', { hasText: 'Font Size' }).first();
   const input = dialog.getByRole('textbox', { name: /^Font Size/ }).first();
   await label.click();

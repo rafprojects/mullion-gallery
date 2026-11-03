@@ -15,11 +15,30 @@
   }
 }
 
+// [P81-B] The title and date sit on solid `surface`, the theme's own ground, so a colour override applies there as
+// anywhere on the theme (designer, 2026-11-03). Over the cover's old fade, 20 to 31% of the photo showed under the
+// title's line; the photo now fades out above the text instead.
 .coverText {
   padding: var(--mullion-spacing-md);
+  background-color: var(--mullion-color-surface);
 
   @media (min-width: 62em) {
     padding: var(--mullion-spacing-lg);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 5rem;
+    background: linear-gradient(
+      to top,
+      var(--mullion-color-surface),
+      color-mix(in srgb, var(--mullion-color-surface) 60%, transparent) 55%,
+      transparent
+    );
+    pointer-events: none;
   }
 }
 

@@ -42,6 +42,7 @@ import lightboxStyles from './components/Galleries/Shared/Lightbox.module.scss?i
 import keyboardHintStyles from './components/Galleries/Shared/KeyboardHintOverlay.module.scss?inline';
 import authBarFloatingStyles from './components/Auth/AuthBarFloating.module.scss?inline';
 import typographySpecimenStyles from './components/Settings/TypographySpecimen.module.scss?inline';
+import typographyEditorStyles from './components/Common/TypographyEditor.module.scss?inline';
 import { registerUiStyles } from './ui';
 
 const VENDOR = { layer: 'mullion.vendor' };
@@ -71,3 +72,4 @@ registerUiStyles('app/lightbox', lightboxStyles);
 registerUiStyles('app/keyboard-hint', keyboardHintStyles);
 registerUiStyles('app/authbar-floating', authBarFloatingStyles);
 registerUiStyles('app/typography-specimen', typographySpecimenStyles);
+registerUiStyles('app/typography-editor', typographyEditorStyles);

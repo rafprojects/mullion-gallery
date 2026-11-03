@@ -268,7 +268,7 @@ export function CardGallery({
   const headerEditor = (
     <InContextEditor visible={headerEditorVisible} position="inline">
       <Stack gap="sm">
-        <Text weight={600} size="xs">{t('cardgal_hdr_settings', 'Viewer Header Settings')}</Text>
+        <Text weight={600} size="xs">{t('cardgal_hdr_settings', 'Gallery Header Settings')}</Text>
         <Switch
           label={t('cardgal_show_title', 'Show Title')}
           checked={galleryBehaviorSettings.showGalleryTitle}
@@ -313,7 +313,6 @@ export function CardGallery({
             size="xs"
           />
         )}
-        <Text weight={500} size="xs" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('cardgal_title_typo', 'Title Typography')}</Text>
         {/* [P81-B] The heading beside this popover, read where it is drawn, fills the empty fields (designer, 2026-11-03). */}
         <TypographyInheritedProbe
           elementId="viewerTitle"
@@ -321,6 +320,7 @@ export function CardGallery({
           onInherited={onTitleInherited}
         />
         <TypographyEditor
+          title={t('cardgal_title_typo', 'Title Typography')}
           inherited={titleInherited}
           value={galleryBehaviorSettings.typographyOverrides['viewerTitle'] ?? {}}
           onChange={(v) => {

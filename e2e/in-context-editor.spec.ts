@@ -90,3 +90,59 @@ test('the heading gear popover shows the theme value in an empty Typography fiel
   await expect(size).toHaveAttribute('placeholder', `${heading} · theme`);
 });
 
+
+// [P81-B] Designer, 2026-11-03 (`designer-answers-typography-followups-2026-11-03.md`): a placeholder is a value the
+// field could take, so an inherited `normal` letter spacing reads 0; the fields keep clear of the scroll bar, as the
+// history list's do; and the editor's Reset sits on its heading's row, beside what it resets.
+test('the heading gear popover: Letter Spacing reads 0, fields clear the bar, Reset on the heading row', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => {
+    const g = window as Window & { __MULLION_AUTH_PROVIDER__?: string; __MULLION_API_BASE__?: string; __MULLION_CONFIG__?: Record<string, unknown> };
+    g.__MULLION_AUTH_PROVIDER__ = 'wp-jwt';
+    g.__MULLION_API_BASE__ = 'http://127.0.0.1:5173';
+    g.__MULLION_CONFIG__ = { enableJwt: true, restNonce: 'test-nonce' };
+    localStorage.setItem('mullion_access_token', 'fake-token');
+    localStorage.setItem('mullion_user', JSON.stringify({ id: '1', email: 'admin@example.com', role: 'admin' }));
+  });
+  const json = (body: unknown) => (route: { fulfill: (r: { status: number; contentType: string; body: string }) => Promise<void> }) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/wp-json/jwt-auth/v1/token/validate', json({}));
+  await page.route('**/wp-json/mullion-gallery/v1/permissions', json({ campaignIds: [], isAdmin: true }));
+  await page.route('**/wp-json/mullion-gallery/v1/settings', json({ theme: 'default-dark', authBarDisplayMode: 'floating', showInContextEditors: true }));
+  await page.route('**/wp-json/mullion-gallery/v1/campaigns**', json({ items: [] }));
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Edit settings' }).first().click();
+  const popover = page.getByRole('dialog', { name: 'Edit settings' }).first();
+  await expect(popover.getByText('Gallery Header Settings')).toBeVisible();
+  await expect(popover.getByRole('textbox', { name: /^Letter Spacing/ })).toHaveAttribute('placeholder', '0 · theme');
+
+  const bar = popover.locator('.mullion-scroll-area-scrollbar[data-orientation="vertical"]');
+  await expect(bar, 'the popover overflows, so its bar shows').toBeVisible();
+  const barLeft = (await bar.boundingBox())!.x;
+  for (const name of ['Title Text', 'Subtitle Text']) {
+    const field = popover.getByRole('textbox', { name, exact: true });
+    const right = await field.evaluate((el) => el.closest('.mullion-field-control')!.getBoundingClientRect().right);
+    expect(right, `${name} runs under the bar`).toBeLessThanOrEqual(barLeft);
+  }
+
+  // In the 340px popover, two or three fields a row left Letter Spacing no room for its text at all.
+  const cramped = await popover.evaluate((root) => Array.from(root.querySelectorAll<HTMLInputElement>('input[placeholder]'))
+    .filter((input) => input.offsetParent !== null)
+    .map((input) => {
+      const cs = getComputedStyle(input);
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const room = input.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return { name: input.labels?.[0]?.textContent ?? input.placeholder, text: ctx.measureText(input.placeholder).width, room };
+    })
+    .filter((field) => field.text > field.room)
+    .map((field) => `${field.name}: ${Math.round(field.text)}px of text in ${Math.round(field.room)}px`));
+  expect(cramped, 'a placeholder is cut off').toEqual([]);
+
+  const heading = popover.getByText('Title Typography', { exact: true });
+  const reset = popover.getByRole('button', { name: 'Reset', exact: true });
+  const [h, r] = [(await heading.boundingBox())!, (await reset.boundingBox())!];
+  expect(Math.abs((h.y + h.height / 2) - (r.y + r.height / 2)), 'Reset sits on the heading\'s row').toBeLessThan(4);
+  await expect(reset).toBeDisabled();
+});

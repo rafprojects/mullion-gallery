@@ -62,8 +62,9 @@ function InContextEditorContent({ children }: InContextEditorContentProps) {
       {...getMullionDebugProps('InContextEditor', 'dropdown')}
     >
       {/* [P81-B] 6px of room inside the scroller for the outset ring (rule 8), taken back from the
-          popover's padding so nothing moves: a switch flush with the clipping edge lost its ring's left side. */}
-      <ScrollArea.Autosize {...getMullionDebugProps('InContextEditor', 'content')} style={{ maxHeight: uiRem(25), margin: uiRem(-0.375) }}>
+          popover's padding so nothing moves: a switch flush with the clipping edge lost its ring's left side.
+          While it overflows, the bar takes a gutter of its own, as the history list's does (designer, 2026-11-03). */}
+      <ScrollArea.Autosize {...getMullionDebugProps('InContextEditor', 'content')} offsetScrollbars="y" style={{ maxHeight: uiRem(25), margin: uiRem(-0.375) }}>
         <Box padding={6}>{children}</Box>
       </ScrollArea.Autosize>
     </Popover.Content>

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
 import {
   Group,
   Stack,
@@ -24,6 +24,7 @@ import { useRecentFonts } from '@mullion/shared-utils';
 import { FONT_FALLBACK_MAP, getTerminalFamily } from '@/data/fontFallbackMap';
 import { GOOGLE_FONT_NAMES } from '@/data/googleFontNames';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
+import styles from './TypographyEditor.module.scss';
 
 export interface CustomFontEntry {
   /** Display name, e.g. "BrandSans" */
@@ -41,6 +42,8 @@ interface TypographyEditorProps {
   inherited?: InheritedTypography | undefined;
   /** A Reset row above the fields; off for a host that puts the reset in its own header row. */
   withReset?: boolean | undefined;
+  /** A heading for the fields, drawn on the Reset's row, so the Reset sits beside what it resets. */
+  title?: ReactNode | undefined;
   /** Under Color, where the element's colour does not reach somewhere a rule fixes the ground. */
   colorNote?: string | undefined;
 }
@@ -133,7 +136,7 @@ function clean(override: TypographyOverride): TypographyOverride {
   return result as TypographyOverride;
 }
 
-export function TypographyEditor({ value, onChange, customFonts, inherited, withReset = true, colorNote }: TypographyEditorProps) {
+export function TypographyEditor({ value, onChange, customFonts, inherited, withReset = true, title, colorNote }: TypographyEditorProps) {
   const { t } = useTranslation('mullion');
   const { recentFonts, addRecentFont } = useRecentFonts();
 
@@ -240,13 +243,21 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
     count > 0 ? <Text size="xs" tone="muted">{t('typo_n_set', '{{count}} set', { count })}</Text> : undefined;
 
   return (
-    <Stack gap="sm">
-      {/* [P81-B] Neutral (rule 22: nothing is saved until Save), and always in its row, so nothing moves when it is enabled. */}
-      {withReset && (
-        <Group justify="flex-end">
-          <Button variant="subtle" tone="default" size="xs" disabled={isEmpty} onClick={() => onChange({})}>
-            {t('typo_reset_btn', 'Reset')}
-          </Button>
+    <Stack gap="sm" className={styles.editor ?? ''}>
+      {/* [P81-B] Neutral (rule 22: nothing is saved until Save), and always in its row, so nothing moves when it is
+          enabled. A titled editor follows other fields in its host, so its row starts a group (designer, 2026-11-03). */}
+      {(withReset || title !== undefined) && (
+        <Group
+          justify={title !== undefined ? 'space-between' : 'flex-end'}
+          wrap="nowrap"
+          {...(title !== undefined ? { style: { marginTop: 'var(--mullion-spacing-xs)' } } : {})}
+        >
+          {title !== undefined && <Text weight={500} size="xs">{title}</Text>}
+          {withReset && (
+            <Button variant="subtle" tone="default" size="xs" disabled={isEmpty} onClick={() => onChange({})}>
+              {t('typo_reset_btn', 'Reset')}
+            </Button>
+          )}
         </Group>
       )}
 

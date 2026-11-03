@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from '
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Badge, MullionProvider, Text, Title } from '@/ui';
-import { typographyOverrideToStyle } from '@/hooks/useTypographyStyle';
+import { fixedGroundStyle, typographyOverrideToStyle } from '@/hooks/useTypographyStyle';
 import type { TypographyOverride } from '@/types';
 import { readInherited, type InheritedTypography } from '@/components/Common/typographyFields';
 import cardStyles from '@/components/CampaignGallery/CampaignCard.module.scss';
@@ -30,9 +30,10 @@ const SPECIMENS: Record<string, Specimen> = {
   // CampaignCard.
   cardTitle: (style, t) => <Text weight={600} size="lg" lineClamp={1} style={style} {...SPECIMEN_TARGET}>{sample(t)}</Text>,
   cardDescription: (style, t) => <Text size="sm" tone="muted" lineClamp={1} style={style} {...SPECIMEN_TARGET}>{sample(t)}</Text>,
+  // The badges keep their own ink, as on the card.
   cardCompanyName: (style, t) => (
       <Badge tone="default" variant="filled" size="md">
-        <span style={style} {...SPECIMEN_TARGET}>{t('typo_specimen_company', 'Harbour Studio')}</span>
+        <span style={fixedGroundStyle(style)} {...SPECIMEN_TARGET}>{t('typo_specimen_company', 'Harbour Studio')}</span>
       </Badge>
     ),
   cardMediaCounts: (style, t) => (
@@ -61,7 +62,7 @@ const SPECIMENS: Record<string, Specimen> = {
   authBarText: (style, t) => <Text size="sm" style={style} {...SPECIMEN_TARGET}>{t('auth_sign_in_prompt', 'Sign in to access private campaigns.')}</Text>,
   accessBadgeText: (style, t) => (
       <Badge tone="success" variant="filled" size="md">
-        <span style={style} {...SPECIMEN_TARGET}>{t('campcard_access', 'Access')}</span>
+        <span style={fixedGroundStyle(style)} {...SPECIMEN_TARGET}>{t('campcard_access', 'Access')}</span>
       </Badge>
     ),
 };

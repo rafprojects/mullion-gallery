@@ -19,9 +19,10 @@ export interface SpecimenTexts {
 }
 
 export const TYPOGRAPHY_ELEMENTS: readonly TypographyElementInfo[] = [
-  // CardGallery: the gallery's heading and subheading.
-  { id: 'viewerTitle', label: 'Viewer Title' },
-  { id: 'viewerSubtitle', label: 'Viewer Subtitle' },
+  // CardGallery: the gallery's heading and subheading. Labelled Gallery, which is what they style; the ids are the
+  // saved keys, so they stay (designer, 2026-11-03).
+  { id: 'viewerTitle', label: 'Gallery Title' },
+  { id: 'viewerSubtitle', label: 'Gallery Subtitle' },
   // CampaignCard.
   { id: 'cardTitle', label: 'Card Title' },
   { id: 'cardDescription', label: 'Card Description' },

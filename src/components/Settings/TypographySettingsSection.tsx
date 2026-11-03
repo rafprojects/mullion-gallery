@@ -49,6 +49,15 @@ export function TypographySettingsSection({
     setInherited((prev) => (sameInherited(prev[elementId], values) ? prev : { ...prev, [elementId]: values }));
   }, []);
   const anySet = Object.values(typographyOverrides).some((override) => countSet(override) > 0);
+  // [P81-B] A colour override applies only on the gallery's own theme (designer, 2026-11-03), so an element drawn
+  // somewhere its ground is fixed says so under Color: the lightbox's black scrim, and the badges' own fills.
+  const colorNote = (elementId: string) => {
+    if (elementId === 'mediaCaption') return { colorNote: t('set_typo_caption_color_note', 'Not applied in the lightbox, which keeps white on black.') };
+    if (elementId === 'cardCompanyName' || elementId === 'accessBadgeText') {
+      return { colorNote: t('set_typo_badge_color_note', 'Not applied on the badge\'s own color.') };
+    }
+    return {};
+  };
 
   return (
     <Stack gap="md">
@@ -117,10 +126,7 @@ export function TypographySettingsSection({
                     onChange={(value) => onOverrideChange(element.id, value)}
                     withReset={false}
                     inherited={inherited[element.id]}
-                    // The lightbox's caption is white on its black scrim by rule 15, so no colour reaches it there.
-                    {...(element.id === 'mediaCaption'
-                      ? { colorNote: t('set_typo_caption_color_note', 'Not applied in the lightbox, which keeps white on black.') }
-                      : {})}
+                    {...colorNote(element.id)}
                   />
                 </Stack>
               </Accordion.Panel>

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { Campaign, GalleryBehaviorSettings } from '@/types';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS } from '@/types';
 import type { ApiClient } from '@/services/apiClient';
-import { useTypographyStyle } from '@/hooks/useTypographyStyle';
+import { fixedGroundStyle, useTypographyStyle } from '@/hooks/useTypographyStyle';
 import { toCss, toCssOrNumber } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { RequestAccessForm } from './RequestAccessForm';
@@ -69,9 +69,10 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
     const cardTitleStyle = useTypographyStyle('cardTitle', safeSettings);
     // [P81-B] Offered in Settings > Typography since P21-I and never applied until now.
     const cardDescriptionStyle = useTypographyStyle('cardDescription', safeSettings);
-    const cardCompanyNameStyle = useTypographyStyle('cardCompanyName', safeSettings);
+    // [P81-B] The badges' ink is chosen for their own fill, so a colour override stops there (designer, 2026-11-03).
+    const cardCompanyNameStyle = fixedGroundStyle(useTypographyStyle('cardCompanyName', safeSettings));
     const cardMediaCountsStyle = useTypographyStyle('cardMediaCounts', safeSettings);
-    const accessBadgeTextStyle = useTypographyStyle('accessBadgeText', safeSettings);
+    const accessBadgeTextStyle = fixedGroundStyle(useTypographyStyle('accessBadgeText', safeSettings));
     const thumbnailFade = `linear-gradient(to top, color-mix(in srgb, var(--mullion-color-background) ${Math.round(gradientEndOpacity * 100)}%, transparent) 0%, color-mix(in srgb, var(--mullion-color-background) ${Math.round(gradientStartOpacity * 100)}%, transparent) 100%)`;
     return (
       <UnstyledButton
