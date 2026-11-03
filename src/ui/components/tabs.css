@@ -76,6 +76,16 @@
     cursor: pointer;
   }
 
+  /*
+   * 44px tall under a coarse pointer (designer, 2026-11-03). A scrolling bar
+   * clips any band in both directions, so the tab grows instead.
+   */
+  @media (pointer: coarse) {
+    .mullion-tabs-tab {
+      min-block-size: 2.75rem;
+    }
+  }
+
   .mullion-tabs-list[data-grow] .mullion-tabs-tab {
     flex: 1 1 0;
     justify-content: center;

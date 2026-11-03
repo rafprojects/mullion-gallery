@@ -186,6 +186,16 @@
   }
 
   /*
+   * Text at 16px or more under a coarse pointer (rule 19, designer, 2026-11-03):
+   * iOS Safari zooms the page when a field with smaller text takes focus.
+   */
+  @media (pointer: coarse) {
+    .mullion-field-input:is(input, textarea) {
+      font-size: max(16px, var(--mullion-field-fz));
+    }
+  }
+
+  /*
    * The ring is drawn on the control row rather than on the bare input, so it
    * follows the field's shape and does not cut the sections off from it. The
    * input's own ring is suppressed, and with the row in the selector, because

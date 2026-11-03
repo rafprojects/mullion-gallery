@@ -10740,3 +10740,12 @@ msgstr "{{caption}}, {{position}}"
 
 msgid "Archive {{count}}"
 msgstr "{{count}} archivieren"
+
+msgid "Archive and revoke"
+msgstr "Archivieren und entziehen"
+
+msgid "Archive and revoke access for {{name}}"
+msgstr "Archivieren und Zugriff für {{name}} entziehen"
+
+msgid "Revoked access is not restored if you restore these campaigns."
+msgstr "Entzogener Zugriff wird nicht wiederhergestellt, wenn Sie diese Kampagnen wiederherstellen."

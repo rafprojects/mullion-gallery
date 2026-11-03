@@ -117,7 +117,8 @@ const FOCAL_PRESETS: Array<{ pos: string; label: string; dotX: string; dotY: str
 function PropRow({ label, children, tooltip }: { label: string; children: React.ReactNode; tooltip?: string }) {
   const { t } = useTranslation('mullion');
   return (
-    <Group gap="2xs" align="center" wrap="nowrap" style={{ minHeight: 28 }}>
+    // Shrinks with its row, as the field inside it does, so a 320px panel holds it (P81-A).
+    <Group gap="2xs" align="center" wrap="nowrap" style={{ minHeight: 28, minWidth: 0 }}>
       <Group gap="4xs" align="center" wrap="nowrap" style={{ width: 70, flexShrink: 0 }}>
         <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>{label}</Text>
         {tooltip && (
@@ -522,7 +523,7 @@ export function SlotPropertiesPanel({
 
             <SectionHeader label={t('lb_slot_sh_size', 'Size')} />
             <Group gap="3xs" align="center" wrap="nowrap">
-              <Box style={{ flex: 1 }}>
+              <Box style={{ flex: 1, minWidth: 0 }}>
                 <NumberInput
                   value={slot.width}
                   onChange={(val) => {
@@ -548,7 +549,7 @@ export function SlotPropertiesPanel({
                   {lockSizeRatio ? <IconLink size={14} /> : <IconUnlink size={14} />}
                 </ActionIcon>
               </Tooltip>
-              <Box style={{ flex: 1 }}>
+              <Box style={{ flex: 1, minWidth: 0 }}>
                 <NumberInput
                   value={slot.height}
                   onChange={(val) => {

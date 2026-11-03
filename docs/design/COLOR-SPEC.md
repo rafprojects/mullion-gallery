@@ -34,6 +34,11 @@ rule's text changed. The copy before this change is archived in
 **2026-10-27: rules 22, 23 and 24 added.** From the designer's answers of 2026-10-27
 (`designer-answers-lightbox-and-seven-2026-10-27.md`). No earlier rule's text changed.
 
+**2026-11-03, later: rules 16, 19, 21 and 22 revised again.** From
+`designer-builder-pass-2026-11-03.md`: rule 16 for a control with no ground at rest, rule 19 for
+16px text under a coarse pointer, rule 21 for which short bands change, and rule 22 for the words
+the company archive uses while revoking.
+
 **2026-11-03: rule 21 extended; rules 20, 22, 23 and 24 revised.** From the designer's answers of
 2026-10-27 and 2026-11-03 (`designer-answers-cross-archive-builder-2026-11-03.md`). Rule 21 gains a
 paragraph on the 44px band under a coarse pointer. Rule 20's lightbox black is opaque, not 0.93;
@@ -303,7 +308,9 @@ Delete. Labels name the scope of what they act on: a campaign's menu says "campa
 "gallery config". *(2026-10-27.)* The rule does not change with scale: the admin panel's row and
 bulk Archive buttons are neutral too, and a bulk confirm names the count in its title and on its
 button ("Archive 12 campaigns?", "Archive 12"). A confirm turns danger only for the part that cannot
-be undone, such as revoking a company's access grants. *(2026-11-03.)*
+be undone, such as revoking a company's access grants, and then says so in words as well (rule 5):
+while revoking is ticked, the button reads "Archive and revoke", and a line under the checkbox says
+"Revoked access is not restored if you restore these campaigns." *(2026-11-03.)*
 
 ### Geometry
 
@@ -375,7 +382,9 @@ of itself and whatever is behind it, and on a light theme a faded primary still 
 ink sits in the band between readable and live text (the designer's figures: 4.50:1 on default-dark,
 3.12 on default-light); `textMuted` is ordinary secondary text and does not read as disabled. A
 disabled control takes no focus, so it has no ring to style; one still in the tab order is the bug.
-A loading control is not disabled in this sense and keeps its look. *(2026-10-26.)*
+A loading control is not disabled in this sense and keeps its look. *(2026-10-26.)* A control with
+no ground at rest (subtle, transparent) takes only the disabled ink when disabled, with no ground
+and no edge: boxed beside a live plain one, it read as toggled on. *(2026-11-03.)*
 
 **17. A checked selection control carries a check mark, which takes no tone.** The wash alone is a
 colour-only state (rule 5). The filter chip has one look, whatever variant a call site asked for:
@@ -432,7 +441,9 @@ the field's border. A field edited in place, such as the layout builder's title,
 
 Number steppers are stacked chevrons in `textMuted` with a `border` divider, out of the tab order
 (arrow keys are the keyboard path), with a subtle icon button's hover, and rule 16 when disabled.
-*(2026-10-26.)*
+*(2026-10-26.)* Under `(pointer: coarse)` a field's text is at least 16px, because iOS Safari zooms
+the page when a field with smaller text takes focus; the visitor-facing fields matter most.
+*(2026-11-03.)*
 
 **23. A swatch is data, so its edge is ours; a picture of an action is not a target.** Every
 swatch, on both themes, takes a 1px `borderStrong` edge inside its size, because its fill must stay
@@ -499,6 +510,13 @@ to change, and the touch-emulated tap walk fails it. A band that ends below 44px
 spacing should change under a coarse pointer, which is a call for each site. The gallery header's
 admin gear sits in the header's first row, `xs` after the access control, as the cover gear does. The
 old site-wide 36/44px rule retires as the remaining Mantine buttons move. *(2026-11-03.)*
+
+Whether a short band stays short is judged by what a missed tap costs: where it lands on something
+harmless and easy to undo, the band may end short; where it costs something, the spacing changes.
+Under a coarse pointer the Settings drawer's tabs are 44px tall, because their bar scrolls and
+clips any band, and the gallery's search field is 44px tall, its filter row growing to hold it. The
+Settings drawer's Close may keep its short band because closing keeps unsaved changes as a draft
+the next open offers back. *(2026-11-03.)*
 
 ---
 

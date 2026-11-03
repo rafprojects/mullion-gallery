@@ -315,6 +315,18 @@ describe('controls', () => {
     expect(vars(pixels)['--mullion-control-size']).toBe('calc(1.125rem * var(--mullion-scale, 1))');
   });
 
+  it('disable a control with no ground at rest by its ink alone (rule 16, designer, 2026-11-03)', () => {
+    // A boxed disabled icon beside a plain live one read as toggled on: the builder's undo and redo.
+    const rule = uiStylesText()
+      .split('}')
+      .find((b) => /\.mullion-action-icon:is\(\[data-variant='subtle'\], \[data-variant='transparent'\]\):disabled:not\(\[data-loading\]\)/.test(b));
+    expect(rule, 'no rule for a disabled control without a ground').toBeDefined();
+    expect(rule).toMatch(/\.mullion-button:is\(\[data-variant='subtle'\], \[data-variant='transparent'\]\):disabled:not\(\[data-loading\]\)/);
+    expect(rule).toMatch(/background-color:\s*transparent/);
+    expect(rule).toMatch(/border-color:\s*transparent/);
+    expect(rule).not.toMatch(/(?<!-)color:\s*(?!transparent)/);
+  });
+
   it('name the close button even when nobody passes a label', () => {
     render(<CloseButton />);
     expect(screen.getByRole('button', { name: 'Close' }).className).toContain('mullion-close-button');

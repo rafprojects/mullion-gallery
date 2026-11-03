@@ -250,8 +250,34 @@ for (const [label, viewport] of [
       await setup(page);
       await page.getByRole('button', { name: 'Admin menu' }).click();
       await page.getByRole('button', { name: /^Settings$/ }).click();
-      await expect(page.getByRole('dialog', { name: /Settings/ })).toBeVisible();
+      const dialog = page.getByRole('dialog', { name: /Settings/ });
+      await expect(dialog).toBeVisible();
       await checkSurface(page, 'settings');
+      // Designer, 2026-11-03: the tabs grow to 44px under a coarse pointer; the bar scrolls, so no
+      // band can do it for them.
+      const tab = (await dialog.getByRole('tab', { name: 'Appearance' }).boundingBox())!;
+      expect(tab.height).toBeGreaterThanOrEqual(44);
+    });
+
+    test('text fields are 16px or more, so iOS does not zoom the page on focus', async ({ page }) => {
+      // Designer, 2026-11-03: an addition to rule 19. The gallery's search field is also 44px tall.
+      await setup(page);
+      const search = page.getByRole('textbox', { name: /Search campaigns/ });
+      const field = await search.evaluate((el) => ({
+        size: parseFloat(getComputedStyle(el).fontSize),
+        row: el.closest('.mullion-field-control')!.getBoundingClientRect().height,
+      }));
+      expect(field.size).toBeGreaterThanOrEqual(16);
+      expect(field.row).toBeGreaterThanOrEqual(44);
+      await page.getByRole('button', { name: 'Admin menu' }).click();
+      await page.getByRole('button', { name: /^Settings$/ }).click();
+      const dialog = page.getByRole('dialog', { name: /Settings/ });
+      await expect(dialog.locator('input.mullion-field-input').first()).toBeVisible();
+      const sizes = await dialog.locator('input.mullion-field-input, textarea.mullion-field-input').evaluateAll((els) =>
+        els.map((el) => parseFloat(getComputedStyle(el).fontSize)),
+      );
+      expect(sizes.length).toBeGreaterThan(0);
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
     });
 
     test('the admin panel', async ({ page }) => {

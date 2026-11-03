@@ -276,6 +276,27 @@ describe('SettingsPanel', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   });
 
+  it('keeps unsaved changes when closed, and offers them back on reopening', async () => {
+    // [P81-A] The designer kept Close's short touch band on this condition (2026-11-03): a missed tap
+    // on Close must be harmless and undoable. Closing keeps the draft; the next open offers it back.
+    localStorage.clear();
+    const { unmount } = render(
+      <SettingsPanel opened={true} apiClient={apiClient} onClose={onClose} onNotify={onNotify} initialSettings={seedSettings} />
+    );
+    await waitForTabs();
+    await clickTabAndWait('Gallery Style', 'Enable Lightbox');
+    toggleSwitchByLabel('Enable Lightbox');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    unmount();
+
+    render(
+      <SettingsPanel opened={true} apiClient={apiClient} onClose={onClose} onNotify={onNotify} initialSettings={seedSettings} />
+    );
+    expect(await screen.findByText('Unsaved settings found')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Restore' })).toBeInTheDocument();
+  });
+
   it('shows Save Changes button that is disabled when no changes', async () => {
     render(
       <SettingsPanel opened={true} apiClient={apiClient} onClose={onClose} onNotify={onNotify} initialSettings={seedSettings} />

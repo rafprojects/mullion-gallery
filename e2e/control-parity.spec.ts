@@ -79,9 +79,10 @@ test('controls keep Mantine geometry', async ({ page }) => {
   expect.soft((await box('inline-ai-14')).w, 'numeric size in the basis').toBeCloseTo(14, 0);
 });
 
-// [P81-A] A disabled control is recessed one rung, the same in every variant
-// and tone: `background` ground, `border` edge, `borderStrong` ink, no opacity
-// (designer, 2026-10-26). A loading control keeps its own look.
+// [P81-A] A disabled control is recessed one rung in every tone: `background`
+// ground, `border` edge, `borderStrong` ink, no opacity (designer, 2026-10-26).
+// A control with no ground at rest (subtle, transparent) takes only the ink
+// (rule 16, revised 2026-11-03). A loading control keeps its own look.
 for (const theme of ['default-light', 'default-dark'] as const) {
   test(`disabled controls are recessed (${theme})`, async ({ page }) => {
     test.setTimeout(90_000);
@@ -111,10 +112,11 @@ for (const theme of ['default-light', 'default-dark'] as const) {
           borderStrong: token('--mullion-color-border-strong'),
         };
       });
-    for (const id of ['inline-btn-disabled', 'inline-ai-disabled']) {
+    // The button is filled at rest; the icon button is subtle, with no ground to recess.
+    for (const [id, grounded] of [['inline-btn-disabled', true], ['inline-ai-disabled', false]] as const) {
       const c = await read(id);
-      expect.soft(c.ground, `${id} ground`).toBe(c.background);
-      expect.soft(c.edge, `${id} edge`).toBe(c.border);
+      expect.soft(c.ground, `${id} ground`).toBe(grounded ? c.background : 'rgba(0, 0, 0, 0)');
+      expect.soft(c.edge, `${id} edge`).toBe(grounded ? c.border : 'rgba(0, 0, 0, 0)');
       expect.soft(c.ink, `${id} ink`).toBe(c.borderStrong);
       expect.soft(c.opacity, `${id} opacity`).toBe('1');
       expect.soft(c.tabbable, `${id} out of the tab order`).toBe('disabled');

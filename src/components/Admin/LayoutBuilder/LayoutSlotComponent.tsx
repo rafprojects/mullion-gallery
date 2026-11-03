@@ -682,6 +682,8 @@ export function LayoutSlotComponent({
   return (
     <Rnd
       ref={rndRef}
+      // Read by the canvas panel to bring a selected slot into view (P81-A).
+      data-slot-id={slot.id}
       position={{ x: pixelX, y: pixelY }}
       size={{ width: pixelWidth, height: pixelHeight }}
       bounds="parent"

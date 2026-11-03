@@ -10740,3 +10740,12 @@ msgstr "{{caption}}，{{position}}"
 
 msgid "Archive {{count}}"
 msgstr "归档 {{count}} 个"
+
+msgid "Archive and revoke"
+msgstr "归档并撤销"
+
+msgid "Archive and revoke access for {{name}}"
+msgstr "归档并撤销 {{name}} 的访问权限"
+
+msgid "Revoked access is not restored if you restore these campaigns."
+msgstr "恢复这些活动不会恢复已撤销的访问权限。"

@@ -54,10 +54,15 @@ export function ArchiveCompanyModal({
           />
         </Text>
       }
-      confirmLabel={t('admin_archco_confirm', 'Archive {{count}} Campaign', { count: activeCount })}
-      // Rule 22: Restore brings the campaigns back, but not a revoked grant, so only revoking is danger.
+      // Rule 22: Restore brings the campaigns back, but not a revoked grant, so only revoking is
+      // danger, and it says so in words as well as colour (rule 5; designer, 2026-11-03).
+      confirmLabel={archiveRevokeAccess
+        ? t('admin_archco_confirm_revoke', 'Archive and revoke')
+        : t('admin_archco_confirm', 'Archive {{count}} Campaign', { count: activeCount })}
       confirmTone={archiveRevokeAccess ? 'danger' : 'primary'}
-      confirmAriaLabel={t('admin_archco_confirm_aria', 'Archive {{count}} campaign for {{name}}', { count: activeCount, name: company?.name ?? t('admin_archco_company', 'company') })}
+      confirmAriaLabel={archiveRevokeAccess
+        ? t('admin_archco_confirm_revoke_aria', 'Archive and revoke access for {{name}}', { name: company?.name ?? t('admin_archco_company', 'company') })
+        : t('admin_archco_confirm_aria', 'Archive {{count}} campaign for {{name}}', { count: activeCount, name: company?.name ?? t('admin_archco_company', 'company') })}
       loading={accessSaving}
     >
       {campaignsToArchive.length > 0 && (
@@ -78,6 +83,9 @@ export function ArchiveCompanyModal({
         label={t('admin_archco_revoke', 'Also revoke all company-level access grants')}
         checked={archiveRevokeAccess}
         onChange={(checked) => onArchiveRevokeAccessChange(checked)}
+        {...(archiveRevokeAccess
+          ? { description: t('admin_archco_revoke_note', 'Revoked access is not restored if you restore these campaigns.') }
+          : {})}
       />
 
       <Alert {...getMullionDebugProps('ArchiveCompanyModal', 'warning')} tone="warning" variant="light">

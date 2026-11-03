@@ -41,3 +41,13 @@
     padding-block: var(--mullion-spacing-xl);
   }
 }
+
+// [P81-A] The gallery's search field is 44px tall under a coarse pointer (designer, 2026-11-03), and
+// the filter row grows to hold it rather than clipping its band.
+.search {
+  @media (pointer: coarse) {
+    :global(.mullion-field-control) {
+      block-size: 2.75rem;
+    }
+  }
+}

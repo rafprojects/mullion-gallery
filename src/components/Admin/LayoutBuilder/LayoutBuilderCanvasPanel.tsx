@@ -207,31 +207,66 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
   // react-hooks/refs violation this fix exists to eliminate. Left as-is:
   // self-corrects within one frame, judged not worth trading one anti-pattern
   // for another.
-  const { ref: canvasAreaSizeRef, width: canvasAreaWidth } = useElementSize<HTMLDivElement>();
+  const { ref: canvasAreaSizeRef, width: canvasAreaWidth, height: canvasAreaHeight } = useElementSize<HTMLDivElement>();
   const mergedCanvasAreaRef = useMergedRef(canvasAreaRef, canvasAreaSizeRef);
 
+  // Set once the user works in the canvas or picks a zoom; until then the artboard keeps fitting.
+  const userZoomedRef = useRef(false);
   const handleResetZoom = useCallback(() => {
+    userZoomedRef.current = true;
     transformRef.current?.resetTransform();
   }, []);
 
+  // [P81-A] Fits the artboard itself, measured, rather than the transform's content: the content
+  // carries padding and the size chip as well, so centring it left the artboard about 150px off
+  // centre and cut off at 1440 wide. Works in every height mode, since it reads what is drawn.
   const handleFitCanvas = useCallback(() => {
-    const rect = canvasAreaRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const t = builder.template;
-    const MIN_PX = 400;
-    const MAX_PX = 1200;
-    const canvasW = Math.max(MIN_PX, Math.min(MAX_PX, t.canvasMaxWidth || MAX_PX));
-    const canvasH = t.canvasHeightMode === 'fixed-vh'
-      ? Math.round(window.innerHeight * ((t.canvasHeightVh || 50) / 100))
-      : Math.round(canvasW / t.canvasAspectRatio);
+    const ref = transformRef.current;
+    const wrapper = ref?.instance.wrapperComponent;
+    const content = ref?.instance.contentComponent;
+    const artboard = content?.querySelector<HTMLElement>('[role="application"]');
+    if (!ref || !wrapper || !content || !artboard) return;
+    const { scale } = ref.instance.transformState;
+    const view = wrapper.getBoundingClientRect();
+    const box = content.getBoundingClientRect();
+    const art = artboard.getBoundingClientRect();
+    if (view.width <= 0 || art.width <= 0) return;
+    // The artboard's place and size within the content, at a scale of 1.
+    const ox = (art.left - box.left) / scale;
+    const oy = (art.top - box.top) / scale;
+    const aw = art.width / scale;
+    const ah = art.height / scale;
     const padding = 48;
-    const fitScale = Math.min(
-      (rect.width - padding) / canvasW,
-      (rect.height - padding) / canvasH,
-      2,
-    );
-    transformRef.current?.centerView(Math.max(0.1, fitScale));
-  }, [builder.template]);
+    const fit = Math.max(0.1, Math.min((view.width - padding) / aw, (view.height - padding) / ah, 2));
+    ref.setTransform(view.width / 2 - (ox + aw / 2) * fit, view.height / 2 - (oy + ah / 2) * fit, fit, 0);
+  }, []);
+
+  // [P81-A] The artboard opens fitted to the canvas; working at 100% is a choice the user makes
+  // (designer, 2026-11-03). It refits as the canvas settles (the side panels take their width, the
+  // footer wraps) until the user first works in the canvas or picks a zoom.
+  const markUserZoomed = useCallback(() => {
+    userZoomedRef.current = true;
+  }, []);
+  useEffect(() => {
+    if (userZoomedRef.current || canvasAreaWidth <= 0 || canvasAreaHeight <= 0) return;
+    handleFitCanvas();
+  }, [canvasAreaWidth, canvasAreaHeight, handleFitCanvas]);
+
+  // [P81-A] A slot selected from anywhere, the Layers panel included, is brought into view if it
+  // lies outside what the canvas shows. Keyed on the selection itself, which every select call
+  // replaces, so choosing the already-selected slot again also reveals it.
+  const { selectedSlotIds } = builder;
+  useEffect(() => {
+    const singleSelectedId = selectedSlotIds.size === 1 ? [...selectedSlotIds][0] : undefined;
+    if (!singleSelectedId) return;
+    const area = canvasAreaRef.current;
+    const slot = area?.querySelector<HTMLElement>(`[data-slot-id="${CSS.escape(singleSelectedId)}"]`);
+    if (!area || !slot) return;
+    const view = area.getBoundingClientRect();
+    const box = slot.getBoundingClientRect();
+    const shown = box.left >= view.left && box.top >= view.top && box.right <= view.right && box.bottom <= view.bottom;
+    if (!shown) transformRef.current?.zoomToElement(slot, transformRef.current.instance.transformState.scale, 200);
+  }, [selectedSlotIds]);
 
   // react-hooks/refs: getHotkeyHandler (@mantine/hooks) just registers these
   // callbacks for a later keydown event — it doesn't invoke them synchronously
@@ -370,6 +405,8 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
         {/* Canvas area */}
         <Box
           ref={mergedCanvasAreaRef}
+          onPointerDownCapture={markUserZoomed}
+          onWheelCapture={markUserZoomed}
           style={{
             flex: 1,
             overflow: 'hidden',
@@ -400,6 +437,11 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
               ref={transformRef}
               minScale={0.25}
               maxScale={4}
+              // [P81-A] The content box is the canvas's width while the artboard can be wider, so the
+              // library's bounds and its re-centring of a zoomed-out box placed that box, not the
+              // artboard, and every fit landed off centre.
+              limitToBounds={false}
+              centerZoomedOut={false}
               wheel={{ step: 0.1 }}
               panning={{ disabled: !isHandTool }}
               onTransformed={(_ref, state) => setScale(state.scale)}
@@ -411,6 +453,10 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
                   alignItems: 'center',
                   justifyContent: 'center',
                   padding: '24px',
+                  // [P81-A] The library injects its sheet into the document head, which the builder's
+                  // shadow root never sees, so its content scaled about its centre and every fit
+                  // landed off centre. Its origin, stated here, is what the library assumes.
+                  transformOrigin: '0 0',
                 }}
               >
                 <LayoutCanvas
@@ -502,7 +548,8 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
               flexShrink: 0,
             }}
           >
-            <Group gap="md" justify="center" wrap="nowrap">
+            {/* [P81-A] Wraps rather than overflowing and hiding its ends (designer, 2026-11-03). */}
+            <Group gap="md" justify="center" wrap="wrap">
               <Group gap="3xs" wrap="nowrap">
                 <Text size="xs" tone="muted">{tr('lb_canvas_max_width', 'Max width:')}</Text>
                 <NumberInput

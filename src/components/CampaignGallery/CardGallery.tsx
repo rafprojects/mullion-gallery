@@ -385,6 +385,7 @@ export function CardGallery({
                 )}
                 {galleryBehaviorSettings.showSearchBox && (
                   <TextInput
+                    className={styles.search}
                     placeholder={t('cardgal_search_ph', 'Search campaigns...')}
                     leftSection={<IconSearch size={16} />}
                     value={searchQuery}

@@ -46,7 +46,30 @@ describe('ArchiveCompanyModal', () => {
         const confirm = () => screen.getByRole('button', { name: /Archive 2 campaigns? for Acme Corp/i });
         expect(confirm().getAttribute('data-mullion-tone')).toBe('primary');
         rerender(<ArchiveCompanyModal {...props} archiveRevokeAccess />);
-        expect(confirm().getAttribute('data-mullion-tone')).toBe('danger');
+        expect(screen.getByRole('button', { name: /^Archive and revoke/ }).getAttribute('data-mullion-tone')).toBe('danger');
+    });
+
+    it('says so in words while revoking, not by colour alone (designer, 2026-11-03)', () => {
+        // Rule 5: the button reads "Archive and revoke", and a line under the checkbox says what
+        // cannot be undone. Untick it and both go back.
+        const props = {
+            opened: true,
+            company: mockCompany,
+            onArchiveRevokeAccessChange: vi.fn(),
+            onClose: vi.fn(),
+            onConfirm: vi.fn(),
+            accessSaving: false,
+        };
+        const note = 'Revoked access is not restored if you restore these campaigns.';
+        const { rerender } = render(<ArchiveCompanyModal {...props} archiveRevokeAccess={false} />);
+        expect(screen.queryByText(note)).toBeNull();
+        expect(screen.queryByText('Archive and revoke')).toBeNull();
+        rerender(<ArchiveCompanyModal {...props} archiveRevokeAccess />);
+        const confirm = screen.getByRole('button', { name: /^Archive and revoke/ });
+        expect(confirm.textContent).toContain('Archive and revoke');
+        expect(confirm.getAttribute('aria-label')).toBe('Archive and revoke access for Acme Corp');
+        expect(screen.getByText(note)).toBeInTheDocument();
+        expect(screen.getByRole('checkbox', { name: /Also revoke/ }).getAttribute('aria-describedby')).toBeTruthy();
     });
 
     it('renders with null company without crashing', () => {

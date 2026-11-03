@@ -77,6 +77,16 @@
     color: var(--mullion-color-border-strong);
   }
 
+  /*
+   * A control with no ground at rest takes only the disabled ink (designer,
+   * 2026-11-03): boxed beside a live plain one, it read as toggled on.
+   */
+  .mullion-button:is([data-variant='subtle'], [data-variant='transparent']):disabled:not([data-loading]),
+  .mullion-action-icon:is([data-variant='subtle'], [data-variant='transparent']):disabled:not([data-loading]) {
+    border-color: transparent;
+    background-color: transparent;
+  }
+
   .mullion-button[data-loading],
   .mullion-action-icon[data-loading] {
     cursor: progress;

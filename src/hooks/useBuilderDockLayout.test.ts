@@ -105,6 +105,23 @@ describe('useBuilderDockLayout — saved layout with old version', () => {
   });
 });
 
+describe('useBuilderDockLayout — side panel width (P81-A)', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('starts both side panels at 320px, so the canvas is the largest thing on screen', () => {
+    // Designer, 2026-11-03: at 1440 wide each side panel took about 480px and the canvas a third.
+    const setSize = { layers: vi.fn(), properties: vi.fn(), canvas: vi.fn(), media: vi.fn() };
+    const api = makeApi({
+      addPanel: vi.fn((opts: { id: keyof typeof setSize }) => ({ id: opts.id, group: { api: { setSize: setSize[opts.id] } } })) as unknown as DockviewApi['addPanel'],
+    });
+    const { result } = renderHook(() => useBuilderDockLayout(defaultProps));
+    act(() => result.current.handleDockReady(makeEvent(api)));
+    expect(setSize.layers).toHaveBeenCalledWith({ width: 320 });
+    expect(setSize.properties).toHaveBeenCalledWith({ width: 320 });
+    expect(setSize.canvas).not.toHaveBeenCalled();
+  });
+});
+
 describe('useBuilderDockLayout — corrupted JSON', () => {
   const LAYOUT_KEY = 'mullion_builder_root_layout';
 

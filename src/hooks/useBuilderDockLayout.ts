@@ -2,6 +2,9 @@ import { useCallback, useRef } from 'react';
 import type { DockviewReadyEvent, DockviewApi } from 'dockview';
 import type { LayoutScope } from './useBuilderWorkspacePrefs';
 
+/** The default width of each side panel, in px. */
+const SIDE_PANEL_PX = 320;
+
 export function useBuilderDockLayout({
   rootId,
   layoutScope,
@@ -57,7 +60,11 @@ export function useBuilderDockLayout({
     const layersPanel = event.api.addPanel({ id: 'layers', component: 'layers', title: 'Layers' });
     event.api.addPanel({ id: 'media', component: 'media', title: 'Media & Assets', position: { direction: 'within', referencePanel: layersPanel } });
     const canvasPanel = event.api.addPanel({ id: 'canvas', component: 'canvas', tabComponent: 'canvas', title: 'Canvas', position: { direction: 'right', referencePanel: layersPanel } });
-    event.api.addPanel({ id: 'properties', component: 'properties', title: 'Properties', position: { direction: 'right', referencePanel: canvasPanel } });
+    const propertiesPanel = event.api.addPanel({ id: 'properties', component: 'properties', title: 'Properties', position: { direction: 'right', referencePanel: canvasPanel } });
+    // [P81-A] Side panels start at 320px, so the canvas is the largest thing on screen (designer,
+    // 2026-11-03); a saved layout keeps whatever widths the user dragged.
+    layersPanel.group?.api.setSize({ width: SIDE_PANEL_PX });
+    propertiesPanel.group?.api.setSize({ width: SIDE_PANEL_PX });
     event.api.onDidLayoutChange(persistLayout);
   }, [rootId, layoutScope, initialTemplateId]);
 
