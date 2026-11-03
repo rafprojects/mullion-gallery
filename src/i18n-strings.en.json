@@ -234,8 +234,6 @@
   "admin_sched_expiring": "Expiring soon",
   "admin_select_item": "Select {{title}}",
   "admin_custom_gallery": "Custom gallery: {{summary}}",
-  "admin_camprow_overrides_aria": "Custom gallery overrides: {{summary}}",
-  "admin_camprow_nested_fallback": "Nested campaign gallery overrides",
   "admin_camprow_status_aria": "Status for {{title}}",
   "admin_camprow_visibility_aria": "Visibility for {{title}}",
   "admin_camprow_add_media_tt": "Add media to this campaign",

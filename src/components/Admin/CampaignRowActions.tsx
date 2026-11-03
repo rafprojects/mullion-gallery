@@ -99,6 +99,8 @@ export function CampaignRowActions({ campaign, campaignActions, onAddMedia, canM
               {t('admin_archive', 'Archive')}
             </Menu.Item>
           )}
+          {/* The one item that destroys: a group of its own, a row away from Archive (designer, 2026-11-03). */}
+          <Menu.Divider />
           <Menu.Item tone="danger" leftSection={<IconTrash size={14} />} disabled={deleting} onClick={() => setConfirmDelete(campaign)}>
             {t('admin_delete', 'Delete')}
           </Menu.Item>

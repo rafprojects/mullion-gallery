@@ -6,6 +6,7 @@ import {
   buildCampaignGalleryOverrideEditorValue,
   clearCampaignGalleryOverrides,
   describeCampaignGalleryOverrides,
+  formatGalleryOverrideSummary,
   getCampaignGalleryOverrideMode,
   getUniformCampaignScopeAdapterId,
   hasCampaignGalleryOverrides,
@@ -242,5 +243,23 @@ describe('campaignGalleryOverrides', () => {
     expect(describeCampaignGalleryOverrides(campaign)).toEqual([
       'Responsive settings: customized',
     ]);
+  });
+});
+
+// [P81-B] Designer, 2026-11-03: the custom-gallery icon's name keeps the summary, after one colon, since a second
+// reads like a path: "Custom gallery: Unified, masonry". Each entry becomes "Label, value", and entries are
+// separated by semicolons, the commas being taken.
+describe('formatGalleryOverrideSummary', () => {
+  it('writes each entry as a label and its value, with no colon', () => {
+    expect(formatGalleryOverrideSummary(['Unified: masonry'])).toBe('Unified, masonry');
+  });
+
+  it('separates several entries with semicolons', () => {
+    expect(formatGalleryOverrideSummary(['Image: masonry', 'Video: classic', 'Mode: per-type']))
+      .toBe('Image, masonry; Video, classic; Mode, per-type');
+  });
+
+  it('is empty for no entries, so the caller can say what it falls back to', () => {
+    expect(formatGalleryOverrideSummary([])).toBe('');
   });
 });

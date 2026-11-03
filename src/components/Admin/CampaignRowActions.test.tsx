@@ -59,6 +59,11 @@ describe('CampaignRowActions', () => {
     ]);
     expect(screen.getByRole('menuitem', { name: 'Archive' })).not.toHaveAttribute('data-mullion-tone', 'danger');
     expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveAttribute('data-mullion-tone', 'danger');
+    // [P81-B] Designer, 2026-11-03: Delete is the one item that destroys, so it is a group of its own, a row away
+    // from Archive for a pointer that overshoots.
+    const runs = Array.from(menu.querySelectorAll('[role="menuitem"], [role="separator"]'))
+      .map((el) => (el.getAttribute('role') === 'separator' ? '|' : el.textContent?.trim()));
+    expect(runs.slice(-3)).toEqual(['Archive', '|', 'Delete']);
   });
 
   it('offers Restore in Archive\'s place on an archived row, and no filled button', async () => {

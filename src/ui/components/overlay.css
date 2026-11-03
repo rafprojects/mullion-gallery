@@ -91,6 +91,14 @@
     gap: var(--mullion-spacing-xs);
   }
 
+  /* The buttons belong to the form and the close to the dialog: `md` either side of a divider, so Save
+     never sits against the close (designer, 2026-11-03). The header's own gap is `sm`. */
+  .mullion-overlay-actions[data-with-close] {
+    padding-inline-end: var(--mullion-spacing-md);
+    margin-inline-end: calc(var(--mullion-spacing-md) - var(--mullion-spacing-sm));
+    border-inline-end: 1px solid var(--mullion-color-border);
+  }
+
   /* `scrollBody={false}`: the content scrolls itself, so the body is a column that clips. */
   .mullion-overlay-body[data-static] {
     display: flex;

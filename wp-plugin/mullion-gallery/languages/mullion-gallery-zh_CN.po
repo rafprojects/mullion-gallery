@@ -1181,14 +1181,6 @@ msgstr "选择 {{title}}"
 msgid "Custom gallery: {{summary}}"
 msgstr "自定义图库：{{summary}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:271
-msgid "Custom gallery overrides: {{summary}}"
-msgstr "自定义图库覆盖：{{summary}}"
-
-#: includes/i18n/class-mullion-frontend-strings.php:272
-msgid "Nested campaign gallery overrides"
-msgstr "嵌套的活动图库覆盖"
-
 #: includes/i18n/class-mullion-frontend-strings.php:273
 msgid "Status for {{title}}"
 msgstr "{{title}} 的状态"

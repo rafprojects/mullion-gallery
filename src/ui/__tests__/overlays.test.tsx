@@ -286,6 +286,29 @@ describe('the dialog shell', () => {
     }
   });
 
+  // [P81-B] Designer, 2026-11-03: the buttons belong to the form and the close to the dialog, so a `md` gap and a
+  // `border` divider set the close apart, and Save never sits against it.
+  it('sets the close apart from header actions with a divider, and draws none without a close', () => {
+    const { rerender } = mount(
+      <Modal opened onClose={() => {}} title="Edit Campaign" headerActions={<Button>Save Changes</Button>}>
+        body
+      </Modal>,
+    );
+    const actions = () => document.querySelector('.mullion-overlay-actions')!;
+    expect(actions().hasAttribute('data-with-close')).toBe(true);
+    rerender(
+      <MullionProvider>
+        <Modal opened onClose={() => {}} title="Edit Campaign" headerActions={<Button>Save Changes</Button>} withCloseButton={false}>
+          body
+        </Modal>
+      </MullionProvider>,
+    );
+    expect(actions().hasAttribute('data-with-close')).toBe(false);
+    const rule = uiStylesText().split('}').find((block) => block.includes('.mullion-overlay-actions[data-with-close]')) ?? '';
+    expect(rule).toContain('border-inline-end: 1px solid var(--mullion-color-border)');
+    expect(rule).toContain('padding-inline-end: var(--mullion-spacing-md)');
+  });
+
   it('renders a close button that calls onClose, and withCloseButton={false} removes it', () => {
     const onClose = vi.fn();
     const { rerender } = mount(

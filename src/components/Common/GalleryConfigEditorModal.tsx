@@ -20,6 +20,7 @@ import {
 } from '@/types';
 import { useLazyAccordion } from '@mullion/shared-utils';
 import { cloneGalleryConfig } from '@/utils/galleryConfig';
+import { ConfirmModal } from '@/components/Common/ConfirmModal';
 
 import {
   GALLERY_BREAKPOINTS,
@@ -329,6 +330,12 @@ export function GalleryConfigEditorModal({
     onSave(draft ? pruneConfig(draft) : undefined);
   };
 
+  // [P81-B] Cancel, the close, Escape and an outside press ask before discarding a change, as the campaign editor
+  // does (designer, 2026-11-03); with nothing changed they close at once.
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  const changed = JSON.stringify(draft ? pruneConfig(draft) : undefined) !== JSON.stringify(baseline);
+  const guardedClose = () => (changed ? setConfirmingDiscard(true) : onClose());
+
   useEffect(() => {
     if (!opened) {
       return;
@@ -356,7 +363,7 @@ export function GalleryConfigEditorModal({
     <ChromeScope mode={chromeMode}>
     <Drawer
       opened={opened}
-      onClose={onClose}
+      onClose={guardedClose}
       {...(chromeClassName ? { className: chromeClassName } : {})}
       {...chromeAttributes}
       {...(chromeStyle ? { style: chromeStyle } : {})}
@@ -385,7 +392,7 @@ export function GalleryConfigEditorModal({
             </Menu.Item>
           </Menu.Content>
         </Menu>
-        <Button variant="default" size="sm" onClick={onClose}>{t('common_cancel', 'Cancel')}</Button>
+        <Button variant="default" size="sm" onClick={guardedClose}>{t('common_cancel', 'Cancel')}</Button>
         <Button size="sm" onClick={handleSaveDraft}>{resolvedSaveLabel}</Button>
         </>
       }
@@ -917,6 +924,15 @@ export function GalleryConfigEditorModal({
 
       </Stack>
     </Drawer>
+    <ConfirmModal
+      opened={confirmingDiscard}
+      onClose={() => setConfirmingDiscard(false)}
+      onConfirm={() => { setConfirmingDiscard(false); onClose(); }}
+      title={t('admin_discard_title', 'Discard changes?')}
+      message={t('admin_discard_msg', 'You have unsaved changes. Are you sure you want to discard them?')}
+      confirmLabel={t('admin_discard', 'Discard')}
+      confirmTone="danger"
+    />
     </ChromeScope>
   );
 }

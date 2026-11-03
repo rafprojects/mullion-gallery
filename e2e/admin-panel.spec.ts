@@ -108,7 +108,22 @@ test('each campaign row offers Edit and a More actions menu, on one line', async
   await page.keyboard.press('Escape');
 
   await row.getByRole('button', { name: 'Edit Harbour at dusk' }).click();
-  await expect(page.getByRole('dialog', { name: 'Edit Campaign', exact: true })).toBeVisible();
+  const editor = page.getByRole('dialog', { name: 'Edit Campaign', exact: true });
+  await expect(editor).toBeVisible();
+  // [P81-B] Designer, 2026-11-03: `md` either side of a `border` divider between Save and the close.
+  const header = await editor.evaluate((dialog) => {
+    const actions = dialog.querySelector('.mullion-overlay-actions')!;
+    const save = Array.from(actions.querySelectorAll('button')).at(-1)!.getBoundingClientRect();
+    const close = dialog.querySelector('.mullion-overlay-header > button:last-child')!.getBoundingClientRect();
+    // The group's end padding is `md`, so it gives the token's size in pixels.
+    const md = parseFloat(getComputedStyle(actions).paddingInlineEnd);
+    const divider = actions.getBoundingClientRect().right;
+    return { before: divider - 1 - save.right, after: close.left - divider, md, width: getComputedStyle(actions).borderInlineEndWidth };
+  });
+  expect(header.width).toBe('1px');
+  expect(header.md).toBeGreaterThanOrEqual(12);
+  expect(Math.round(header.before)).toBe(Math.round(header.md));
+  expect(Math.round(header.after)).toBe(Math.round(header.md));
 });
 
 test('the Media tab\'s toolbar controls keep their whole focus ring, at every width', async ({ page }) => {

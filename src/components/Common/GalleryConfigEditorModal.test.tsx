@@ -26,6 +26,28 @@ function openAccordionSection(name: string) {
 }
 
 describe('GalleryConfigEditorModal', () => {
+  // [P81-B] Designer, 2026-11-03: the one editor of three that let a misclick lose work silently. It asks, as the
+  // campaign editor does, and only when something has changed.
+  it('asks before discarding a change, from Cancel or the close, and closes at once when nothing changed', async () => {
+    const onClose = vi.fn();
+    const value = {
+      mode: 'per-type' as const,
+      breakpoints: { desktop: { image: { adapterId: 'masonry', adapterSettings: { masonryColumns: 3 } }, video: { adapterId: 'classic' } } },
+    };
+    render(<GalleryConfigEditorModal opened title="Responsive Gallery Config" value={value} onClose={onClose} onSave={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    const columns = await findShownByDisplayValue('3');
+    fireEvent.change(columns, { target: { value: '4' } });
+    fireEvent.blur(columns);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Discard changes?' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Discard' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2));
+  });
+
   // [P81-B] Its Reset, Cancel and Save were inside the heading that names it, and were read as part of the name.
   it('is named by its title alone, with its buttons beside it', () => {
     render(<GalleryConfigEditorModal opened title="Responsive Gallery Config" value={{ mode: 'per-type', breakpoints: {} }} onClose={vi.fn()} onSave={vi.fn()} />);

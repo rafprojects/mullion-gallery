@@ -3,7 +3,7 @@ import { IconLayoutGrid } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { AccessSummaryItem, AdminCampaign } from '@/services/adminQuery';
 import type { CampaignActionsHandle } from '@/hooks/useAdminCampaignActions';
-import { describeCampaignGalleryOverrides, hasCampaignGalleryOverrides } from '@/utils/campaignGalleryOverrides';
+import { describeCampaignGalleryOverrides, formatGalleryOverrideSummary, hasCampaignGalleryOverrides } from '@/utils/campaignGalleryOverrides';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { CampaignRowActions } from './CampaignRowActions';
 import { uiRem, Group, Stack, Text, Box, Center, Badge, Card, Checkbox, Tooltip, Loader, Pagination } from '@/ui';
@@ -65,7 +65,10 @@ export function CampaignsMobileList({
       const isSelected = selectedCampaignIds.has(cid);
       const sched = scheduleLabel(c.publishAt, c.unpublishAt);
       const summary = grantSummary?.get(Number(c.id));
-      const galleryOverrideSummary = describeCampaignGalleryOverrides(c);
+      // One string for the icon's tooltip and its name, as on the table (designer, 2026-11-03).
+      const customGalleryName = t('admin_custom_gallery', 'Custom gallery: {{summary}}', {
+        summary: formatGalleryOverrideSummary(describeCampaignGalleryOverrides(c)) || t('admin_nested_overrides', 'Nested overrides'),
+      });
 
       return (
         <Card
@@ -74,7 +77,8 @@ export function CampaignsMobileList({
           radius="md"
           padding="sm"
           data-selected={isSelected || undefined}
-          style={{ borderColor: isSelected ? 'var(--mantine-color-blue-5)' : undefined }}
+          // The checkbox carries the state; the edge repeats it, as a checked chip's does (designer, 2026-11-03).
+          style={{ borderColor: isSelected ? 'var(--mullion-color-primary-stroke)' : undefined }}
         >
           <Stack gap="2xs">
             {/* Title row */}
@@ -88,9 +92,9 @@ export function CampaignsMobileList({
                 />
                 <Text weight={600} size="sm" truncate style={{ flex: 1 }}>{c.title}</Text>
                 {hasCampaignGalleryOverrides(c) && (
-                  <Tooltip label={t('admin_custom_gallery', 'Custom gallery: {{summary}}', { summary: galleryOverrideSummary.join(', ') || t('admin_nested_overrides', 'Nested overrides') })}>
-                    <Box render={<span />} role="img" aria-label={t('admin_custom_gallery', 'Custom gallery: {{summary}}', { summary: galleryOverrideSummary.join(', ') || t('admin_nested_overrides', 'Nested overrides') })} style={{ display: 'inline-flex' }}>
-                      <IconLayoutGrid size={13} color="var(--mantine-color-violet-5)" aria-hidden />
+                  <Tooltip label={customGalleryName}>
+                    <Box render={<span />} role="img" aria-label={customGalleryName} style={{ display: 'inline-flex' }}>
+                      <IconLayoutGrid size={13} color="var(--mullion-color-text-muted)" aria-hidden />
                     </Box>
                   </Tooltip>
                 )}

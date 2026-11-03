@@ -261,8 +261,6 @@ class Mullion_Frontend_Strings {
             'admin_sched_expiring' => __('Expiring soon', 'mullion-gallery'),
             'admin_select_item' => __('Select {{title}}', 'mullion-gallery'),
             'admin_custom_gallery' => __('Custom gallery: {{summary}}', 'mullion-gallery'),
-            'admin_camprow_overrides_aria' => __('Custom gallery overrides: {{summary}}', 'mullion-gallery'),
-            'admin_camprow_nested_fallback' => __('Nested campaign gallery overrides', 'mullion-gallery'),
             'admin_camprow_status_aria' => __('Status for {{title}}', 'mullion-gallery'),
             'admin_camprow_visibility_aria' => __('Visibility for {{title}}', 'mullion-gallery'),
             'admin_camprow_add_media_tt' => __('Add media to this campaign', 'mullion-gallery'),

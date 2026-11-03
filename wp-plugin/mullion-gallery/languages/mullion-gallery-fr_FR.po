@@ -1181,14 +1181,6 @@ msgstr "Sélectionner {{title}}"
 msgid "Custom gallery: {{summary}}"
 msgstr "Galerie personnalisée : {{summary}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:271
-msgid "Custom gallery overrides: {{summary}}"
-msgstr "Remplacements de galerie personnalisés : {{summary}}"
-
-#: includes/i18n/class-mullion-frontend-strings.php:272
-msgid "Nested campaign gallery overrides"
-msgstr "Remplacements de galerie de campagne imbriqués"
-
 #: includes/i18n/class-mullion-frontend-strings.php:273
 msgid "Status for {{title}}"
 msgstr "Statut pour {{title}}"

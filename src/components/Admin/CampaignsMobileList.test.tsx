@@ -172,6 +172,23 @@ describe('CampaignsMobileList — interactions', () => {
     expect(setConfirmRestore).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
   });
 
+  // [P81-B] Designer, 2026-11-03: the selected card's edge repeats the checkbox's state in `primaryStroke`, as a
+  // checked chip's edge does; it was Mantine's blue.
+  it('draws a selected card\'s edge in primaryStroke', () => {
+    render(<CampaignsMobileList {...defaultProps} campaignActions={makeCampaignActions({ selectedCampaignIds: new Set(['1']) })} />);
+    const card = screen.getByText('Test Campaign').closest('.mullion-card') as HTMLElement;
+    expect(card).toHaveAttribute('data-selected');
+    expect(card.style.borderColor).toBe('var(--mullion-color-primary-stroke)');
+  });
+
+  // [P81-B] Designer, 2026-11-03: the custom-gallery icon is an annotation, so it is quiet (`textMuted`), and its
+  // name, which the tooltip repeats, is how someone who wonders finds out.
+  it('draws the custom-gallery icon in textMuted, named as its tooltip is', () => {
+    render(<CampaignsMobileList {...defaultProps} campaigns={[makeCampaign({ galleryOverrides: { mode: 'unified' } } as Partial<AdminCampaign>)]} />);
+    const icon = screen.getByRole('img', { name: 'Custom gallery: Mode, unified' });
+    expect(icon.querySelector('svg')?.getAttribute('stroke')).toBe('var(--mullion-color-text-muted)');
+  });
+
   it('always shows checkbox without needing a select mode toggle', () => {
     render(<CampaignsMobileList {...defaultProps} />);
     expect(screen.getByRole('checkbox')).toBeInTheDocument();

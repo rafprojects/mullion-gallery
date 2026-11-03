@@ -343,7 +343,11 @@ function DialogShell({
               ) : (
                 <span />
               )}
-              {headerActions !== undefined && <div className="mullion-overlay-actions">{headerActions}</div>}
+              {headerActions !== undefined && (
+                <div className="mullion-overlay-actions" {...(withCloseButton ? { 'data-with-close': '' } : {})}>
+                  {headerActions}
+                </div>
+              )}
               {withCloseButton && (
                 <Dialog.Close
                   render={
