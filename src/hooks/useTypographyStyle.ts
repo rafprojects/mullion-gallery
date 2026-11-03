@@ -50,6 +50,26 @@ export function typographyOverrideToStyle(override: TypographyOverride): CSSProp
   return style;
 }
 
+/** The type properties an override may set on a fixed ground: everything but its colours. */
+const FIXED_GROUND_KEYS = [
+  'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'textTransform', 'textDecoration',
+  'lineHeight', 'letterSpacing', 'wordSpacing',
+] as const satisfies readonly (keyof CSSProperties)[];
+
+/**
+ * An override's style for text whose ground a rule fixes: the lightbox, the
+ * caption scrims, anything over a photo (P81-B; designer, 2026-11-03). Its
+ * colour, stroke and shadow are dropped, since a colour chosen for the
+ * gallery's ground could land on black at 1.5:1; its type still applies.
+ */
+export function fixedGroundStyle(style: CSSProperties): CSSProperties {
+  const kept: CSSProperties = {};
+  for (const key of FIXED_GROUND_KEYS) {
+    if (style[key] !== undefined) (kept as Record<string, unknown>)[key] = style[key];
+  }
+  return kept;
+}
+
 /**
  * Returns a CSSProperties object for a named text element, derived from the
  * user's typography overrides.  When no override is set the hook returns `{}`

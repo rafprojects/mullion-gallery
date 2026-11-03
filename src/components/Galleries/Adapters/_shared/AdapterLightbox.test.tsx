@@ -69,8 +69,9 @@ describe('AdapterLightbox', () => {
     });
   });
 
-  // [P81-B] "Media Caption" was offered in Settings > Typography since P21-I and never applied.
-  it('forwards the Media Caption override as the caption style', () => {
+  // [P81-B] "Media Caption" was offered in Settings > Typography since P21-I and never applied. Its colour, stroke
+  // and shadow stay out of the lightbox, whose white on black is fixed by rule 15 (designer, 2026-11-03).
+  it('forwards the Media Caption override as the caption style, all but its colours', () => {
     lightboxSpy.mockClear();
     render(
       <AdapterLightbox
@@ -80,9 +81,12 @@ describe('AdapterLightbox', () => {
         onPrev={vi.fn()}
         onNext={vi.fn()}
         onClose={vi.fn()}
-        settings={{ ...settings, typographyOverrides: { mediaCaption: { color: 'red', fontWeight: 300 } } }}
+        settings={{ ...settings, typographyOverrides: { mediaCaption: {
+          color: 'red', fontWeight: 300, fontSize: '20px', letterSpacing: '0.1em',
+          textStrokeWidth: '1px', textStrokeColor: 'black', textShadowBlur: '2px', textShadowColor: 'black',
+        } } }}
       />,
     );
-    expect(lightboxSpy.mock.calls[0]![0]).toMatchObject({ captionStyle: { color: 'red', fontWeight: 300 } });
+    expect(lightboxSpy.mock.calls[0]![0].captionStyle).toEqual({ fontWeight: 300, fontSize: '20px', letterSpacing: '0.1em' });
   });
 });

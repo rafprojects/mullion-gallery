@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { Lightbox } from '@/components/Galleries/Shared/Lightbox';
-import { useTypographyStyle } from '@/hooks/useTypographyStyle';
+import { fixedGroundStyle, useTypographyStyle } from '@/hooks/useTypographyStyle';
 import type { GalleryBehaviorSettings, MediaItem } from '@/types';
 
 interface AdapterLightboxProps {
@@ -29,8 +30,10 @@ export function AdapterLightbox({
   onClose,
   settings,
 }: AdapterLightboxProps) {
-  // [P81-B] "Media Caption" was offered in Settings > Typography since P21-I and never applied until now.
-  const captionStyle = useTypographyStyle('mediaCaption', settings);
+  // [P81-B] "Media Caption" was offered in Settings > Typography since P21-I and never applied until now. Its type
+  // reaches the lightbox; its colours do not, since rule 15 fixes the caption's white on black.
+  const mediaCaptionStyle = useTypographyStyle('mediaCaption', settings);
+  const captionStyle = useMemo(() => fixedGroundStyle(mediaCaptionStyle), [mediaCaptionStyle]);
   return (
     <Lightbox
       isOpen={isOpen}
