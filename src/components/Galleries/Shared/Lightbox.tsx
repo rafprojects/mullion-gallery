@@ -7,8 +7,9 @@
  * the dialog. It was a Mantine portal at z-index 9999 with a key listener on
  * `window`, which a dialog under it also heard.
  *
- * Its ground is its own 0.93 black (the designer keeps it apart from the 0.60
- * backdrop), so it opens without the shared backdrop. Its controls are the
+ * Its ground is its own opaque black (designer, 2026-11-03: at 0.93 the viewer
+ * under it showed through), apart from the 0.60 backdrop, so it opens without
+ * the shared backdrop. Its controls are the
  * viewer's over-photo family, and its caption follows a letterboxed photo
  * (designer, 2026-10-27); the layout is in `Lightbox.module.scss`.
  */
@@ -124,7 +125,7 @@ export function Lightbox({ isOpen, media, currentIndex, onPrev, onNext, onClose,
       initialFocus={closeButtonRef}
       onKeyDown={handleKey}
       aria-label={t('lightbox_aria_label', 'Media lightbox')}
-      style={{ background: 'rgba(0,0,0,0.93)', color: 'white' }}
+      style={{ background: '#000', color: 'white' }}
     >
       {/* The whole stage: clicking outside the media closes */}
       <div

@@ -21,15 +21,18 @@ describe('AdminCampaignBulkConfirmModal — archive action', () => {
     expect(screen.getByText(/archive 1 campaign\?/i)).toBeInTheDocument();
   });
 
-  it('confirm button has correct label and color', () => {
+  it('confirm button names the count, in the neutral primary tone', () => {
+    // [P81-A] Designer, 2026-11-03: the confirm spells out what is about to happen, "Archive 3",
+    // and is not drawn as a warning: archiving any number of campaigns can be undone.
     render(<AdminCampaignBulkConfirmModal {...defaults} action="archive" />);
-    expect(screen.getByRole('button', { name: /archive 3 campaigns/i })).toBeInTheDocument();
+    const confirm = screen.getByRole('button', { name: 'Archive 3' });
+    expect(confirm.getAttribute('data-mullion-tone')).toBe('primary');
   });
 
   it('calls onConfirm when confirm button clicked', () => {
     const onConfirm = vi.fn();
     render(<AdminCampaignBulkConfirmModal {...defaults} action="archive" onConfirm={onConfirm} />);
-    fireEvent.click(screen.getByRole('button', { name: /archive 3 campaigns/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Archive 3' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 

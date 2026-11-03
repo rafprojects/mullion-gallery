@@ -86,9 +86,9 @@ describe('CampaignsMobileList — rendering', () => {
     expect(screen.getByText('public')).toBeInTheDocument();
   });
 
-  it('renders Archive button for active campaign', () => {
+  it('renders Archive button for active campaign, neutral (designer, 2026-11-03)', () => {
     render(<CampaignsMobileList {...defaultProps} />);
-    expect(screen.getByRole('button', { name: /archive/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /archive/i }).getAttribute('data-mullion-tone')).toBe('default');
   });
 
   it('renders Restore button for archived campaign', () => {

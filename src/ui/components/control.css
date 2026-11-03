@@ -316,12 +316,13 @@
   }
 
   /*
-   * The cross (designer, 2026-10-27): a 16px box at the default 28px, in
-   * proportion at every other size, `textMuted` at rest and `text` on hover.
+   * The cross (designer, 2026-10-27 and 2026-11-03): a 22px box at the
+   * default 28px, so its mark is Mantine's 11px, in proportion at every other
+   * size, `textMuted` at rest and `text` on hover.
    */
   .mullion-close-icon {
-    inline-size: calc(var(--mullion-control-size, 1.75rem) * 4 / 7);
-    block-size: calc(var(--mullion-control-size, 1.75rem) * 4 / 7);
+    inline-size: calc(var(--mullion-control-size, 1.75rem) * 11 / 14);
+    block-size: calc(var(--mullion-control-size, 1.75rem) * 11 / 14);
   }
 
   .mullion-close-button[data-variant='subtle'] {

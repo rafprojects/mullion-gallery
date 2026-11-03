@@ -55,7 +55,8 @@ export function ArchiveCompanyModal({
         </Text>
       }
       confirmLabel={t('admin_archco_confirm', 'Archive {{count}} Campaign', { count: activeCount })}
-      confirmTone="danger"
+      // Rule 22: Restore brings the campaigns back, but not a revoked grant, so only revoking is danger.
+      confirmTone={archiveRevokeAccess ? 'danger' : 'primary'}
       confirmAriaLabel={t('admin_archco_confirm_aria', 'Archive {{count}} campaign for {{name}}', { count: activeCount, name: company?.name ?? t('admin_archco_company', 'company') })}
       loading={accessSaving}
     >

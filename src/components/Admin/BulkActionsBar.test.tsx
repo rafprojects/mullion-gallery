@@ -38,6 +38,11 @@ describe('BulkActionsBar', () => {
     expect(screen.queryByRole('button', { name: /^restore$/i })).not.toBeInTheDocument();
   });
 
+  it('draws Archive neutral, since archiving can be undone (designer, 2026-11-03)', () => {
+    render(<BulkActionsBar {...defaults} hasActiveSelected={true} hasArchivedSelected={false} />);
+    expect(screen.getByRole('button', { name: /^archive$/i }).getAttribute('data-mullion-tone')).toBe('default');
+  });
+
   it('shows Restore when hasArchivedSelected is true', () => {
     render(<BulkActionsBar {...defaults} hasActiveSelected={false} hasArchivedSelected={true} />);
     expect(screen.getByRole('button', { name: /^restore$/i })).toBeInTheDocument();

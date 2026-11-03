@@ -31,6 +31,24 @@ describe('ArchiveCompanyModal', () => {
         expect(screen.getByRole('dialog')).toContainElement(title);
     });
 
+    it('confirms in primary, and in danger only while revoking grants, which restore does not undo', () => {
+        // [P81-A] Rule 22: danger is for what destroys. The campaigns come back with Restore; a
+        // revoked grant does not, so ticking "Also revoke" is what makes this confirm red.
+        const props = {
+            opened: true,
+            company: mockCompany,
+            onArchiveRevokeAccessChange: vi.fn(),
+            onClose: vi.fn(),
+            onConfirm: vi.fn(),
+            accessSaving: false,
+        };
+        const { rerender } = render(<ArchiveCompanyModal {...props} archiveRevokeAccess={false} />);
+        const confirm = () => screen.getByRole('button', { name: /Archive 2 campaigns? for Acme Corp/i });
+        expect(confirm().getAttribute('data-mullion-tone')).toBe('primary');
+        rerender(<ArchiveCompanyModal {...props} archiveRevokeAccess />);
+        expect(confirm().getAttribute('data-mullion-tone')).toBe('danger');
+    });
+
     it('renders with null company without crashing', () => {
         expect(() =>
             render(

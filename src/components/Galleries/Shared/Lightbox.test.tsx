@@ -286,6 +286,12 @@ describe('Lightbox', () => {
 
   // ── The designer's pass (2026-10-27) ──────────────────────────────────────
 
+  it('paints an opaque black, so nothing under it shows through (designer, 2026-11-03)', async () => {
+    // At 0.93 the viewer's own close cross and caption showed through, at ΔE00 3.1 and 2.9.
+    open();
+    expect((await screen.findByRole('dialog')).style.background).toBe('rgb(0, 0, 0)');
+  });
+
   it('draws its three controls as the viewer close button\'s family', async () => {
     // White on black 0.60 over the photo, 0.75 on hover; they were a fixed teal pair.
     open();

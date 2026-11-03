@@ -184,7 +184,7 @@ export function AccessTab({
                 {selectedCompany.activeCampaigns > 0 && (
                   <Button
                     variant="light"
-                    tone="danger"
+                    tone="default"
                     size="xs"
                     leftSection={<IconArchive size={14} />}
                     onClick={() => onArchiveCompanyClick(selectedCompany)}

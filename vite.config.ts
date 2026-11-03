@@ -98,6 +98,10 @@ export default defineConfig({
   // `isPro` license check is a separate, orthogonal layer. See docs/guides/PRO_FEATURES.md.
   define: {
     __MULLION_PREMIUM__: JSON.stringify(process.env.MULLION_PREMIUM !== 'false'),
+    // [P81-A] react-draggable 4.6 (under react-rnd) reads this unguarded in its debug log, and the
+    // dev server has no `process`, so adding a builder slot threw. The production build already
+    // replaced it; this does the same in dev.
+    'process.env.DRAGGABLE_DEBUG': 'undefined',
   },
   plugins: [
     react(),

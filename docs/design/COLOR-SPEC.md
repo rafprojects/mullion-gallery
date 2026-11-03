@@ -34,9 +34,10 @@ rule's text changed. The copy before this change is archived in
 **2026-10-27: rules 22, 23 and 24 added.** From the designer's answers of 2026-10-27
 (`designer-answers-lightbox-and-seven-2026-10-27.md`). No earlier rule's text changed.
 
-**2026-11-03: rule 21 extended.** The 44px band under a coarse pointer, from the designer's answers
-of 2026-10-27 and 2026-11-03 (`designer-answers-cross-archive-builder-2026-11-03.md`). The rule's
-earlier text is unchanged; a paragraph follows it.
+**2026-11-03: rule 21 extended; rules 20, 22, 23 and 24 revised.** From the designer's answers of
+2026-10-27 and 2026-11-03 (`designer-answers-cross-archive-builder-2026-11-03.md`). Rule 21 gains a
+paragraph on the 44px band under a coarse pointer. Rule 20's lightbox black is opaque, not 0.93;
+rule 22 adds the admin panel's Archive and the bulk confirm; rule 23's close cross takes a 22px box.
 
 ## 1. Theme tokens — what the plugin consumes
 
@@ -299,7 +300,10 @@ findable. *(2026-09-11.)*
 included, since an archived campaign can be restored; if it needs friction, it gets a confirm, not a
 colour. A red Archive would teach that red can mean "reversible", which costs us on the day it means
 Delete. Labels name the scope of what they act on: a campaign's menu says "campaign gallery", not
-"gallery config". *(2026-10-27.)*
+"gallery config". *(2026-10-27.)* The rule does not change with scale: the admin panel's row and
+bulk Archive buttons are neutral too, and a bulk confirm names the count in its title and on its
+button ("Archive 12 campaigns?", "Archive 12"). A confirm turns danger only for the part that cannot
+be undone, such as revoking a company's access grants. *(2026-11-03.)*
 
 ### Geometry
 
@@ -438,15 +442,17 @@ preview and the picker's swatches are the same component. A select's chevron is 
 width at every size: the whole field opens the list, and a searchable field also opens on typing
 and Down, so it is no separate target. The clear button is the only pointer route to clearing and
 keeps its 24px. A select's list grows right from the field's left edge and flips to its right edge
-at the viewport. A close button is the icon set's cross in a 16px box at 28px, in proportion at
-other sizes, `textMuted` at rest and `text` on hover. *(2026-10-27.)*
+at the viewport. A close button is the icon set's cross in a 22px box at 28px, so its mark is
+Mantine's 11px (icons are sized by their mark, and this cross spans the middle half of its grid), in
+proportion at other sizes, `textMuted` at rest and `text` on hover. *(2026-10-27; the box from
+2026-11-03.)*
 
 ### Overlays
 
 **20. One backdrop, and floating surfaces by rule 13.** Every dialog and drawer dims the page with
 `--mullion-backdrop`, black at 0.60, the same opacity as the fixed caption scrim (rule 15). A
 theme-tinted scrim leaves a light dialog ΔE00 1.77 from a white page under it, so the dimmed page,
-which is a dialog's elevation, is not there; the visitor lightbox's 0.93 is a separate job. A
+which is a dialog's elevation, is not there; the visitor lightbox's opaque black is a separate job. A
 dialog's edge is `raised-bd` (the hairline on light, nothing on dark), with no `border` outline and
 no exception for drawers; a full-screen dialog has no page beside it and takes no edge. Its header
 shows a `border` divider only once the body has scrolled under it. Dialogs take the medium shadow
@@ -470,7 +476,10 @@ overlay. When the photo does not fill the height, its caption sits directly unde
 the caption keeps its place at the foot of the screen, on the lightbox's black. The keyboard hint
 shows only to `(hover: hover) and (pointer: fine)` and never covers the caption. A photo change is
 announced once, politely, as the caption and the position ("Harbour at dusk, photo 2, 2 of 3").
-*(2026-10-27.)*
+*(2026-10-27.)* The lightbox's black is opaque, so nothing under it shows through: at 0.93 the viewer's own
+close cross and caption showed at ΔE00 3.1 and 2.9. Photo and caption are centred as a group. Over
+the black the 0.60 circles cannot be seen and the glyphs read alone, which is correct: the circle is
+for a control on a photo. *(2026-11-03.)*
 
 **21. Every control has a 24px target, and nothing outside the top dialog paints above its
 backdrop.** A control drawn smaller than 24px, WCAG 2.2's minimum, takes a band out to 24px that

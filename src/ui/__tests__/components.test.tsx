@@ -321,8 +321,8 @@ describe('controls', () => {
   });
 
   it('draw the close cross from the icon set, quiet until hovered', () => {
-    // [P81-A] Designer, 2026-10-27: the icon set's cross in a 16px box at 28px, `textMuted` at
-    // rest and `text` on hover. It was two drawn bars in the `text` colour, the header's heaviest mark.
+    // [P81-A] Designer, 2026-10-27 and 2026-11-03: the icon set's cross in a 22px box at 28px, so its
+    // mark is Mantine's 11px; `textMuted` at rest and `text` on hover, scaling with the button's size.
     render(<CloseButton />);
     const button = screen.getByRole('button', { name: 'Close' });
     expect(button.getAttribute('data-mullion-tone')).toBe('default');
@@ -335,7 +335,7 @@ describe('controls', () => {
     const hover = rules.find((b) => /\.mullion-close-button\[data-variant='subtle'\]:hover[^{]*\{/.test(b));
     expect(hover).toMatch(/color:\s*var\(--mullion-color-text\)/);
     const icon = rules.find((b) => /\.mullion-close-icon\s*\{/.test(b));
-    expect(icon).toMatch(/inline-size:\s*calc\(var\(--mullion-control-size\b.*\) \* 4 \/ 7\)/);
+    expect(icon).toMatch(/inline-size:\s*calc\(var\(--mullion-control-size\b.*\) \* 11 \/ 14\)/);
   });
 
   it('keep the chip input real, in the tab order, and drawing its inset ring on the label', () => {

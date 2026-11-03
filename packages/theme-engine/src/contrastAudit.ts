@@ -119,7 +119,8 @@ function captionScrimCheck(text: string, background: string, scrim: string, minR
  * checks the source still paints these opacities.
  */
 export const OVERLAY_SCRIM_OPACITY = BLACK_SCRIM_OPACITY;
-export const LIGHTBOX_BACKDROP_OPACITY = 0.93;
+/** Opaque since 2026-11-03: at 0.93 the viewer under the lightbox showed through (designer). */
+export const LIGHTBOX_BACKDROP_OPACITY = 1;
 
 export function fixedOverlayChecks(minRatio: number = AA_NORMAL_TEXT): ContrastCheck[] {
   return [

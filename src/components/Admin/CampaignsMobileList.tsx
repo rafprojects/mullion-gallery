@@ -157,7 +157,7 @@ export function CampaignsMobileList({
                   {t('admin_restore', 'Restore')}
                 </Button>
               ) : (
-                <Button size="xs" tone="warning" variant="light" leftSection={<IconArchive size={12} />} loading={archivingIds.has(cid)} onClick={() => setConfirmArchive(c)}>
+                <Button size="xs" tone="default" variant="light" leftSection={<IconArchive size={12} />} loading={archivingIds.has(cid)} onClick={() => setConfirmArchive(c)}>
                   {t('admin_archive', 'Archive')}
                 </Button>
               )}

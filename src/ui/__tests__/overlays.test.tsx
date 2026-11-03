@@ -292,7 +292,7 @@ describe('the dialog shell', () => {
   });
 
   /*
-   * [P81-B] The visitor lightbox paints its own 0.93 black (the designer keeps
+   * [P81-B] The visitor lightbox paints its own opaque black (the designer keeps
    * it apart from the 0.60 backdrop), moves on the arrow keys, which a dialog
    * stops before they reach `window`, and opens with focus on its close button.
    */

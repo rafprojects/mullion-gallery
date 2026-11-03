@@ -193,7 +193,7 @@ interface DialogCommonProps extends OverlayStyleProps, PortalProps {
   scrollBody?: boolean | undefined;
   /**
    * `false` for a dialog that paints its own ground over the page, such as the
-   * visitor lightbox's 0.93 black, which the designer keeps apart from the
+   * visitor lightbox's opaque black, which the designer keeps apart from the
    * shared backdrop. The dialog is still modal.
    */
   withBackdrop?: boolean | undefined;

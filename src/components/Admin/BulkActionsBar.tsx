@@ -79,7 +79,7 @@ export function BulkActionsBar({
           {hasActiveSelected && (
             <Button
               size="xs"
-              tone="warning"
+              tone="default"
               variant="light"
               leftSection={<IconArchive size={14} />}
               loading={isLoading}

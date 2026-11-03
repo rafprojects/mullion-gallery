@@ -41,7 +41,7 @@ import type { ResolvedColors } from './types';
 /**
  * Black over the page, in one number (designer, 2026-10-26): the dialogs'
  * `backdrop` and the fixed caption scrim on photos are both 0.60. The visitor
- * lightbox's 0.93 is a different job and stays separate.
+ * lightbox's opaque black is a different job and stays separate.
  */
 export const BLACK_SCRIM_OPACITY = 0.6;
 

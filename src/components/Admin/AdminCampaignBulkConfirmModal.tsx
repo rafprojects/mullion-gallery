@@ -29,8 +29,9 @@ export function AdminCampaignBulkConfirmModal({
   const message = action === 'archive'
     ? t('admin_bulk_archive_msg', 'This will mark all {{count}} selected campaigns as archived. Archived campaigns are hidden from the gallery but can be restored at any time.', { count })
     : t('admin_bulk_restore_msg', 'This will restore all {{count}} selected campaigns and make them active again. Any associated access grants will be re-enabled.', { count });
+  // [P81-A] The button spells out what is about to happen, "Archive 12" (designer, 2026-11-03).
   const confirmLabel = action === 'archive'
-    ? t('admin_bulk_archive_confirm', 'Archive {{count}} campaign', { count })
+    ? t('admin_bulk_archive_confirm', 'Archive {{count}}', { count })
     : t('admin_bulk_restore_confirm', 'Restore {{count}} campaign', { count });
 
   return (
@@ -41,7 +42,8 @@ export function AdminCampaignBulkConfirmModal({
       title={title}
       message={message}
       confirmLabel={confirmLabel}
-      confirmTone={action === 'archive' ? 'warning' : 'primary'}
+      // Archiving any number can be undone, so it is not a warning; the words carry the size.
+      confirmTone="primary"
       loading={loading}
     />
   );

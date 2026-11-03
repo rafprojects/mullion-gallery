@@ -242,7 +242,7 @@ export function useCampaignsRows({ campaigns, campaignActions, grantSummary, api
               {c.status === 'archived' ? (
                 <Button tone="primary" size="xs" leftSection={<IconArchiveOff size={14} />} loading={restoringIds.has(cid)} onClick={() => setConfirmRestore(c)}>{t('admin_restore', 'Restore')}</Button>
               ) : (
-                <Button tone="warning" variant="light" size="xs" leftSection={<IconArchive size={14} />} loading={archivingIds.has(cid)} onClick={() => setConfirmArchive(c)}>{t('admin_archive', 'Archive')}</Button>
+                <Button tone="default" variant="light" size="xs" leftSection={<IconArchive size={14} />} loading={archivingIds.has(cid)} onClick={() => setConfirmArchive(c)}>{t('admin_archive', 'Archive')}</Button>
               )}
               <Tooltip label={t('admin_camprow_delete_tt', 'Permanently delete campaign')}>
                 <Button tone="danger" variant="subtle" size="xs" leftSection={<IconTrash size={14} />} loading={deletingIds.has(cid)} onClick={() => setConfirmDelete(c)} aria-label={t('admin_perm_delete_item', 'Permanently delete {{title}}', { title: c.title })}>{t('admin_delete', 'Delete')}</Button>

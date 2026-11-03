@@ -10,8 +10,8 @@ const FADE_MS = 300;
 /** Keys only help where there are keys to press (designer, 2026-10-27). */
 const FINE_POINTER = '(hover: hover) and (pointer: fine)';
 
-// P77-D: literal colours on purpose. The lightbox's ground is always
-// rgba(0,0,0,0.93), so these are theme-independent by construction; the panel's
+// P77-D: literal colours on purpose. The lightbox's ground is always opaque
+// black, so these are theme-independent by construction; the panel's
 // own colours are in the module.
 const TEXT_STYLE: CSSProperties = { color: 'rgba(255, 255, 255, 0.82)' };
 const KBD_STYLE: CSSProperties = {
