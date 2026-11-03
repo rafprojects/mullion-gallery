@@ -573,6 +573,34 @@ describe('the menu', () => {
     openMenu();
     expect(screen.getByRole('separator')).toBeTruthy();
   });
+
+  // [P81-B] One choice of several: a plain item with a check drawn in it told a screen reader nothing.
+  it('a radio group names itself, reports the checked item and marks it with a check', async () => {
+    const onChange = vi.fn();
+    mount(
+      <Menu defaultOpened>
+        <Menu.Trigger>t</Menu.Trigger>
+        <Menu.Content>
+          <Menu.RadioGroup label="Target space" value="a" onChange={onChange}>
+            <Menu.RadioItem value="a">Hero</Menu.RadioItem>
+            <Menu.RadioItem value="b">Products</Menu.RadioItem>
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu>,
+    );
+    expect(screen.getByRole('group', { name: 'Target space' })).toBeTruthy();
+    const hero = screen.getByRole('menuitemradio', { name: 'Hero' });
+    const products = screen.getByRole('menuitemradio', { name: 'Products' });
+    expect(hero.getAttribute('aria-checked')).toBe('true');
+    expect(products.getAttribute('aria-checked')).toBe('false');
+    expect(hero.getAttribute(FOCUS_ATTR)).toBe('inset');
+    expect(hero.querySelector('svg')).not.toBeNull();
+    expect(products.querySelector('svg')).toBeNull();
+
+    await userEvent.click(products);
+    expect(onChange).toHaveBeenCalledWith('b');
+    expect(screen.getByRole('menu'), 'a radio item keeps the menu open, so the check is seen to move').toBeTruthy();
+  });
 });
 
 describe('the tooltip', () => {

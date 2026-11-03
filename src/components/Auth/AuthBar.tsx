@@ -63,25 +63,10 @@ export function AuthBar({
   // generic AuthBar variants + SpaceSwitcher as a prop.
   const pageSpaces = usePageSpaces();
 
-  // On multi-space pages all floating buttons share the same fixed viewport position, so the
-  // last shadow host in DOM order always intercepts pointer events. When this instance has an
-  // active campaign we elevate its shadow host's z-index so ITS button wins hit-testing.
-  useEffect(() => {
-    if (!instanceId || !pageSpaces || pageSpaces.length <= 1) return;
-    const host = document.getElementById(instanceId);
-    if (!host) return;
-    if (activeCampaign) {
-      host.style.position = 'relative';
-      host.style.zIndex = '10001';
-    } else {
-      host.style.position = '';
-      host.style.zIndex = '';
-    }
-    return () => {
-      host.style.position = '';
-      host.style.zIndex = '';
-    };
-  }, [activeCampaign, instanceId, pageSpaces]);
+  // On multi-space pages every floating button shares one fixed viewport position, and the last
+  // overlay root in DOM order would take the click. [P81-B] The instance with an open campaign raises
+  // its own button: raising its gallery host stopped reaching it when the button left the gallery.
+  const raised = Boolean(activeCampaign) && (pageSpaces?.length ?? 0) > 1;
 
   // Route to the appropriate sub-component based on mode
   if (displayMode === 'floating') {
@@ -101,6 +86,7 @@ export function AuthBar({
         onAddExternalMedia={onAddExternalMedia}
         instanceId={instanceId}
         pageSpaces={pageSpaces}
+        raised={raised}
       />
     );
   }
@@ -124,6 +110,7 @@ export function AuthBar({
         onAddExternalMedia={onAddExternalMedia}
         instanceId={instanceId}
         pageSpaces={pageSpaces}
+        raised={raised}
       />
     );
   }
@@ -259,13 +246,12 @@ function AuthBarFull({
                           {t('auth_settings', 'Settings')}
                         </Menu.Item>
                         {instanceId && (
-                          <Box paddingInline={8} paddingBlock={4}>
-                            <SpaceSwitcher
-                              activeInstanceId={activeInstanceId ?? instanceId}
-                              onSelect={setActiveInstanceId}
-                              pageSpaces={pageSpaces}
-                            />
-                          </Box>
+                          <SpaceSwitcher
+                            inMenu
+                            activeInstanceId={activeInstanceId ?? instanceId}
+                            onSelect={setActiveInstanceId}
+                            pageSpaces={pageSpaces}
+                          />
                         )}
                         <Menu.Divider />
                       </>

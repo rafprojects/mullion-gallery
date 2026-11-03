@@ -1,0 +1,18 @@
+// [P81-B] The floating Admin button's own shadow, written here rather than inline so the focus
+// state can draw the ring's halo with it: an inline shadow replaced the halo, on the one control
+// that always sits over a photo.
+.trigger {
+  box-shadow: var(--authbar-shadow);
+
+  &:focus-visible,
+  &[data-focus-visible] {
+    box-shadow:
+      0 0 0 var(--mullion-focus-halo-width) var(--mullion-color-focus-halo),
+      var(--authbar-shadow);
+  }
+}
+
+// The framework button centres its label; a list of actions reads from the start edge.
+.action {
+  justify-content: flex-start;
+}

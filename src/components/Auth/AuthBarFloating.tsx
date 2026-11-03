@@ -1,11 +1,11 @@
-import { forwardRef, useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import i18n from 'i18next';
-import { ActionIcon, Popover, Stack, Text, Button, Group } from '@mantine/core';
 import { IconMenu2, IconSettings, IconLogout, IconDashboard, IconGripVertical, IconLogin, IconEdit, IconPhoto, IconArchive, IconAdjustments } from '@tabler/icons-react';
 import { safeLocalStorage, spaceColor } from '@mullion/shared-utils';
-import { uiLayer, Divider } from '@/ui';
+import { uiLayer, useMullionPortal, Divider, ActionIcon, Popover, Stack, Text, Button, Group } from '@/ui';
 import { SpaceSwitcher, type SpaceSwitcherSpace } from './SpaceSwitcher';
+import styles from './AuthBarFloating.module.scss';
 
 const STORAGE_KEY = 'mullion-authbar-pos';
 const ICON_SIZE = 44;
@@ -37,51 +37,9 @@ interface AuthBarFloatingProps<TCampaign extends AuthBarCampaignItem = AuthBarCa
   instanceId?: string | undefined;
   /** Page spaces for the SpaceSwitcher (injected by the host). */
   pageSpaces?: SpaceSwitcherSpace[] | undefined;
+  /** One layer step up: the instance whose button should win when every gallery's sits at one position. */
+  raised?: boolean | undefined;
 }
-
-interface AuthBarFloatingTriggerProps extends React.ComponentPropsWithoutRef<'button'> {
-  draggable: boolean;
-  buttonStyle: React.CSSProperties;
-  extraShadow?: string | undefined;
-}
-
-const AuthBarFloatingTrigger = forwardRef<HTMLButtonElement, AuthBarFloatingTriggerProps>(
-  ({
-    draggable,
-    buttonStyle,
-    extraShadow = '',
-    style,
-    children,
-    onClick,
-    onPointerDown,
-    onPointerMove,
-    onPointerUp,
-    ...actionIconProps
-  }, ref) => (
-    <ActionIcon
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      {...(actionIconProps as any)}
-      ref={ref}
-      size={ICON_SIZE}
-      radius="xl"
-      variant="filled"
-      aria-label={i18n.t('auth_admin_menu_label', 'Admin menu')}
-      onClick={onClick}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      style={{
-        ...buttonStyle,
-        ...style,
-        boxShadow: `0 2px 8px rgba(0,0,0,0.3), 0 0 0 3px rgba(255,255,255,0.35)${extraShadow}`,
-      }}
-    >
-      {children ?? (draggable ? <IconGripVertical size={22} /> : <IconMenu2 size={22} />)}
-    </ActionIcon>
-  ),
-);
-
-AuthBarFloatingTrigger.displayName = 'AuthBarFloatingTrigger';
 
 function scheduleCloseMenu(closeMenu: () => void) {
   requestAnimationFrame(() => closeMenu());
@@ -154,7 +112,7 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
     <Stack gap="xs">
       {isAuthenticated ? (
         <>
-          <Text size="xs" c="dimmed" truncate>{t('auth_signed_in_as', 'Signed in as {{email}}', { email })}</Text>
+          <Text size="xs" tone="muted" truncate>{t('auth_signed_in_as', 'Signed in as {{email}}', { email })}</Text>
           <Divider />
           {isAdmin && (
             <>
@@ -162,7 +120,7 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
                 variant="subtle"
                 size="xs"
                 leftSection={<IconDashboard size={14} />}
-                justify="start"
+                className={styles.action}
                 onClick={handleOpenAdmin}
               >
                 {t('auth_admin_panel', 'Admin Panel')}
@@ -171,17 +129,20 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
                 variant="subtle"
                 size="xs"
                 leftSection={<IconSettings size={14} />}
-                justify="start"
+                className={styles.action}
                 onClick={handleOpenSettings}
               >
                 {t('auth_settings', 'Settings')}
               </Button>
               {instanceId && (
-                <SpaceSwitcher
-                  activeInstanceId={activeInstanceId ?? instanceId}
-                  onSelect={onSpaceSelect ?? (() => {})}
-                  pageSpaces={pageSpaces}
-                />
+                // [P81-B] In a row, so the switcher keeps its own width rather than the column's.
+                <Group>
+                  <SpaceSwitcher
+                    activeInstanceId={activeInstanceId ?? instanceId}
+                    onSelect={onSpaceSelect ?? (() => {})}
+                    pageSpaces={pageSpaces}
+                  />
+                </Group>
               )}
               {activeCampaign && (
                 <>
@@ -190,7 +151,7 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
                     variant="subtle"
                     size="xs"
                     leftSection={<IconEdit size={14} />}
-                    justify="start"
+                    className={styles.action}
                     onClick={() => { onEditCampaign?.(activeCampaign); scheduleCloseMenu(closeMenu); }}
                     aria-label={t('auth_edit_campaign_label', 'Edit {{title}}', { title: activeCampaign.title })}
                   >
@@ -201,7 +162,7 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
                       variant="subtle"
                       size="xs"
                       leftSection={<IconAdjustments size={14} />}
-                      justify="start"
+                      className={styles.action}
                       onClick={() => { onEditGalleryConfig(activeCampaign); scheduleCloseMenu(closeMenu); }}
                       aria-label={t('auth_edit_gallery_config_label', 'Edit campaign gallery for {{title}}', { title: activeCampaign.title })}
                     >
@@ -212,7 +173,7 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
                     variant="subtle"
                     size="xs"
                     leftSection={<IconPhoto size={14} />}
-                    justify="start"
+                    className={styles.action}
                     onClick={() => { onAddExternalMedia?.(activeCampaign); scheduleCloseMenu(closeMenu); }}
                     aria-label={t('auth_manage_media_label', 'Manage media for {{title}}', { title: activeCampaign.title })}
                   >
@@ -223,7 +184,7 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
                     variant="subtle"
                     size="xs"
                     leftSection={<IconArchive size={14} />}
-                    justify="start"
+                    className={styles.action}
                     onClick={() => { onArchiveCampaign?.(activeCampaign); scheduleCloseMenu(closeMenu); }}
                     aria-label={t('auth_archive_label', 'Archive {{title}}', { title: activeCampaign.title })}
                   >
@@ -238,7 +199,7 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
             <Button
               variant="subtle"
               size="xs"
-              color="red"
+              tone="danger"
               leftSection={<IconLogout size={14} />}
               onClick={onLogout}
             >
@@ -248,7 +209,7 @@ function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
         </>
       ) : (
         <>
-          <Text size="xs" c="dimmed">{t('auth_sign_in_prompt', 'Sign in to access private campaigns.')}</Text>
+          <Text size="xs" tone="muted">{t('auth_sign_in_prompt', 'Sign in to access private campaigns.')}</Text>
           <Button
             variant="light"
             size="xs"
@@ -293,8 +254,11 @@ export function AuthBarFloating<TCampaign extends AuthBarCampaignItem = AuthBarC
   onAddExternalMedia,
   instanceId,
   pageSpaces,
+  raised = false,
 }: AuthBarFloatingProps<TCampaign>) {
+  const { t } = useTranslation('mullion');
   const margin = dragMargin;
+  const portal = useMullionPortal();
 
   // Read saved position (works in SSR — just returns null)
   const saved = readSavedPos();
@@ -377,57 +341,64 @@ export function AuthBarFloating<TCampaign extends AuthBarCampaignItem = AuthBarC
     if (!dragging) return;
     setDragging(false);
     safeLocalStorage.setItem(STORAGE_KEY, JSON.stringify(posRef.current));
-    if (!didDragRef.current) setPopoverOpen((o) => !o);
   }, [dragging]);
 
-  const handleClick = draggable
-    ? undefined
-    : () => setPopoverOpen((o) => !o);
+  // [P81-B] The trigger toggles on its click, so the click that ends a drag is the one to ignore.
+  const handleOpenChange = useCallback((next: boolean) => {
+    if (didDragRef.current) {
+      didDragRef.current = false;
+      return;
+    }
+    setPopoverOpen(next);
+  }, []);
 
   const color = instanceId ? spaceColor(activeInstanceId ?? instanceId) : undefined;
   const colorRing = color ? `, 0 0 0 4px var(--mantine-color-${color}-5)` : '';
 
   // [P81-A] Above the page, below any dialog: over an open one it is inert, so it must not paint above the backdrop.
-  const buttonStyle: React.CSSProperties = draggable
-    ? {
-      position: 'fixed',
-      left: pos?.x ?? 0,
-      top: pos?.y ?? 0,
-      zIndex: uiLayer('overlay'),
-      cursor: dragging ? 'grabbing' : 'grab',
-      touchAction: 'none',
-    }
-    : {
-      position: 'fixed',
-      right: 24,
-      bottom: 24,
-      zIndex: uiLayer('overlay'),
-    };
+  const layer = raised ? `calc(${uiLayer('overlay')} + 1)` : uiLayer('overlay');
+  const buttonStyle: CSSProperties & Record<'--authbar-shadow', string> = {
+    position: 'fixed',
+    zIndex: layer,
+    '--authbar-shadow': `0 2px 8px rgba(0,0,0,0.3), 0 0 0 3px rgba(255,255,255,0.35)${colorRing}`,
+    ...(draggable
+      ? { left: pos?.x ?? 0, top: pos?.y ?? 0, cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none' }
+      : { right: 24, bottom: 24 }),
+  };
 
   // Don't render until position is computed (prevents flash at wrong location)
   if (draggable && pos === null) return null;
 
-  return (
-    <Popover opened={popoverOpen} onChange={setPopoverOpen} withinPortal={false} position="top-end" withArrow shadow="md" width={220}
-      styles={{
-        dropdown: {
+  // [P81-B] In the provider's container, beside the dialogs, so a host's transform or sticky header
+  // cannot reach the button or its menu; the menu still portals into its trigger's root.
+  return createPortal(
+    <Popover opened={popoverOpen} onChange={handleOpenChange}>
+      <Popover.Trigger
+        render={
+          <ActionIcon
+            className={styles.trigger}
+            size={ICON_SIZE}
+            radius="xl"
+            variant="filled"
+            aria-label={t('auth_admin_menu_label', 'Admin menu')}
+            onPointerDown={draggable ? onPointerDown : undefined}
+            onPointerMove={draggable ? onPointerMove : undefined}
+            onPointerUp={draggable ? onPointerUp : undefined}
+            style={buttonStyle}
+          />
+        }
+      >
+        {draggable ? <IconGripVertical size={22} /> : <IconMenu2 size={22} />}
+      </Popover.Trigger>
+      <Popover.Content
+        side="top"
+        align="end"
+        width={220}
+        style={{
           backdropFilter: 'blur(8px)',
           ...(color ? { borderColor: `var(--mantine-color-${color}-5)`, borderWidth: '2px' } : {}),
-        },
-      }}
-    >
-      <Popover.Target>
-        <AuthBarFloatingTrigger
-          draggable={draggable}
-          buttonStyle={buttonStyle}
-          extraShadow={colorRing}
-          onClick={handleClick}
-          onPointerDown={draggable ? onPointerDown : undefined}
-          onPointerMove={draggable ? onPointerMove : undefined}
-          onPointerUp={draggable ? onPointerUp : undefined}
-        />
-      </Popover.Target>
-      <Popover.Dropdown>
+        }}
+      >
         <AuthBarFloatingMenuContent
           email={email}
           isAdmin={isAdmin}
@@ -447,8 +418,9 @@ export function AuthBarFloating<TCampaign extends AuthBarCampaignItem = AuthBarC
           onSpaceSelect={setActiveInstanceId}
           pageSpaces={pageSpaces}
         />
-      </Popover.Dropdown>
-    </Popover>
+      </Popover.Content>
+    </Popover>,
+    portal,
   );
 }
 

@@ -118,7 +118,7 @@ describe('AuthBarFloating — SpaceSwitcher presence', () => {
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    expect(await screen.findByLabelText('Switch targeted gallery space')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Target space/ })).toBeTruthy();
   });
 
   it('does NOT show SpaceSwitcher when instanceId is omitted', async () => {
@@ -134,7 +134,7 @@ describe('AuthBarFloating — SpaceSwitcher presence', () => {
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    expect(screen.queryByLabelText('Switch targeted gallery space')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Target space/ })).toBeNull();
   });
 });
 
@@ -178,8 +178,8 @@ describe('AuthBarFloating — cross-space opener routing', () => {
     // Open the floating popover
     await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
     // Switch target space via SpaceSwitcher inside the popover
-    await userEvent.click(await screen.findByLabelText('Switch targeted gallery space'));
-    await userEvent.click(await screen.findByRole('menuitem', { name: /products/i }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Target space/ }));
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: /products/i }));
     // Click Settings — popover may have stayed open; if not, re-open it
     const settingsBtn = screen.queryByRole('button', { name: /^settings$/i });
     if (!settingsBtn) {
@@ -205,8 +205,8 @@ describe('AuthBarFloating — cross-space opener routing', () => {
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    await userEvent.click(await screen.findByLabelText('Switch targeted gallery space'));
-    await userEvent.click(await screen.findByRole('menuitem', { name: /products/i }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Target space/ }));
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: /products/i }));
     const adminBtn = screen.queryByRole('button', { name: /admin panel/i });
     if (!adminBtn) {
       await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));

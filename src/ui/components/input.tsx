@@ -36,7 +36,7 @@ import { Field } from '@base-ui/react/field';
 import { NumberField } from '@base-ui/react/number-field';
 import { cx, focusable } from './element';
 import { ActionIcon } from './control';
-import { FieldShell, type FieldShellProps, type FieldStyleProps } from './field';
+import { FieldShell, isFieldError, type FieldShellProps, type FieldStyleProps } from './field';
 import { customProperties, radiusValue } from './scale';
 import { useUiLabels } from '../provider/hooks';
 
@@ -376,7 +376,7 @@ export function NumberInput({
   ...attributes
 }: NumberInputProps) {
   const labels = useUiLabels();
-  const invalid = error !== undefined && error !== false;
+  const invalid = isFieldError(error);
   /*
    * Base UI's `NumberField` has no `Label` part, so the association is ours to
    * make. The first draft rendered the label as a bare `span` and the control
@@ -389,7 +389,7 @@ export function NumberInput({
   const describedBy: string[] = [];
   const flank = controls === 'flank';
   if (description !== undefined) describedBy.push(`${inputId}-description`);
-  if (typeof error !== 'boolean' && error !== undefined) describedBy.push(`${inputId}-error`);
+  if (invalid && error !== true) describedBy.push(`${inputId}-error`);
 
   return (
     <NumberField.Root
@@ -477,7 +477,7 @@ export function NumberInput({
         )}
         {rightSection !== undefined && <span className="mullion-field-section">{rightSection}</span>}
       </NumberField.Group>
-      {typeof error !== 'boolean' && error !== undefined && (
+      {invalid && error !== true && (
         <span className="mullion-field-error" id={`${inputId}-error`}>
           {error}
         </span>

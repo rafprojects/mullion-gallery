@@ -77,13 +77,14 @@ describe('AuthBarMinimal — SpaceSwitcher presence', () => {
             />,
         );
         await userEvent.click(screen.getByRole('button', { name: /user menu/i }));
-        expect(await screen.findByLabelText('Switch targeted gallery space')).toBeTruthy();
+        // [P81-B] Inside the menu the spaces are a group of its own items, with no trigger of their own.
+        expect(await screen.findByRole('group', { name: 'Target space' })).toBeTruthy();
     });
 
     it('does NOT show SpaceSwitcher when instanceId is not provided', async () => {
         render(<AuthBarMinimal {...baseProps} isAdmin={true} pageSpaces={[SPACE_A, SPACE_B]} />);
         await userEvent.click(screen.getByRole('button', { name: /user menu/i }));
-        expect(screen.queryByLabelText('Switch targeted gallery space')).toBeNull();
+        expect(screen.queryByRole('group', { name: 'Target space' })).toBeNull();
     });
 });
 
@@ -114,10 +115,9 @@ describe('AuthBarMinimal — cross-space opener routing', () => {
 
         render(<AuthBarMinimal {...adminProps} onOpenSettings={onOpenSettings} />);
 
-        // Open menu, switch target space via SpaceSwitcher (now in a Box, not Menu.Item, so parent stays open)
+        // Open menu and switch target space; a radio item keeps the menu open.
         await userEvent.click(screen.getByRole('button', { name: /user menu/i }));
-        await userEvent.click(await screen.findByLabelText('Switch targeted gallery space'));
-        await userEvent.click(await screen.findByRole('menuitem', { name: /products/i }));
+        await userEvent.click(await screen.findByRole('menuitemradio', { name: /products/i }));
 
         // Click Settings — menu should still be open after space switch
         await userEvent.click(await screen.findByRole('menuitem', { name: /settings/i }));
@@ -134,8 +134,7 @@ describe('AuthBarMinimal — cross-space opener routing', () => {
         render(<AuthBarMinimal {...adminProps} onOpenAdminPanel={onOpenAdminPanel} />);
 
         await userEvent.click(screen.getByRole('button', { name: /user menu/i }));
-        await userEvent.click(await screen.findByLabelText('Switch targeted gallery space'));
-        await userEvent.click(await screen.findByRole('menuitem', { name: /products/i }));
+        await userEvent.click(await screen.findByRole('menuitemradio', { name: /products/i }));
 
         await userEvent.click(await screen.findByRole('menuitem', { name: /admin panel/i }));
 

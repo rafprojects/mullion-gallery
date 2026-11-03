@@ -896,9 +896,89 @@ function MenuGroup({ children, label, className, style, ...rest }: MenuGroupProp
   );
 }
 
+export interface MenuRadioGroupProps extends OverlayStyleProps {
+  children?: ReactNode;
+  /** The heading for this group. Rendered as the group's accessible name. */
+  label?: ReactNode | undefined;
+  /** The checked item's value. */
+  value?: string | undefined;
+  onChange?: ((value: string) => void) | undefined;
+}
+
+/**
+ * One choice out of several, heard as such (P81-B). Each item is a
+ * `menuitemradio` carrying `aria-checked`; the space switcher's first form, a
+ * plain item with a check drawn in it, reported nothing about which was chosen.
+ * Base UI's radio group provides the group context, so its label names it.
+ */
+function MenuRadioGroup({ children, label, value, onChange, className, style, ...rest }: MenuRadioGroupProps) {
+  return (
+    <BaseMenu.RadioGroup
+      className={cx('mullion-menu-group', className)}
+      {...(style ? { style } : {})}
+      {...(value !== undefined ? { value } : {})}
+      {...(onChange ? { onValueChange: (next: unknown) => onChange(String(next)) } : {})}
+      {...rest}
+    >
+      {label !== undefined && (
+        <BaseMenu.GroupLabel className="mullion-menu-label">{label}</BaseMenu.GroupLabel>
+      )}
+      {children}
+    </BaseMenu.RadioGroup>
+  );
+}
+
+export interface MenuRadioItemProps extends OverlayStyleProps {
+  value: string;
+  children?: ReactNode;
+  disabled?: boolean | undefined;
+  /** Close the menu once chosen. Base UI's default is to stay open, so the check is seen to move. */
+  closeOnClick?: boolean | undefined;
+}
+
+/** The checked mark, the select's own: a shape, so the choice does not rest on colour. */
+function MenuCheckIcon() {
+  return (
+    <svg className="mullion-menu-check" viewBox="0 0 16 16" aria-hidden focusable="false">
+      <path
+        d="M3 8.5 L6.5 12 L13 4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** One option in a radio group. The mark's slot keeps its width when empty, so the labels align. */
+function MenuRadioItem({ value, children, disabled, closeOnClick, className, style, ...rest }: MenuRadioItemProps) {
+  return (
+    <BaseMenu.RadioItem
+      value={value}
+      className={cx('mullion-menu-item', className)}
+      {...(style ? { style } : {})}
+      {...(disabled ? { disabled: true } : {})}
+      {...(closeOnClick !== undefined ? { closeOnClick } : {})}
+      {...focusableInset}
+      {...rest}
+    >
+      <span className="mullion-menu-item-section mullion-menu-radio-mark">
+        <BaseMenu.RadioItemIndicator>
+          <MenuCheckIcon />
+        </BaseMenu.RadioItemIndicator>
+      </span>
+      <span className="mullion-menu-item-label">{children}</span>
+    </BaseMenu.RadioItem>
+  );
+}
+
 Menu.Trigger = MenuTrigger;
 Menu.Content = MenuContent;
 Menu.Item = MenuItem;
 Menu.Label = MenuLabel;
 Menu.Divider = MenuDivider;
 Menu.Group = MenuGroup;
+Menu.RadioGroup = MenuRadioGroup;
+Menu.RadioItem = MenuRadioItem;

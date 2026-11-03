@@ -9,7 +9,7 @@
     "@mantine/notifications",
     "@base-ui/react"
   ],
-  "maxFiles": 25,
+  "maxFiles": 21,
   "files": [
     "src/OverlayRootSync.tsx",
     "src/__tests__/portalTarget.test.ts",
@@ -24,10 +24,6 @@
     "src/components/Admin/LayoutBuilder/SlotPropertiesPanel.tsx",
     "src/components/Admin/SpacesAdminApp.tsx",
     "src/components/Admin/ThemeSelector.test.tsx",
-    "src/components/Auth/AuthBarFloating.tsx",
-    "src/components/Auth/AuthBarMinimal.tsx",
-    "src/components/Auth/LoginForm.tsx",
-    "src/components/Auth/SpaceSwitcher.tsx",
     "src/components/Common/UnitScrubField.tsx",
     "src/contexts/themeContextDef.ts",
     "src/main.tsx",

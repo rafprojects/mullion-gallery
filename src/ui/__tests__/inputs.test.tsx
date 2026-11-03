@@ -50,6 +50,21 @@ describe('the field shell', () => {
     expect(screen.getByText('Already taken')).toBeTruthy();
   });
 
+  // [P81-B] Call sites hold "no error" as null or an empty string, as Mantine read it; the field
+  // drew the sign-in form and the Add Media URL field invalid from their first render.
+  it.each([null, '', false, undefined])('reads an error of %o as no error', (error) => {
+    const { container } = mount(<TextInput label="Slug" error={error} />);
+    expect(screen.getByRole('textbox').getAttribute('aria-invalid')).toBeNull();
+    expect(container.ownerDocument.querySelector('.mullion-field-error')).toBeNull();
+    expect(container.ownerDocument.querySelector('.mullion-field[data-invalid]')).toBeNull();
+  });
+
+  it.each([null, ''])('reads an error of %o on a number field as no error', (error) => {
+    const { container } = mount(<NumberInput label="Width" error={error} />);
+    expect(screen.getByRole('textbox').getAttribute('aria-invalid')).toBeNull();
+    expect(container.ownerDocument.querySelector('.mullion-field-error')).toBeNull();
+  });
+
   it('carries the focus attribute, so the ring rule reaches the control', () => {
     mount(<TextInput label="Slug" />);
     expect(screen.getByRole('textbox').getAttribute(FOCUS_ATTR)).toBe('');

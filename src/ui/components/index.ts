@@ -296,6 +296,8 @@ export {
   type MenuGroupProps,
   type MenuItemProps,
   type MenuProps,
+  type MenuRadioGroupProps,
+  type MenuRadioItemProps,
   type ModalProps,
   type UiDialogTransition,
   type PopoverContentProps,

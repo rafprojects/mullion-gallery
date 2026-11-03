@@ -65,19 +65,61 @@ async function installHostileHost(page: Page) {
 }
 
 /**
- * The Admin menu's Settings item, by keyboard. The menu is still Mantine's,
- * inside the transformed host wrapper, so the host's sticky header covers its
- * top whenever it opens tall: measured with the Settings item at y=53 under a
- * 60px header. That is the auth bar's to fix (P81-B); these tests are about the drawer.
+ * The Admin menu's Settings item, by mouse. Under Mantine the menu sat inside
+ * the transformed host wrapper and the host's sticky header took this click
+ * (the item measured at y=53 under a 60px header); P81-B moved the control
+ * into the overlay root, and the test below holds it there.
  */
 async function openSettingsItem(page: Page) {
-  const item = page.getByRole('button', { name: /^Settings$/ });
-  await expect(item).toBeVisible();
-  await item.focus();
-  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: /^Settings$/ }).click();
 }
 
 test.describe('portal mode: overlay-root under a hostile host page', () => {
+  test('the floating Admin control is fixed to the viewport and every item in its menu takes a click', async ({ page }) => {
+    await installHostileHost(page);
+    await page.goto('/?portal=overlay-root');
+    const button = page.getByRole('button', { name: 'Admin menu' });
+    await expect(button).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 600));
+
+    // Inside the wrapper, its transform made the wrapper the button's containing block, not the viewport.
+    const placed = await button.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const host = (el.getRootNode() as ShadowRoot).host as HTMLElement | undefined;
+      const vp = document.documentElement;
+      return {
+        rootIsOverlay: !!host?.hasAttribute('data-mullion-overlay-root'),
+        right: Math.round(vp.clientWidth - r.right),
+        bottom: Math.round(vp.clientHeight - r.bottom),
+      };
+    });
+    expect(placed).toEqual({ rootIsOverlay: true, right: 24, bottom: 24 });
+
+    await button.click();
+    const items = page.getByRole('dialog', { name: 'Admin menu' }).getByRole('button');
+    await expect(items.first()).toBeVisible();
+    const count = await items.count();
+    expect(count, 'the admin menu lists its actions').toBeGreaterThan(2);
+    for (let i = 0; i < count; i += 1) {
+      const topmost = await items.nth(i).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        let hit: Element | null = document.elementFromPoint(x, y);
+        while (hit?.shadowRoot) {
+          const inner = hit.shadowRoot.elementFromPoint(x, y);
+          if (!inner || inner === hit) break;
+          hit = inner;
+        }
+        return !!hit && el.contains(hit);
+      });
+      expect(topmost, `menu item ${i} is the topmost element at its own centre`).toBe(true);
+    }
+
+    await openSettingsItem(page);
+    await expect(page.getByRole('dialog', { name: /^Settings/ }).getByRole('tab', { name: 'Appearance' })).toBeVisible();
+  });
+
   test('drawer stays in the viewport, isolated from host CSS, and dismisses', async ({ page }) => {
     await installHostileHost(page);
     await page.goto('/?portal=overlay-root');

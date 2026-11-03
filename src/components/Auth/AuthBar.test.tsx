@@ -3,6 +3,15 @@ import { fireEvent, render, screen } from '@/test/test-utils';
 import { AuthBar } from './AuthBar';
 import type { PageSpace } from '@/hooks/usePageSpaces';
 
+const campaignContext = vi.hoisted(() => ({ activeCampaign: null as { title: string } | null }));
+vi.mock('@/contexts/CampaignContext', () => ({
+    useCampaignContext: () => ({
+        activeCampaign: campaignContext.activeCampaign,
+        setActiveCampaign: () => {},
+        setOnEditGalleryConfig: () => {},
+    }),
+}));
+
 type Win = typeof window & {
     __MULLION_PAGE_SPACES__?: PageSpace[];
     [key: string]: unknown;
@@ -19,6 +28,7 @@ function setOpener(instanceId: string, fn: (...args: unknown[]) => void) {
 }
 
 afterEach(() => {
+    campaignContext.activeCampaign = null;
     delete (window as Win).__MULLION_PAGE_SPACES__;
     delete (window as Win).__mullionOpen_space_b;
     delete (window as Win)['__mullionOpen_space-b'];
@@ -34,10 +44,9 @@ const baseProps = {
 
 describe('AuthBar', () => {
     it('renders in floating mode without crashing', () => {
-        const { container } = render(
-            <AuthBar {...baseProps} displayMode="floating" isAuthenticated={true} />,
-        );
-        expect(container.firstChild).toBeTruthy();
+        // [P81-B] The floating control portals into the provider's container, outside the render container.
+        render(<AuthBar {...baseProps} displayMode="floating" isAuthenticated={true} />);
+        expect(screen.getByRole('button', { name: 'Admin menu' })).toBeTruthy();
     });
 
     it('renders in minimal mode without crashing', () => {
@@ -73,6 +82,31 @@ describe('AuthBar', () => {
 // SpaceSwitcher, Admin Panel and Settings must call the OTHER space's
 // window.__mullionOpen_<id> opener, NOT the local prop handlers.
 
+// [P81-B] Every gallery's floating button sits at one viewport position. They live in their overlay
+// roots now, out of reach of a raised gallery host, so the gallery with an open campaign raises its own.
+describe('AuthBar floating mode — which gallery takes the shared position', () => {
+    const adminMenu = () => screen.getByRole('button', { name: 'Admin menu' });
+
+    it('raises the button of the gallery with an open campaign on a multi-space page', () => {
+        setSpaces(SPACE_A, SPACE_B);
+        campaignContext.activeCampaign = { title: 'Open campaign' };
+        render(<AuthBar {...baseProps} displayMode="floating" isAuthenticated instanceId="space-a" />);
+        expect(adminMenu().style.zIndex).toBe('calc(var(--mullion-layer-overlay) + 1)');
+    });
+
+    it('keeps the overlay step with no open campaign, or on a single-space page', () => {
+        setSpaces(SPACE_A, SPACE_B);
+        const { unmount } = render(<AuthBar {...baseProps} displayMode="floating" isAuthenticated instanceId="space-a" />);
+        expect(adminMenu().style.zIndex).toBe('var(--mullion-layer-overlay)');
+        unmount();
+
+        setSpaces(SPACE_A);
+        campaignContext.activeCampaign = { title: 'Open campaign' };
+        render(<AuthBar {...baseProps} displayMode="draggable" isAuthenticated instanceId="space-a" />);
+        expect(adminMenu().style.zIndex).toBe('var(--mullion-layer-overlay)');
+    });
+});
+
 describe('AuthBar bar mode — SpaceSwitcher visibility', () => {
     it('renders SpaceSwitcher for an admin user when instanceId is provided', () => {
         setSpaces(SPACE_A, SPACE_B);
@@ -85,7 +119,7 @@ describe('AuthBar bar mode — SpaceSwitcher visibility', () => {
                 instanceId="space-a"
             />,
         );
-        expect(screen.getByLabelText('Switch targeted gallery space')).toBeTruthy();
+        expect(screen.getByRole('button', { name: /^Target space/ })).toBeTruthy();
     });
 
     it('does NOT render SpaceSwitcher when instanceId is omitted', () => {
@@ -98,7 +132,7 @@ describe('AuthBar bar mode — SpaceSwitcher visibility', () => {
                 isAdmin={true}
             />,
         );
-        expect(screen.queryByLabelText('Switch targeted gallery space')).toBeNull();
+        expect(screen.queryByRole('button', { name: /^Target space/ })).toBeNull();
     });
 
     it('does NOT render SpaceSwitcher for non-admin users', () => {
@@ -112,7 +146,7 @@ describe('AuthBar bar mode — SpaceSwitcher visibility', () => {
                 instanceId="space-a"
             />,
         );
-        expect(screen.queryByLabelText('Switch targeted gallery space')).toBeNull();
+        expect(screen.queryByRole('button', { name: /^Target space/ })).toBeNull();
     });
 });
 
@@ -157,7 +191,7 @@ describe('AuthBar bar mode — cross-space opener routing', () => {
         );
 
         // Switch the target space to Products (space-b)
-        fireEvent.click(screen.getByLabelText('Switch targeted gallery space'));
+        fireEvent.click(screen.getByRole('button', { name: /^Target space/ }));
         fireEvent.click(screen.getByText('Products'));
 
         // Admin Panel must now delegate to the other space's opener
@@ -179,7 +213,7 @@ describe('AuthBar bar mode — cross-space opener routing', () => {
         );
 
         // Switch the target space to Products (space-b)
-        fireEvent.click(screen.getByLabelText('Switch targeted gallery space'));
+        fireEvent.click(screen.getByRole('button', { name: /^Target space/ }));
         fireEvent.click(screen.getByText('Products'));
 
         // Settings must now delegate to the other space's opener
@@ -199,7 +233,7 @@ describe('AuthBar bar mode — cross-space opener routing', () => {
             <AuthBar {...adminProps} onOpenAdminPanel={onOpenAdminPanel} onOpenSettings={vi.fn()} />,
         );
 
-        fireEvent.click(screen.getByLabelText('Switch targeted gallery space'));
+        fireEvent.click(screen.getByRole('button', { name: /^Target space/ }));
         fireEvent.click(screen.getByText('Products'));
         // Should not throw; the missing opener is a no-op.
         expect(() => fireEvent.click(screen.getByRole('button', { name: /admin panel/i }))).not.toThrow();

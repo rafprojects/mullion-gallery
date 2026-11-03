@@ -1,7 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextInput, PasswordInput, Button, Paper, Title, Text, Stack, Alert } from '@mantine/core';
-import { uiRem } from '@/ui';
+import { uiRem, TextInput, PasswordInput, Button, Paper, Title, Text, Stack, Alert } from '@/ui';
 
 interface LoginFormProps {
   onSubmit: (email: string, password: string) => Promise<void>;
@@ -60,8 +59,8 @@ export function LoginForm({ onSubmit, compact = false, minPasswordLength = 6 }: 
     <Stack gap="lg">
       {!compact && (
         <Stack gap="xs">
-          <Title order={2} size="h4">{t('login_title', 'Sign in')}</Title>
-          <Text c="dimmed" size="sm">
+          <Title order={2} size={4}>{t('login_title', 'Sign in')}</Title>
+          <Text tone="muted" size="sm">
             {t('login_subtitle', 'Access private campaigns with your WordPress account.')}
           </Text>
         </Stack>
@@ -83,7 +82,7 @@ export function LoginForm({ onSubmit, compact = false, minPasswordLength = 6 }: 
       />
 
       {error && (
-        <Alert color="red" title={t('login_error_title', 'Error')} role="alert" aria-live="assertive">
+        <Alert tone="danger" title={t('login_error_title', 'Error')} role="alert" aria-live="assertive">
           {error}
         </Alert>
       )}
@@ -104,11 +103,10 @@ export function LoginForm({ onSubmit, compact = false, minPasswordLength = 6 }: 
 
   return (
     <Paper
-      p="xl"
+      padding="xl"
       radius="md"
       withBorder
-      component="form"
-      onSubmit={handleSubmit}
+      render={<form onSubmit={handleSubmit} />}
       style={{ maxWidth: uiRem(26), marginInline: 'auto', marginBlock: 'var(--mullion-spacing-xl, var(--mantine-spacing-xl))' }}
     >
       {content}

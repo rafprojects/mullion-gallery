@@ -139,10 +139,6 @@ export function namedImports(source) {
  * which the boundary test enforces; this list only shrinks.
  */
 export const HELD_ON_MANTINE = {
-  'src/components/Auth/AuthBarFloating.tsx': "P81-B's auth bar batch",
-  'src/components/Auth/AuthBarMinimal.tsx': "P81-B's auth bar batch",
-  'src/components/Auth/LoginForm.tsx': "P81-B's auth bar batch",
-  'src/components/Auth/SpaceSwitcher.tsx': "P81-B's auth bar batch",
   'src/components/Common/UnitScrubField.tsx': "P81-B's Typography redesign, onto the number field's unit slot",
   'src/components/Admin/LayoutBuilder/SlotPropertiesPanel.tsx': "P81-B's builder batch, with the flat accordion",
   'src/components/Admin/LayoutBuilder/LayoutBuilderMediaPanel.tsx': "P81-B's builder batch, with the flat accordion",

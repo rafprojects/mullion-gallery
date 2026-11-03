@@ -399,6 +399,17 @@
     flex: none;
   }
 
+  /* [P81-B] A radio item's mark, the select's check at its size; the slot keeps that width when unchecked. */
+  .mullion-menu-radio-mark {
+    justify-content: center;
+    inline-size: 0.875em;
+  }
+
+  .mullion-menu-check {
+    inline-size: 0.875em;
+    block-size: 0.875em;
+  }
+
   .mullion-menu-label {
     padding-block: calc(var(--mullion-spacing-xs) / 1.5);
     padding-inline: var(--mullion-spacing-sm);

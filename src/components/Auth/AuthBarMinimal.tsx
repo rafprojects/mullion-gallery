@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Container, Group, Text, Menu, ActionIcon } from '@mantine/core';
+import { Box, Center, Container, Group, Text, Menu, ActionIcon } from '@/ui';
 import { IconUser, IconSettings, IconLogout, IconDashboard, IconChevronDown, IconLogin } from '@tabler/icons-react';
 import { SpaceSwitcher, type SpaceSwitcherSpace } from './SpaceSwitcher';
 import { spaceColor } from '@mullion/shared-utils';
@@ -58,7 +58,7 @@ export function AuthBarMinimal({
 
   return (
     <Box
-      component="nav"
+      render={<nav />}
       aria-label={t('auth_user_nav_label', 'User navigation')}
       style={{
         position: 'sticky',
@@ -70,32 +70,34 @@ export function AuthBarMinimal({
         maxHeight: 32,
       }}
     >
-      <Container {...(containerSize !== undefined ? { size: containerSize } : {})} fluid={containerFluid} py={4} style={containerPaddingStyle}>
-        <Group justify="space-between" wrap="nowrap" gap={4}>
+      <Container {...(containerSize !== undefined ? { size: containerSize } : {})} fluid={containerFluid} paddingBlock={4} style={containerPaddingStyle}>
+        <Group justify="space-between" wrap="nowrap" gap="3xs">
           {!isAuthenticated ? (
             <>
-              <Text size="xs" c="dimmed" truncate style={{ minWidth: 0, lineHeight: 1 }}>{t('auth_sign_in', 'Sign in')}</Text>
+              <Text size="xs" tone="muted" truncate style={{ minWidth: 0, lineHeight: 1 }}>{t('auth_sign_in', 'Sign in')}</Text>
               <ActionIcon size={22} variant="subtle" onClick={onOpenSignIn} aria-label={t('auth_sign_in', 'Sign in')}>
                 <IconLogin size={14} />
               </ActionIcon>
             </>
           ) : (
             <>
-              <Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}>
-                <ActionIcon size={22} variant="transparent" aria-hidden>
+              <Group gap="2xs" wrap="nowrap" style={{ minWidth: 0 }}>
+                {/* [P81-B] Decoration, so not a button: an aria-hidden button still took focus (axe aria-hidden-focus). */}
+                <Center inline render={<span aria-hidden />} style={{ inlineSize: 22, blockSize: 22, flex: 'none', color: 'var(--mullion-primary-text)' }}>
                   <IconUser size={14} />
-                </ActionIcon>
+                </Center>
                 <Text size="xs" truncate style={{ minWidth: 0, lineHeight: 1 }}>{email}</Text>
               </Group>
-              <Menu shadow="md" width={200} position="bottom-end" withArrow
-                styles={{ dropdown: color ? { borderColor: `var(--mantine-color-${color}-5)` } : {} }}
-              >
-                <Menu.Target>
-                  <ActionIcon variant="subtle" size="sm" aria-label={t('auth_user_menu_label', 'User menu')}>
-                    <IconChevronDown size={14} />
-                  </ActionIcon>
-                </Menu.Target>
-                <Menu.Dropdown>
+              <Menu>
+                <Menu.Trigger render={<ActionIcon variant="subtle" size="sm" aria-label={t('auth_user_menu_label', 'User menu')} />}>
+                  <IconChevronDown size={14} />
+                </Menu.Trigger>
+                <Menu.Content
+                  width={200}
+                  side="bottom"
+                  align="end"
+                  {...(color ? { style: { borderColor: `var(--mantine-color-${color}-5)` } } : {})}
+                >
                   {isAdmin && (
                     <>
                       <Menu.Item leftSection={<IconDashboard size={14} />} onClick={handleOpenAdmin}>
@@ -105,21 +107,20 @@ export function AuthBarMinimal({
                         {t('auth_settings', 'Settings')}
                       </Menu.Item>
                       {instanceId && (
-                        <Box px={8} py={4}>
-                          <SpaceSwitcher
-                            activeInstanceId={activeInstanceId ?? instanceId}
-                            onSelect={setActiveInstanceId}
-                            pageSpaces={pageSpaces}
-                          />
-                        </Box>
+                        <SpaceSwitcher
+                          inMenu
+                          activeInstanceId={activeInstanceId ?? instanceId}
+                          onSelect={setActiveInstanceId}
+                          pageSpaces={pageSpaces}
+                        />
                       )}
                       <Menu.Divider />
                     </>
                   )}
-                  <Menu.Item leftSection={<IconLogout size={14} />} onClick={onLogout} color="red">
+                  <Menu.Item leftSection={<IconLogout size={14} />} onClick={onLogout} tone="danger">
                     {t('auth_sign_out', 'Sign out')}
                   </Menu.Item>
-                </Menu.Dropdown>
+                </Menu.Content>
               </Menu>
             </>)}
         </Group>

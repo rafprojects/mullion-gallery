@@ -60,6 +60,15 @@ export type FieldShellInternal = FieldShellProps &
   };
 
 /**
+ * Whether a field's `error` marks it invalid (P81-B). Null and the empty string
+ * are "no error", as Mantine read them, because call sites hold their state that
+ * way; `true` marks the field invalid with no message.
+ */
+export function isFieldError(error: ReactNode | boolean | undefined): boolean {
+  return error !== undefined && error !== null && error !== false && error !== '';
+}
+
+/**
  * Label, control, description and error in one place.
  *
  * The composition is ours rather than the primitive's default because the
@@ -87,7 +96,7 @@ export function FieldShell({
   labelFor,
   controlRef,
 }: FieldShellInternal) {
-  const invalid = error !== undefined && error !== false;
+  const invalid = isFieldError(error);
   return (
     <Field.Root
       className={cx('mullion-field', className)}
@@ -119,7 +128,7 @@ export function FieldShell({
         {children}
         {rightSection !== undefined && <span className="mullion-field-section">{rightSection}</span>}
       </div>
-      {typeof error !== 'boolean' && error !== undefined && (
+      {invalid && error !== true && (
         <Field.Error className="mullion-field-error" match>
           {error}
         </Field.Error>

@@ -40,6 +40,7 @@ import templatePickerStyles from './components/Admin/TemplatePickerModal.module.
 import photoControlStyles from './components/Galleries/Shared/PhotoControl.module.scss?inline';
 import lightboxStyles from './components/Galleries/Shared/Lightbox.module.scss?inline';
 import keyboardHintStyles from './components/Galleries/Shared/KeyboardHintOverlay.module.scss?inline';
+import authBarFloatingStyles from './components/Auth/AuthBarFloating.module.scss?inline';
 import { registerUiStyles } from './ui';
 
 const VENDOR = { layer: 'mullion.vendor' };
@@ -67,3 +68,4 @@ registerUiStyles('app/template-picker', templatePickerStyles);
 registerUiStyles('app/photo-control', photoControlStyles);
 registerUiStyles('app/lightbox', lightboxStyles);
 registerUiStyles('app/keyboard-hint', keyboardHintStyles);
+registerUiStyles('app/authbar-floating', authBarFloatingStyles);

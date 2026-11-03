@@ -1,7 +1,6 @@
-import { Badge, Menu, Text } from '@mantine/core';
-import { IconChevronDown, IconCheck } from '@tabler/icons-react';
+import { Badge, Box, Button, Menu, VisuallyHidden } from '@/ui';
+import { IconChevronDown } from '@tabler/icons-react';
 import i18n from 'i18next';
-import { spaceColor } from '@mullion/shared-utils';
 
 /** Minimal structural shape of a gallery space the switcher needs.
  *  The app's `PageSpace` (which also has `id`/`slug`) is assignable to this. */
@@ -18,53 +17,51 @@ interface SpaceSwitcherProps {
   /** All gallery spaces on the page. Injected by the host (the WP global read
    *  via `usePageSpaces` lives app-side); defaults to empty (single-space). */
   pageSpaces?: SpaceSwitcherSpace[] | undefined;
+  /** Inside another menu: the spaces become a group in it, which its arrow keys reach. */
+  inMenu?: boolean | undefined;
 }
 
 /** Space-context badge shown in all AuthBar variants.
- *  Single-space: non-interactive colored label.
- *  Multi-space: dropdown to switch which space the Admin Panel/Settings buttons target. */
-export function SpaceSwitcher({ activeInstanceId, onSelect, pageSpaces = [] }: SpaceSwitcherProps) {
+ *  Single-space: non-interactive label.
+ *  Multi-space: a choice of which space the Admin Panel/Settings buttons target. */
+export function SpaceSwitcher({ activeInstanceId, onSelect, pageSpaces = [], inMenu = false }: SpaceSwitcherProps) {
   const active = pageSpaces.find((s) => s.instanceId === activeInstanceId);
   const label = active?.name ?? activeInstanceId;
-  const color = spaceColor(activeInstanceId);
-  const isMultiSpace = pageSpaces.length > 1;
 
-  const badge = (
-    <Badge
-      variant="light"
-      color={color}
-      size="sm"
-      rightSection={isMultiSpace ? <IconChevronDown size={10} /> : undefined}
-      style={{ cursor: isMultiSpace ? 'pointer' : 'default', userSelect: 'none' }}
-      aria-label={isMultiSpace ? i18n.t('auth_space_switcher_label', 'Switch targeted gallery space') : label}
-    >
-      {label}
-    </Badge>
+  // [P81-B] A name, so the neutral badge (designer, 2026-10-26): the hashed space colour was never the user's.
+  if (pageSpaces.length <= 1) {
+    const badge = <Badge tone="default" variant="light" size="sm">{label}</Badge>;
+    return inMenu ? <Box paddingInline={8} paddingBlock={4}>{badge}</Box> : badge;
+  }
+
+  const target = i18n.t('auth_target_space', 'Target space');
+
+  // [P81-B] Radio items, so the chosen space is announced as checked. In another menu they stay
+  // open for the check to move; in the switcher's own menu a choice closes it, as Mantine's did.
+  const choices = (
+    <Menu.RadioGroup label={target} value={activeInstanceId} onChange={onSelect}>
+      {pageSpaces.map((space) => (
+        <Menu.RadioItem key={space.instanceId} value={space.instanceId} closeOnClick={!inMenu}>
+          {space.name}
+        </Menu.RadioItem>
+      ))}
+    </Menu.RadioGroup>
   );
+  if (inMenu) return choices;
 
-  if (!isMultiSpace) return badge;
-
+  // [P81-B] A control is a button, not a badge: a badge takes no focus ring and Base UI cannot announce
+  // a span trigger. Its name starts with what it chooses and holds the visible text (WCAG 2.5.3).
   return (
-    <Menu shadow="md" position="bottom-start" withArrow withinPortal={false}>
-      <Menu.Target>{badge}</Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Label>
-          <Text size="xs" c="dimmed">{i18n.t('auth_target_space', 'Target space')}</Text>
-        </Menu.Label>
-        {pageSpaces.map((space) => {
-          const isActive = space.instanceId === activeInstanceId;
-          return (
-            <Menu.Item
-              key={space.instanceId}
-              style={{ fontWeight: isActive ? 600 : undefined }}
-              leftSection={isActive ? <IconCheck size={12} /> : <span style={{ width: 12, display: 'inline-block' }} />}
-              onClick={() => onSelect(space.instanceId)}
-            >
-              {space.name}
-            </Menu.Item>
-          );
-        })}
-      </Menu.Dropdown>
+    <Menu>
+      <Menu.Trigger
+        render={<Button variant="default" size="xs" compact rightSection={<IconChevronDown size={12} />} />}
+      >
+        <VisuallyHidden>{`${target} `}</VisuallyHidden>
+        {label}
+      </Menu.Trigger>
+      <Menu.Content side="bottom" align="start">
+        {choices}
+      </Menu.Content>
     </Menu>
   );
 }
