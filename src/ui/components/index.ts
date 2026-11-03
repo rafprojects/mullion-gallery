@@ -172,10 +172,12 @@ export {
   Alert,
   Badge,
   Loader,
+  Progress,
   Skeleton,
   type AlertProps,
   type BadgeProps,
   type LoaderProps,
+  type ProgressProps,
   type SkeletonProps,
   type UiSurfaceVariant,
 } from './feedback';
@@ -261,8 +263,11 @@ export {
 } from './roleGlyph';
 export {
   Collapse,
+  ScrollArea,
   VisuallyHidden,
   type CollapseProps,
+  type ScrollAreaProps,
+  type UiScrollbarType,
   type VisuallyHiddenProps,
 } from './utility';
 export {

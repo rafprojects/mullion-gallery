@@ -1,7 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useState, type ReactElement } from 'react';
-import {
-  Progress,
-} from '@mantine/core';
+import { Suspense, lazy, useCallback, useEffect, useId, useState, type ReactElement } from 'react';
 import type { CampaignCategoryEntry } from '@/services/apiClient';
 import type { TagEntry } from '@/services/api/campaignsApi';
 import type { CompanyInfo } from '@/services/adminQuery';
@@ -27,7 +24,7 @@ import {
   setCampaignBreakpointScopeAdapterOverride,
   syncCampaignGalleryOverrideMode,
 } from '@/utils/campaignGalleryOverrides';
-import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs, Image, Loader } from '@/ui';
+import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs, Image, Loader, Progress } from '@/ui';
 
 
 const LazyGalleryConfigEditorModal = lazy(() =>
@@ -809,6 +806,8 @@ function MediaTabContent({
   onAddExternalMedia,
 }: MediaTabContentProps) {
   const { t } = useTranslation('mullion');
+  // Each file's progress bar is named by the file name beside it.
+  const fileNameId = useId();
   return (
     <Stack gap="lg">
       {/* Media grid */}
@@ -867,12 +866,12 @@ function MediaTabContent({
                 return (
                   <Stack key={identity} gap="3xs">
                     <Group justify="space-between" wrap="nowrap" gap="sm">
-                      <Text size="sm" lineClamp={1}>{file.name}</Text>
+                      <Text id={`${fileNameId}-${index}`} size="sm" lineClamp={1}>{file.name}</Text>
                       <Text size="xs" tone={error ? 'danger' : 'muted'}>
                         {error ?? (progress !== null ? `${progress}%` : '')}
                       </Text>
                     </Group>
-                    {progress !== null && <Progress value={progress} size="sm" striped animated={uploadLoading && progress < 100} color={error ? 'red' : 'blue'} />}
+                    {progress !== null && <Progress value={progress} size="sm" striped animated={uploadLoading && progress < 100} tone={error ? 'danger' : undefined} aria-labelledby={`${fileNameId}-${index}`} />}
                   </Stack>
                 );
               })}

@@ -1,9 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ScrollArea,
-} from '@mantine/core';
-import {
   Group,
   Stack,
   Text,
@@ -19,6 +16,7 @@ import {
   Select,
   Loader,
   Table,
+  ScrollArea,
 } from '@/ui';
 import {
   CartesianGrid,

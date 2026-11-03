@@ -1,7 +1,4 @@
 import type { ReactNode } from 'react';
-import {
-  ScrollArea,
-} from '@mantine/core';
 import { IconAlertCircle, IconArchive, IconUserPlus } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { CampaignSelector, type CampaignSelectItem } from '@/components/Common/CampaignSelector';
@@ -10,7 +7,7 @@ import { PendingRequestsPanel } from './PendingRequestsPanel';
 import type { ApiClient } from '@/services/apiClient';
 import type { AdminAccessState } from '@/hooks/useAdminAccessState';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Group, Stack, Text, Alert, Box, Center, Badge, Card, useMediaQuery, Button, Checkbox, SegmentedControl, TextInput, Tooltip, Select, Skeleton, Table } from '@/ui';
+import { uiRem, Group, Stack, Text, Alert, Box, Center, Badge, Card, useMediaQuery, Button, Checkbox, SegmentedControl, TextInput, Tooltip, Select, Skeleton, Table, ScrollArea } from '@/ui';
 
 type AccessViewMode = 'campaign' | 'company' | 'all';
 

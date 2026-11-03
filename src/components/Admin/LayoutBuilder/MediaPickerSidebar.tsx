@@ -11,9 +11,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  ScrollArea,
-} from '@mantine/core';
-import {
   IconWand,
   IconX,
   IconSearch,
@@ -27,7 +24,7 @@ import {
 } from '@tabler/icons-react';
 import type { LayoutSlot, LayoutTemplate, MediaItem } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Badge, Button, UnstyledButton, ActionIcon, TextInput, Menu, Tooltip, Image } from '@/ui';
+import { uiRem, Stack, Group, Text, Badge, Button, UnstyledButton, ActionIcon, TextInput, Menu, Tooltip, Image, ScrollArea } from '@/ui';
 
 // ── Props ────────────────────────────────────────────────────
 

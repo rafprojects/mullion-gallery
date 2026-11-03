@@ -1,7 +1,8 @@
 /**
- * Feedback primitives (P79-C): `Alert`, `Badge`, `Loader` and `Skeleton`.
+ * Feedback primitives (P79-C): `Alert`, `Badge`, `Loader` and `Skeleton`, and
+ * `Progress` (P81-A).
  *
- * All four take a `tone` rather than a colour name. The 52 `Badge color="blue"`
+ * All of them take a `tone` rather than a colour name. The 52 `Badge color="blue"`
  * and the `Alert color="red"` sites in the codebase name a Mantine palette
  * entry, which is a colour a theme cannot redirect; a tone resolves through
  * the theme's semantic tokens instead, so a theme that wants a different red
@@ -9,11 +10,13 @@
  */
 
 import type { ReactNode } from 'react';
-import { renderElement, cx, type UiAttributes, type UiElementProps, type UiTone } from './element';
+import { Progress as BaseProgress } from '@base-ui/react/progress';
+import { renderElement, cx, type UiAttributes, type UiElementProps, type UiStyle, type UiTone } from './element';
 // A cycle with ./control (which imports Loader from here), safe because both
 // are read only at render time, never while the modules evaluate.
 import { CloseButton } from './control';
 import { resolveRoleGlyph } from './roleGlyph';
+import { uiRem } from '../styles/rootScale';
 import {
   customProperties,
   splitPadding,
@@ -147,9 +150,8 @@ export interface LoaderProps extends UiElementProps, UiAttributes<HTMLSpanElemen
 
 /**
  * A spinner drawn with a border and one keyframe, so nothing loads an SVG and
- * nothing measures. The animation reads `--mullion-duration-slow`, which the
- * token sheet zeroes under `prefers-reduced-motion: reduce` (P79-B), so the
- * preference is honoured without a rule here.
+ * nothing measures. Under `prefers-reduced-motion: reduce` it turns more
+ * slowly rather than stopping, since a still loader reads as frozen.
  */
 export function Loader({ className, style, render, size = 'md', tone, label, ...rest }: LoaderProps) {
   const diameter = typeof size === 'number' ? `${size}px` : undefined;
@@ -165,6 +167,62 @@ export function Loader({ className, style, render, size = 'md', tone, label, ...
       style: { ...customProperties({ '--mullion-loader-size': diameter }), ...style },
     },
     render,
+  );
+}
+
+export interface ProgressProps extends Omit<UiAttributes<HTMLDivElement>, 'aria-valuenow'> {
+  className?: string | undefined;
+  style?: UiStyle | undefined;
+  /** Percent, 0 to 100. */
+  value: number;
+  size?: UiScaleStep | number | string | undefined;
+  tone?: UiTone | undefined;
+  radius?: UiRadius | undefined;
+  /** Diagonal stripes across the filled part. */
+  striped?: boolean | undefined;
+  /** Moves the stripes while work is under way; implies `striped`. */
+  animated?: boolean | undefined;
+  /** The accessible name, where nothing on screen names the bar through `aria-labelledby`. */
+  label?: string | undefined;
+}
+
+/**
+ * A determinate bar on Base UI's `Progress`, which reports the value as a
+ * `progressbar`. The stripes move on the duration token, so reduced motion
+ * stops them; the filled part still grows, which is the progress itself.
+ */
+export function Progress({
+  className,
+  style,
+  value,
+  size = 'md',
+  tone,
+  radius,
+  striped,
+  animated,
+  label,
+  ...rest
+}: ProgressProps) {
+  const height = typeof size === 'number' ? uiRem(size / 16) : undefined;
+  return (
+    <BaseProgress.Root
+      {...rest}
+      value={value}
+      className={cx('mullion-progress', className)}
+      {...(label ? { 'aria-label': label } : {})}
+      {...(tone ? { 'data-mullion-tone': tone } : {})}
+      {...(height === undefined ? { 'data-size': size } : {})}
+      {...(striped || animated ? { 'data-striped': '' } : {})}
+      {...(animated ? { 'data-animated': '' } : {})}
+      style={{
+        ...customProperties({ '--mullion-progress-size': height, '--mullion-radius': radiusValue(radius) }),
+        ...style,
+      }}
+    >
+      <BaseProgress.Track className="mullion-progress-track">
+        <BaseProgress.Indicator className="mullion-progress-indicator" />
+      </BaseProgress.Track>
+    </BaseProgress.Root>
   );
 }
 

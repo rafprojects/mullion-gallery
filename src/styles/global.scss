@@ -78,41 +78,14 @@
   }
 }
 
-// ScrollArea tuning: visible scrollbar on desktop, hidden on mobile with touch momentum
+// The audit tabs' scroll areas: shorter on a phone. Their bars are the framework's (P81-A).
 .mullion-gallery .mullion-scrollarea {
   max-height: 360px;
-  overflow: hidden;
-}
-
-.mullion-gallery .mullion-scrollarea [data-radix-scroll-area-viewport] {
-  max-height: 360px;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-}
-
-// Mantine ScrollArea uses data-mantine-scroll-area and data-radix-scroll-area attributes
-.mullion-gallery .mullion-scrollarea [data-mantine-scrollbar],
-.mullion-gallery .mullion-scrollarea [data-radix-scroll-area-scrollbar] {
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-.mullion-gallery .mullion-scrollarea [data-mantine-scrollbar-thumb],
-.mullion-gallery .mullion-scrollarea [data-radix-scroll-area-thumb] {
-  background-color: var(--mullion-color-text-muted) !important;
-  opacity: 0.65 !important;
 }
 
 @media (max-width: 576px) {
   .mullion-gallery .mullion-scrollarea {
     max-height: 280px;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  
-  .mullion-gallery .mullion-scrollarea::-webkit-scrollbar {
-    width: 0;
-    height: 0;
   }
 }
 

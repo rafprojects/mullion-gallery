@@ -59,8 +59,10 @@ export {
   NumberInput,
   Paper,
   Popover,
+  Progress,
   PasswordInput,
   Pagination,
+  ScrollArea,
   SegmentedControl,
   Select,
   SimpleGrid,
@@ -105,20 +107,6 @@ export {
   type TextProps,
   type TitleProps,
 } from './components';
-
-// ── Feedback and data display ──────────────────────────────────────────────
-export {
-  Progress,
-} from '@mantine/core';
-
-// ── Structural utilities ───────────────────────────────────────────────────
-export {
-  FocusTrap,
-  NativeScrollArea,
-  Portal,
-  ScrollArea,
-  Transition,
-} from '@mantine/core';
 
 // ── Component types ────────────────────────────────────────────────────────
 export type {

@@ -167,10 +167,13 @@
     align-items: center;
   }
 
-  /* A loading control's spinner is part of the control and takes its ink. */
+  /* A loading control's spinner is part of the control and takes its ink. On
+     a fill the `border` track is unaudited, so the arc turns alone, as Mantine's did. */
   .mullion-button .mullion-loader,
   .mullion-action-icon .mullion-loader {
     color: inherit;
+    border-color: transparent;
+    border-block-start-color: currentColor;
   }
 
   /* A loading button's loader is sized from the button, as Mantine's was (P81-A). */

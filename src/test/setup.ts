@@ -222,6 +222,16 @@ if (!window.HTMLElement.prototype.scrollIntoView) {
 	window.HTMLElement.prototype.scrollIntoView = function () {};
 }
 
+// Base UI's scroll area waits for running animations before measuring (P81-A).
+// JSDOM has no `getAnimations`, so the call threw from a timer. The flag keeps
+// Base UI's other parts finishing exits at once, as they did while it was missing.
+if (!window.Element.prototype.getAnimations) {
+	(globalThis as { BASE_UI_ANIMATIONS_DISABLED?: boolean }).BASE_UI_ANIMATIONS_DISABLED = true;
+	window.Element.prototype.getAnimations = function () {
+		return [];
+	};
+}
+
 // JSDOM doesn't implement the PointerEvent constructor at all (longstanding gap —
 // see jsdom/jsdom#2527), so @testing-library's fireEvent.pointerDown/Move/Up fall back to a
 // plain Event and silently drop clientX/buttons/pointerId. Polyfill it as a thin MouseEvent

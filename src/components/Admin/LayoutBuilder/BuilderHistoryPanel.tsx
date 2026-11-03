@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollArea } from '@mantine/core';
-import { Stack, Group, Text, Box, ActionIcon, UnstyledButton, Tooltip } from '@/ui';
+import { Stack, Group, Text, Box, ActionIcon, UnstyledButton, Tooltip, ScrollArea } from '@/ui';
 import { IconClockHour4, IconTrash } from '@tabler/icons-react';
 import type { IDockviewPanelProps } from 'dockview';
 import { useBuilderDock } from './BuilderDockContext';

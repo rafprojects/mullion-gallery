@@ -156,13 +156,22 @@
        button's ink rather than the tone's text rung on the tone's fill. On its
        own it is the primary stroke, a non-text mark at 1.4.11's 3:1. */
     color: var(--mullion-color-primary-stroke);
-    border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+    /* The designer's ring (2026-11-03): a tenth of the size wide, never under
+       2px, with the arc on a `border` track rather than an unaudited wash. */
+    border-style: solid;
+    border-width: max(2px, calc(var(--mullion-loader-size, 2.25rem) / 10));
+    border-color: var(--mullion-color-border);
     border-block-start-color: currentColor;
     border-radius: 50%;
-    /* The duration token is zeroed by the token sheet under
-       `prefers-reduced-motion: reduce`, and a zero-duration animation does not
-       run, so the spinner stops without a second rule here (P79-B). */
     animation: mullion-spin calc(var(--mullion-duration-slow) * 3) linear infinite;
+  }
+
+  /* The token sheet zeroes the duration under reduced motion, which would stop
+     the spinner, and a still loader reads as frozen. It turns more slowly. */
+  @media (prefers-reduced-motion: reduce) {
+    .mullion-loader {
+      animation-duration: 2.4s;
+    }
   }
 
   .mullion-loader[data-mullion-tone] {
@@ -190,6 +199,70 @@
     --mullion-loader-size: 3.625rem;
   }
 
+  /* Drawn as the slider's track is (rule 18): the value in `primaryStroke` on a
+     `border` track, at Mantine's heights and its default radius (P81-A). */
+  .mullion-progress {
+    --mullion-progress-size: initial;
+    --mullion-radius: initial;
+  }
+
+  .mullion-progress-track {
+    overflow: hidden;
+    block-size: var(--mullion-progress-size, 0.5rem);
+    border-radius: var(--mullion-radius, var(--mullion-radius-md));
+    background-color: var(--mullion-color-border);
+  }
+
+  .mullion-progress-indicator {
+    --mullion-progress-stripe: color-mix(in srgb, var(--mullion-color-primary-on) 20%, transparent);
+    block-size: 100%;
+    background-color: var(--mullion-color-primary-stroke);
+    transition: width var(--mullion-duration-fast) ease;
+  }
+
+  .mullion-progress[data-mullion-tone] .mullion-progress-indicator {
+    --mullion-progress-stripe: color-mix(in srgb, var(--mullion-tone-on) 20%, transparent);
+    background-color: var(--mullion-tone);
+  }
+
+  .mullion-progress[data-striped] .mullion-progress-indicator {
+    background-image: linear-gradient(
+      45deg,
+      var(--mullion-progress-stripe) 25%,
+      transparent 25%,
+      transparent 50%,
+      var(--mullion-progress-stripe) 50%,
+      var(--mullion-progress-stripe) 75%,
+      transparent 75%,
+      transparent
+    );
+    background-size: 1.25rem 1.25rem;
+  }
+
+  .mullion-progress[data-animated] .mullion-progress-indicator {
+    animation: mullion-progress-stripes calc(var(--mullion-duration-base) * 5) linear infinite;
+  }
+
+  .mullion-progress[data-size='xs'] {
+    --mullion-progress-size: 0.1875rem;
+  }
+
+  .mullion-progress[data-size='sm'] {
+    --mullion-progress-size: 0.3125rem;
+  }
+
+  .mullion-progress[data-size='md'] {
+    --mullion-progress-size: 0.5rem;
+  }
+
+  .mullion-progress[data-size='lg'] {
+    --mullion-progress-size: 0.75rem;
+  }
+
+  .mullion-progress[data-size='xl'] {
+    --mullion-progress-size: 1rem;
+  }
+
   .mullion-skeleton {
     --mullion-skeleton-width: initial;
     --mullion-skeleton-height: initial;
@@ -209,6 +282,12 @@
   @keyframes mullion-spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+
+  @keyframes mullion-progress-stripes {
+    to {
+      background-position: 2.5rem 0;
     }
   }
 

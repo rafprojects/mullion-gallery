@@ -1,13 +1,10 @@
-import { useState, useCallback, useRef, useEffect, type RefObject } from 'react';
+import { useState, useCallback, useRef, useEffect, useId, type RefObject } from 'react';
 import DOMPurify from 'dompurify';
-import {
-  Progress,
-} from '@mantine/core';
 import { IconUpload, IconX, IconFile, IconVideo } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { OEmbedResponse } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Group, Stack, Text, Card, Paper, ActionIcon, Button, FileButton, TextInput, Textarea, Select, Modal } from '@/ui';
+import { uiRem, Group, Stack, Text, Card, Paper, ActionIcon, Button, FileButton, TextInput, Textarea, Select, Modal, Progress } from '@/ui';
 
 interface MediaAddModalProps {
   opened: boolean;
@@ -79,6 +76,8 @@ export function MediaAddModal({
   targetExtra,
 }: MediaAddModalProps) {
   const { t } = useTranslation('mullion');
+  // Each file's progress bar is named by the file name shown above it.
+  const fileNameId = useId();
   const hasFiles = selectedFiles.length > 0;
   const showTargetSelect = Array.isArray(targetOptions) && targetOptions.length > 0;
   const isBatchSelection = selectedFiles.length > 1;
@@ -244,10 +243,10 @@ export function MediaAddModal({
                             <IconX size={10} />
                           </ActionIcon>
                         )}
-                        <Text size="xs" lineClamp={1} title={file.name} style={{ marginTop: uiRem(0.125) }}>{file.name}</Text>
+                        <Text id={`${fileNameId}-${index}`} size="xs" lineClamp={1} title={file.name} style={{ marginTop: uiRem(0.125) }}>{file.name}</Text>
                         {error && <Text size="xs" tone="danger" lineClamp={2}>{error}</Text>}
                         {progress !== null && (
-                          <Progress value={progress} size="xs" color={error ? 'red' : 'blue'} style={{ marginTop: uiRem(0.125) }} striped animated={uploading && progress < 100} />
+                          <Progress value={progress} size="xs" tone={error ? 'danger' : undefined} aria-labelledby={`${fileNameId}-${index}`} style={{ marginTop: uiRem(0.125) }} striped animated={uploading && progress < 100} />
                         )}
                       </div>
                     );

@@ -1,5 +1,5 @@
 /*
- * Structural utilities (P79-C).
+ * Structural utilities (P79-C), and the scroll area (P81-A).
  *
  * `Collapse` animates `grid-template-rows` from `0fr` to `1fr`, which is the
  * one form that animates to the content's own height without measuring it.
@@ -38,5 +38,80 @@
   .mullion-collapse-inner {
     min-block-size: 0;
     overflow: hidden;
+  }
+
+  /*
+   * A flex column, so the viewport shrinks into whatever bounds the root: a
+   * height, a flex share or only a maximum height. Mantine's 12px bar with a
+   * fifth of it as gutter, a round thumb, and no track. The thumb is
+   * `borderStrong`, stepping to `textMuted` while the pointer is on the bar.
+   */
+  .mullion-scroll-area {
+    --mullion-scrollbar-size: initial;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  /* Base UI hides the native bar with a class of its own too; this one is in the sheet every root adopts. */
+  .mullion-scroll-area-viewport {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    scrollbar-width: none;
+  }
+
+  .mullion-scroll-area-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mullion-scroll-area:is([data-offset-scrollbars='xy'], [data-offset-scrollbars='y'])
+    > .mullion-scroll-area-viewport[data-has-overflow-y] {
+    padding-inline-end: var(--mullion-scrollbar-size, 0.75rem);
+  }
+
+  .mullion-scroll-area:is([data-offset-scrollbars='xy'], [data-offset-scrollbars='x'])
+    > .mullion-scroll-area-viewport[data-has-overflow-x] {
+    padding-block-end: var(--mullion-scrollbar-size, 0.75rem);
+  }
+
+  .mullion-scroll-area-scrollbar {
+    display: flex;
+    box-sizing: border-box;
+    padding: calc(var(--mullion-scrollbar-size, 0.75rem) / 5);
+    transition: opacity var(--mullion-duration-fast) ease;
+  }
+
+  .mullion-scroll-area-scrollbar[data-orientation='vertical'] {
+    inline-size: var(--mullion-scrollbar-size, 0.75rem);
+  }
+
+  .mullion-scroll-area-scrollbar[data-orientation='horizontal'] {
+    block-size: var(--mullion-scrollbar-size, 0.75rem);
+  }
+
+  /* `hover` shows the bars while the pointer is over the area or it scrolls; `scroll` only while it scrolls. */
+  .mullion-scroll-area[data-type='hover'] > .mullion-scroll-area-scrollbar:not([data-hovering], [data-scrolling]),
+  .mullion-scroll-area[data-type='scroll'] > .mullion-scroll-area-scrollbar:not([data-scrolling]) {
+    opacity: 0;
+  }
+
+  /* `always` keeps a bar mounted; across an axis with nothing to scroll it would draw a stub of a thumb. */
+  .mullion-scroll-area:not([data-has-overflow-y]) > .mullion-scroll-area-scrollbar[data-orientation='vertical'],
+  .mullion-scroll-area:not([data-has-overflow-x]) > .mullion-scroll-area-scrollbar[data-orientation='horizontal'] {
+    visibility: hidden;
+  }
+
+  .mullion-scroll-area-thumb {
+    inline-size: 100%;
+    border-radius: var(--mullion-scrollbar-size, 0.75rem);
+    background-color: var(--mullion-color-border-strong);
+    transition: background-color var(--mullion-duration-fast) ease;
+  }
+
+  .mullion-scroll-area-scrollbar:hover > .mullion-scroll-area-thumb,
+  .mullion-scroll-area-thumb[data-scrolling] {
+    background-color: var(--mullion-color-text-muted);
   }
 }

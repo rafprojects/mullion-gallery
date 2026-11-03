@@ -279,6 +279,7 @@ function tabsElement(open) {
 const tabsKeepMounted = (attr) =>
   literal(attr) === false ? { replace: '' } : { blocked: 'keepMounted is not false: move it onto the panels' };
 
+const SCROLL_AREA_UNSUPPORTED = ['scrollHideDelay', 'viewportRef', 'viewportProps', 'onScrollPositionChange', 'overscrollBehavior', 'onTopReached', 'onBottomReached', 'classNames', 'styles', 'unstyled', 'mod'];
 const TOGGLE_UNSUPPORTED = ['color', 'radius', 'labelPosition', 'icon', 'iconColor', 'variant', 'classNames', 'styles', 'unstyled', 'wrapperProps'];
 
 const RULES = {
@@ -397,6 +398,9 @@ const RULES = {
   Skeleton: { rename: {}, unsupported: ['animate', 'classNames', 'styles', 'unstyled', 'mod'] },
   Image: { rename: { h: 'height', w: 'width' }, unsupported: ['component', 'classNames', 'styles', 'unstyled', 'mod'] },
   Collapse: { rename: { expanded: 'in', transitionDuration: 'duration' }, unsupported: ['animateOpacity', 'transitionTimingFunction', 'onTransitionEnd', 'keepMounted'] },
+  // [P81-A] One scroller for both of Mantine's: a maximum height scrolls on the plain form too.
+  ScrollArea: { rename: {}, unsupported: SCROLL_AREA_UNSUPPORTED },
+  'ScrollArea.Autosize': { rename: {}, unsupported: SCROLL_AREA_UNSUPPORTED },
   // The framework always shows the first and last page numbers; it has no separate edge buttons.
   Pagination: { rename: {}, unsupported: ['withEdges', 'withControls', 'withPages', 'color', 'radius', 'autoContrast', 'getItemProps', 'getControlProps', 'classNames', 'styles', 'unstyled'] },
   Table: {

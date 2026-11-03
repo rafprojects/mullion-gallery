@@ -37,6 +37,8 @@ import {
   Kbd,
   Loader,
   Paper,
+  Progress,
+  ScrollArea,
   SimpleGrid,
   Skeleton,
   Stack,
@@ -589,6 +591,72 @@ describe('feedback and display', () => {
     expect(size('xl')).toMatch(/3\.625rem/);
   });
 
+  it('reports a progress bar\'s value and takes a name, a tone and Mantine\'s stripes', () => {
+    const { container } = render(
+      <>
+        <span id="file-name">harbour.jpg</span>
+        <Progress value={40} aria-labelledby="file-name" size="xs" striped animated />
+        <Progress value={100} tone="danger" label="Upload failed" />
+      </>,
+    );
+    const [upload, failed] = screen.getAllByRole('progressbar');
+    expect(upload!.getAttribute('aria-valuenow')).toBe('40');
+    expect(upload!.getAttribute('aria-labelledby')).toBe('file-name');
+    expect(upload!.getAttribute('data-size')).toBe('xs');
+    expect(upload!.hasAttribute('data-striped')).toBe(true);
+    expect(upload!.hasAttribute('data-animated')).toBe(true);
+    expect(failed!.getAttribute('aria-label')).toBe('Upload failed');
+    expect(failed!.getAttribute('data-mullion-tone')).toBe('danger');
+    expect((container.querySelectorAll('.mullion-progress-indicator')[0] as HTMLElement).style.width).toBe('40%');
+  });
+
+  it('sizes a progress bar as Mantine did, 3 to 16px, and draws it as the slider\'s track', () => {
+    const css = uiStylesText();
+    const size = (step: string) =>
+      css.match(new RegExp(`\\.mullion-progress\\[data-size='${step}'\\]\\s*\\{\\s*--mullion-progress-size:\\s*([^;]+);`))?.[1];
+    expect(size('xs')).toMatch(/0\.1875rem/);
+    expect(size('sm')).toMatch(/0\.3125rem/);
+    expect(size('md')).toMatch(/0\.5rem/);
+    expect(size('lg')).toMatch(/0\.75rem/);
+    expect(size('xl')).toMatch(/1rem/);
+    const blocks = css.split('}');
+    const block = (selector: RegExp) => blocks.find((b) => selector.test(b)) ?? '';
+    // Rule 18: a value drawn in the primary colour is `primaryStroke`; the unfilled part is `border`.
+    expect(block(/(^|\n)\s*\.mullion-progress-indicator\s*\{/)).toContain('background-color: var(--mullion-color-primary-stroke);');
+    expect(block(/\.mullion-progress[^{]*\.mullion-progress-track\s*\{|(^|\n)\s*\.mullion-progress-track\s*\{/)).toContain('background-color: var(--mullion-color-border);');
+    expect(block(/\.mullion-progress\[data-mullion-tone\] \.mullion-progress-indicator\s*\{/)).toContain('background-color: var(--mullion-tone);');
+  });
+
+  it('draws a loader as the designer set it: a primaryStroke arc on a border track, a tenth of its size wide', () => {
+    // [P81-A] Designer, 2026-11-03: a 2px ring at every size looked spindly from 36px up.
+    const blocks = uiStylesText().split('}');
+    const base = blocks.find((b) => /(^|\n)\s*\.mullion-loader\s*\{/.test(b)) ?? '';
+    expect(base).toMatch(/border-width:\s*max\(2px,\s*calc\(var\(--mullion-loader-size.*\)\s*\/\s*10\)\)/);
+    expect(base).toMatch(/border-color:\s*var\(--mullion-color-border\);/);
+    expect(base).toMatch(/border-block-start-color:\s*currentColor;/);
+    expect(base).toContain('color: var(--mullion-color-primary-stroke);');
+    // A partial-opacity track is a composite nobody has audited.
+    expect(base).not.toContain('color-mix');
+  });
+
+  it('draws a loading control\'s spinner without a track, as Mantine\'s was', () => {
+    // On a filled control `border` is not audited either; the arc alone takes the control's ink.
+    const rule = uiStylesText().split('}').find((b) => /\.mullion-button \.mullion-loader,\s*\.mullion-action-icon \.mullion-loader\s*\{/.test(b)) ?? '';
+    expect(rule).toContain('color: inherit;');
+    expect(rule).toMatch(/border-color:\s*transparent;/);
+    expect(rule).toMatch(/border-block-start-color:\s*currentColor;/);
+  });
+
+  it('turns a loader more slowly under reduced motion, rather than stopping it', () => {
+    // A still loader reads as frozen. The token sheet zeroes the duration token there, so this rule is a literal.
+    const text = uiStylesText();
+    const media = [...text.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n {2}\}\n/g)].map((m) => m[1]);
+    const rule = media.map((m) => m.match(/\.mullion-loader\s*\{([^}]*)\}/)?.[1]).find(Boolean) ?? '';
+    const seconds = Number(rule.match(/animation-duration:\s*([\d.]+)s;/)?.[1] ?? 0);
+    // Slower than the 0.9s it turns at with motion on.
+    expect(seconds).toBeGreaterThan(0.9);
+  });
+
   it('sizes a loading button\'s loader from the button\'s height, as Mantine did', () => {
     // A loader at its own md step would be 36px inside a 36px button.
     // Qualified by the section class, so it outranks the loader's own size step whatever the order.
@@ -688,6 +756,61 @@ describe('structural utilities', () => {
     expect(open.hasAttribute('aria-hidden')).toBe(false);
     expect(open.hasAttribute('inert')).toBe(false);
     expect(vars(open)['--mullion-collapse-duration']).toBe('120ms');
+  });
+
+  it('puts a scroll area\'s own attributes on its root and its content in a viewport', () => {
+    // [P81-A] The layer list is one tab stop with its own key handler, set on the area's root.
+    const onKeyDown = vi.fn();
+    const { container } = render(
+      <ScrollArea tabIndex={0} onKeyDown={onKeyDown} className="mullion-scrollarea" data-testid="layers" style={{ maxHeight: 460 }}>
+        <p>row</p>
+      </ScrollArea>,
+    );
+    const root = screen.getByTestId('layers');
+    expect(root.classList).toContain('mullion-scroll-area');
+    expect(root.classList).toContain('mullion-scrollarea');
+    expect(root.style.maxHeight).toBe('460px');
+    fireEvent.keyDown(root, { key: 'ArrowDown' });
+    expect(onKeyDown).toHaveBeenCalledOnce();
+    const viewport = container.querySelector('.mullion-scroll-area-viewport')!;
+    expect(viewport.parentElement).toBe(root);
+    expect(viewport.querySelector('p')!.textContent).toBe('row');
+  });
+
+  it('shows a scroll area\'s bars on hover by default, and takes Mantine\'s other three modes', () => {
+    const { container } = render(
+      <>
+        <ScrollArea>a</ScrollArea>
+        <ScrollArea type="auto">b</ScrollArea>
+        <ScrollArea type="always" scrollbars="y" offsetScrollbars>c</ScrollArea>
+        <ScrollArea scrollbarSize={4}>d</ScrollArea>
+      </>,
+    );
+    const [hover, auto, always, thin] = Array.from(container.querySelectorAll('.mullion-scroll-area'));
+    expect(hover!.getAttribute('data-type')).toBe('hover');
+    expect(auto!.getAttribute('data-type')).toBe('auto');
+    expect(always!.getAttribute('data-type')).toBe('always');
+    // A vertical-only area clips sideways instead of scrolling, as Mantine's did.
+    expect(always!.getAttribute('data-scrollbars')).toBe('y');
+    expect((always!.querySelector('.mullion-scroll-area-viewport') as HTMLElement).style.overflowX).toBe('hidden');
+    expect(always!.getAttribute('data-offset-scrollbars')).toBe('xy');
+    // `always` keeps the bar mounted before anything has measured an overflow.
+    expect(always!.querySelector('.mullion-scroll-area-scrollbar[data-orientation="vertical"]')).not.toBeNull();
+    expect(always!.querySelector('.mullion-scroll-area-scrollbar[data-orientation="horizontal"]')).toBeNull();
+    expect(vars(hover!)['--mullion-scrollbar-size']).toBeUndefined();
+    expect(vars(thin!)['--mullion-scrollbar-size']).toBe('calc(0.25rem * var(--mullion-scale, 1))');
+  });
+
+  it('hides a scroll area\'s bar across an axis with nothing to scroll, whatever its type', () => {
+    // Found in the captures: an `always` area drew a stub of a thumb on its horizontal bar.
+    const css = uiStylesText();
+    expect(css).toMatch(
+      /\.mullion-scroll-area:not\(\[data-has-overflow-y\]\) > \.mullion-scroll-area-scrollbar\[data-orientation='vertical'\],\s*\.mullion-scroll-area:not\(\[data-has-overflow-x\]\) > \.mullion-scroll-area-scrollbar\[data-orientation='horizontal'\]\s*\{\s*visibility: hidden;/,
+    );
+  });
+
+  it('keeps Autosize as the same scroll area, since a maximum height works on both', () => {
+    expect(ScrollArea.Autosize).toBe(ScrollArea);
   });
 });
 

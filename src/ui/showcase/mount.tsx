@@ -46,6 +46,8 @@ import {
   Kbd,
   Loader,
   Paper,
+  Progress,
+  ScrollArea,
   SimpleGrid,
   Skeleton,
   Stack,
@@ -120,6 +122,8 @@ const withElevation = params.get('elevation') === '1';
 const withControls = params.get('controls') === '1';
 /** Dialogs at each size and transition, for `e2e/control-parity.spec.ts` (P81-A). */
 const withDialogs = params.get('dialogs') === '1';
+/** Loaders, progress bars and a scroll area at every size, for the designer's captures (P81-A). */
+const withFeedback = params.get('feedback') === '1';
 /** `?host=hostile` reproduces the P77-B probe around the whole fixture. */
 const hostileHost = params.get('host') === 'hostile';
 
@@ -252,6 +256,7 @@ function Gallery({ prefix }: { prefix: string }) {
       {withElevation && <Elevation prefix={prefix} />}
       {withControls && <ControlSizes prefix={prefix} />}
       {withDialogs && <DialogSizes prefix={prefix} />}
+      {withFeedback && <FeedbackSizes prefix={prefix} />}
       {withKeyboard && <KeyboardExtras prefix={prefix} />}
     </Stack>
   );
@@ -380,6 +385,39 @@ function Elevation({ prefix }: { prefix: string }) {
 }
 
 /** Every control size the product uses, each tagged so the spec can measure it. */
+function FeedbackSizes({ prefix }: { prefix: string }) {
+  const steps = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
+  return (
+    <Stack gap="md" data-testid={`${prefix}-feedback`}>
+      <Group gap="lg" align="center" data-testid={`${prefix}-feedback-loaders`}>
+        {steps.map((size) => (
+          <Loader key={size} size={size} label={`loading ${size}`} />
+        ))}
+        <Button loading>Save</Button>
+        <Button loading variant="light">
+          Save
+        </Button>
+      </Group>
+      <Stack gap="sm" style={{ maxWidth: 320 }} data-testid={`${prefix}-feedback-progress`}>
+        {steps.map((size) => (
+          <Progress key={size} size={size} value={60} label={`progress ${size}`} />
+        ))}
+        <Progress size="sm" value={40} striped label="striped" />
+        <Progress size="sm" value={100} tone="danger" label="failed" />
+      </Stack>
+      <ScrollArea type="always" style={{ maxHeight: 120, maxWidth: 320 }} data-testid={`${prefix}-feedback-scroll`}>
+        <Stack gap="3xs">
+          {Array.from({ length: 12 }, (_, i) => (
+            <Text key={i} size="sm">
+              History entry {i + 1}
+            </Text>
+          ))}
+        </Stack>
+      </ScrollArea>
+    </Stack>
+  );
+}
+
 function ControlSizes({ prefix }: { prefix: string }) {
   return (
     <Stack gap="sm">

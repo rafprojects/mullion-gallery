@@ -765,6 +765,17 @@ describe('useLayoutBuilderState — Undo / Redo', () => {
     expect(result.current.template.name).toBe('First');
   });
 
+  it('undo brings back a deleted slot, settings and all', () => {
+    // [P81-A] The designer made the slot toolbar's Delete neutral (rule 22) on the condition that Undo restores it.
+    const { result } = renderHook(() => useLayoutBuilderState(templateWithSlots(2)));
+    const removed = result.current.template.slots[0]!;
+    act(() => result.current.removeSlots([removed.id]));
+    expect(result.current.template.slots.map((s) => s.id)).not.toContain(removed.id);
+
+    act(() => result.current.undo());
+    expect(result.current.template.slots.find((s) => s.id === removed.id)).toEqual(removed);
+  });
+
   it('redo restores forward state after undo', () => {
     const { result } = renderHook(() =>
       useLayoutBuilderState(createEmptyTemplate()),

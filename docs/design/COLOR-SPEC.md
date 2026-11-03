@@ -231,9 +231,12 @@ worth over-engineering.
    Layout Builder chrome lock to the Mullion brand palette; a single setting,
    `applyThemeEverywhere` (default **false**), lets a user opt the editor chrome into the
    selected gallery theme. The public gallery always follows the selected theme.
-3. **Is Layout Builder selection drawn in the theme accent?** It is drawn in
-   `primaryStroke` — the contrast-selected rung, not the raw accent — and the builder
-   outline/drop-target sites are in the 1.4.11 audit.
+3. **Is Layout Builder selection drawn in the theme accent?** Not yet. This answer said
+   `primaryStroke` until 2026-11-03, when the designer measured Mantine's fixed `blue.5`: the
+   slot's outline, handles and badge have been that blue since February, and the focus grid is
+   `blue.7`. The audit pairs `primaryStroke` with the grounds, but the builder does not read it.
+   The builder batch (P81-B) draws selection as the focus ring is, a `primaryStroke` core with
+   the `focusHalo`, and gives each of the builder's fixed colours a role.
 
 ## 8. Standing rules
 
@@ -310,7 +313,9 @@ bulk Archive buttons are neutral too, and a bulk confirm names the count in its 
 button ("Archive 12 campaigns?", "Archive 12"). A confirm turns danger only for the part that cannot
 be undone, such as revoking a company's access grants, and then says so in words as well (rule 5):
 while revoking is ticked, the button reads "Archive and revoke", and a line under the checkbox says
-"Revoked access is not restored if you restore these campaigns." *(2026-11-03.)*
+"Revoked access is not restored if you restore these campaigns." *(2026-11-03.)* The layout
+builder's slot Delete is neutral, because Undo restores the slot; if a delete could not be undone,
+the fix would be to make it undoable, not to colour it. *(2026-11-03.)*
 
 ### Geometry
 
@@ -424,6 +429,13 @@ state. The slider is one slider at every size:
 Its drag target is 24px tall, WCAG 2.2's minimum, without making its 20px row taller. Marks are
 labels centred on their values, with no dots on the track. `primaryStroke` is audited against
 `surface`, `surface2` and `surfaceRaised` on every theme, by name. *(2026-10-26.)*
+
+The loader is an arc turning on a track. The arc is `primaryStroke`, the part that carries
+"working"; the track is `border`, which rule 14 keeps visible, never a partial-opacity wash. The
+stroke is a tenth of the loader's size and never under 2px: 2px at 18 and 22, then 3.6, 4.4 and
+5.8px. In a loading control the arc takes the control's ink and turns without a track. Under
+reduced motion it turns more slowly, never still, because a still loader reads as frozen.
+*(2026-11-03.)*
 
 **19. A field has one look.** There is no `filled` variant: a grey ground with no border leaves a
 field's boundary to one rung step (ΔE00 2.80 on default-light), the quietest edge in the product on

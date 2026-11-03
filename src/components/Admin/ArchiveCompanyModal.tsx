@@ -1,6 +1,5 @@
 
-import { ScrollArea } from '@mantine/core';
-import { Stack, Text, Alert, Box, Checkbox } from '@/ui';
+import { Stack, Text, Alert, Box, Checkbox, ScrollArea } from '@/ui';
 import { Trans, useTranslation } from 'react-i18next';
 import { ConfirmModal } from '@/components/Common/ConfirmModal';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';

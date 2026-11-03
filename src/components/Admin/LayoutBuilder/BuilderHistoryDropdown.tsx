@@ -7,12 +7,9 @@
  */
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ScrollArea,
-} from '@mantine/core';
 import { IconClockHour4, IconTrash } from '@tabler/icons-react';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Text, Box, ActionIcon, UnstyledButton, Popover, Tooltip } from '@/ui';
+import { uiRem, Stack, Text, Box, ActionIcon, UnstyledButton, Popover, Tooltip, ScrollArea } from '@/ui';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -92,8 +89,9 @@ export function BuilderHistoryDropdown({
             </Text>
           </Box>
         ) : (
-          <ScrollArea style={{ maxHeight: 300 }} type="auto">
+          <ScrollArea style={{ maxHeight: 300 }} type="auto" offsetScrollbars>
             <Stack gap={0} paddingBlock={4}>
+              {/* The bar takes a gutter: over the list it covered the end of each timestamp (P81-A). */}
               {/* Entries in reverse order (newest first) */}
               {[...historyEntries].reverse().map((entry, reversedIdx) => {
                 const entryIdx = historyEntries.length - 1 - reversedIdx;
