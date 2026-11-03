@@ -952,6 +952,8 @@ The designer's answer on the upload dialogs batch (`designer-answers-upload-dial
 
 **Smaller.** The queue count is the list's heading alone; the copy beside Choose files went, and that spot keeps a single file's name. The thumbnail's remove button is a photo control (`PhotoControl.module.scss`: white on black at 0.60, 0.75 on hover), and as an extra-small icon button it already takes the rule 21 band.
 
+**The designer's two conditions** (`designer-answers-upload-followups-2026-11-03.md`, which approved the batch). A toast with an action no longer times out, whatever `autoClose` its caller passes, since one that fades takes its button with it (WCAG 2.2.1); Base UI's F6 reaches it from the keyboard. And "Open" is not the only way back: the Media tab, the Admin panel and the builder's media panel already kept their list across an ordinary reopen, and Manage Media now does too for the same campaign, where it had reset. Each has a test that failed first.
+
 **Before and after.** In the working folder, `research/p81b-upload-followups/`: Add Media after a dropped connection and with only a refused file, the campaign editor with only a refused file, and the toast of a dialog closed mid-upload, with the sheet the designer has, `upload-followups-before-after-2026-11-03.png`.
 
 **Validation.**

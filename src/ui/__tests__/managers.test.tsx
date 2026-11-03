@@ -213,6 +213,26 @@ describe('notify, option mapping', () => {
       vi.useRealTimers();
     }
   });
+
+  // [P81-B] Designer, 2026-11-03 (WCAG 2.2.1): a toast that times out takes its button with it, so one with an
+  // action stays until it is dismissed, whatever delay the caller asked for.
+  it('a toast with an action stays until it is dismissed, past any autoClose', async () => {
+    vi.useFakeTimers();
+    try {
+      mountNotifications();
+      act(() => {
+        notify.show({ message: 'acted', autoClose: 3000, action: { label: 'Open', onClick: () => {} } });
+        notify.show({ message: 'default delay', action: { label: 'Open', onClick: () => {} } });
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(20000);
+      });
+      expect(screen.getByText('acted')).toBeTruthy();
+      expect(screen.getByText('default delay')).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('the toast, as a rendered thing', () => {

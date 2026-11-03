@@ -83,7 +83,10 @@ export interface UiNotifyOptions {
   /** `high` also mirrors the toast into a `role="alert"` region. */
   priority?: 'low' | 'high' | undefined;
   onClose?: (() => void) | undefined;
-  /** A button in the toast, such as "Open" on a failed upload whose dialog was closed; pressing it also dismisses the toast. */
+  /**
+   * A button in the toast, such as "Open" on a failed upload whose dialog was closed. Pressing it also
+   * dismisses the toast, and a toast with one stays until dismissed, whatever `autoClose` says.
+   */
   action?: { label: string; onClick: () => void } | undefined;
 }
 
@@ -113,7 +116,8 @@ function toAddOptions(options: UiNotifyOptions, id: string) {
     withCloseButton: options.withCloseButton ?? true,
     icon: options.icon,
   };
-  const timeout = resolveTimeout(options.autoClose);
+  // A toast with an action never times out: one that fades takes its button with it (WCAG 2.2.1; designer, 2026-11-03).
+  const timeout = options.action !== undefined ? 0 : resolveTimeout(options.autoClose);
   return {
     ...(options.title !== undefined ? { title: options.title } : {}),
     ...(options.message !== undefined ? { description: options.message } : {}),

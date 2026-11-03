@@ -157,6 +157,12 @@ export function useExternalMediaModal({
       onNotify({ type: 'error', text: 'Admin permissions required.' });
       return;
     }
+    // [P81-B] A list kept behind a closed dialog comes back when the dialog is opened again for its campaign,
+    // so the toast's "Open" is a shortcut and a dismissed toast loses nothing (designer, 2026-11-03).
+    if (hidden && externalMediaCampaign?.id === campaign.id) {
+      setHidden(false);
+      return;
+    }
     resetModalState();
     setHidden(false);
     setExternalMediaCampaign(campaign);

@@ -285,6 +285,25 @@ describe('useExternalMediaModal', () => {
       expect(result.current.selectedFiles.map((f) => f.name)).toEqual(['a.jpg']);
       show.mockRestore();
     });
+
+    // [P81-B] Designer, 2026-11-03: "Open" must not be the only way back; opened the normal way, the dialog shows
+    // the kept list too, so a dismissed toast loses nothing.
+    it('shows the kept list when opened the normal way for the same campaign', async () => {
+      let fail: (err: unknown) => void = () => {};
+      mockUploadMany.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+      const campaign = makeCampaign();
+      const { result } = renderHook(() => useExternalMediaModal({ apiClient: makeApiClient(), ...baseOptions }));
+      act(() => result.current.handleAddExternalMedia(campaign));
+      act(() => result.current.setSelectedFiles([makeImageFile('a.jpg')]));
+      let pending: Promise<void> = Promise.resolve();
+      act(() => { pending = result.current.confirmUploadMedia(); });
+      act(() => result.current.closeExternalMediaModal());
+      await act(async () => { fail(new UploadRequestError('Upload failed.', 0)); await pending; });
+
+      act(() => result.current.handleAddExternalMedia(campaign));
+      expect(result.current.opened).toBe(true);
+      expect(result.current.selectedFiles.map((f) => f.name)).toEqual(['a.jpg']);
+    });
   });
 
   describe('closeExternalMediaModal', () => {
