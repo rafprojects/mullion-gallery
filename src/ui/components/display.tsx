@@ -9,10 +9,11 @@
  */
 
 import { useState, type ReactEventHandler, type ReactNode } from 'react';
-import { renderElement, cx, type UiElementProps } from './element';
+import { renderElement, cx, type UiAttributes, type UiElementProps } from './element';
 import { customProperties, radiusValue, type UiRadius, type UiScaleStep } from './scale';
 
-export interface ImageProps extends UiElementProps {
+/** An image's own attributes too: one consumer makes an image its own button (P81-A). */
+export interface ImageProps extends UiElementProps, Omit<UiAttributes<HTMLImageElement>, 'onError'> {
   src?: string | undefined;
   alt: string;
   /** Shown when `src` fails to load. Without one a failed image renders an empty box. */
@@ -108,7 +109,8 @@ export function ColorSwatch({
   );
 }
 
-interface TablePartProps extends UiElementProps {
+/** A row's or cell's own attributes too: rows are selected by click and found by test id (P81-A). */
+interface TablePartProps extends UiElementProps, UiAttributes<HTMLElement> {
   children?: ReactNode;
 }
 
@@ -156,7 +158,7 @@ function TableScrollContainer({
   );
 }
 
-export interface TableProps extends UiElementProps {
+export interface TableProps extends UiElementProps, UiAttributes<HTMLTableElement> {
   striped?: boolean | undefined;
   highlightOnHover?: boolean | undefined;
   withTableBorder?: boolean | undefined;
@@ -171,7 +173,8 @@ function TableRoot({
   render,
   children,
   striped,
-  highlightOnHover,
+  // Every table in the product highlighted its rows, from the Mantine adapter's default (P81-A).
+  highlightOnHover = true,
   withTableBorder,
   withColumnBorders,
   verticalSpacing = 'sm',

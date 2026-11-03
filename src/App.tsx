@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader } from '@mantine/core';
-import { Stack, Alert, Center, Container, Button, notify, Modal } from '@/ui';
+import { Stack, Alert, Center, Container, Button, notify, Modal, Loader } from '@/ui';
 import { useDisclosure, useLocalStorage } from '@mantine/hooks';
 import { CardGallery } from './components/CampaignGallery/CardGallery';
 import { ErrorBoundary } from './components/ErrorBoundary';

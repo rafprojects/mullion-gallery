@@ -1,4 +1,4 @@
-import { Image } from '@mantine/core';
+import { Image } from '@/ui';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
 interface CompanyLogoProps {
@@ -11,7 +11,7 @@ const URL_PATTERN = /^(https?:\/\/|\/|data:)/i;
 
 export function CompanyLogo({ logo, companyName, size = 20 }: CompanyLogoProps) {
   if (URL_PATTERN.test(logo)) {
-    return <Image src={logo} alt={companyName} w={size} h={size} fit="contain" />;
+    return <Image src={logo} alt={companyName} width={size} height={size} fit="contain" />;
   }
   return <span>{logo}</span>;
 }

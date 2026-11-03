@@ -542,6 +542,88 @@ describe('feedback and display', () => {
     });
   });
 
+  it('let a link take its own element\'s attributes, a click handler among them', () => {
+    // [P81-A] The media usage list's links are handled in place rather than followed.
+    const onClick = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    render(
+      <Anchor href="?campaign=1" onClick={onClick} data-testid="link">
+        Harbour
+      </Anchor>,
+    );
+    fireEvent.click(screen.getByRole('link', { name: 'Harbour' }));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('let a table, its rows and an image take their own element\'s attributes', () => {
+    // [P81-A] Their consumers name tables, make rows selectable and make one image a button.
+    const onRow = vi.fn();
+    const onImage = vi.fn();
+    render(
+      <>
+        <Table aria-label="campaigns">
+          <Table.Tbody>
+            <Table.Tr data-testid="row" data-selected="true" onClick={onRow}>
+              <Table.Td>one</Table.Td>
+            </Table.Tr>
+          </Table.Tbody>
+        </Table>
+        <Image src="/x.png" alt="a cover" role="button" tabIndex={0} aria-label="open the cover" onClick={onImage} />
+      </>,
+    );
+    expect(screen.getByRole('table', { name: 'campaigns' })).toBeTruthy();
+    fireEvent.click(screen.getByTestId('row'));
+    expect(onRow).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'open the cover' }));
+    expect(onImage).toHaveBeenCalledOnce();
+  });
+
+  it('sizes a loader as Mantine did: 18, 22, 36, 44 and 58px', () => {
+    // [P81-A] The framework's had been 16 to 40px, so the default md loader shrank from 36 to 24.
+    const css = uiStylesText();
+    const size = (step: string) =>
+      css.match(new RegExp(`\\.mullion-loader\\[data-size='${step}'\\]\\s*\\{\\s*--mullion-loader-size:\\s*([^;]+);`))?.[1];
+    expect(size('xs')).toMatch(/1\.125rem/);
+    expect(size('sm')).toMatch(/1\.375rem/);
+    expect(size('md')).toMatch(/2\.25rem/);
+    expect(size('lg')).toMatch(/2\.75rem/);
+    expect(size('xl')).toMatch(/3\.625rem/);
+  });
+
+  it('sizes a loading button\'s loader from the button\'s height, as Mantine did', () => {
+    // A loader at its own md step would be 36px inside a 36px button.
+    // Qualified by the section class, so it outranks the loader's own size step whatever the order.
+    const rule = uiStylesText().split('}').find((b) => /\.mullion-button \.mullion-loader\.mullion-button-section\s*\{/.test(b)) ?? '';
+    expect(rule).toMatch(/--mullion-loader-size:\s*calc\(var\(--mullion-control-height.*\)\s*\/\s*1\.8\)/);
+  });
+
+  it('sets a left or right divider label flush to its edge, as Mantine did', () => {
+    // [P81-A] 32 labelled dividers in the settings; the framework had drawn a short stub before them.
+    const rule = (re: RegExp) => uiStylesText().split('}').find((b) => re.test(b)) ?? '';
+    expect(rule(/\.mullion-divider\[data-label-position='left'\]::before\s*\{/)).toMatch(/display:\s*none/);
+    expect(rule(/\.mullion-divider\[data-label-position='right'\]::after\s*\{/)).toMatch(/display:\s*none/);
+  });
+
+  it('draws a table as the product\'s tables were, which the designer has not changed', () => {
+    // [P81-A] The Mantine adapter gave every table this look; the framework sheet had drifted from it.
+    const rule = (re: RegExp) => uiStylesText().split('}').find((b) => re.test(b)) ?? '';
+    const th = rule(/\.mullion-table-th\s*\{/);
+    expect(th).toMatch(/text-transform:\s*uppercase/);
+    expect(th).toMatch(/font-size:\s*var\(--mullion-font-size-xs\)/);
+    expect(th).toMatch(/letter-spacing:\s*0\.03em/);
+    expect(rule(/\.mullion-table-th,\s*\.mullion-table-td\s*\{/)).toMatch(/vertical-align:\s*middle/);
+    expect(rule(/\.mullion-table-thead \.mullion-table-tr\s*\{/)).toMatch(/border-block-end:\s*2px solid/);
+    const { container } = render(
+      <Table>
+        <Table.Tbody>
+          <Table.Tr>
+            <Table.Td>row</Table.Td>
+          </Table.Tr>
+        </Table.Tbody>
+      </Table>,
+    );
+    expect(container.querySelector('table')!.hasAttribute('data-hover'), 'rows highlight on hover by default').toBe(true);
+  });
+
   it('keeps the compound table spelling the codebase already uses', () => {
     const { container } = render(
       <Table.ScrollContainer minWidth={640} data-testid="scroller">

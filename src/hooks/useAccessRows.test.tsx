@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '../test/test-utils';
-import { Table } from '@mantine/core';
+import { Table } from '@/ui';
 import { useAccessRows } from './useAccessRows';
 import type { CompanyAccessGrant } from '@/services/adminQuery';
 

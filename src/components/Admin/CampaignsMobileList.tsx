@@ -1,9 +1,5 @@
 import { useMemo } from 'react';
 import {
-  Loader,
-  Pagination,
-} from '@mantine/core';
-import {
   IconArchive, IconArchiveOff, IconChevronDown, IconCopy, IconDownload, IconEdit,
   IconFileZip, IconLayoutGrid, IconTrash,
 } from '@tabler/icons-react';
@@ -12,7 +8,7 @@ import type { AccessSummaryItem, AdminCampaign } from '@/services/adminQuery';
 import type { CampaignActionsHandle } from '@/hooks/useAdminCampaignActions';
 import { describeCampaignGalleryOverrides, hasCampaignGalleryOverrides } from '@/utils/campaignGalleryOverrides';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Group, Stack, Text, Box, Center, Badge, Card, Button, Checkbox, Menu, Tooltip } from '@/ui';
+import { uiRem, Group, Stack, Text, Box, Center, Badge, Card, Button, Checkbox, Menu, Tooltip, Loader, Pagination } from '@/ui';
 
 // Returns an i18next key + English default so the caller can translate in render.
 function scheduleLabel(publishAt?: string, unpublishAt?: string): { key: string; text: string; tone: 'info' | 'warning' | 'danger' } | null {

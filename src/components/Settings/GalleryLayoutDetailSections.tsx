@@ -1,6 +1,5 @@
 
-import { Divider } from '@mantine/core';
-import { Stack, Switch, NumberInput, Select, Accordion } from '@/ui';
+import { Stack, Switch, NumberInput, Select, Accordion, Divider } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { DimensionInput } from '@/components/Settings/DimensionInput';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS, type GalleryBehaviorSettings, type GalleryCommonSettings } from '@/types';

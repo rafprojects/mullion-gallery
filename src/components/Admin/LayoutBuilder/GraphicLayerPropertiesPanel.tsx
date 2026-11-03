@@ -13,9 +13,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Divider,
-} from '@mantine/core';
-import {
   Group,
   Stack,
   Text,
@@ -30,6 +27,7 @@ import {
   Tooltip,
   Select,
   Accordion,
+  Divider,
 } from '@/ui';
 import { useDisclosure } from '@mantine/hooks';
 import {

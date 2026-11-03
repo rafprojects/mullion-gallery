@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Divider, Loader } from '@mantine/core';
-import { Group, Stack, Text, Alert, Badge, Slider, Switch, NumberInput, TextInput, Select, Accordion } from '@/ui';
+import { Group, Stack, Text, Alert, Badge, Slider, Switch, NumberInput, TextInput, Select, Accordion, Divider, Loader } from '@/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 

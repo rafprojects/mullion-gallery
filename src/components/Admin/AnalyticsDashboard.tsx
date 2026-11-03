@@ -1,9 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Loader,
   ScrollArea,
-  Table,
 } from '@mantine/core';
 import {
   Group,
@@ -19,6 +17,8 @@ import {
   SegmentedControl,
   Tooltip,
   Select,
+  Loader,
+  Table,
 } from '@/ui';
 import {
   CartesianGrid,
@@ -427,7 +427,7 @@ export function AnalyticsDashboard({ apiClient, campaigns, isSystemAdmin = false
                   <Table.Tbody>
                     {summaryData!.topCampaigns.map((c, i) => (
                       <Table.Tr key={c.id}>
-                        <Table.Td c="dimmed">{i + 1}</Table.Td>
+                        <Table.Td style={{ color: 'var(--mullion-color-text-muted)' }}>{i + 1}</Table.Td>
                         <Table.Td>{c.title}</Table.Td>
                         <Table.Td style={{ textAlign: 'right' }}>
                           <Badge tone="default" variant="light" size="sm">{c.views.toLocaleString()}</Badge>

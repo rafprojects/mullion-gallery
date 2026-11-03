@@ -1,7 +1,6 @@
 
-import { Loader } from '@mantine/core';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Text, Center } from '@/ui';
+import { uiRem, Stack, Text, Center, Loader } from '@/ui';
 
 interface GalleryConfigEditorLoaderProps {
   minHeight?: number;

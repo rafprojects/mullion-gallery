@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Divider } from '@mantine/core';
-import { Group, Stack, Text, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion } from '@/ui';
+import { Group, Stack, Text, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion, Divider } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { usePersistentAccordion } from '@/hooks/usePersistentAccordion';
 import { DimensionInput } from '@/components/Settings/DimensionInput';

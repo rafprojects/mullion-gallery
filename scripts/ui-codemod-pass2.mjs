@@ -389,6 +389,28 @@ const RULES = {
   'Tabs.List': { rename: {}, unsupported: ['justify', 'classNames', 'styles'] },
   'Tabs.Tab': { rename: {}, unsupported: ['color', 'classNames', 'styles'] },
   'Tabs.Panel': { rename: {}, unsupported: ['classNames', 'styles'] },
+  // [P81-A] The small components: the framework's P79-C set, at their consumers' spelling.
+  Anchor: { rename: {}, unsupported: ['variant', 'gradient', 'inherit', 'lineClamp', 'truncate', 'classNames', 'styles', 'unstyled', 'mod'] },
+  Divider: { rename: {}, unsupported: ['color', 'size', 'variant', 'classNames', 'styles', 'unstyled', 'mod'] },
+  Kbd: { rename: {}, unsupported: ['size', 'classNames', 'styles', 'unstyled', 'mod'] },
+  Loader: { rename: { 'aria-label': 'label' }, unsupported: ['color', 'type', 'loaders', 'classNames', 'styles', 'unstyled', 'mod'] },
+  Skeleton: { rename: {}, unsupported: ['animate', 'classNames', 'styles', 'unstyled', 'mod'] },
+  Image: { rename: { h: 'height', w: 'width' }, unsupported: ['component', 'classNames', 'styles', 'unstyled', 'mod'] },
+  Collapse: { rename: { expanded: 'in', transitionDuration: 'duration' }, unsupported: ['animateOpacity', 'transitionTimingFunction', 'onTransitionEnd', 'keepMounted'] },
+  // The framework always shows the first and last page numbers; it has no separate edge buttons.
+  Pagination: { rename: {}, unsupported: ['withEdges', 'withControls', 'withPages', 'color', 'radius', 'autoContrast', 'getItemProps', 'getControlProps', 'classNames', 'styles', 'unstyled'] },
+  Table: {
+    rename: {},
+    unsupported: ['horizontalSpacing', 'captionSide', 'stickyHeader', 'stickyHeaderOffset', 'variant', 'layout', 'tabularNums', 'borderColor', 'stripedColor', 'highlightOnHoverColor', 'withRowBorders', 'data', 'classNames', 'styles', 'unstyled'],
+  },
+  'Table.Thead': { rename: {}, unsupported: [] },
+  'Table.Tbody': { rename: {}, unsupported: [] },
+  'Table.Tfoot': { rename: {}, unsupported: [] },
+  'Table.Tr': { rename: {}, unsupported: [] },
+  'Table.Th': { rename: {}, unsupported: [] },
+  'Table.Td': { rename: {}, unsupported: [] },
+  'Table.Caption': { rename: {}, unsupported: [] },
+  'Table.ScrollContainer': { rename: {}, unsupported: ['type', 'maxHeight', 'scrollAreaProps'] },
   Badge: {
     rename: { leftSection: 'icon' },
     unsupported: ['rightSection', 'circle', 'gradient', 'autoContrast', 'fullWidth', 'classNames', 'styles', 'unstyled'],

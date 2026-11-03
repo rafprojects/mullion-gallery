@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Divider } from '@mantine/core';
 import {
   IconChevronDown,
   IconDeviceFloppy,
@@ -23,7 +22,7 @@ import {
 } from '@tabler/icons-react';
 import type { DockviewApi } from 'dockview';
 import type { LayoutScope } from '@/hooks/useBuilderWorkspacePrefs';
-import { uiRem, Group, Button, Menu } from '@/ui';
+import { uiRem, Group, Button, Menu, Divider } from '@/ui';
 
 // The four panel ids used in the default layout.
 const SIDE_PANELS = ['layers', 'media', 'properties'] as const;

@@ -1,6 +1,5 @@
 
-import { Table } from '@mantine/core';
-import { Text, Badge } from '@/ui';
+import { Text, Badge, Table } from '@/ui';
 import type { AuditEntry } from '@/services/adminQuery';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 

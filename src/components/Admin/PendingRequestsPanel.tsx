@@ -1,9 +1,5 @@
 import { useState } from 'react';
 import {
-  Loader,
-  Table,
-} from '@mantine/core';
-import {
   Group,
   Stack,
   Text,
@@ -12,6 +8,8 @@ import {
   Box,
   Badge,
   Button,
+  Loader,
+  Table,
 } from '@/ui';
 import { IconAlertCircle, IconCheck, IconX } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';

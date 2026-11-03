@@ -125,7 +125,8 @@ export function Title({
   );
 }
 
-export interface AnchorProps extends UiElementProps {
+/** A link's own attributes too: a click handler, a test id (P81-A). */
+export interface AnchorProps extends UiElementProps, Omit<UiAttributes<HTMLAnchorElement>, 'href' | 'target' | 'rel'> {
   href?: string | undefined;
   target?: string | undefined;
   rel?: string | undefined;

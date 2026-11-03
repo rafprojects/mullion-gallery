@@ -1,5 +1,5 @@
-import { Anchor } from '@mantine/core';
-import { Text, notify } from '@/ui';
+
+import { Text, notify, Anchor } from '@/ui';
 import i18n from '@/i18n';
 
 /**

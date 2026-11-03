@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Divider } from '@mantine/core';
-import { Group, ActionIcon, TextInput, Tooltip } from '@/ui';
+import { Group, ActionIcon, TextInput, Tooltip, Divider } from '@/ui';
 import { IconSearch, IconX } from '@tabler/icons-react';
 import {
   IconPlus, IconTrash, IconCopy, IconMask, IconLetterT,

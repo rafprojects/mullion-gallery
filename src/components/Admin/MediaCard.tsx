@@ -1,12 +1,11 @@
 import { forwardRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
-import { Image } from '@mantine/core';
 import { IconPhoto, IconTrash, IconGripVertical } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { MediaItem } from '@/types';
 import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import styles from './MediaCard.module.scss';
-import { uiRem, Group, Text, Box, Badge, Card, ActionIcon } from '@/ui';
+import { uiRem, Group, Text, Box, Badge, Card, ActionIcon, Image } from '@/ui';
 
 interface MediaCardProps {
   item: MediaItem;
@@ -77,7 +76,7 @@ export const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
               <Image
                 src={item.thumbnail ?? item.url}
                 alt={item.caption || t('admin_media_thumb_alt', 'Media thumbnail')}
-                h={height}
+                height={height}
                 fit="cover"
                 loading="lazy"
                 fallbackSrc={FALLBACK_IMAGE_SRC}

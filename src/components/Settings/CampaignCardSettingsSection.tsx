@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { Divider } from '@mantine/core';
-import { Stack, Text, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion } from '@/ui';
+import { Stack, Text, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion, Divider } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { DimensionInput } from '@/components/Settings/DimensionInput';
 

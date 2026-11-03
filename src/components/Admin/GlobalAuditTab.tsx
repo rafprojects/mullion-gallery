@@ -1,11 +1,11 @@
 
-import { ScrollArea, Skeleton, Table } from '@mantine/core';
+import { ScrollArea } from '@mantine/core';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import type { AuditEntry, AuditFilters } from '@/services/adminQuery';
 import { AuditEventRow } from './AuditEventRow';
-import { uiRem, Group, Text, Button, TextInput } from '@/ui';
+import { uiRem, Group, Text, Button, TextInput, Skeleton, Table } from '@/ui';
 
 type GlobalFilters = AuditFilters & { campaignId?: string };
 

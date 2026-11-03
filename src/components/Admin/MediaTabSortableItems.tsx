@@ -1,5 +1,4 @@
 import { type CSSProperties, type KeyboardEventHandler } from 'react';
-import { Image, Table, Skeleton } from '@mantine/core';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { IconGripVertical, IconPhoto, IconTrash } from '@tabler/icons-react';
@@ -9,7 +8,7 @@ import { MediaUsageBadge } from './MediaUsageBadge';
 import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
 import type { ApiClient } from '@/services/apiClient';
 import type { MediaItem } from '@/types';
-import { uiRem, Group, Text, Grid, Box, Badge, ActionIcon } from '@/ui';
+import { uiRem, Group, Text, Grid, Box, Badge, ActionIcon, Image, Table, Skeleton } from '@/ui';
 
 export type SharedSortableProps = {
   item: MediaItem;
@@ -57,8 +56,8 @@ export function SortableListRow({
         <Image
           src={item.thumbnail ?? item.url}
           alt={item.caption || t('admin_media_thumb_alt', 'Media thumbnail')}
-          w={50}
-          h={50}
+          width={50}
+          height={50}
           fit="cover"
           radius="sm"
           loading="lazy"

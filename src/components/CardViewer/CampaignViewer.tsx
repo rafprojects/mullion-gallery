@@ -1,7 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconAdjustments, IconArchive, IconCalendar, IconDots, IconPencil, IconPhoto, IconTag } from '@tabler/icons-react';
-import { Image, Loader } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import type { Campaign, GalleryBehaviorSettings, GalleryConfig } from '@/types';
 import type { ApiClient } from '@/services/apiClient';
@@ -26,7 +25,7 @@ import {
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { UnifiedGallerySection } from './UnifiedGallerySection';
 import { PerTypeGallerySection } from './PerTypeGallerySection';
-import { uiRem, Group, Stack, Title, Text, SimpleGrid, Box, Center, Badge, Paper, Alert, inkOn, Switch, Button, notify, Modal, CloseButton, ActionIcon, Menu } from '@/ui';
+import { uiRem, Group, Stack, Title, Text, SimpleGrid, Box, Center, Badge, Paper, Alert, inkOn, Switch, Button, notify, Modal, CloseButton, ActionIcon, Menu, Image, Loader } from '@/ui';
 import styles from './CampaignViewer.module.scss';
 import photoControl from '@/components/Galleries/Shared/PhotoControl.module.scss';
 
@@ -151,7 +150,8 @@ function CampaignViewerCoverHeader({
       <Image
         src={displayedCampaign.coverImage}
         alt={displayedCampaign.title}
-        h={coverHeights}
+        // `.cover` sets the responsive height from the three properties above; the image fills it.
+        height="100%"
         fit="cover"
         loading="lazy"
       />

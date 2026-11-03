@@ -2,8 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useQueryClient } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { ApiClient, CampaignTemplate } from '@/services/apiClient';
-import { Loader, Collapse } from '@mantine/core';
-import { Group, Title, Center, Box, Badge, Card, Button, ActionIcon, Chip, Switch, Menu, Text, Tooltip, Select, Tabs } from '@/ui';
+import { Group, Title, Center, Box, Badge, Card, Button, ActionIcon, Chip, Switch, Menu, Text, Tooltip, Select, Tabs, Loader, Collapse } from '@/ui';
 import { useReloadSafeView } from '@/hooks/useReloadSafeView';
 import { IconPlus, IconArrowLeft, IconFileImport, IconKeyboard, IconSettings, IconDotsVertical, IconAdjustments, IconStack2 } from '@tabler/icons-react';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
@@ -363,7 +362,7 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
                   {filtersOpen ? t('admin_hide_filters', 'Hide filters') : (activeFilterCount > 0 ? t('admin_filters_count', 'Filters ({{count}})', { count: activeFilterCount }) : t('admin_filters', 'Filters'))}
                 </Button>
               )}
-              <Collapse expanded={!isMobile || filtersOpen}>
+              <Collapse in={!isMobile || filtersOpen}>
                 <Group gap="xs" wrap="wrap">
                   {campaignCategories.length > 0 && (
                     <Chip.Group multiple={false} value={categoryFilter ?? ''} onChange={(v) => setCategoryFilter(v || null)}>

@@ -1,7 +1,6 @@
 import { forwardRef } from 'react';
 import { IconLock, IconEye } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
-import { Image } from '@mantine/core';
 import type { Campaign, GalleryBehaviorSettings } from '@/types';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS } from '@/types';
 import type { ApiClient } from '@/services/apiClient';
@@ -12,7 +11,7 @@ import { RequestAccessForm } from './RequestAccessForm';
 import { CompanyLogo } from '@/components/Common/CompanyLogo';
 import styles from './CampaignCard.module.scss';
 
-import { uiRem, Group, Stack, Text, Box, Badge, Card, inkOn, UnstyledButton } from '@/ui';
+import { uiRem, Group, Stack, Text, Box, Badge, Card, inkOn, UnstyledButton, Image } from '@/ui';
 
 /** A settings length in the size basis: a number is pixels, as Mantine's `h` read it. */
 const thumbLength = (value: string | number): string => (typeof value === 'number' ? uiRem(value / 16) : value);
@@ -119,7 +118,8 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
             <Image
               src={campaign.thumbnail}
               alt={campaign.title}
-              h={showInfo ? { base: toCssOrNumber(Math.round(scaledThumbHeight * 0.8), thumbHeightUnit), sm: toCssOrNumber(scaledThumbHeight, thumbHeightUnit) } : '100%'}
+              // The section sets the responsive height (`.thumbSection`); the image fills it (P81-A).
+              height="100%"
               fit={thumbFit}
               loading="lazy"
               style={{

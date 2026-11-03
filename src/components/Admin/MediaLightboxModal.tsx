@@ -1,10 +1,9 @@
 
-import { Image } from '@mantine/core';
 import { IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { MediaItem } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Text, Box, ActionIcon, Modal } from '@/ui';
+import { uiRem, Text, Box, ActionIcon, Modal, Image } from '@/ui';
 
 interface MediaLightboxModalProps {
   opened: boolean;

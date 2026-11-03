@@ -6,8 +6,7 @@
  * campaign names. A count of 0 is highlighted in red (orphaned media).
  */
 import { useState } from 'react';
-import { Anchor, Loader } from '@mantine/core';
-import { Stack, Text, Alert, Badge, Popover } from '@/ui';
+import { Stack, Text, Alert, Badge, Popover, Anchor, Loader } from '@/ui';
 import { IconInfoCircle } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { ApiClient } from '@/services/apiClient';

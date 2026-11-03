@@ -1,10 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Divider,
-  Loader,
-} from '@mantine/core';
-import {
   Group,
   Stack,
   Text,
@@ -22,6 +18,8 @@ import {
   Tooltip,
   MultiSelect,
   Modal,
+  Divider,
+  Loader,
 } from '@/ui';
 import { IconCopy, IconRefresh, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';

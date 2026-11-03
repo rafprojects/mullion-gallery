@@ -110,12 +110,13 @@
     border-block-start: 1px solid var(--mullion-color-border);
   }
 
+  /* A left or right label sits flush to its edge, as Mantine's did (P81-A). */
   .mullion-divider[data-label-position='left']::before {
-    flex: 0 0 var(--mullion-spacing-md);
+    display: none;
   }
 
   .mullion-divider[data-label-position='right']::after {
-    flex: 0 0 var(--mullion-spacing-md);
+    display: none;
   }
 
   .mullion-divider[data-orientation='vertical'] {

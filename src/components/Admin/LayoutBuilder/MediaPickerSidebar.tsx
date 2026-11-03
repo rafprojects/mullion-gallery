@@ -12,7 +12,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ScrollArea,
-  Image,
 } from '@mantine/core';
 import {
   IconWand,
@@ -28,7 +27,7 @@ import {
 } from '@tabler/icons-react';
 import type { LayoutSlot, LayoutTemplate, MediaItem } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Badge, Button, UnstyledButton, ActionIcon, TextInput, Menu, Tooltip } from '@/ui';
+import { uiRem, Stack, Group, Text, Badge, Button, UnstyledButton, ActionIcon, TextInput, Menu, Tooltip, Image } from '@/ui';
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -318,8 +317,8 @@ export function MediaPickerSidebar({
                   <Image
                     src={item.thumbnail || item.url}
                     alt=""
-                    w={40}
-                    h={40}
+                    width={40}
+                    height={40}
                     radius={4}
                     fit="cover"
                     style={{ flexShrink: 0 }}
@@ -382,8 +381,8 @@ export function MediaPickerSidebar({
                   <Image
                     src={item.thumbnail || item.url}
                     alt=""
-                    w="100%"
-                    h={80}
+                    width="100%"
+                    height={80}
                     fit="cover"
                   />
                   <div

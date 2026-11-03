@@ -56,7 +56,8 @@ const defaultProps = {
 describe('CampaignsMobileList — rendering', () => {
   it('shows loader when isLoading is true', () => {
     render(<CampaignsMobileList {...defaultProps} isLoading campaigns={[]} />);
-    expect(document.querySelector('.mantine-Loader-root')).toBeTruthy();
+    // [P81-A] The framework's loader is a status, named by its label.
+    expect(screen.getByRole('status')).toBeTruthy();
   });
 
   it('shows error message when error is set', () => {

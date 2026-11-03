@@ -1,6 +1,5 @@
 
-import { Image } from '@mantine/core';
-import { Group, Stack, Text, Badge, Button, Modal } from '@/ui';
+import { Group, Stack, Text, Badge, Button, Modal, Image } from '@/ui';
 import { Trans, useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import type { UploadDuplicateCampaign } from '@/types';
@@ -71,7 +70,7 @@ export function NearDuplicateWarning({
               src={similarUrl}
               alt={t('ndw_similar_alt', 'Similar existing image')}
               fit="contain"
-              h={120}
+              height={120}
               radius="sm"
               fallbackSrc="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%23eee'/%3E%3C/svg%3E"
             />

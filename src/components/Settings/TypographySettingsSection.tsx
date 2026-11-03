@@ -1,6 +1,5 @@
 
-import { Divider } from '@mantine/core';
-import { Stack, Text, Button, Accordion } from '@/ui';
+import { Stack, Text, Button, Accordion, Divider } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { usePersistentAccordion } from '@/hooks/usePersistentAccordion';
 

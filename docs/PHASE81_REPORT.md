@@ -561,6 +561,33 @@ Nothing is under 24px. The stacked number steppers stay at their drawn 17px: the
 
 **Validation.** Typecheck, lint and both i18n checks clean (2898 strings); the allow-list holds at 97. The full unit run passes (4553). The full e2e run passed 273 of 275, with no other server on the dev port: the two failures were `control-parity.spec.ts`'s disabled-control test on both themes, which asserted the old rule 16 on its subtle icon button; it now asserts the revision (the filled button recessed, the subtle icon button by its ink alone) and passes. The canvas spec passes 12 of 12 repeated under load, and the touch-target spec 22 of 22. The theme captures against the last batch's (`ans3`) differ in 3 of 16, by 1 to 48 antialiased pixels on the Settings drawer's edge: nothing in this batch changes a mouse-pointer capture. Letter: `canvas-landed-2026-11-03.md`, with state 2 again.
 
+### Pass 2: the small components (2026-11-03)
+
+Anchor, Divider, Kbd, Loader, Skeleton, Image, Collapse, Pagination and Table, flipped in the barrel with new codemod rules: 130 edits in 58 files, then five hand fixes. Phase 79 built all nine (P79-C); the work-folder helper `jsx-props.py` tallied what their consumers pass before any rule was written. Progress, ScrollArea, Portal, Transition and FocusTrap have no framework version yet and stay on Mantine.
+
+**The framework gave three components their element's attributes.** Eight tables are named with `aria-label`, a selectable row takes a click handler and a test id, one image is its own button (`role`, `tabIndex`, a key handler), and the media usage list's links are handled in place. `Image`, `Table` and its parts, and `Anchor` now take their element's own attributes, as `VisuallyHidden` did in the answers batch. A component test covers each.
+
+**Renamed by the codemod.** `Collapse`'s `expanded` is `in` and its `transitionDuration` is `duration`; `Image`'s `h` and `w` are `height` and `width`; `Loader`'s `aria-label` is its `label`, which it turns into the name of its `status`.
+
+**By hand.**
+
+- The campaign card's thumbnail and the viewer's cover passed responsive height objects. Both images sit in wrappers that already set the responsive height from custom properties (`.thumbSection`, `.cover`), so each image now fills its wrapper.
+- The media tab's pagination asked for `withEdges`, first and last buttons. The framework's always shows the first and last page numbers, so it was dropped.
+- An analytics table cell's `c="dimmed"` is the muted ink, inline.
+- One test looked for Mantine's loader class; it now finds the status.
+
+The Mantine allow-list falls from 97 files to 54.
+
+**Brought back to the product's look, found by a before-and-after.** The theme captures barely show these components, so the last commit was run from a scratch worktree on its own port and the admin panel's campaign table and the settings' labelled dividers were captured on both versions. Three components had drifted from what the product's users see; the designer had specified none of them, and matching Mantine's sizes and spacing needs no asking (2026-10-26):
+
+- **Tables.** The Mantine adapter gave every table small uppercase headers in muted ink (12px, 600, 0.03em tracking), a 2px rule under the header row, half-strength rules between rows, row hover by default and Mantine's centred cells with 10px sides. The framework table had sentence-case 14px headers, top-aligned cells, full-strength rules, 12px sides and no default hover. It now has the product's look; measured against the old capture the table matches but for scattered antialiasing.
+- **Labelled dividers.** A left or right label sits flush to its edge, as Mantine's did; the framework drew a short stub before it.
+- **Loaders.** Mantine's sizes were 18, 22, 36, 44 and 58px; the framework's 16 to 40, so the default shrank from 36 to 24. They are Mantine's again, and a loading button's loader is sized from the button's height (÷ 1.8), as Mantine's was, so a medium button does not hold a 36px spinner. The ring itself differs (the framework draws a thin track with a coloured arc, Mantine a thicker ring with a gap), which is a look, not a size, so it goes to the designer as a question.
+
+Each has a sheet test, red first.
+
+**Validation.** Typecheck and lint clean; the allow-list falls from 97 to 54. The full unit run passes (4559) and the full e2e run passes 275 of 275, with no other server on the dev port. The theme captures against the builder pass's (`bp1`) differ in 3 of 16, by 2 or 3 antialiased pixels on the Settings drawer's edge; they show almost none of these components, which is why the before-and-after above was taken. The scratch worktree was removed after its server stopped; the dependency folders it linked to were checked intact. Letter: `small-components-moved-2026-11-03.md`.
+
 ### Acceptance criteria
 
 - No file outside `src/ui/` uses a Mantine style prop.

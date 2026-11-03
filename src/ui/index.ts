@@ -19,17 +19,12 @@
  * component surface the framework inherits. See docs/PHASE78_REPORT.md.
  */
 
-// ── Layout and typography ──────────────────────────────────────────────────
-export {
-  Anchor,
-  Divider,
-} from '@mantine/core';
-
 // [P81-A] Flipped to the framework, with their consumers' props rewritten by
 // scripts/ui-codemod-pass2.mjs in the same commit. Importing the module also
 // registers the component sheets into the style list (P79-B).
 export {
   Accordion,
+  Anchor,
   ActionIcon,
   Alert,
   Autocomplete,
@@ -41,16 +36,21 @@ export {
   Checkbox,
   Chip,
   CloseButton,
+  Collapse,
   ColorInput,
   ColorSwatch,
   Confirmations,
   confirm,
   Container,
   CopyButton,
+  Divider,
   Drawer,
   FileButton,
   Grid,
   Group,
+  Image,
+  Kbd,
+  Loader,
   Menu,
   Modal,
   MultiSelect,
@@ -60,13 +60,16 @@ export {
   Paper,
   Popover,
   PasswordInput,
+  Pagination,
   SegmentedControl,
   Select,
   SimpleGrid,
+  Skeleton,
   Slider,
   Stack,
   Switch,
   Tabs,
+  Table,
   TagsInput,
   Text,
   Textarea,
@@ -103,20 +106,9 @@ export {
   type TitleProps,
 } from './components';
 
-// ── Overlays and navigation ────────────────────────────────────────────────
-export {
-  Collapse,
-  Pagination,
-} from '@mantine/core';
-
 // ── Feedback and data display ──────────────────────────────────────────────
 export {
-  Image,
-  Kbd,
-  Loader,
   Progress,
-  Skeleton,
-  Table,
 } from '@mantine/core';
 
 // ── Structural utilities ───────────────────────────────────────────────────

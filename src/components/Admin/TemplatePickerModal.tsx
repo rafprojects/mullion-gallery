@@ -1,6 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Loader } from '@mantine/core';
-import { Stack, Group, Text, SimpleGrid, Center, Badge, Card, Modal } from '@/ui';
+import { Stack, Group, Text, SimpleGrid, Center, Badge, Card, Modal, Loader } from '@/ui';
 import { IconLayoutGrid } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { ApiClient, CampaignTemplate } from '@/services/apiClient';

@@ -1,10 +1,10 @@
 import { forwardRef, useState, useCallback, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from 'i18next';
-import { ActionIcon, Popover, Stack, Text, Button, Divider, Group } from '@mantine/core';
+import { ActionIcon, Popover, Stack, Text, Button, Group } from '@mantine/core';
 import { IconMenu2, IconSettings, IconLogout, IconDashboard, IconGripVertical, IconLogin, IconEdit, IconPhoto, IconArchive, IconAdjustments } from '@tabler/icons-react';
 import { safeLocalStorage, spaceColor } from '@mullion/shared-utils';
-import { uiLayer } from '@/ui';
+import { uiLayer, Divider } from '@/ui';
 import { SpaceSwitcher, type SpaceSwitcherSpace } from './SpaceSwitcher';
 
 const STORAGE_KEY = 'mullion-authbar-pos';

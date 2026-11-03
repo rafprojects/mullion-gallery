@@ -9,7 +9,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconPhoto, IconPlayerPlay, IconZoomIn } from '@tabler/icons-react';
-import { Image } from '@mantine/core';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
 import type { GalleryAdapterProps, ListingItem } from './GalleryAdapter';
@@ -36,7 +35,7 @@ import {
   shouldLoopCarousel,
   shouldUseSyntheticCarouselLoop,
 } from './carouselBehavior';
-import { uiRem, Stack, Text, Box, ActionIcon } from '@/ui';
+import { uiRem, Stack, Text, Box, ActionIcon, Image } from '@/ui';
 
 type GalleryRuntimeCommonSettings = ReturnType<typeof resolveGalleryComponentCommonSettings>;
 
@@ -552,7 +551,7 @@ export function MediaCarouselInner({ media, settings, commonSettings, breakpoint
               <Image
                 src={item.thumbnail}
                 alt={item.caption || t('lightbox_video_title', 'Campaign video')}
-                h="100%"
+                height="100%"
                 fit="contain"
               />
               <ActionIcon variant="filled"
@@ -577,7 +576,7 @@ export function MediaCarouselInner({ media, settings, commonSettings, breakpoint
                 src={item.url}
                 alt={item.caption || t('lightbox_image_alt', 'Campaign image')}
                 fit="contain"
-                h="100%"
+                height="100%"
               />
             </div>
           )}

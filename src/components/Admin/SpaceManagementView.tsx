@@ -1,10 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
-  Loader,
-  Table,
-  Divider,
-} from '@mantine/core';
-import {
   IconPlus, IconTrash, IconAlertCircle, IconUserPlus, IconSettings, IconInfoCircle,
 } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +10,7 @@ import { SettingsPanel } from './SettingsPanel';
 import { SpaceAssetLibrary } from './SpaceAssetLibrary';
 import type { AssetLibraryItem } from '@/components/Admin/LayoutBuilder/BuilderDockContext';
 import type { FontLibraryEntry } from '@mullion/shared-utils';
-import { uiRem, Stack, Group, Text, Alert, Center, Badge, Button, ActionIcon, Switch, Checkbox, TextInput, confirm, VisuallyHidden, Tooltip, Select, Tabs } from '@/ui';
+import { uiRem, Stack, Group, Text, Alert, Center, Badge, Button, ActionIcon, Switch, Checkbox, TextInput, confirm, VisuallyHidden, Tooltip, Select, Tabs, Loader, Table, Divider } from '@/ui';
 
 interface SpaceGrant {
   userId: number;

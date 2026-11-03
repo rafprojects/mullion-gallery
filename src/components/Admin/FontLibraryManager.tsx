@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Loader,
-} from '@mantine/core';
-import {
   Group,
   Stack,
   Text,
@@ -10,6 +7,7 @@ import {
   ActionIcon,
   FileButton,
   Button,
+  Loader,
 } from '@/ui';
 import { IconTrash, IconUpload, IconWorld, IconWorldOff } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';

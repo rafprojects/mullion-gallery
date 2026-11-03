@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Divider,
-} from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconTrash, IconArrowBigDownLine, IconArrowDown, IconArrowUp, IconArrowBigUpLine,
@@ -11,7 +8,7 @@ import {
 import type { LayoutTextLayer, LayoutTextSemanticTag, LayoutTextAlign, TypographyOverride } from '@/types';
 import { TypographyEditor } from '@/components/Common/TypographyEditor';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Button, ActionIcon, SegmentedControl, Slider, TextInput, Textarea, NumberInput, Tooltip, Select } from '@/ui';
+import { uiRem, Stack, Group, Text, Button, ActionIcon, SegmentedControl, Slider, TextInput, Textarea, NumberInput, Tooltip, Select, Divider } from '@/ui';
 
 export interface TextPropertiesPanelProps {
   text: LayoutTextLayer;

@@ -51,12 +51,17 @@
     border: 1px solid var(--mullion-color-border);
   }
 
+  /*
+   * The product's table look, which the Mantine adapter gave every table and
+   * the designer has not changed (P81-A): centred cells, small uppercase
+   * headers in muted ink, a 2px rule under the header row.
+   */
   .mullion-table-th,
   .mullion-table-td {
     padding-block: var(--mullion-table-spacing, var(--mullion-spacing-sm));
-    padding-inline: var(--mullion-spacing-sm);
+    padding-inline: var(--mullion-spacing-xs);
     text-align: start;
-    vertical-align: top;
+    vertical-align: middle;
   }
 
   .mullion-table[data-spacing='xs'] {
@@ -81,15 +86,19 @@
 
   .mullion-table-th {
     color: var(--mullion-color-text-muted);
+    font-size: var(--mullion-font-size-xs);
     font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
   }
 
   .mullion-table-thead .mullion-table-tr {
-    border-block-end: 1px solid var(--mullion-color-border);
+    border-block-end: 2px solid var(--mullion-color-border);
   }
 
+  /* Between rows the rule is half strength, quieter than the header's (P81-A, the product's look). */
   .mullion-table-tbody .mullion-table-tr + .mullion-table-tr {
-    border-block-start: 1px solid var(--mullion-color-border);
+    border-block-start: 1px solid color-mix(in srgb, var(--mullion-color-border) 50%, transparent);
   }
 
   .mullion-table[data-column-borders] .mullion-table-th + .mullion-table-th,

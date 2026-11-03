@@ -12,8 +12,7 @@
  *   DELETE /admin/asset-library/{id}   — delete (409 in-use guard from P52-A5c)
  */
 import { useCallback, useState } from 'react';
-import { Loader } from '@mantine/core';
-import { Group, Title, Center, confirm } from '@/ui';
+import { Group, Title, Center, confirm, Loader } from '@/ui';
 import { useTranslation } from 'react-i18next';
 
 import type { ApiClient } from '@/services/apiClient';

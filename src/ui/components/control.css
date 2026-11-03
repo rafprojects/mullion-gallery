@@ -173,6 +173,11 @@
     color: inherit;
   }
 
+  /* A loading button's loader is sized from the button, as Mantine's was (P81-A). */
+  .mullion-button .mullion-loader.mullion-button-section {
+    --mullion-loader-size: calc(var(--mullion-control-height, var(--mullion-control-height-sm)) / 1.8);
+  }
+
   .mullion-button-label {
     overflow: hidden;
     text-overflow: ellipsis;

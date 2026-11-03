@@ -2,9 +2,6 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ASSET_MIME } from './DesignAssetsGrid';
 import {
-  Loader,
-} from '@mantine/core';
-import {
   IconUpload,
   IconFocusCentered,
   IconInfoCircle,
@@ -14,7 +11,7 @@ import { DEFAULT_MASK_LAYER } from '@/types';
 import type { AssetLibraryItem } from './BuilderDockContext';
 import { DesignAssetsGrid } from './DesignAssetsGrid';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Box, FileButton, Button, ActionIcon, SegmentedControl, Slider, NumberInput, Popover } from '@/ui';
+import { uiRem, Stack, Group, Text, Box, FileButton, Button, ActionIcon, SegmentedControl, Slider, NumberInput, Popover, Loader } from '@/ui';
 
 // ── Props ────────────────────────────────────────────────────
 

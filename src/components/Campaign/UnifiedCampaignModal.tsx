@@ -1,7 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState, type ReactElement } from 'react';
 import {
-  Image,
-  Loader,
   Progress,
 } from '@mantine/core';
 import type { CampaignCategoryEntry } from '@/services/apiClient';
@@ -29,7 +27,7 @@ import {
   setCampaignBreakpointScopeAdapterOverride,
   syncCampaignGalleryOverrideMode,
 } from '@/utils/campaignGalleryOverrides';
-import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs } from '@/ui';
+import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs, Image, Loader } from '@/ui';
 
 
 const LazyGalleryConfigEditorModal = lazy(() =>

@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { Table } from '@mantine/core';
-import { Stack, Group, Text, Badge, ActionIcon, confirm, VisuallyHidden, Tooltip } from '@/ui';
+import { Stack, Group, Text, Badge, ActionIcon, confirm, VisuallyHidden, Tooltip, Table } from '@/ui';
 import { IconTrash } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { CompanyAccessGrant as CompanyAccessGrantType } from '@/services/adminQuery';
