@@ -40,6 +40,9 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | TY2 | A screen reader on an element's "N set" count and its Reset | Settings follow-up | Open |
 | TY3 | A touch screen: a vertical swipe on a number label scrolls, a sideways drag changes the value | Settings and Typography follow-ups | Open |
 | TY4 | Real Chrome: a click on a number label shows no "Press Esc" bubble | Typography follow-up | Open |
+| TY5 | The viewer's cover with real photos: title and date on solid surface | Third Typography batch | Open |
+| TY6 | A screen reader on the badges' note under Color | Third Typography batch | Open |
+| TY7 | The three gear popovers: fields one a row, clear of the bar, Reset on the heading's row | Third Typography batch | Open |
 | UP1 | Each upload dialog when the connection really drops | Upload dialogs batch | Open |
 | UP2 | Each upload dialog closed mid-upload over a slow connection | Upload follow-up | Open |
 | UP3 | A screen reader on the reason line and the toast's Open | Upload dialogs and follow-up | Open |
@@ -79,11 +82,17 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 
 **TY1. With a saved theme and with none.** On a space with a saved theme, open Settings, Typography, and open an element. Expected: its specimen shows the theme's face, and its empty fields show the theme's values with "· theme". Repeat on a space whose theme was never saved.
 
-**TY2. The counts and resets with a screen reader.** Set two fields on Viewer Title, then move through the element list. Expected: Viewer Title's header is read with "2 set", and its Reset button is read as "Reset Viewer Title".
+**TY2. The counts and resets with a screen reader.** Set two fields on Gallery Title, then move through the element list. Expected: Gallery Title's header is read with "2 set", and its Reset button is read as "Reset Gallery Title".
 
 **TY3. Dragging and swiping on a touch screen.** In Typography, open an element. Start a vertical swipe on a number label (Font Size): the panel scrolls and the value does not change. Drag sideways on the same label: the value changes, about one step per 2px. A tap focuses the field.
 
 **TY4. No "Press Esc" bubble.** In desktop Chrome, click a number label in Typography. Expected: the field takes focus, the cursor stays, and no "Press Esc to show your cursor" bubble appears. Drag the label: the value changes and the cursor stays visible. No other Settings section's labels drag at all.
+
+**TY5. The cover over real photos.** On the dev site, open a campaign whose cover is dark on the light theme, then one whose cover is light on the dark theme. Expected: the title and the date sit on the theme's plain surface, with the photo fading out above them, and a colour set on Campaign Title shows there. Repeat at a phone width with a title long enough to wrap, and note how much of the photo is left; the designer may want the fade shorter.
+
+**TY6. The badges' note with a screen reader.** In Settings, Typography, open Card Company Name and Tab to Color. Expected: "Not applied on the badge's own color." is read as the field's description. The same for Access Badge Text.
+
+**TY7. The gear popovers.** Open the gallery heading's gear, the cover's and the About heading's. Expected: in each, the fields run one a row, none of them under the scroll bar, every placeholder reads in full ("22px · theme", "0 · theme"), and the greyed-out Reset sits at the right of the Typography heading. Set a field: Reset enables and clears it.
 
 ## Upload dialogs
 

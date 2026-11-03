@@ -556,6 +556,16 @@ clips any band, and the gallery's search field is 44px tall, its filter row grow
 Settings drawer's Close may keep its short band because closing keeps unsaved changes as a draft
 the next open offers back. *(2026-11-03.)*
 
+**25. A user's colour override applies only where the ground is the gallery's own theme.** Never on
+a scrim, a photo, or a fill whose ink is computed against it: the visitor lightbox's caption (rule
+15), the card's company badge (ink computed against the brand colour) and its Access badge (the
+success role's pairing). There the override's family, size, weight, case and spacing still apply,
+and its colour, stroke and shadow do not, and the field's description under Color says so. The
+campaign viewer's cover gives its title and date a solid `surface` ground with the photo fading out
+above it, so the override applies there. *(Designer, 2026-11-03, in
+[`designer-answers-typography-followups-2026-11-03.md`](correspondences/designer-answers-typography-followups-2026-11-03.md);
+measured before the change, 20 to 31% of the cover photo showed under the title's line.)*
+
 ---
 
 # Rig Cyan Light — summary
