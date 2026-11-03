@@ -50,6 +50,8 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | AP2 | Keyboard and screen reader on a campaign row's Edit and More actions | Admin panel batch | Open |
 | AP3 | Dialogs are announced by their title alone | Admin panel batch | Open |
 | AP4 | The campaign list on a phone | Admin panel batch | Open |
+| AP5 | The gallery config editor asks before discarding a change | Admin panel follow-up | Open |
+| AP6 | The four dialog headers and the row menu on a phone and with a screen reader | Admin panel follow-up | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -117,6 +119,10 @@ The four dialogs: the Admin panel's Media tab (Add Media), a campaign row's Add 
 **AP3. Dialogs named by their title.** Open the campaign editor, the Settings drawer, the Keyboard Shortcuts dialog and a gallery config editor. Expected: each is announced by its title alone ("Edit Campaign, dialog"), not with its buttons. Settings is announced with the space's name when it has one.
 
 **AP4. The campaign list on a phone.** On a phone, open the Admin panel. Each campaign's card shows Edit and the dots button, the menu fits on screen, and every item can be tapped without hitting its neighbour.
+
+**AP5. The config editor's question.** Open a gallery config editor (a campaign viewer's More actions, Edit campaign gallery), and close it without changing anything: it closes at once. Change one field, then try each way out (Cancel, the close, Escape, a click outside): each asks "Discard changes?". Keep editing returns to the editor with the change; Discard closes it and the change is gone.
+
+**AP6. Headers and the row menu.** On a phone, open the campaign editor, Settings and Keyboard Shortcuts: the buttons and the close fit on the header's row, with the divider between them, and Save is not hard against the close. With a screen reader, the divider is not announced. Open a row's More actions: Delete is in a group of its own, after a separator, and the separators are not read as items.
 
 ## Carried from P81-E
 
