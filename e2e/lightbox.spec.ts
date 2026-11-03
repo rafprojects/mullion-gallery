@@ -95,17 +95,19 @@ test.describe('the lightbox over the campaign viewer', () => {
 
   test('Tab stays inside the lightbox', async ({ page }) => {
     const { lightbox } = await openLightboxOverViewer(page);
+    const read = () => lightbox.evaluate((el) => {
+      let active = (el.getRootNode() as Document | ShadowRoot).activeElement;
+      while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+      const guard = !!active?.hasAttribute('data-base-ui-focus-guard');
+      const name = active ? `${active.tagName.toLowerCase()} "${active.getAttribute('aria-label') ?? ''}"${guard ? ' (a focus guard)' : ''}` : 'nothing';
+      return { inside: !!active && el.contains(active), guard, name };
+    });
     for (let i = 0; i < 6; i += 1) {
       await page.keyboard.press('Tab');
-      // Paced: a focus trap redirects from a guard over a frame or two.
-      await page.waitForTimeout(50);
-      // [P81-B] The message names where focus went: this failed once in a full run (2026-11-03).
-      const where = await lightbox.evaluate((el) => {
-        let active = (el.getRootNode() as Document | ShadowRoot).activeElement;
-        while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-        const name = active ? `${active.tagName.toLowerCase()} "${active.getAttribute('aria-label') ?? ''}"${active.hasAttribute('data-base-ui-focus-guard') ? ' (a focus guard)' : ''}` : 'nothing';
-        return { inside: !!active && el.contains(active), name };
-      });
+      // [P81-B] A trap's guard hands focus on in the next animation frame (Base UI's `enqueueFocus`), which a
+      // loaded run delays: a fixed 50ms wait twice found focus still on the guard. Wait for it to move on.
+      await expect.poll(async () => (await read()).guard, { message: `Tab ${i + 1} stayed on a focus guard` }).toBe(false);
+      const where = await read();
       expect(where.inside, `Tab ${i + 1} left the lightbox for ${where.name}`).toBe(true);
     }
   });
