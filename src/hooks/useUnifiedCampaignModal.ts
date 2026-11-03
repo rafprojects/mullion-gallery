@@ -26,7 +26,7 @@ import { cloneGalleryConfig } from '@/utils/galleryConfig';
 import {
   buildCampaignGalleryOverrideEditorValue,
 } from '@/utils/campaignGalleryOverrides';
-import { useXhrUpload } from '@mullion/shared-utils';
+import { useLatestRef, useXhrUpload } from '@mullion/shared-utils';
 import type { GalleryConfig } from '@/types';
 import { useUploadQueue, type UploadOutcome } from './useUploadQueue';
 import { classifyUploadError } from '@/utils/uploadFailure';
@@ -125,6 +125,7 @@ export function useUnifiedCampaignModal({
   const [addMediaCaption, setAddMediaCaption] = useState('');
   const [addMediaLoading, setAddMediaLoading] = useState(false);
   const uploadQueue = useUploadQueue();
+  const openedRef = useLatestRef(opened);
   const { clear: clearUploads } = uploadQueue;
   const { uploadMany, batchProgress: uploadProgresses, isUploading: uploadLoading, resetProgress } = useXhrUpload();
 
@@ -460,11 +461,12 @@ export function useUnifiedCampaignModal({
     } catch (err) {
       const failure = classifyUploadError(err);
       failUploads(files, failure);
-      onNotify({ type: 'error', text: failure.reason });
+      // [P81-B] While the editor is open its line says this; a notice would say it again, farther from Retry.
+      if (!openedRef.current) onNotify({ type: 'error', text: failure.reason });
     } finally {
       resetProgress();
     }
-  }, [editingCampaignId, mediaItems, apiClient, uploadMany, resetProgress, onNotify, onMutate, settleUploads, failUploads]);
+  }, [editingCampaignId, mediaItems, apiClient, uploadMany, resetProgress, onNotify, onMutate, settleUploads, failUploads, openedRef]);
 
   const handleUploadMedia = useCallback(async (value: File | File[] | null) => {
     if (!editingCampaignId) return;

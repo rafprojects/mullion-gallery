@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { useXhrUpload } from '@mullion/shared-utils';
+import { useLatestRef, useXhrUpload } from '@mullion/shared-utils';
 import { getErrorMessage } from '@mullion/shared-utils';
 import i18n from '@/i18n';
 import { getMediaItemsQueryKey } from '@/services/adminQuery';
@@ -47,6 +47,7 @@ export function useMediaUpload({
   queryClient,
   onCampaignsUpdated,
   setAddOpen,
+  addOpen = false,
 }: {
   apiClient: ApiClient;
   campaignId: string;
@@ -56,7 +57,12 @@ export function useMediaUpload({
   queryClient: QueryClient;
   onCampaignsUpdated?: (() => void) | undefined;
   setAddOpen: Dispatch<SetStateAction<boolean>>;
+  /** Whether the dialog is open: its line says a failure while it is, and a toast does once it is not. */
+  addOpen?: boolean | undefined;
 }) {
+  const openRef = useLatestRef(addOpen);
+  // Our own flag, set for the whole attempt: the transport's lasts only for the request.
+  const busyRef = useRef(false);
   const queue = useUploadQueue();
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadCaption, setUploadCaption] = useState('');
@@ -101,17 +107,21 @@ export function useMediaUpload({
     setUploadCaption('');
   }, [clearQueue]);
 
-  // [P81-B] Done, once only refused files remain: the list was kept for the record, and goes with the dialog.
-  const handleDone = useCallback(() => {
-    handleClearFiles();
+  // [P81-B] Close (designer, 2026-11-03): it ends the list, or, mid-upload, only hides it until the upload ends.
+  const handleCloseDialog = useCallback(() => {
+    if (!busyRef.current) handleClearFiles();
     setAddOpen(false);
   }, [handleClearFiles, setAddOpen]);
+
+  /** For a toast raised while the dialog is closed: "Open" brings the list back as it was left. */
+  const reopen = useCallback(() => ({ label: t('upload_open', 'Open'), onClick: () => setAddOpen(true) }), [setAddOpen]);
 
   async function handleUpload() {
     // [P81-B] Only the queued files go: a refused file stays listed, and is not sent again.
     const selectedFiles = queue.queued;
     if (selectedFiles.length === 0) return;
 
+    busyRef.current = true;
     try {
       const authHeaders = await apiClient.getAuthHeaders();
       const uploadResponse = await uploadMany<BatchUploadResponse>({
@@ -215,6 +225,7 @@ export function useMediaUpload({
 
       for (const entry of failedUploadEntries) outcomes.set(entry.file, { kind: 'refused', reason: entry.error });
       const left = queue.settle(outcomes);
+      const closedWithList = !openRef.current && left.entries.length > 0;
       if (left.entries.length === 0) {
         setUploadTitle('');
         setUploadCaption('');
@@ -229,13 +240,18 @@ export function useMediaUpload({
         title: hasFailures ? t('mediaup_complete_issues_title', 'Upload complete with issues') : t('mediaup_complete_title', 'Upload complete'),
         message: completeMessage + addFailClause,
         color: hasFailures ? 'yellow' : 'blue',
+        ...(closedWithList ? { action: reopen() } : {}),
       });
     } catch (err) {
       console.error(err);
       const failure = classifyUploadError(err);
       queue.fail(selectedFiles, failure);
-      notify.show({ title: t('mediaup_upload_failed_title', 'Upload failed'), message: failure.reason, color: 'red' });
+      // [P81-B] While the dialog is open its line says this; a toast would say it again, farther from Retry.
+      if (!openRef.current) {
+        notify.show({ title: t('mediaup_upload_failed_title', 'Upload failed'), message: failure.reason, color: 'red', action: reopen() });
+      }
     } finally {
+      busyRef.current = false;
       resetProgress();
     }
   }
@@ -334,7 +350,7 @@ export function useMediaUpload({
     handleSelectFiles,
     handleRemoveFile,
     handleClearFiles,
-    handleDone,
+    handleCloseDialog,
     handleUpload,
     handleNearDupUseExisting,
     handleNearDupUploadAnyway,

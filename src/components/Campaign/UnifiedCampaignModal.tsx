@@ -900,19 +900,22 @@ function MediaTabContent({
                   </Stack>
                 );
               })}
-              {/* [P81-B] The list carries the button the editor otherwise lacks (designer, 2026-11-03). */}
+              {/* [P81-B] The list carries the button the editor otherwise lacks; its line is announced (designer, 2026-11-03). */}
               {uploadInterruption && uploadAction.kind === 'retry' && (
-                <Text size="sm" tone="danger" glyph>{uploadInterruption}</Text>
+                <Text size="sm" tone="danger" glyph role="alert">{uploadInterruption}</Text>
               )}
               {!uploadLoading && uploadAction.kind !== 'none' && (
                 <Group justify="flex-end">
-                  <Button
-                    size="xs"
-                    variant={uploadAction.kind === 'done' ? 'default' : 'light'}
-                    onClick={uploadAction.kind === 'done' ? onClearUploads : onRetryUpload}
-                  >
-                    {uploadActionLabel(uploadAction, t)}
-                  </Button>
+                  {/* Only refusals left: the same subtle neutral "Clear all" as the Add Media dialog. */}
+                  {uploadAction.kind === 'done' ? (
+                    <Button size="xs" variant="subtle" tone="default" onClick={onClearUploads}>
+                      {t('admin_media_clear_all', 'Clear all')}
+                    </Button>
+                  ) : (
+                    <Button size="xs" variant="light" onClick={onRetryUpload}>
+                      {uploadActionLabel(uploadAction, t)}
+                    </Button>
+                  )}
                 </Group>
               )}
             </Stack>

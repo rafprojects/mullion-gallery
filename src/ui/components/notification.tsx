@@ -18,7 +18,7 @@ import { Toast } from '@base-ui/react/toast';
 import type { ToastRootToastObject } from '@base-ui/react/toast';
 import { useEffect, type ReactNode } from 'react';
 import { focusable, type UiTone } from './element';
-import { CloseButton } from './control';
+import { Button, CloseButton } from './control';
 import { customProperties } from './scale';
 import { resolveRoleGlyph } from './roleGlyph';
 import { uiLayer } from '../styles/layers';
@@ -83,6 +83,8 @@ export interface UiNotifyOptions {
   /** `high` also mirrors the toast into a `role="alert"` region. */
   priority?: 'low' | 'high' | undefined;
   onClose?: (() => void) | undefined;
+  /** A button in the toast, such as "Open" on a failed upload whose dialog was closed; pressing it also dismisses the toast. */
+  action?: { label: string; onClick: () => void } | undefined;
 }
 
 /** What the visual reads back off the toast; not part of the caller's surface. */
@@ -105,7 +107,7 @@ function resolveTimeout(autoClose: number | false | undefined): number | undefin
   return autoClose <= 0 ? 0 : autoClose;
 }
 
-function toAddOptions(options: UiNotifyOptions) {
+function toAddOptions(options: UiNotifyOptions, id: string) {
   const data: ToastData = {
     tone: resolveTone(options),
     withCloseButton: options.withCloseButton ?? true,
@@ -118,6 +120,17 @@ function toAddOptions(options: UiNotifyOptions) {
     ...(timeout !== undefined ? { timeout } : {}),
     ...(options.priority !== undefined ? { priority: options.priority } : {}),
     ...(options.onClose !== undefined ? { onClose: options.onClose } : {}),
+    ...(options.action !== undefined
+      ? {
+          actionProps: {
+            children: options.action.label,
+            onClick: () => {
+              options.action?.onClick();
+              manager.close(id);
+            },
+          },
+        }
+      : {}),
     data,
   };
 }
@@ -160,13 +173,13 @@ export const notify = {
   show(options: UiNotifyOptions = {}): string {
     sequence += 1;
     const id = options.id ?? `mullion-toast-${sequence}`;
-    enqueue(() => manager.add({ id, ...toAddOptions(options) }));
+    enqueue(() => manager.add({ id, ...toAddOptions(options, id) }));
     return id;
   },
 
   update(options: UiNotifyOptions & { id: string }): string {
     const { id } = options;
-    enqueue(() => manager.update(id, toAddOptions(options)));
+    enqueue(() => manager.update(id, toAddOptions(options, id)));
     return id;
   },
 
@@ -237,6 +250,8 @@ function NotificationItem({
             {toast.description}
           </Toast.Title>
         ) : null}
+        {/* Renders nothing for a toast without an action. */}
+        <Toast.Action className="mullion-toast-action" render={<Button variant="subtle" size="xs" />} />
       </div>
       {data?.withCloseButton !== false ? (
         <Toast.Close

@@ -22,7 +22,6 @@ interface AddExternalMediaModalProps {
   interruption?: string | null;
   uploading: boolean;
   onUpload: () => void;
-  onDone?: () => void;
   externalUrl: string;
   onExternalUrlChange: (value: string) => void;
   externalError: string | null;

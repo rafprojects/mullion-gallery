@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@/test/test-utils';
+import { act, render, screen, fireEvent, waitFor } from '@/test/test-utils';
 import { MediaUploadController, GENERAL_LIBRARY_TARGET } from './MediaUploadController';
 import type { ApiClient } from '@/services/apiClient';
 import { UploadRequestError } from '@mullion/shared-utils';
@@ -160,7 +160,7 @@ describe('MediaUploadController', () => {
     };
     const sentNames = (call: number) => (uploadMany.mock.calls[call]![0].files as File[]).map((f) => f.name);
 
-    it('sends a refused file no more, and closes on Done once only refusals remain', async () => {
+    it('sends a refused file no more, and offers nothing once only refusals remain; Close ends the list', async () => {
       uploadMany.mockResolvedValueOnce({
         results: [
           { filename: 'harbour.jpg', success: true, attachmentId: 9, url: 'https://wp.test/harbour.jpg' },
@@ -179,7 +179,8 @@ describe('MediaUploadController', () => {
       await waitFor(() => expect(uploadMany).toHaveBeenCalledTimes(2));
       expect(sentNames(1)).toEqual(['pier.jpg']);
 
-      fireEvent.click(await screen.findByRole('button', { name: 'Done' }));
+      await waitFor(() => expect(screen.queryByRole('button', { name: /^(Upload|Retry|Done)/ })).toBeNull());
+      fireEvent.click(screen.getAllByRole('button', { name: 'Close' }).find((b) => b.textContent === 'Close')!);
       expect(onClose).toHaveBeenCalled();
     });
 
@@ -200,8 +201,8 @@ describe('MediaUploadController', () => {
       render(<MediaUploadController opened onClose={vi.fn()} apiClient={makeApiClient()} campaigns={campaigns} defaultTarget="1" />);
       pick('harbour.jpg', 'dusk.jpg');
       fireEvent.click(screen.getByRole('button', { name: 'Upload 2 files' }));
-      expect(await screen.findByRole('button', { name: 'Done' })).toBeTruthy();
-      expect(screen.getAllByText('Permission denied.')).toHaveLength(2);
+      await waitFor(() => expect(screen.getAllByText('Permission denied.')).toHaveLength(2));
+      expect(screen.queryByRole('button', { name: /^(Upload|Retry|Done)/ }), 'nothing to send again').toBeNull();
     });
 
     it('retries only the general-library files whose request got no answer', async () => {
@@ -215,6 +216,50 @@ describe('MediaUploadController', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Retry 1 file' }));
       await waitFor(() => expect(postForm).toHaveBeenCalledTimes(3));
       expect((postForm.mock.calls[2]![1] as FormData).get('file')).toHaveProperty('name', 'dusk.jpg');
+    });
+  });
+
+  // [P81-B] Designer, 2026-11-03: the line replaces the toast while the dialog is open; a dialog closed mid-upload
+  // gets a toast that offers "Open", which brings the list back as it was left.
+  describe('where a failure is said', () => {
+    const pick = (...names: string[]) => {
+      const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+      fireEvent.change(input, { target: { files: names.map((name) => new File([name], name, { type: 'image/jpeg' })) } });
+    };
+
+    it('raises no toast for a dropped connection while the dialog is open', async () => {
+      const { notify } = await import('@/ui');
+      vi.mocked(notify.show).mockClear();
+      uploadMany.mockRejectedValueOnce(new UploadRequestError('Upload failed.', 0));
+      render(<MediaUploadController opened onClose={vi.fn()} apiClient={makeApiClient()} campaigns={campaigns} defaultTarget="1" />);
+      pick('harbour.jpg');
+      fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+      await screen.findByRole('button', { name: 'Retry 1 file' });
+      expect(notify.show).not.toHaveBeenCalled();
+    });
+
+    it('lets the dialog close mid-upload, keeps the list, and offers Open in the toast', async () => {
+      const { notify } = await import('@/ui');
+      vi.mocked(notify.show).mockClear();
+      let fail: (err: unknown) => void = () => {};
+      uploadMany.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+      const onClose = vi.fn();
+      const onReopen = vi.fn();
+      const props = { onClose, onReopen, apiClient: makeApiClient(), campaigns, defaultTarget: '1' };
+      const { rerender } = render(<MediaUploadController opened {...props} />);
+      pick('harbour.jpg');
+      fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Close' }).find((b) => b.textContent === 'Close')!);
+      expect(onClose, 'closing is not blocked by the upload').toHaveBeenCalled();
+      rerender(<MediaUploadController opened={false} {...props} />);
+
+      await act(async () => { fail(new UploadRequestError('Upload failed.', 0)); });
+      const options = vi.mocked(notify.show).mock.calls.at(-1)![0]!;
+      expect(options.action?.label).toBe('Open');
+      options.action!.onClick();
+      expect(onReopen).toHaveBeenCalledOnce();
+      rerender(<MediaUploadController opened {...props} />);
+      expect(await screen.findByRole('button', { name: 'Retry 1 file' })).toBeTruthy();
     });
   });
 });

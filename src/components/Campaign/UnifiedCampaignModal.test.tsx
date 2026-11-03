@@ -706,7 +706,9 @@ describe('UnifiedCampaignModal — the upload list after a failure', () => {
     expect(handleRetryUpload).toHaveBeenCalledOnce();
   });
 
-  it('lists a refused file with its reason and a remove button, and Done clears the list', () => {
+  // [P81-B] Designer, 2026-11-03: the editor has no footer of its own, so its "Done" became "Clear all", the same
+  // subtle neutral text button the Add Media dialog uses: same job, same name.
+  it('lists a refused file with its reason and a remove button, and Clear all clears the list', () => {
     const handleRemoveUpload = vi.fn();
     const handleClearUploads = vi.fn();
     const modal = makeMockModal({
@@ -721,7 +723,11 @@ describe('UnifiedCampaignModal — the upload list after a failure', () => {
     expect(screen.getByText('Too large')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove dusk.jpg' }));
     expect(handleRemoveUpload).toHaveBeenCalledWith(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    const clear = screen.getByRole('button', { name: 'Clear all' });
+    expect(clear).toHaveAttribute('data-mullion-tone', 'default');
+    expect(clear).toHaveAttribute('data-variant', 'subtle');
+    fireEvent.click(clear);
     expect(handleClearUploads).toHaveBeenCalledOnce();
   });
 });

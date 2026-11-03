@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@/test/test-utils';
 import { MediaAddModal } from './MediaAddModal';
+import photoControl from '@/components/Galleries/Shared/PhotoControl.module.scss';
 
 const defaults = {
   opened: true,
@@ -141,21 +142,34 @@ describe('MediaAddModal', () => {
     const harbour = new File(['a'], 'harbour.jpg', { type: 'image/jpeg' });
     const dusk = new File(['b'], 'dusk.jpg', { type: 'image/jpeg' });
 
-    it('offers to retry the files a dropped connection left, and says why', () => {
+    // [P81-B] Designer, 2026-11-03: the line replaces the toast while the dialog is open, so it is announced, once.
+    it('offers to retry the files a dropped connection left, and says why, as an alert', () => {
       render(<MediaAddModal {...defaults} selectedFiles={[harbour, dusk]} interruption="The connection dropped before the upload finished." />);
       expect(screen.getByRole('button', { name: 'Retry 2 files' })).toBeTruthy();
-      const why = screen.getByText('The connection dropped before the upload finished.');
+      const why = screen.getByRole('alert');
+      expect(why).toHaveTextContent('The connection dropped before the upload finished.');
       expect(why.querySelector('svg.mullion-role-glyph')).not.toBeNull();
     });
 
-    it('offers Done when only refused files remain, and Done closes', () => {
-      const onDone = vi.fn();
-      const onUpload = vi.fn();
-      render(<MediaAddModal {...defaults} selectedFiles={[dusk]} uploadErrors={['File too large']} onDone={onDone} onUpload={onUpload} />);
-      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-      expect(onDone).toHaveBeenCalledOnce();
-      expect(onUpload).not.toHaveBeenCalled();
+    // [P81-B] Designer, 2026-11-03: nothing in the section can be sent, so it offers nothing; the footer's Close is
+    // the one way out, and an upload commits when it finishes, so there is nothing to cancel.
+    it('offers nothing to press when only refused files remain, and its footer says Close', () => {
+      const onClose = vi.fn();
+      render(<MediaAddModal {...defaults} selectedFiles={[dusk]} uploadErrors={['File too large']} onClose={onClose} />);
+      expect(screen.queryByRole('button', { name: /^(Upload|Retry|Done)/ })).toBeNull();
       expect(screen.getByText('File too large')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+      // The footer's, beside the header's ×, which is named the same and does the same.
+      fireEvent.click(screen.getAllByRole('button', { name: 'Close' }).find((b) => b.textContent === 'Close')!);
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('counts the queue once, as the list\'s heading, and names a single file at the top', () => {
+      const { unmount } = render(<MediaAddModal {...defaults} selectedFiles={[harbour, dusk]} />);
+      expect(screen.getAllByText('2 files queued')).toHaveLength(1);
+      unmount();
+      render(<MediaAddModal {...defaults} selectedFiles={[harbour]} />);
+      expect(screen.getAllByText('harbour.jpg').length).toBeGreaterThan(1);
     });
 
     it('counts and uploads only the queued files, beside a refused one', () => {
@@ -166,11 +180,13 @@ describe('MediaAddModal', () => {
       expect(screen.getByRole('textbox', { name: 'Title' })).toBeTruthy();
     });
 
-    it('gives a refused file a remove button, neutral by rule 22, since removing it destroys nothing', () => {
+    // [P81-B] Designer, 2026-11-03: a control on a photo is the photo-control family (rules 21 and 24).
+    it('gives a refused file a remove button, neutral by rule 22 and drawn as a photo control', () => {
       const onRemoveFile = vi.fn();
       render(<MediaAddModal {...defaults} selectedFiles={[harbour, dusk]} uploadErrors={[null, 'File too large']} onRemoveFile={onRemoveFile} onClearFiles={vi.fn()} />);
       const remove = screen.getByRole('button', { name: 'Remove dusk.jpg' });
       expect(remove).not.toHaveAttribute('data-mullion-tone', 'danger');
+      expect(remove.className).toContain(photoControl.control);
       expect(screen.getByRole('button', { name: 'Clear all' })).not.toHaveAttribute('data-mullion-tone', 'danger');
       fireEvent.click(remove);
       expect(onRemoveFile).toHaveBeenCalledWith(1);

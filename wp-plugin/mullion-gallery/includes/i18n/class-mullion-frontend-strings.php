@@ -475,6 +475,7 @@ class Mullion_Frontend_Strings {
             'upload_refused_count_other' => __('{{count}} files not uploaded', 'mullion-gallery'),
             'upload_connection_lost' => __('The connection dropped before the upload finished.', 'mullion-gallery'),
             'upload_timed_out' => __('The server took too long to respond.', 'mullion-gallery'),
+            'upload_open' => __('Open', 'mullion-gallery'),
             'admin_media_uploaded_status' => __('{{count}} file uploaded successfully', 'mullion-gallery'),
             'admin_media_uploaded_status_other' => __('{{count}} files uploaded successfully', 'mullion-gallery'),
             'admin_media_uploading_status' => __('Uploading {{count}} file…', 'mullion-gallery'),

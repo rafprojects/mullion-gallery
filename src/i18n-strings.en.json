@@ -448,6 +448,7 @@
   "upload_refused_count_other": "{{count}} files not uploaded",
   "upload_connection_lost": "The connection dropped before the upload finished.",
   "upload_timed_out": "The server took too long to respond.",
+  "upload_open": "Open",
   "admin_media_uploaded_status": "{{count}} file uploaded successfully",
   "admin_media_uploaded_status_other": "{{count}} files uploaded successfully",
   "admin_media_uploading_status": "Uploading {{count}} file…",

@@ -70,13 +70,15 @@ test('a dropped connection keeps both files and offers to retry them, and the re
 
   const retry = dialog.getByRole('button', { name: 'Retry 2 files' });
   await expect(retry).toBeVisible();
-  await expect(dialog.getByText('The connection dropped before the upload finished.')).toBeVisible();
+  await expect(dialog.getByRole('alert')).toHaveText('The connection dropped before the upload finished.');
+  // [P81-B] The line replaces the toast while the dialog is open (designer, 2026-11-03).
+  await expect(page.locator('.mullion-toast')).toHaveCount(0);
   await retry.click();
   await expect(dialog).toBeHidden();
   expect(attempts).toBe(2);
 });
 
-test('a refused file stays listed with its reason and a remove button, and Done closes', async ({ page }) => {
+test('a refused file stays listed with its reason and a remove button, and the footer Close ends it', async ({ page }) => {
   const dialog = await openAddMedia(page, json({
     results: [arrived('harbour.jpg', 1), { filename: 'dusk.jpg', success: false, error: 'File type not allowed' }],
   }, 201));
@@ -85,7 +87,7 @@ test('a refused file stays listed with its reason and a remove button, and Done 
   await expect(dialog.getByText('File type not allowed')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Remove dusk.jpg' })).toBeVisible();
   await expect(dialog.getByText('harbour.jpg')).toHaveCount(0);
-  await expect(dialog.getByRole('button', { name: /^(Upload|Retry)/ })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: /^(Upload|Retry|Done)/ })).toHaveCount(0);
 
   const results = await new AxeBuilder({ page })
     .exclude({ fromShadowDom: ['#root', '[data-base-ui-focus-guard]'] })
@@ -95,6 +97,26 @@ test('a refused file stays listed with its reason and a remove button, and Done 
   expect(reached, 'axe reached the dialog').toBe(true);
   expect(results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious').map((v) => v.id)).toEqual([]);
 
-  await dialog.getByRole('button', { name: 'Done' }).click();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
   await expect(dialog).toBeHidden();
+});
+
+// [P81-B] Designer, 2026-11-03: closing mid-upload hides the list, the upload goes on, and its toast offers
+// "Open", which brings the list back as it was left.
+test('a dialog closed mid-upload is reopened from its toast, with the files to retry', async ({ page }) => {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const dialog = await openAddMedia(page, async (route) => {
+    await gate;
+    await route.abort('connectionreset');
+  });
+  await dialog.getByRole('button', { name: 'Upload 2 files' }).click();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+  await expect(dialog).toBeHidden();
+
+  release();
+  const toast = page.locator('.mullion-toast', { hasText: 'The connection dropped before the upload finished.' });
+  await expect(toast).toBeVisible();
+  await toast.getByRole('button', { name: 'Open' }).click();
+  await expect(dialog.getByRole('button', { name: 'Retry 2 files' })).toBeVisible();
 });

@@ -221,12 +221,12 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
     handleSelectFiles,
     handleRemoveFile,
     handleClearFiles,
-    handleDone,
+    handleCloseDialog,
     handleUpload,
     handleNearDupUseExisting,
     handleNearDupUploadAnyway,
     handleNearDupDismiss,
-  } = useMediaUpload({ apiClient, campaignId, maxBatchUploadSize, media, setMedia, queryClient, onCampaignsUpdated, setAddOpen });
+  } = useMediaUpload({ apiClient, campaignId, maxBatchUploadSize, media, setMedia, queryClient, onCampaignsUpdated, setAddOpen, addOpen });
 
   const {
     externalUrl,
@@ -497,7 +497,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
 
       <MediaAddModal
         opened={addOpen}
-        onClose={() => setAddOpen(false)}
+        onClose={handleCloseDialog}
         dropRef={dropRef}
         selectedFiles={selectedFiles}
         onSelectFiles={handleSelectFiles}
@@ -512,7 +512,6 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
         interruption={interruption}
         uploading={uploading}
         onUpload={handleUpload}
-        onDone={handleDone}
         externalUrl={externalUrl}
         onExternalUrlChange={setExternalUrl}
         externalError={externalError}

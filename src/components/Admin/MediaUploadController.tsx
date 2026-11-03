@@ -26,7 +26,7 @@ import type {
   CampaignMediaBatchRequestItem,
   OEmbedResponse,
 } from '@/types';
-import { useXhrUpload } from '@mullion/shared-utils';
+import { useLatestRef, useXhrUpload } from '@mullion/shared-utils';
 import { getAssetLibraryQueryKey } from '@/services/layoutTemplateQuery';
 import { getMediaItemsQueryKey } from '@/services/adminQuery';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
@@ -47,6 +47,8 @@ export interface MediaUploadControllerProps {
   allowGeneral?: boolean;
   /** Fired after a successful upload, with the target the upload routed to. */
   onUploaded?: (target: string) => void;
+  /** Reopens the dialog from a toast raised after it was closed mid-upload ("Open"). */
+  onReopen?: () => void;
   title?: string;
   zIndex?: number;
 }
@@ -59,6 +61,7 @@ export function MediaUploadController({
   defaultTarget,
   allowGeneral = true,
   onUploaded,
+  onReopen,
   title,
   zIndex,
 }: MediaUploadControllerProps) {
@@ -75,17 +78,20 @@ export function MediaUploadController({
   const [markUniversal, setMarkUniversal] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const openRef = useLatestRef(opened);
 
   const [externalUrl, setExternalUrl] = useState('');
   const [externalError, setExternalError] = useState<string | null>(null);
   const [externalPreview, setExternalPreview] = useState<OEmbedResponse | null>(null);
 
-  // Re-seed the target whenever the modal (re)opens or the default changes.
+  // Re-seed the target whenever the modal (re)opens or the default changes, unless a list is waiting: reopened
+  // from its toast, a retry must go where its files were going (P81-B).
+  const listedRef = useLatestRef(queue.files.length);
   useEffect(() => {
-    if (opened) {
+    if (opened && listedRef.current === 0) {
       setTarget(defaultTarget ?? (allowGeneral ? GENERAL_LIBRARY_TARGET : ''));
     }
-  }, [opened, defaultTarget, allowGeneral]);
+  }, [opened, defaultTarget, allowGeneral, listedRef]);
 
   const isGeneral = target === GENERAL_LIBRARY_TARGET;
 
@@ -106,11 +112,17 @@ export function MediaUploadController({
     setExternalPreview(null);
   }, [clearQueue]);
 
+  // [P81-B] Close is the one way out (designer, 2026-11-03): it ends the list, or, mid-upload, hides it until the
+  // upload ends, when a toast says how it went and offers to open it again.
   const handleClose = useCallback(() => {
-    if (busy || isUploading) return;
-    resetState();
+    if (!(busy || isUploading)) resetState();
     onClose();
   }, [busy, isUploading, resetState, onClose]);
+
+  const reopenAction = useCallback(
+    () => (onReopen ? { action: { label: t('upload_open', 'Open'), onClick: onReopen } } : {}),
+    [onReopen, t],
+  );
 
   const handleSelectFiles = useCallback((files: File[]) => {
     addToQueue(files);
@@ -207,6 +219,7 @@ export function MediaUploadController({
           message: t('admin_upload_failed_msg', '{{failures}} of {{total}} file could not be uploaded.', { failures, total, count: total }),
           color: 'red',
           autoClose: 5000,
+          ...(openRef.current ? {} : reopenAction()),
         });
       } else if (left.entries.length === 0) {
         // Closed only when nothing is left: a refusal from an earlier attempt stays for the record until Done.
@@ -216,18 +229,22 @@ export function MediaUploadController({
     } catch (err) {
       const failure = classifyUploadError(err);
       fail(files, failure);
-      notify.show({
-        title: t('admin_upload_failed_title', 'Upload failed'),
-        message: failure.reason,
-        color: 'red',
-        autoClose: 5000,
-      });
+      // While the dialog is open its line says this; a toast would say it again, farther from Retry.
+      if (!openRef.current) {
+        notify.show({
+          title: t('admin_upload_failed_title', 'Upload failed'),
+          message: failure.reason,
+          color: 'red',
+          autoClose: 5000,
+          ...reopenAction(),
+        });
+      }
     } finally {
       setBusy(false);
       // A finished batch leaves no bars behind: at 100% a failed file read as uploaded.
       resetProgress();
     }
-  }, [queued, target, isGeneral, uploadToGeneral, uploadToCampaign, settle, fail, onUploaded, resetState, onClose, resetProgress, t]);
+  }, [queued, target, isGeneral, uploadToGeneral, uploadToCampaign, settle, fail, onUploaded, resetState, onClose, resetProgress, t, openRef, reopenAction]);
 
   // ── External URL (direct image registration) ─────────────────────────
   const handleFetchExternal = useCallback(() => {
@@ -293,7 +310,6 @@ export function MediaUploadController({
       interruption={queue.interruption}
       uploading={busy || isUploading}
       onUpload={handleUpload}
-      onDone={handleClose}
       externalUrl={externalUrl}
       onExternalUrlChange={setExternalUrl}
       externalError={externalError}

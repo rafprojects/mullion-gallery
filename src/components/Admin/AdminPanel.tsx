@@ -119,6 +119,13 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
   // Not media-tab-local: its setter feeds useCampaignsRows (Campaigns tab) and
   // its modal (MediaUploadController) renders at the panel root — so it stays here.
   const [addMediaCampaign, setAddMediaCampaign] = useState<AdminCampaign | null>(null);
+  // [P81-B] Open apart from the campaign, so a dialog closed mid-upload stays mounted and its upload goes on;
+  // unmounting it aborted the request. A toast's "Open" brings it back with its list.
+  const [addMediaOpen, setAddMediaOpen] = useState(false);
+  const openAddMedia = useCallback((campaign: AdminCampaign) => {
+    setAddMediaCampaign(campaign);
+    setAddMediaOpen(true);
+  }, []);
   // P30-D: seed pendingEditLayoutId from deep-link (stable initializer only runs once)
   const [pendingEditLayoutId, setPendingEditLayoutId] = useState<string | null>(
     () => initialBuilderTemplateId ?? null,
@@ -233,7 +240,7 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
     && activeSpace.effectiveLevel === 'owner'
     && spaces.some((s) => !s.archived && s.effectiveLevel === 'owner' && s.id !== activeSpace.id);
 
-  const campaignsRows = useCampaignsRows({ campaigns, campaignActions, grantSummary, apiClient, canMoveCampaigns, onAddMedia: setAddMediaCampaign, categoryItems: campaignCategories });
+  const campaignsRows = useCampaignsRows({ campaigns, campaignActions, grantSummary, apiClient, canMoveCampaigns, onAddMedia: openAddMedia, categoryItems: campaignCategories });
 
   return (
     <Card {...getMullionDebugProps('AdminPanel')} shadow="sm" radius="md" elevated tabIndex={-1} onKeyDown={campaignActions.hotkeyHandler} style={{ outline: 'none' }}>
@@ -651,8 +658,9 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
       )}
       {addMediaCampaign && (
         <MediaUploadController
-          opened={!!addMediaCampaign}
-          onClose={() => setAddMediaCampaign(null)}
+          opened={addMediaOpen}
+          onClose={() => setAddMediaOpen(false)}
+          onReopen={() => setAddMediaOpen(true)}
           apiClient={apiClient}
           campaigns={allCampaigns}
           defaultTarget={String(addMediaCampaign.id)}

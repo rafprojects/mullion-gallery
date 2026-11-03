@@ -14,7 +14,9 @@ import type {
 } from '@/types';
 import { ApiError } from '@/services/apiClient';
 import { getErrorMessage } from '@mullion/shared-utils';
-import { useXhrUpload } from '@mullion/shared-utils';
+import { useLatestRef, useXhrUpload } from '@mullion/shared-utils';
+import i18n from '@/i18n';
+import { notify } from '@/ui';
 import { useUploadQueue, type UploadOutcome } from './useUploadQueue';
 import { classifyUploadError } from '@/utils/uploadFailure';
 
@@ -41,6 +43,11 @@ export function useExternalMediaModal({
 }: UseExternalMediaModalOptions) {
   const [externalMediaCampaign, setExternalMediaCampaign] =
     useState<Campaign | null>(null);
+  // [P81-B] Closed mid-upload: the campaign and the list are kept, and the upload goes on, until it ends.
+  const [hidden, setHidden] = useState(false);
+  const opened = externalMediaCampaign !== null && !hidden;
+  const openRef = useLatestRef(opened);
+  const busyRef = useRef(false);
   const [externalMediaUrl, setExternalMediaUrl] = useState('');
   const [externalMediaError, setExternalMediaError] = useState<string | null>(null);
   const [externalMediaPreview, setExternalMediaPreview] = useState<OEmbedResponse | null>(null);
@@ -151,8 +158,12 @@ export function useExternalMediaModal({
       return;
     }
     resetModalState();
+    setHidden(false);
     setExternalMediaCampaign(campaign);
   };
+
+  /** For a toast raised while the dialog is closed: "Open" brings the list back as it was left. */
+  const reopen = { label: i18n.t('upload_open', 'Open'), onClick: () => setHidden(false) };
 
   const confirmAddExternalMedia = async () => {
     if (!externalMediaCampaign || !externalMediaUrl) return;
@@ -222,6 +233,7 @@ export function useExternalMediaModal({
     const selectedFiles = queue.queued;
     if (!externalMediaCampaign || selectedFiles.length === 0) return;
 
+    busyRef.current = true;
     try {
       const authHeaders = await apiClient.getAuthHeaders();
       const uploadResponse = await uploadMany<BatchUploadResponse>({
@@ -264,33 +276,47 @@ export function useExternalMediaModal({
 
       const outcomes = new Map<File, UploadOutcome>(selectedFiles.map((file) => [file, { kind: 'done' }]));
       for (const entry of failedUploadEntries) outcomes.set(entry.file, { kind: 'refused', reason: entry.error });
-      if (queue.settle(outcomes).entries.length === 0) {
+      const left = queue.settle(outcomes);
+      if (left.entries.length === 0) {
         setExternalMediaCampaign(null);
+        setHidden(false);
         resetModalState();
       }
 
       const successCount = batchItems.length - batchAddFailures;
       const hasFailures = failedUploadEntries.length > 0 || batchAddFailures > 0;
-      onNotify({
-        type: hasFailures ? 'error' : 'success',
-        text: `${successCount} of ${selectedFiles.length} file${selectedFiles.length === 1 ? '' : 's'} uploaded successfully.${batchAddFailures > 0 ? ` ${batchAddFailures} file${batchAddFailures === 1 ? '' : 's'} could not be added to the campaign.` : ''}`,
-      });
+      const summary = `${successCount} of ${selectedFiles.length} file${selectedFiles.length === 1 ? '' : 's'} uploaded successfully.${batchAddFailures > 0 ? ` ${batchAddFailures} file${batchAddFailures === 1 ? '' : 's'} could not be added to the campaign.` : ''}`;
+      // A list left behind a closed dialog is reached from the toast.
+      if (!openRef.current && left.entries.length > 0) {
+        notify.show({ message: summary, color: 'red', action: reopen });
+      } else {
+        onNotify({ type: hasFailures ? 'error' : 'success', text: summary });
+      }
       await onMutate();
     } catch (err) {
       const failure = classifyUploadError(err);
       queue.fail(selectedFiles, failure);
-      onNotify({ type: 'error', text: failure.reason });
+      // [P81-B] While the dialog is open its line says this; once it is closed, a toast with "Open".
+      if (!openRef.current) notify.show({ message: failure.reason, color: 'red', action: reopen });
     } finally {
+      busyRef.current = false;
       resetProgress();
     }
   };
 
+  // [P81-B] Close ends the list, or, mid-upload, hides it until the upload ends (designer, 2026-11-03).
   const closeExternalMediaModal = () => {
+    if (busyRef.current) {
+      setHidden(true);
+      return;
+    }
     setExternalMediaCampaign(null);
+    setHidden(false);
     resetModalState();
   };
 
   return {
+    opened,
     externalMediaCampaign,
     setExternalMediaCampaign,
     closeExternalMediaModal,

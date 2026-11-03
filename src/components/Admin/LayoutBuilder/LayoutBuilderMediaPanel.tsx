@@ -129,6 +129,7 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
       <MediaUploadController
         opened={uploadOpen}
         onClose={() => setUploadOpen(false)}
+        onReopen={() => setUploadOpen(true)}
         apiClient={apiClient}
         campaigns={campaigns ?? []}
         defaultTarget={GENERAL_LIBRARY_TARGET}

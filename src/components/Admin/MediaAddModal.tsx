@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { OEmbedResponse } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { uploadAction, uploadActionLabel } from '@/hooks/useUploadQueue';
+import photoControl from '@/components/Galleries/Shared/PhotoControl.module.scss';
 import { uiRem, Group, Stack, Text, Card, Paper, ActionIcon, Button, FileButton, TextInput, Textarea, Select, Modal, Progress } from '@/ui';
 
 interface MediaAddModalProps {
@@ -29,8 +30,6 @@ interface MediaAddModalProps {
   interruption?: string | null;
   uploading: boolean;
   onUpload: () => void;
-  /** Closes the dialog once only refused files remain; `onClose` when omitted. */
-  onDone?: () => void;
   externalUrl: string;
   onExternalUrlChange: (value: string) => void;
   externalError: string | null;
@@ -70,7 +69,6 @@ export function MediaAddModal({
   interruption = null,
   uploading,
   onUpload,
-  onDone,
   externalUrl,
   onExternalUrlChange,
   externalError,
@@ -198,10 +196,9 @@ export function MediaAddModal({
                   {isDragOver ? t('admin_media_drop_here', 'Drop files here') : t('admin_media_drag_drop', 'or drag & drop files here')}
                 </Text>
               </Group>
-              {hasFiles && (
-                <Text size="sm" tone="muted">
-                  {selectedFiles.length > 1 ? t('admin_media_queued', '{{count}} file queued', { count: queuedCount }) : selectedFiles[0]?.name}
-                </Text>
+              {/* [P81-B] The count is the list's heading alone (designer, 2026-11-03); a single file is named here. */}
+              {selectedFiles.length === 1 && (
+                <Text size="sm" tone="muted">{selectedFiles[0]?.name}</Text>
               )}
             </Group>
 
@@ -252,10 +249,12 @@ export function MediaAddModal({
                           )}
                         </div>
                         {onRemoveFile && (
+                          // [P81-B] A control on a photo is the photo-control family: white on black (rules 21 and 24).
                           <ActionIcon
                             size="xs"
                             variant="filled"
                             tone="default"
+                            className={photoControl.control}
                             style={{ position: 'absolute', top: 2, right: 2 }}
                             onClick={() => onRemoveFile(index)}
                             disabled={uploading}
@@ -301,21 +300,25 @@ export function MediaAddModal({
                 {t('admin_media_batch_hint', 'When uploading multiple files, each item uses its filename as the default caption.')}
               </Text>
             )}
+            {/* [P81-B] The line replaces the toast while the dialog is open, so it is announced, once (designer, 2026-11-03). */}
             {interruption && action.kind === 'retry' && (
-              <Text size="sm" tone="danger" glyph>{interruption}</Text>
+              <Text size="sm" tone="danger" glyph role="alert">{interruption}</Text>
             )}
-            <Group justify="flex-end">
-              <Button
-                onClick={action.kind === 'done' ? (onDone ?? onClose) : onUpload}
-                loading={uploading}
-                disabled={action.kind === 'none'}
-                variant="filled"
-                tone="primary"
-                {...(action.kind === 'done' ? {} : { leftSection: <IconUpload size={16} /> })}
-              >
-                {uploadActionLabel(action, t)}
-              </Button>
-            </Group>
+            {/* With only refused files left nothing can be sent, so the section offers nothing; Close is the way out. */}
+            {action.kind !== 'done' && (
+              <Group justify="flex-end">
+                <Button
+                  onClick={onUpload}
+                  loading={uploading}
+                  disabled={action.kind === 'none'}
+                  variant="filled"
+                  tone="primary"
+                  leftSection={<IconUpload size={16} />}
+                >
+                  {uploadActionLabel(action, t)}
+                </Button>
+              </Group>
+            )}
             <div
               role="status"
               aria-live="polite"
@@ -388,8 +391,9 @@ export function MediaAddModal({
         )}
 
         <Group justify="flex-end">
+          {/* An upload commits when it finishes, so there is nothing to cancel (designer, 2026-11-03). */}
           <Button variant="default" onClick={onClose}>
-            {t('admin_cancel', 'Cancel')}
+            {t('common_close', 'Close')}
           </Button>
         </Group>
       </Stack>

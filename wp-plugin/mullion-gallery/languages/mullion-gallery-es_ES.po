@@ -10744,6 +10744,9 @@ msgstr "Restablecer todo"
 msgid "Reset {{element}}"
 msgstr "Restablecer {{element}}"
 
+msgid "Open"
+msgstr "Abrir"
+
 msgid "Open the color picker"
 msgstr "Abrir el selector de color"
 

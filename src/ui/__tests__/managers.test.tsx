@@ -152,6 +152,23 @@ describe('notify, option mapping', () => {
     expect(within(drops as HTMLElement).queryByRole('button')).toBeNull();
   });
 
+  // [P81-B] Designer, 2026-11-03: a failed upload whose dialog was closed says so in a toast that offers
+  // "Open", which reopens the dialog with its list as it was left.
+  it('an action is a button in the toast that runs and dismisses it; a toast without one has none', async () => {
+    const onClick = vi.fn();
+    mountNotifications();
+    act(() => {
+      notify.show({ message: 'Upload failed', action: { label: 'Open', onClick }, withCloseButton: false });
+      notify.show({ message: 'plain', withCloseButton: false });
+    });
+    const toast = (await screen.findByText('Upload failed')).closest('.mullion-toast') as HTMLElement;
+    const open = within(toast).getByRole('button', { name: 'Open' });
+    expect(within(screen.getByText('plain').closest('.mullion-toast') as HTMLElement).queryByRole('button')).toBeNull();
+    await userEvent.click(open);
+    expect(onClick).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByText('Upload failed')).toBeNull());
+  });
+
   /*
    * `autoClose: 0` is the interesting one. Mantine reads it as a zero-length
    * timer and dismisses on the next tick, which is a live defect at the one call

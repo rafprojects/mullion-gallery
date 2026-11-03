@@ -259,13 +259,15 @@ describe('useUnifiedCampaignModal — what a failed upload leaves', () => {
   const image = (name: string) => new File([name], name, { type: 'image/jpeg' });
   const sent = (call: number) => (h.uploadMany.mock.calls[call]![0].files as File[]).map((f) => f.name);
 
-  it('keeps a batch a dropped connection stopped, and retries it', async () => {
+  it('keeps a batch a dropped connection stopped, says so in the editor alone, and retries it', async () => {
     h.uploadMany.mockRejectedValueOnce(new UploadRequestError('Upload failed.', 0));
-    const { hook } = setup({ api: makeApi() });
+    const { hook, onNotify } = setup({ api: makeApi() });
     await act(async () => { await hook.result.current.openForEdit({ id: '7' } as never); });
     await act(async () => { await hook.result.current.handleUploadMedia([image('a.jpg'), image('b.jpg')]); });
     expect(hook.result.current.uploadAction).toEqual({ kind: 'retry', count: 2 });
     expect(hook.result.current.uploadInterruption).toBe('The connection dropped before the upload finished.');
+    // The editor is open, so its line says it; a notice would say it again, farther from Retry (designer, 2026-11-03).
+    expect(onNotify).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }));
 
     h.uploadMany.mockResolvedValueOnce({ results: [{ success: true, attachmentId: 1, url: 'a' }, { success: true, attachmentId: 2, url: 'b' }] });
     await act(async () => { await hook.result.current.handleRetryUpload(); });

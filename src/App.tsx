@@ -509,7 +509,7 @@ function AppContent({
         />
 
         <AddExternalMediaModal
-          opened={!!externalMediaModal.externalMediaCampaign}
+          opened={externalMediaModal.opened}
           dropRef={externalMediaModal.dropRef}
           selectedFiles={externalMediaModal.selectedFiles}
           onSelectFiles={externalMediaModal.setSelectedFiles}
@@ -524,7 +524,6 @@ function AppContent({
           interruption={externalMediaModal.interruption}
           uploading={externalMediaModal.uploading}
           onUpload={externalMediaModal.confirmUploadMedia}
-          onDone={externalMediaModal.closeExternalMediaModal}
           externalUrl={externalMediaModal.externalMediaUrl}
           onExternalUrlChange={externalMediaModal.setExternalMediaUrl}
           externalError={externalMediaModal.externalMediaError}

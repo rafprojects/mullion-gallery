@@ -10744,6 +10744,9 @@ msgstr "Сбросить всё"
 msgid "Reset {{element}}"
 msgstr "Сбросить {{element}}"
 
+msgid "Open"
+msgstr "Открыть"
+
 msgid "Open the color picker"
 msgstr "Открыть выбор цвета"
 

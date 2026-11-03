@@ -56,7 +56,7 @@ function makeApiClient(overrides: Partial<ApiClient> = {}): ApiClient {
 
 const mockQueryClient = { setQueryData: vi.fn() } as unknown as QueryClient;
 
-function makeHook(media: MediaItem[] = [], apiOverrides: Partial<ApiClient> = {}) {
+function makeHook(media: MediaItem[] = [], apiOverrides: Partial<ApiClient> = {}, addOpen = false) {
   const setMedia = vi.fn();
   const setAddOpen = vi.fn();
   const apiClient = makeApiClient(apiOverrides);
@@ -69,6 +69,7 @@ function makeHook(media: MediaItem[] = [], apiOverrides: Partial<ApiClient> = {}
       setMedia,
       queryClient: mockQueryClient,
       setAddOpen,
+      addOpen,
     }),
   );
   return { result, apiClient, setMedia, setAddOpen };
@@ -224,7 +225,7 @@ describe('handleUpload — what a failure leaves', () => {
     expect(result.current.selectedFiles.map((f) => f.name), 'the refusal stays for the record').toEqual(['big.jpg']);
     expect(setAddOpen).not.toHaveBeenCalledWith(false);
 
-    act(() => result.current.handleDone());
+    act(() => result.current.handleCloseDialog());
     expect(result.current.selectedFiles).toEqual([]);
     expect(setAddOpen).toHaveBeenCalledWith(false);
   });
@@ -237,6 +238,49 @@ describe('handleUpload — what a failure leaves', () => {
     expect(result.current.uploadAction).toEqual({ kind: 'retry', count: 2 });
     expect(result.current.interruption).toBe('The connection dropped before the upload finished.');
     expect(result.current.uploadErrors).toEqual([null, null]);
+  });
+});
+
+// [P81-B] Designer, 2026-11-03: the dialog's line replaces the toast while it is open; a toast stays for a dialog
+// closed mid-upload, and offers "Open", which brings the list back as it was left.
+describe('handleUpload — where a failure is said', () => {
+  it('raises no toast for a dropped connection while the dialog is open', async () => {
+    const { notify } = await import('@/ui');
+    vi.mocked(notify.show).mockClear();
+    uploadManyMock.mockRejectedValueOnce(new UploadRequestError('Upload failed.', 0));
+    const { result } = makeHook([], {}, true);
+    act(() => result.current.handleSelectFiles([makeFile('a.jpg')]));
+    await act(async () => result.current.handleUpload());
+    expect(result.current.interruption).toBe('The connection dropped before the upload finished.');
+    expect(notify.show).not.toHaveBeenCalled();
+  });
+
+  it('offers Open in the toast when the dialog was closed, and Open reopens it with the list', async () => {
+    const { notify } = await import('@/ui');
+    vi.mocked(notify.show).mockClear();
+    uploadManyMock.mockRejectedValueOnce(new UploadRequestError('Upload failed.', 0));
+    const { result, setAddOpen } = makeHook([], {}, false);
+    act(() => result.current.handleSelectFiles([makeFile('a.jpg')]));
+    await act(async () => result.current.handleUpload());
+    const options = vi.mocked(notify.show).mock.calls[0]![0]!;
+    expect(options.action?.label).toBe('Open');
+    act(() => options.action!.onClick());
+    expect(setAddOpen).toHaveBeenCalledWith(true);
+    expect(result.current.selectedFiles.map((f) => f.name)).toEqual(['a.jpg']);
+  });
+
+  it('keeps the list when the dialog is closed mid-upload, and clears it when nothing is uploading', async () => {
+    let finish: (value: unknown) => void = () => {};
+    uploadManyMock.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    const { result } = makeHook([], {}, true);
+    act(() => result.current.handleSelectFiles([makeFile('a.jpg')]));
+    let pending: Promise<void> = Promise.resolve();
+    act(() => { pending = result.current.handleUpload(); });
+    act(() => result.current.handleCloseDialog());
+    expect(result.current.selectedFiles.map((f) => f.name), 'closed mid-upload').toEqual(['a.jpg']);
+    await act(async () => { finish({ results: [{ success: false, error: 'Too large' }] }); await pending; });
+    act(() => result.current.handleCloseDialog());
+    expect(result.current.selectedFiles, 'closed with nothing uploading').toEqual([]);
   });
 });
 

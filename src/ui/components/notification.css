@@ -118,9 +118,14 @@
     line-height: 1.4;
   }
 
-  /* With no title there is no heading above it, so the body is the message. */
-  .mullion-toast-body > .mullion-toast-message:only-child {
+  /* With no title there is no heading above it, so the body is the message, an action beside it or not. */
+  .mullion-toast-body:not(:has(.mullion-toast-title)) > .mullion-toast-message {
     color: var(--mullion-color-text);
+  }
+
+  /* An action, such as "Open" on an upload whose dialog was closed, under the message (P81-B). */
+  .mullion-toast-action {
+    margin-block-start: var(--mullion-spacing-2xs);
   }
 
   .mullion-toast-close {

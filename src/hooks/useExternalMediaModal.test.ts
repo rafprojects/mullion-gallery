@@ -250,6 +250,43 @@ describe('useExternalMediaModal', () => {
     });
   });
 
+  // [P81-B] Designer, 2026-11-03: the line replaces the notice while the dialog is open; a dialog closed mid-upload
+  // gets a toast that offers "Open", which brings the list back as it was left.
+  describe('where a failure is said', () => {
+    it('says nothing outside the dialog about a dropped connection while it is open', async () => {
+      const onNotify = vi.fn();
+      mockUploadMany.mockRejectedValueOnce(new UploadRequestError('Upload failed.', 0));
+      const { result } = renderHook(() => useExternalMediaModal({ apiClient: makeApiClient(), ...baseOptions, onNotify }));
+      act(() => result.current.handleAddExternalMedia(makeCampaign()));
+      act(() => result.current.setSelectedFiles([makeImageFile('a.jpg')]));
+      await act(async () => { await result.current.confirmUploadMedia(); });
+      expect(result.current.interruption).toBe('The connection dropped before the upload finished.');
+      expect(onNotify).not.toHaveBeenCalled();
+    });
+
+    it('keeps the list when closed mid-upload, and its toast reopens it', async () => {
+      const { notify } = await import('@/ui');
+      const show = vi.spyOn(notify, 'show');
+      let fail: (err: unknown) => void = () => {};
+      mockUploadMany.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+      const { result } = renderHook(() => useExternalMediaModal({ apiClient: makeApiClient(), ...baseOptions }));
+      act(() => result.current.handleAddExternalMedia(makeCampaign()));
+      act(() => result.current.setSelectedFiles([makeImageFile('a.jpg')]));
+      let pending: Promise<void> = Promise.resolve();
+      act(() => { pending = result.current.confirmUploadMedia(); });
+      act(() => result.current.closeExternalMediaModal());
+      expect(result.current.opened).toBe(false);
+
+      await act(async () => { fail(new UploadRequestError('Upload failed.', 0)); await pending; });
+      const options = show.mock.calls.at(-1)![0]!;
+      expect(options.action?.label).toBe('Open');
+      act(() => options.action!.onClick());
+      expect(result.current.opened).toBe(true);
+      expect(result.current.selectedFiles.map((f) => f.name)).toEqual(['a.jpg']);
+      show.mockRestore();
+    });
+  });
+
   describe('closeExternalMediaModal', () => {
     it('resets all state', () => {
       const { result } = renderHook(() =>
