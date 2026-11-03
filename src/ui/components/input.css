@@ -97,14 +97,15 @@
   }
 
   /*
-   * The scrubbable label. Base UI's `ScrubArea` owns the pointer capture and
-   * the cursor teleport; this only says what it looks like and that it is a
-   * horizontal affordance.
+   * The scrubbable label: `useLabelScrub` moves the value; this says what it
+   * looks like and that it is a horizontal affordance.
    */
   .mullion-field-label-scrub {
     cursor: ew-resize;
     user-select: none;
     inline-size: fit-content;
+    /* A sideways drag moves the value; a vertical swipe that starts here still scrolls the panel. */
+    touch-action: pan-y;
   }
 
   /* ── The control row ─────────────────────────────────────────────────── */

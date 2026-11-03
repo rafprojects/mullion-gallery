@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within, fireEvent } from '@/test/test-utils';
+import { render, screen, within, fireEvent, waitFor } from '@/test/test-utils';
 import '@testing-library/jest-dom/vitest';
 import { TypographyEditor } from './TypographyEditor';
 
@@ -25,6 +25,25 @@ describe('TypographyEditor', () => {
     const fields = numberFields(container);
     expect(fields.length, 'the editor renders its number fields').toBeGreaterThan(3);
     expect(fields.filter((f) => f.size !== 'xs')).toEqual([]);
+  });
+
+  // [P81-B] Designer, 2026-11-03: within a panel every number label drags or none does; Typography drags on all.
+  it('drags on every number label, the effects\' included', async () => {
+    const { container } = render(<TypographyEditor value={{}} onChange={vi.fn()} />);
+    const seen = new Set<string>();
+    const still: string[] = [];
+    const collect = () => numberFields(container).forEach((f) => {
+      if (!seen.has(f.label)) { seen.add(f.label); if (!f.scrubs) still.push(f.label); }
+    });
+    collect();
+    // One effect open at a time, so each is opened in turn.
+    for (const name of [/^Stroke/, /^Shadow/, /^Glow/]) {
+      fireEvent.click(screen.getByRole('button', { name }));
+      await waitFor(() => expect(screen.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'true'));
+      collect();
+    }
+    expect(seen.size).toBeGreaterThan(8);
+    expect(still).toEqual([]);
   });
 
   it('lets Line Height scrub, as Letter Spacing and Word Spacing beside it do', () => {

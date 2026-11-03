@@ -2705,6 +2705,7 @@
   "typo_specimen_gallery": "Photos",
   "set_typo_reset_all_short": "Reset all",
   "set_typo_reset_element": "Reset {{element}}",
+  "set_typo_caption_color_note": "Not applied in the lightbox, which keeps white on black.",
   "campcard_open_aria": "Open campaign {{title}}",
   "campcard_locked_aria": "Campaign {{title}} is locked",
   "campcard_access": "Access",

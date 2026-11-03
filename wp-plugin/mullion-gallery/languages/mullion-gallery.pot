@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-03T18:35:18+00:00\n"
+"POT-Creation-Date: 2026-11-03T18:57:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mullion-gallery\n"
@@ -623,7 +623,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:104
 #: includes/i18n/class-mullion-frontend-strings.php:148
-#: includes/i18n/class-mullion-frontend-strings.php:2774
+#: includes/i18n/class-mullion-frontend-strings.php:2775
 msgid "All"
 msgstr ""
 
@@ -650,7 +650,7 @@ msgid "Loading layout template"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:110
-#: includes/i18n/class-mullion-frontend-strings.php:2786
+#: includes/i18n/class-mullion-frontend-strings.php:2787
 msgid "Loading gallery…"
 msgstr ""
 
@@ -762,7 +762,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:140
 #: includes/i18n/class-mullion-frontend-strings.php:1777
-#: includes/i18n/class-mullion-frontend-strings.php:2737
+#: includes/i18n/class-mullion-frontend-strings.php:2738
 msgid "Access"
 msgstr ""
 
@@ -852,7 +852,7 @@ msgid "Rescanned: {{media}} media items updated across {{campaigns}} campaigns."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:164
-#: includes/i18n/class-mullion-frontend-strings.php:2886
+#: includes/i18n/class-mullion-frontend-strings.php:2887
 msgid "All media types are correct."
 msgstr ""
 
@@ -1185,7 +1185,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:318
 #: includes/i18n/class-mullion-frontend-strings.php:1961
 #: includes/i18n/class-mullion-frontend-strings.php:2583
-#: includes/i18n/class-mullion-frontend-strings.php:2793
+#: includes/i18n/class-mullion-frontend-strings.php:2794
 msgid "Tags"
 msgstr ""
 
@@ -1459,12 +1459,12 @@ msgid "Archived"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:316
-#: includes/i18n/class-mullion-frontend-strings.php:2795
+#: includes/i18n/class-mullion-frontend-strings.php:2796
 msgid "Private"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:317
-#: includes/i18n/class-mullion-frontend-strings.php:2794
+#: includes/i18n/class-mullion-frontend-strings.php:2795
 msgid "Public"
 msgstr ""
 
@@ -1665,7 +1665,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:370
 #: includes/i18n/class-mullion-frontend-strings.php:2507
 #: includes/i18n/class-mullion-frontend-strings.php:2608
-#: includes/i18n/class-mullion-frontend-strings.php:2839
+#: includes/i18n/class-mullion-frontend-strings.php:2840
 msgid "Discard"
 msgstr ""
 
@@ -1690,7 +1690,7 @@ msgid "Clear Campaign Overrides"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:376
-#: includes/i18n/class-mullion-frontend-strings.php:2815
+#: includes/i18n/class-mullion-frontend-strings.php:2816
 msgid "Adapter applied when this campaign renders images and videos together."
 msgstr ""
 
@@ -2145,12 +2145,12 @@ msgid "{{failures}} of {{total}} files could not be uploaded."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:499
-#: includes/i18n/class-mullion-frontend-strings.php:2900
+#: includes/i18n/class-mullion-frontend-strings.php:2901
 msgid "Upload failed"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:500
-#: includes/i18n/class-mullion-frontend-strings.php:2901
+#: includes/i18n/class-mullion-frontend-strings.php:2902
 msgid "Upload failed."
 msgstr ""
 
@@ -2375,7 +2375,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:552
 #: includes/i18n/class-mullion-frontend-strings.php:926
-#: includes/i18n/class-mullion-frontend-strings.php:2764
+#: includes/i18n/class-mullion-frontend-strings.php:2765
 msgid "Transparent"
 msgstr ""
 
@@ -2391,7 +2391,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:555
 #: includes/i18n/class-mullion-frontend-strings.php:1166
-#: includes/i18n/class-mullion-frontend-strings.php:2767
+#: includes/i18n/class-mullion-frontend-strings.php:2768
 msgid "Background Color"
 msgstr ""
 
@@ -3500,7 +3500,7 @@ msgid "Minimum height for each card. 0 = no minimum."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:815
-#: includes/i18n/class-mullion-frontend-strings.php:2928
+#: includes/i18n/class-mullion-frontend-strings.php:2929
 msgid "Pagination"
 msgstr ""
 
@@ -3787,7 +3787,7 @@ msgid "Content Visibility"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:888
-#: includes/i18n/class-mullion-frontend-strings.php:2783
+#: includes/i18n/class-mullion-frontend-strings.php:2784
 msgid "Show Company Name"
 msgstr ""
 
@@ -3796,7 +3796,7 @@ msgid "Show the company badge on the campaign cover image."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:890
-#: includes/i18n/class-mullion-frontend-strings.php:2784
+#: includes/i18n/class-mullion-frontend-strings.php:2785
 msgid "Show Date"
 msgstr ""
 
@@ -3821,7 +3821,7 @@ msgid "Heading for the campaign description section (default \"About\")."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:896
-#: includes/i18n/class-mullion-frontend-strings.php:2805
+#: includes/i18n/class-mullion-frontend-strings.php:2806
 msgid "Show Description"
 msgstr ""
 
@@ -4882,14 +4882,14 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:1163
 #: includes/i18n/class-mullion-frontend-strings.php:1316
-#: includes/i18n/class-mullion-frontend-strings.php:2765
+#: includes/i18n/class-mullion-frontend-strings.php:2766
 msgid "Solid Color"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:1164
 #: includes/i18n/class-mullion-frontend-strings.php:1317
 #: includes/i18n/class-mullion-frontend-strings.php:2236
-#: includes/i18n/class-mullion-frontend-strings.php:2766
+#: includes/i18n/class-mullion-frontend-strings.php:2767
 msgid "Gradient"
 msgstr ""
 
@@ -7316,7 +7316,7 @@ msgid "macOS: ⌘ replaces Ctrl. Shortcuts are disabled when focus is inside a t
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2005
-#: includes/i18n/class-mullion-frontend-strings.php:2763
+#: includes/i18n/class-mullion-frontend-strings.php:2764
 #: includes/settings/class-mullion-settings-renderer.php:137
 msgid "Theme"
 msgstr ""
@@ -7475,7 +7475,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2048
 #: includes/i18n/class-mullion-frontend-strings.php:2068
-#: includes/i18n/class-mullion-frontend-strings.php:2926
+#: includes/i18n/class-mullion-frontend-strings.php:2927
 msgid "Hue"
 msgstr ""
 
@@ -7704,7 +7704,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2119
 #: includes/i18n/class-mullion-frontend-strings.php:2183
-#: includes/i18n/class-mullion-frontend-strings.php:2927
+#: includes/i18n/class-mullion-frontend-strings.php:2928
 msgid "Opacity"
 msgstr ""
 
@@ -9007,7 +9007,7 @@ msgid "Layout \"{{name}}\" saved"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2510
-#: includes/i18n/class-mullion-frontend-strings.php:2882
+#: includes/i18n/class-mullion-frontend-strings.php:2883
 msgid "Save failed"
 msgstr ""
 
@@ -9300,17 +9300,17 @@ msgid "System & Admin"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2602
-#: includes/i18n/class-mullion-frontend-strings.php:2831
+#: includes/i18n/class-mullion-frontend-strings.php:2832
 msgid "just now"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2603
-#: includes/i18n/class-mullion-frontend-strings.php:2832
+#: includes/i18n/class-mullion-frontend-strings.php:2833
 msgid "{{count}} minute ago"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2604
-#: includes/i18n/class-mullion-frontend-strings.php:2833
+#: includes/i18n/class-mullion-frontend-strings.php:2834
 msgid "{{count}} minutes ago"
 msgstr ""
 
@@ -9391,7 +9391,7 @@ msgid "Add {{type}} media: {{label}}"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2630
-#: includes/i18n/class-mullion-frontend-strings.php:2856
+#: includes/i18n/class-mullion-frontend-strings.php:2857
 msgid "Added"
 msgstr ""
 
@@ -9716,679 +9716,683 @@ msgid "Reset {{element}}"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2735
-msgid "Open campaign {{title}}"
+msgid "Not applied in the lightbox, which keeps white on black."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2736
+msgid "Open campaign {{title}}"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2737
 msgid "Campaign {{title}} is locked"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2738
+#: includes/i18n/class-mullion-frontend-strings.php:2739
 msgid "🎬 {{count}} videos"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2739
+#: includes/i18n/class-mullion-frontend-strings.php:2740
 msgid "🖼️ {{count}} images"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2740
+#: includes/i18n/class-mullion-frontend-strings.php:2741
 msgid "Failed to submit request. Please try again."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2741
+#: includes/i18n/class-mullion-frontend-strings.php:2742
 msgid "Request submitted. You will receive an email once an administrator reviews it."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2742
+#: includes/i18n/class-mullion-frontend-strings.php:2743
 msgid "Request access to <strong>{{title}}</strong>"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2743
+#: includes/i18n/class-mullion-frontend-strings.php:2744
 msgid "your@email.com"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2744
+#: includes/i18n/class-mullion-frontend-strings.php:2745
 msgid "Email address"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2745
+#: includes/i18n/class-mullion-frontend-strings.php:2746
 msgid "Request Access"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2746
-msgid "Card gallery page {{current}} of {{total}}"
-msgstr ""
-
 #: includes/i18n/class-mullion-frontend-strings.php:2747
-#: includes/i18n/class-mullion-frontend-strings.php:2929
-msgid "Previous page"
+msgid "Card gallery page {{current}} of {{total}}"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2748
 #: includes/i18n/class-mullion-frontend-strings.php:2930
-msgid "Next page"
+msgid "Previous page"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2749
-msgid "Page {{current}} of {{total}}"
+#: includes/i18n/class-mullion-frontend-strings.php:2931
+msgid "Next page"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2750
-msgid "Load {{count}} more campaigns"
+msgid "Page {{current}} of {{total}}"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2751
-msgid "Load more ({{count}} remaining)"
+msgid "Load {{count}} more campaigns"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2752
-msgid "No campaigns match your search."
+msgid "Load more ({{count}} remaining)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2753
-msgid "Sign in to view campaigns."
+msgid "No campaigns match your search."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2754
-msgid "No accessible campaigns yet."
+msgid "Sign in to view campaigns."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2755
-msgid "No accessible campaigns found. Switch to Lock mode to view locked cards."
+msgid "No accessible campaigns yet."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2756
-msgid "No campaigns found matching your filter."
+msgid "No accessible campaigns found. Switch to Lock mode to view locked cards."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2757
-msgid "Viewer Header Settings"
+msgid "No campaigns found matching your filter."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2758
-msgid "Show Title"
+msgid "Viewer Header Settings"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2759
-msgid "Show Subtitle"
+msgid "Show Title"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2760
-msgid "Title Text"
+msgid "Show Subtitle"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2761
-msgid "Subtitle Text"
+msgid "Title Text"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2762
+msgid "Subtitle Text"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2763
 msgid "Background Type"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2768
-#: includes/i18n/class-mullion-frontend-strings.php:2785
+#: includes/i18n/class-mullion-frontend-strings.php:2769
+#: includes/i18n/class-mullion-frontend-strings.php:2786
 msgid "Title Typography"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2769
+#: includes/i18n/class-mullion-frontend-strings.php:2770
 msgid "Gallery"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2770
+#: includes/i18n/class-mullion-frontend-strings.php:2771
 msgid "Access mode"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2771
+#: includes/i18n/class-mullion-frontend-strings.php:2772
 msgid "Lock"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2772
+#: includes/i18n/class-mullion-frontend-strings.php:2773
 msgid "Hide"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2773
+#: includes/i18n/class-mullion-frontend-strings.php:2774
 msgid "Campaign filters"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2775
+#: includes/i18n/class-mullion-frontend-strings.php:2776
 msgid "My Access"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2776
+#: includes/i18n/class-mullion-frontend-strings.php:2777
 msgid "Search campaigns..."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2777
+#: includes/i18n/class-mullion-frontend-strings.php:2778
 msgid "Search campaigns by title, description, or tags"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2778
+#: includes/i18n/class-mullion-frontend-strings.php:2779
 msgid "Access mode active"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2779
+#: includes/i18n/class-mullion-frontend-strings.php:2780
 msgid "{{count}} campaign hidden by access mode."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2780
+#: includes/i18n/class-mullion-frontend-strings.php:2781
 msgid "{{count}} campaigns hidden by access mode."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2781
+#: includes/i18n/class-mullion-frontend-strings.php:2782
 msgid "Failed to save settings."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2782
+#: includes/i18n/class-mullion-frontend-strings.php:2783
 msgid "Campaign Header"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2787
+#: includes/i18n/class-mullion-frontend-strings.php:2788
 msgid "Stats Section"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2788
+#: includes/i18n/class-mullion-frontend-strings.php:2789
 msgid "Show Stats"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2789
+#: includes/i18n/class-mullion-frontend-strings.php:2790
 msgid "Admin Only"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2790
+#: includes/i18n/class-mullion-frontend-strings.php:2791
 msgid "Campaign Statistics"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2791
+#: includes/i18n/class-mullion-frontend-strings.php:2792
 msgid "Videos"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2792
+#: includes/i18n/class-mullion-frontend-strings.php:2793
 msgid "Images"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2796
+#: includes/i18n/class-mullion-frontend-strings.php:2797
 msgid "Admin permissions required."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2797
+#: includes/i18n/class-mullion-frontend-strings.php:2798
 msgid "Campaign API client unavailable."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2798
+#: includes/i18n/class-mullion-frontend-strings.php:2799
 msgid "Campaign gallery config updated."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2799
+#: includes/i18n/class-mullion-frontend-strings.php:2800
 msgid "Failed to save campaign gallery config."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2800
+#: includes/i18n/class-mullion-frontend-strings.php:2801
 msgid "Close campaign viewer"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2801
+#: includes/i18n/class-mullion-frontend-strings.php:2802
 msgid "Edit campaign"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2802
+#: includes/i18n/class-mullion-frontend-strings.php:2803
 msgid "Campaign details for {{title}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2803
+#: includes/i18n/class-mullion-frontend-strings.php:2804
 msgid "About Section"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2804
+#: includes/i18n/class-mullion-frontend-strings.php:2805
 msgid "Show About"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2806
+#: includes/i18n/class-mullion-frontend-strings.php:2807
 msgid "Heading Typography"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2807
+#: includes/i18n/class-mullion-frontend-strings.php:2808
 msgid "About this Campaign"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2808
+#: includes/i18n/class-mullion-frontend-strings.php:2809
 msgid "This campaign is private. Sign in or request access to view media."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2809
+#: includes/i18n/class-mullion-frontend-strings.php:2810
 msgid "No media available for this campaign."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2810
+#: includes/i18n/class-mullion-frontend-strings.php:2811
 msgid "Campaign Gallery Config"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2811
+#: includes/i18n/class-mullion-frontend-strings.php:2812
 msgid "This campaign currently stores custom gallery overrides. Changes preview in the viewer immediately, revert on cancel, and persist only when you save."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2812
+#: includes/i18n/class-mullion-frontend-strings.php:2813
 msgid "This campaign is currently inheriting global gallery settings. Changes preview in the viewer immediately, revert on cancel, and persist only when you save."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2813
+#: includes/i18n/class-mullion-frontend-strings.php:2814
 msgid "Save Campaign Gallery Config"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2814
+#: includes/i18n/class-mullion-frontend-strings.php:2815
 msgid "Preview Inherited Gallery Settings"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2816
+#: includes/i18n/class-mullion-frontend-strings.php:2817
 msgid "Sort campaigns"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2817
+#: includes/i18n/class-mullion-frontend-strings.php:2818
 msgid "Pro feature"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2818
+#: includes/i18n/class-mullion-frontend-strings.php:2819
 msgid "Upgrade"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2819
+#: includes/i18n/class-mullion-frontend-strings.php:2820
 msgid "Text layers are a Pro feature. Upgrade to add and edit text in your layouts."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2820
+#: includes/i18n/class-mullion-frontend-strings.php:2821
 msgid "Per-breakpoint responsive editing is a Pro feature. Upgrade to fine-tune tablet and mobile layouts."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2821
+#: includes/i18n/class-mullion-frontend-strings.php:2822
 msgid "The starter template library is a Pro feature. Upgrade to start from a curated preset."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2822
+#: includes/i18n/class-mullion-frontend-strings.php:2823
 msgid "Template updated in another tab"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2823
+#: includes/i18n/class-mullion-frontend-strings.php:2824
 msgid "This template was saved elsewhere. Close and reopen to load the latest version."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2824
+#: includes/i18n/class-mullion-frontend-strings.php:2825
 msgid "Reordered"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2825
+#: includes/i18n/class-mullion-frontend-strings.php:2826
 msgid "Media order updated."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2826
+#: includes/i18n/class-mullion-frontend-strings.php:2827
 msgid "Reorder failed"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2827
+#: includes/i18n/class-mullion-frontend-strings.php:2828
 msgid "Failed to reorder media."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2828
+#: includes/i18n/class-mullion-frontend-strings.php:2829
 msgid "Draft restored"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2829
+#: includes/i18n/class-mullion-frontend-strings.php:2830
 msgid "Your previous session has been restored."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2830
+#: includes/i18n/class-mullion-frontend-strings.php:2831
 msgid "Draft discarded."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2834
+#: includes/i18n/class-mullion-frontend-strings.php:2835
 msgid "Draft conflict detected"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2835
+#: includes/i18n/class-mullion-frontend-strings.php:2836
 msgid "Unsaved draft found"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2836
+#: includes/i18n/class-mullion-frontend-strings.php:2837
 msgid "This template was saved in another session after your draft was created ({{age}}). Restoring your draft will overwrite those changes."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2837
+#: includes/i18n/class-mullion-frontend-strings.php:2838
 msgid "An autosaved draft from {{age}} was found. Would you like to restore it?"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2838
+#: includes/i18n/class-mullion-frontend-strings.php:2839
 msgid "Restore draft"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2840
+#: includes/i18n/class-mullion-frontend-strings.php:2841
 msgid "Overlay added to canvas"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2841
+#: includes/i18n/class-mullion-frontend-strings.php:2842
 msgid "Overlay uploaded and added to canvas"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2842
+#: includes/i18n/class-mullion-frontend-strings.php:2843
 msgid "Background image uploaded and applied"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2843
+#: includes/i18n/class-mullion-frontend-strings.php:2844
 msgid "Mask image uploaded"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2844
+#: includes/i18n/class-mullion-frontend-strings.php:2845
 msgid "Overlay upload failed"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2845
+#: includes/i18n/class-mullion-frontend-strings.php:2846
 msgid "Background image applied"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2846
+#: includes/i18n/class-mullion-frontend-strings.php:2847
 msgid "Background image upload failed"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2847
+#: includes/i18n/class-mullion-frontend-strings.php:2848
 msgid "Background upload failed"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2848
+#: includes/i18n/class-mullion-frontend-strings.php:2849
 msgid "Invalid layout file"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2849
+#: includes/i18n/class-mullion-frontend-strings.php:2850
 msgid "The file is missing required fields (name, slots, canvasAspectRatio)."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2850
+#: includes/i18n/class-mullion-frontend-strings.php:2851
 msgid "Layout imported"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2851
-msgid "\"{{name}}\" loaded successfully."
-msgstr ""
-
 #: includes/i18n/class-mullion-frontend-strings.php:2852
-#: includes/i18n/class-mullion-frontend-strings.php:2873
-msgid "Import failed"
+msgid "\"{{name}}\" loaded successfully."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2853
 #: includes/i18n/class-mullion-frontend-strings.php:2874
-msgid "Could not parse JSON file."
+msgid "Import failed"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2854
-msgid "Invalid URL"
+#: includes/i18n/class-mullion-frontend-strings.php:2875
+msgid "Could not parse JSON file."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2855
+msgid "Invalid URL"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2856
 msgid "Please enter a valid https URL."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2857
+#: includes/i18n/class-mullion-frontend-strings.php:2858
 msgid "External media added."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2858
+#: includes/i18n/class-mullion-frontend-strings.php:2859
 msgid "Add failed"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2859
+#: includes/i18n/class-mullion-frontend-strings.php:2860
 msgid "Failed to add external media."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2860
+#: includes/i18n/class-mullion-frontend-strings.php:2861
 msgid "Preview loaded"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2861
+#: includes/i18n/class-mullion-frontend-strings.php:2862
 msgid "Preview available"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2862
+#: includes/i18n/class-mullion-frontend-strings.php:2863
 msgid "Preview failed"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2863
+#: includes/i18n/class-mullion-frontend-strings.php:2864
 msgid "Failed to load preview."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2864
+#: includes/i18n/class-mullion-frontend-strings.php:2865
 msgid "Nothing to export"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2865
+#: includes/i18n/class-mullion-frontend-strings.php:2866
 msgid "No gallery adapter settings have been configured yet."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2866
+#: includes/i18n/class-mullion-frontend-strings.php:2867
 msgid "Invalid settings file"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2867
+#: includes/i18n/class-mullion-frontend-strings.php:2868
 msgid "Expected a JSON object."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2868
+#: includes/i18n/class-mullion-frontend-strings.php:2869
 msgid "Invalid gallery config structure."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2869
+#: includes/i18n/class-mullion-frontend-strings.php:2870
 msgid "Unknown adapter ID \"{{id}}\" ({{bp}} {{scope}}). Valid IDs: {{ids}}."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2870
+#: includes/i18n/class-mullion-frontend-strings.php:2871
 msgid "Unknown adapter setting keys in {{bp}} {{scope}}: {{keys}}."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2871
+#: includes/i18n/class-mullion-frontend-strings.php:2872
 msgid "Adapter settings imported"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2872
+#: includes/i18n/class-mullion-frontend-strings.php:2873
 msgid "Gallery adapter settings applied. Save to persist."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2875
+#: includes/i18n/class-mullion-frontend-strings.php:2876
 msgid "Could not read the selected file."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2876
+#: includes/i18n/class-mullion-frontend-strings.php:2877
 msgid "Deleted"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2877
+#: includes/i18n/class-mullion-frontend-strings.php:2878
 msgid "Media removed."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2878
+#: includes/i18n/class-mullion-frontend-strings.php:2879
 msgid "Delete failed"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2879
+#: includes/i18n/class-mullion-frontend-strings.php:2880
 msgid "Failed to delete media."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2880
+#: includes/i18n/class-mullion-frontend-strings.php:2881
 msgid "Saved"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2881
+#: includes/i18n/class-mullion-frontend-strings.php:2882
 msgid "Media updated."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2883
+#: includes/i18n/class-mullion-frontend-strings.php:2884
 msgid "Failed to save media."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2884
+#: includes/i18n/class-mullion-frontend-strings.php:2885
 msgid "Rescan Complete"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2885
+#: includes/i18n/class-mullion-frontend-strings.php:2886
 msgid "Updated {{updated}} of {{total}} media items."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2887
+#: includes/i18n/class-mullion-frontend-strings.php:2888
 msgid "Rescan failed"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2888
+#: includes/i18n/class-mullion-frontend-strings.php:2889
 msgid "Failed to rescan media types."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2889
+#: includes/i18n/class-mullion-frontend-strings.php:2890
 msgid "Some files were skipped"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2890
+#: includes/i18n/class-mullion-frontend-strings.php:2891
 msgid "{{count}} non-media file was ignored."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2891
+#: includes/i18n/class-mullion-frontend-strings.php:2892
 msgid "{{count}} non-media files were ignored."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2892
+#: includes/i18n/class-mullion-frontend-strings.php:2893
 msgid "Batch limit reached"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2893
+#: includes/i18n/class-mullion-frontend-strings.php:2894
 msgid "Only the first {{count}} files were kept."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2894
+#: includes/i18n/class-mullion-frontend-strings.php:2895
 msgid "{{uploaded}} of {{total}} file uploaded successfully."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2895
+#: includes/i18n/class-mullion-frontend-strings.php:2896
 msgid "{{uploaded}} of {{total}} files uploaded successfully."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2896
+#: includes/i18n/class-mullion-frontend-strings.php:2897
 msgid "{{count}} file could not be added to the campaign."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2897
+#: includes/i18n/class-mullion-frontend-strings.php:2898
 msgid "{{count}} files could not be added to the campaign."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2898
+#: includes/i18n/class-mullion-frontend-strings.php:2899
 msgid "Upload complete with issues"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2899
+#: includes/i18n/class-mullion-frontend-strings.php:2900
 msgid "Upload complete"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2902
+#: includes/i18n/class-mullion-frontend-strings.php:2903
 msgid "Existing image added"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2903
+#: includes/i18n/class-mullion-frontend-strings.php:2904
 msgid "Using existing image for \"{{filename}}\"."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2904
+#: includes/i18n/class-mullion-frontend-strings.php:2905
 msgid "Failed to add image"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2905
+#: includes/i18n/class-mullion-frontend-strings.php:2906
 msgid "Could not add existing image."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2906
+#: includes/i18n/class-mullion-frontend-strings.php:2907
 msgid "Image uploaded"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2907
+#: includes/i18n/class-mullion-frontend-strings.php:2908
 msgid "\"{{filename}}\" uploaded successfully."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2908
+#: includes/i18n/class-mullion-frontend-strings.php:2909
 msgid "Settings restored"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2909
+#: includes/i18n/class-mullion-frontend-strings.php:2910
 msgid "Your previous unsaved changes have been restored."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2910
+#: includes/i18n/class-mullion-frontend-strings.php:2911
 msgid "Unsaved settings discarded."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2911
+#: includes/i18n/class-mullion-frontend-strings.php:2912
 msgid "Session expired. Please sign in again."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2912
+#: includes/i18n/class-mullion-frontend-strings.php:2913
 msgid "Loading campaigns..."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2913
+#: includes/i18n/class-mullion-frontend-strings.php:2914
 msgid " (page {{completed}} of {{total}})"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2914
+#: includes/i18n/class-mullion-frontend-strings.php:2915
 msgid "Clear"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2915
+#: includes/i18n/class-mullion-frontend-strings.php:2916
 msgid "Show options"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2916
+#: includes/i18n/class-mullion-frontend-strings.php:2917
 msgid "Remove {{label}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2917
+#: includes/i18n/class-mullion-frontend-strings.php:2918
 msgid "Show password"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2918
+#: includes/i18n/class-mullion-frontend-strings.php:2919
 msgid "Increment"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2919
+#: includes/i18n/class-mullion-frontend-strings.php:2920
 msgid "Decrement"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2920
+#: includes/i18n/class-mullion-frontend-strings.php:2921
 msgid "Unit"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2921
+#: includes/i18n/class-mullion-frontend-strings.php:2922
 msgid "Open the color picker"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2922
+#: includes/i18n/class-mullion-frontend-strings.php:2923
 msgid "Pick a color from the screen"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2923
+#: includes/i18n/class-mullion-frontend-strings.php:2924
 msgid "Use {{color}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2924
+#: includes/i18n/class-mullion-frontend-strings.php:2925
 msgid "Saturation and brightness"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2925
+#: includes/i18n/class-mullion-frontend-strings.php:2926
 msgid "Saturation {{saturation}}%, brightness {{brightness}}%"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2931
+#: includes/i18n/class-mullion-frontend-strings.php:2932
 msgid "Page {{page}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2932
+#: includes/i18n/class-mullion-frontend-strings.php:2933
 msgid "More actions for {{title}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2933
+#: includes/i18n/class-mullion-frontend-strings.php:2934
 msgid "Edit campaign gallery"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2934
+#: includes/i18n/class-mullion-frontend-strings.php:2935
 msgid "Manage media"
 msgstr ""
 

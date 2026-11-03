@@ -61,3 +61,32 @@ test('every control in the header gear keeps its focus ring inside the scroll ar
     expect(cut.cut, `${name}'s ring is cut`).toEqual([]);
   }
 });
+
+// [P81-B] Designer, 2026-11-03: read the inherited value from the element wherever it is drawn. The heading's gear
+// popover sits beside the heading it styles, so its empty fields show the theme's values, not "Default".
+test('the heading gear popover shows the theme value in an empty Typography field', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => {
+    const g = window as Window & { __MULLION_AUTH_PROVIDER__?: string; __MULLION_API_BASE__?: string; __MULLION_CONFIG__?: Record<string, unknown> };
+    g.__MULLION_AUTH_PROVIDER__ = 'wp-jwt';
+    g.__MULLION_API_BASE__ = 'http://127.0.0.1:5173';
+    g.__MULLION_CONFIG__ = { enableJwt: true, restNonce: 'test-nonce' };
+    localStorage.setItem('mullion_access_token', 'fake-token');
+    localStorage.setItem('mullion_user', JSON.stringify({ id: '1', email: 'admin@example.com', role: 'admin' }));
+  });
+  const json = (body: unknown) => (route: { fulfill: (r: { status: number; contentType: string; body: string }) => Promise<void> }) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/wp-json/jwt-auth/v1/token/validate', json({}));
+  await page.route('**/wp-json/mullion-gallery/v1/permissions', json({ campaignIds: [], isAdmin: true }));
+  await page.route('**/wp-json/mullion-gallery/v1/settings', json({ theme: 'default-dark', authBarDisplayMode: 'floating', showInContextEditors: true }));
+  await page.route('**/wp-json/mullion-gallery/v1/campaigns**', json({ items: [] }));
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Edit settings' }).first().click();
+  const size = page.getByRole('textbox', { name: /^Font Size/ }).first();
+  await expect(size).toBeVisible();
+  // The heading itself, measured where it is drawn.
+  const heading = await page.getByRole('heading', { level: 1 }).first().evaluate((el) => `${Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10}px`);
+  await expect(size).toHaveAttribute('placeholder', `${heading} · theme`);
+});
+

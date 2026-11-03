@@ -10747,6 +10747,9 @@ msgstr "Сбросить {{element}}"
 msgid "Open"
 msgstr "Открыть"
 
+msgid "Not applied in the lightbox, which keeps white on black."
+msgstr "Не применяется в лайтбоксе: там остаётся белое на чёрном."
+
 msgid "Open the color picker"
 msgstr "Открыть выбор цвета"
 

@@ -41,6 +41,8 @@ interface TypographyEditorProps {
   inherited?: InheritedTypography | undefined;
   /** A Reset row above the fields; off for a host that puts the reset in its own header row. */
   withReset?: boolean | undefined;
+  /** Under Color, where the element's colour does not reach somewhere a rule fixes the ground. */
+  colorNote?: string | undefined;
 }
 
 const STROKE_KEYS = ['textStrokeWidth', 'textStrokeColor'] as const;
@@ -131,7 +133,7 @@ function clean(override: TypographyOverride): TypographyOverride {
   return result as TypographyOverride;
 }
 
-export function TypographyEditor({ value, onChange, customFonts, inherited, withReset = true }: TypographyEditorProps) {
+export function TypographyEditor({ value, onChange, customFonts, inherited, withReset = true, colorNote }: TypographyEditorProps) {
   const { t } = useTranslation('mullion');
   const { recentFonts, addRecentFont } = useRecentFonts();
 
@@ -312,6 +314,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
       {/* Rows follow how type is specified (designer, 2026-11-03): size and weight, style and case, colour and decoration, spacing. */}
       <Group grow gap="sm">
         <CssValueInput
+          scrubbable
           size="xs"
           label={t('typo_font_size', 'Font Size')}
           value={value.fontSize}
@@ -352,13 +355,16 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
         />
       </Group>
 
-      <Group grow gap="sm">
+      {/* A note under Color stands between its label and its field (descriptions come before the control), so the
+          row lines its fields up at the bottom. */}
+      <Group grow gap="sm" {...(colorNote !== undefined ? { align: 'flex-end' as const } : {})}>
         <ColorInput
           label={t('typo_color', 'Color')}
           value={value.color ?? ''}
           onChange={(v) => set('color', v || undefined)}
           placeholder={inherited ? t('typo_theme_text', 'Theme text') : t('typo_default', 'Default')}
           {...(inherited?.color ? { placeholderColor: inherited.color } : {})}
+          {...(colorNote !== undefined ? { description: colorNote } : {})}
           size="xs"
         />
         <Select
@@ -387,6 +393,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
         />
         {/* Spacing starts in em, which scales with the size it is set against (designer, 2026-11-03). */}
         <CssValueInput
+          scrubbable
           size="xs"
           label={t('typo_letter_spacing', 'Letter Spacing')}
           value={value.letterSpacing}
@@ -399,6 +406,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
           placeholder={inheritedText(inherited?.letterSpacing)}
         />
         <CssValueInput
+          scrubbable
           size="xs"
           label={t('typo_word_spacing', 'Word Spacing')}
           value={value.wordSpacing}
@@ -420,6 +428,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
           <Accordion.Panel>
             <Group grow gap="sm">
               <CssValueInput
+          scrubbable
                 size="xs"
                 label={t('typo_width', 'Width')}
                 value={value.textStrokeWidth}
@@ -445,6 +454,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
             <Stack gap="sm">
               <Group grow gap="sm">
                 <CssValueInput
+          scrubbable
                   size="xs"
                   label={t('typo_offset_x', 'Offset X')}
                   value={value.textShadowOffsetX}
@@ -454,6 +464,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
                   max={50}
                 />
                 <CssValueInput
+          scrubbable
                   size="xs"
                   label={t('typo_offset_y', 'Offset Y')}
                   value={value.textShadowOffsetY}
@@ -465,6 +476,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
               </Group>
               <Group grow gap="sm">
                 <CssValueInput
+          scrubbable
                   size="xs"
                   label={t('typo_blur', 'Blur')}
                   value={value.textShadowBlur}
@@ -497,6 +509,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
                 size="xs"
               />
               <CssValueInput
+          scrubbable
                 size="xs"
                 label={t('typo_glow_blur', 'Glow Blur')}
                 value={value.textGlowBlur}

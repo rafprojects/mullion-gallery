@@ -58,6 +58,8 @@ test('an empty field shows the theme value its specimen measures, and the specim
   // The effects are flat sections inside the element's card, not cards of their own (rule 13's ceiling).
   const stroke = dialog.getByRole('button', { name: /^Stroke/ });
   expect(await stroke.evaluate((el) => getComputedStyle(el.closest('.mullion-accordion-item')!).borderInlineStartWidth)).toBe('0px');
+  // A child section never outweighs its parent: 500 inside an element's section (designer, 2026-11-03).
+  expect(await stroke.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('500');
 });
 
 test('the specimen is drawn on the gallery theme while the drawer keeps the brand chrome', async ({ page }) => {
@@ -75,3 +77,33 @@ test('the specimen is drawn on the gallery theme while the drawer keeps the bran
   expect(grounds.specimen, 'the light gallery theme').toBeGreaterThan(0.8);
   expect(grounds.drawer, 'the brand chrome, which is dark').toBeLessThan(0.3);
 });
+
+// [P81-B] Designer, 2026-11-03: a click on a label sets nothing off. Base UI's scrub area locked the pointer on
+// every press, which in Chrome showed "Press Esc to show your cursor". A drag starts past 3px, with capture.
+test('a click on a number label focuses its field and locks nothing; a drag on it moves the value', async ({ page }) => {
+  // Counted at the call, since a headless browser does not report every lock as a `pointerlockchange`.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __locks: number };
+    w.__locks = 0;
+    const request = Element.prototype.requestPointerLock;
+    Element.prototype.requestPointerLock = function (this: Element, ...args: Parameters<typeof request>) {
+      w.__locks += 1;
+      return request.apply(this, args);
+    };
+  });
+  const dialog = await openViewerTitle(page, 'default-dark');
+  const label = dialog.locator('.mullion-field-label-scrub', { hasText: 'Font Size' }).first();
+  const input = dialog.getByRole('textbox', { name: /^Font Size/ }).first();
+  await label.click();
+  await expect(input).toBeFocused();
+  expect(await page.evaluate(() => (window as unknown as { __locks: number }).__locks), 'pointer lock requests on a click').toBe(0);
+
+  const box = (await label.boundingBox())!;
+  await page.mouse.move(box.x + 4, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 34, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(input).toHaveValue('15');
+  expect(await page.evaluate(() => (window as unknown as { __locks: number }).__locks), 'pointer lock requests on a drag').toBe(0);
+});
+

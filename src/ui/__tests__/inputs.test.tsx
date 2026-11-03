@@ -15,7 +15,7 @@
  */
 
 import { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { MullionProvider } from '@/ui';
@@ -248,14 +248,59 @@ describe('NumberInput', () => {
   });
 });
 
+// [P81-B] Designer, 2026-11-03: a click on a label sets nothing off. Base UI's scrub area locked the pointer on
+// every press, which in Chrome showed "Press Esc to show your cursor"; the drag starts only past 3px, with capture.
+describe('dragging a number field\'s label', () => {
+  const drag = (label: HTMLElement, moves: number[]) => {
+    fireEvent.pointerDown(label, { pointerId: 1, button: 0, clientX: 100, pointerType: 'mouse' });
+    for (const x of moves) fireEvent.pointerMove(label, { pointerId: 1, buttons: 1, clientX: 100 + x, pointerType: 'mouse' });
+    fireEvent.pointerUp(label, { pointerId: 1, button: 0, clientX: 100 + (moves.at(-1) ?? 0), pointerType: 'mouse' });
+  };
+
+  it('does nothing on a press: no pointer lock, no change', () => {
+    const requestPointerLock = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'requestPointerLock', { value: requestPointerLock, configurable: true });
+    const onChange = vi.fn();
+    mount(<NumberInput label="Gap" value={4} onChange={onChange} scrubbable />);
+    drag(screen.getByText('Gap'), []);
+    expect(requestPointerLock).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+    delete (HTMLElement.prototype as { requestPointerLock?: unknown }).requestPointerLock;
+  });
+
+  it('ignores a wobble under 3px, then steps the value one step every 2px', () => {
+    const onChange = vi.fn();
+    mount(<NumberInput label="Gap" value={4} onChange={onChange} step={1} scrubbable />);
+    drag(screen.getByText('Gap'), [2]);
+    expect(onChange, 'a 2px wobble is a click').not.toHaveBeenCalled();
+    drag(screen.getByText('Gap'), [4, 10, 20]);
+    expect(onChange).toHaveBeenLastCalledWith(14);
+  });
+
+  it('stays within min and max, on the step', () => {
+    const onChange = vi.fn();
+    mount(<NumberInput label="Height" value={1.4} onChange={onChange} min={0.5} max={1.6} step={0.1} scrubbable />);
+    drag(screen.getByText('Height'), [10, 200]);
+    expect(onChange).toHaveBeenLastCalledWith(1.6);
+    drag(screen.getByText('Height'), [-6]);
+    expect(onChange).toHaveBeenLastCalledWith(1.1);
+  });
+
+  it('moves an uncontrolled field too', () => {
+    mount(<NumberInput label="Gap" defaultValue={4} scrubbable />);
+    drag(screen.getByText('Gap'), [10]);
+    expect(screen.getByRole('textbox', { name: 'Gap' })).toHaveValue('9');
+  });
+});
+
 // [P81-B] A scrubbing label drops nothing a plain one shows: the required mark lived only in the plain branch.
 describe('the number field\'s label', () => {
   // Base UI sets `touch-action: none` on the scrub area, so on a phone a vertical swipe that started on a
   // scrubbing label did not scroll the panel.
   it('lets a vertical swipe that starts on a scrubbing label scroll the panel', () => {
-    mount(<NumberInput label="Columns" defaultValue={2} scrubbable />);
-    const label = screen.getByText('Columns').closest<HTMLElement>('.mullion-field-label-scrub');
-    expect(label?.style.touchAction).toBe('pan-y');
+    const rule = uiStylesText().replace(/\/\*[\s\S]*?\*\//g, '').split('}')
+      .find((block) => block.split('{')[0]!.split(',').some((part) => part.trim() === '.mullion-field-label-scrub'));
+    expect(rule).toMatch(/touch-action:\s*pan-y/);
   });
 
   it('keeps the required mark when it scrubs', () => {

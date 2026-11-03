@@ -157,24 +157,25 @@ test('the unit field draws one ring at a time: the row for the number, the unit\
   expect(await rings(), 'the number has focus').toEqual({ row: true, unit: false, border: true });
 });
 
-test('dragging a unit field\'s label changes its value', async ({ page }) => {
+// [P81-B] Designer, 2026-11-03: within a panel every number label drags or none does. Typography drags on all of
+// its number labels; every other Settings section on none, the viewer's width fields included.
+test('no Settings section outside Typography drags its number labels', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await admin(page);
   const dialog = await openSettings(page);
-  await dialog.getByRole('tab', { name: 'Campaign Viewer' }).click();
-  await openSection(dialog, 'Open Mode & Sizing');
-  const field = dialog.locator('.mullion-field', { hasText: 'Content Max Width' }).filter({ hasNotText: 'Fullscreen' }).first();
-  const input = field.getByRole('textbox');
-  const before = Number(await input.inputValue());
-
-  // Base UI locks the pointer for a mouse, which a headless browser cannot drive; a touch drag takes
-  // the same path without the lock.
-  await field.locator('.mullion-field-label-scrub').evaluate((area) => {
-    const at = area.getBoundingClientRect();
-    const init = { bubbles: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: at.left + 4, clientY: at.top + 4 };
-    area.dispatchEvent(new PointerEvent('pointerdown', init));
-    for (let i = 0; i < 5; i += 1) window.dispatchEvent(new PointerEvent('pointermove', { ...init, movementX: 4 }));
-    window.dispatchEvent(new PointerEvent('pointerup', { ...init, buttons: 0 }));
-  });
-  await expect.poll(async () => Number(await input.inputValue())).toBeGreaterThan(before);
+  const tabs = (await dialog.getByRole('tab').allTextContents()).map((name) => name.trim()).filter((name) => name !== 'Typography');
+  let numbers = 0;
+  for (const name of tabs) {
+    await dialog.getByRole('tab', { name }).click();
+    await eachSection(dialog, async (section) => {
+      const found = await dialog.evaluate((el) => ({
+        numbers: el.querySelectorAll('[role="tabpanel"]:not([hidden]) .mullion-field [aria-roledescription="Number field"]').length,
+        dragging: Array.from(el.querySelectorAll('[role="tabpanel"]:not([hidden]) .mullion-field-label-scrub')).map((l) => l.textContent?.trim()),
+      }));
+      numbers = Math.max(numbers, found.numbers);
+      expect(found.dragging, `${name}, ${section}`).toEqual([]);
+    });
+  }
+  expect(numbers, 'the walk met number fields').toBeGreaterThan(0);
 });

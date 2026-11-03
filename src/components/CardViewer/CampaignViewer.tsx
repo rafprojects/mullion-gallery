@@ -8,6 +8,8 @@ import { useTypographyStyle } from '@/hooks/useTypographyStyle';
 import { useInContextSave } from '@/hooks/useInContextSave';
 import { InContextEditor } from '@/components/Common/InContextEditor';
 import { TypographyEditor } from '@/components/Common/TypographyEditor';
+import { TypographyInheritedProbe } from '@/components/Settings/TypographySpecimen';
+import { useInheritedTypography } from '@/components/Common/typographyFields';
 import { GalleryConfigEditorLoader } from '@/components/Common/GalleryConfigEditorLoader';
 import { buildGradientCss } from '@mullion/shared-utils';
 import { toCss, toCssOrNumber } from '@mullion/shared-utils';
@@ -362,6 +364,7 @@ export function CampaignViewer({
 }: CampaignViewerProps) {
   const { t } = useTranslation('mullion');
   const s = galleryBehaviorSettings;
+  const [aboutInherited, onAboutInherited] = useInheritedTypography();
   const { setActiveCampaign, setOnEditGalleryConfig, onEditCampaign, onAddExternalMedia, onArchiveCampaign } = useCampaignContext();
   const [viewerCampaign, setViewerCampaign] = useState(campaign);
   const [galleryConfigEditorOpen, setGalleryConfigEditorOpen] = useState(false);
@@ -612,7 +615,14 @@ export function CampaignViewer({
                   <Switch label={t('cv_show_about', 'Show About')} checked={Boolean(s.showCampaignAbout)} onChange={(checked) => inContextSave('showCampaignAbout', checked)} size="xs" />
                   <Switch label={t('cv_show_description', 'Show Description')} checked={Boolean(s.showCampaignDescription)} onChange={(checked) => inContextSave('showCampaignDescription', checked)} size="xs" />
                   <Text weight={500} size="xs" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('cv_heading_typo', 'Heading Typography')}</Text>
+                  {/* [P81-B] The heading beside this popover, read where it is drawn, fills the empty fields. */}
+                  <TypographyInheritedProbe
+                    elementId="campaignAboutHeading"
+                    texts={{ aboutHeading: s.campaignAboutHeadingText }}
+                    onInherited={onAboutInherited}
+                  />
                   <TypographyEditor
+                    inherited={aboutInherited}
                     value={s.typographyOverrides['campaignAboutHeading'] ?? {}}
                     onChange={(v) => {
                       const o = { ...s.typographyOverrides };

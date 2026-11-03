@@ -10747,6 +10747,9 @@ msgstr "{{element}} zurücksetzen"
 msgid "Open"
 msgstr "Öffnen"
 
+msgid "Not applied in the lightbox, which keeps white on black."
+msgstr "Gilt nicht in der Lightbox, die bei Weiß auf Schwarz bleibt."
+
 msgid "Open the color picker"
 msgstr "Farbwähler öffnen"
 

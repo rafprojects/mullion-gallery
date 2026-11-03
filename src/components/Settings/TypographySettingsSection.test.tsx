@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@/test/test-utils';
+import { fireEvent, render, screen, waitFor } from '@/test/test-utils';
 import type { ApiClient } from '@/services/apiClient';
 import { TypographySettingsSection } from './TypographySettingsSection';
 
@@ -66,4 +66,15 @@ describe('TypographySettingsSection', () => {
     expect(specimen.closest('[aria-hidden="true"]'), 'a preview only, so assistive tech skips it').not.toBeNull();
     expect(getComputedStyle(specimen).color).toBe('rgb(255, 0, 0)');
   });
+
+  // [P81-B] Designer, 2026-11-03: a colour override never applies where a rule fixes the ground, and the panel
+  // says so under the Color it does not apply to.
+  it('says under Media Caption\'s Color that the lightbox keeps white on black', async () => {
+    render(<TypographySettingsSection {...props} typographyOverrides={{}} onResetAll={vi.fn()} onOverrideChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Media Caption/ }));
+    expect(await screen.findByText('Not applied in the lightbox, which keeps white on black.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Card Title/ }));
+    await waitFor(() => expect(screen.queryByText('Not applied in the lightbox, which keeps white on black.')).toBeNull());
+  });
 });
+

@@ -10747,6 +10747,9 @@ msgstr "Restablecer {{element}}"
 msgid "Open"
 msgstr "Abrir"
 
+msgid "Not applied in the lightbox, which keeps white on black."
+msgstr "No se aplica en la caja de luz, que mantiene blanco sobre negro."
+
 msgid "Open the color picker"
 msgstr "Abrir el selector de color"
 

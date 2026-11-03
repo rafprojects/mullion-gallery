@@ -2732,6 +2732,7 @@ class Mullion_Frontend_Strings {
             'typo_specimen_gallery' => __('Photos', 'mullion-gallery'),
             'set_typo_reset_all_short' => __('Reset all', 'mullion-gallery'),
             'set_typo_reset_element' => __('Reset {{element}}', 'mullion-gallery'),
+            'set_typo_caption_color_note' => __('Not applied in the lightbox, which keeps white on black.', 'mullion-gallery'),
             'campcard_open_aria' => __('Open campaign {{title}}', 'mullion-gallery'),
             'campcard_locked_aria' => __('Campaign {{title}} is locked', 'mullion-gallery'),
             'campcard_access' => __('Access', 'mullion-gallery'),

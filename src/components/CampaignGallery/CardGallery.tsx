@@ -26,6 +26,8 @@ import { useInContextSave } from '@/hooks/useInContextSave';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { InContextEditor } from '@/components/Common/InContextEditor';
 import { TypographyEditor } from '@/components/Common/TypographyEditor';
+import { TypographyInheritedProbe } from '@/components/Settings/TypographySpecimen';
+import { useInheritedTypography } from '@/components/Common/typographyFields';
 import { GOOGLE_FONT_NAMES } from '@/data/googleFontNames';
 import { loadGoogleFontsFromOverrides } from '@mullion/shared-utils';
 import { buildGradientCss } from '@mullion/shared-utils';
@@ -88,6 +90,7 @@ export function CardGallery({
   // ── Typography ────────────────────────────────────────────────────────────
   const viewerTitleStyle = useTypographyStyle('viewerTitle', galleryBehaviorSettings);
   const viewerSubtitleStyle = useTypographyStyle('viewerSubtitle', galleryBehaviorSettings);
+  const [titleInherited, onTitleInherited] = useInheritedTypography();
   const inContextSave = useInContextSave(apiClient, galleryBehaviorSettings, 500, (err) => {
     notify.show({ color: 'red', message: getErrorMessage(err, t('cardgal_save_error', 'Failed to save settings.')) });
   }, spaceId);
@@ -311,7 +314,14 @@ export function CardGallery({
           />
         )}
         <Text weight={500} size="xs" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('cardgal_title_typo', 'Title Typography')}</Text>
+        {/* [P81-B] The heading beside this popover, read where it is drawn, fills the empty fields (designer, 2026-11-03). */}
+        <TypographyInheritedProbe
+          elementId="viewerTitle"
+          texts={{ galleryTitle: galleryBehaviorSettings.galleryTitleText }}
+          onInherited={onTitleInherited}
+        />
         <TypographyEditor
+          inherited={titleInherited}
           value={galleryBehaviorSettings.typographyOverrides['viewerTitle'] ?? {}}
           onChange={(v) => {
             const overrides = { ...galleryBehaviorSettings.typographyOverrides };

@@ -29,6 +29,7 @@ import {
   useState,
   type ChangeEvent,
   type InputHTMLAttributes,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -333,10 +334,10 @@ export interface NumberInputProps extends FieldShellProps, FieldStyleProps, Numb
   incrementLabel?: string | undefined;
   decrementLabel?: string | undefined;
   /**
-   * Drag the label horizontally to change the value. Base UI's `ScrubArea`
-   * owns the pointer capture, the cursor teleport and the sensitivity. It
-   * locks the pointer on every mouse press of the label, a plain click
-   * included (measured in P81-B), so it is opt-in.
+   * Drag the label horizontally to change the value: past 3px of held
+   * movement, with the pointer captured and never locked (`useLabelScrub`).
+   * Opt-in, panel by panel: within a panel every number label drags or none
+   * does (designer, 2026-11-03).
    */
   scrubbable?: boolean | undefined;
 }
@@ -355,6 +356,84 @@ function Chevron({ up }: { up?: boolean }) {
       />
     </svg>
   );
+}
+
+/** Pixels of held movement before a press on a label becomes a drag, so a click stays a click. */
+const SCRUB_THRESHOLD = 3;
+/** Pixels of drag per step of the value. */
+const SCRUB_PIXELS_PER_STEP = 2;
+
+function stepDecimals(step: number): number {
+  const text = String(step);
+  return text.includes('.') ? text.length - text.indexOf('.') - 1 : 0;
+}
+
+/**
+ * A number label that drags its value sideways (P81-B; designer, 2026-11-03).
+ *
+ * Base UI's `ScrubArea` locked the pointer on every mouse press, a plain click
+ * included, which in Chrome showed "Press Esc to show your cursor". Nothing
+ * happens on the press here: a click is a click and focuses the field through
+ * the label. Past 3px of held movement the label captures the pointer, the
+ * cursor stays visible, and every 2px steps the value, clamped and on the step.
+ */
+function useLabelScrub({
+  current,
+  commit,
+  min,
+  max,
+  step = 1,
+  enabled,
+}: {
+  current: number | null;
+  commit: (next: number) => void;
+  min: number | undefined;
+  max: number | undefined;
+  step: number | undefined;
+  enabled: boolean;
+}) {
+  const drag = useRef<{ id: number; x: number; from: number; active: boolean; last: number } | null>(null);
+
+  const onPointerDown = useCallback((event: ReactPointerEvent<HTMLElement>) => {
+    if (!enabled || event.button !== 0) return;
+    const start = current ?? Math.min(Math.max(0, min ?? 0), max ?? Number.POSITIVE_INFINITY);
+    drag.current = { id: event.pointerId, x: event.clientX, from: start, active: false, last: start };
+  }, [enabled, current, min, max]);
+
+  const onPointerMove = useCallback((event: ReactPointerEvent<HTMLElement>) => {
+    const state = drag.current;
+    if (!state || event.pointerId !== state.id) return;
+    // A press released where we never heard it: no button is down any more.
+    if (event.pointerType === 'mouse' && event.buttons === 0) {
+      drag.current = null;
+      return;
+    }
+    const dx = event.clientX - state.x;
+    if (!state.active) {
+      if (Math.abs(dx) < SCRUB_THRESHOLD) return;
+      state.active = true;
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    }
+    const places = stepDecimals(step);
+    const raw = state.from + Math.round(dx / SCRUB_PIXELS_PER_STEP) * step;
+    const clamped = Math.min(Math.max(raw, min ?? Number.NEGATIVE_INFINITY), max ?? Number.POSITIVE_INFINITY);
+    const next = Number(clamped.toFixed(places));
+    if (next !== state.last) {
+      state.last = next;
+      commit(next);
+    }
+  }, [commit, min, max, step]);
+
+  const end = useCallback((event: ReactPointerEvent<HTMLElement>) => {
+    const state = drag.current;
+    if (!state || event.pointerId !== state.id) return;
+    if (state.active && event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    drag.current = null;
+  }, []);
+
+  return { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end };
 }
 
 /** A numeric field with an optional unit slot and stepper. */
@@ -402,6 +481,18 @@ export function NumberInput({
   const inputId = useId();
   const describedBy: string[] = [];
   const flank = controls === 'flank';
+  // Held here when uncontrolled, so a drag on the label can move it as typing does.
+  const controlled = value !== undefined;
+  const [ownValue, setOwnValue] = useState<number | null>(defaultValue ?? null);
+  const current = controlled ? value : ownValue;
+  const commit = useCallback(
+    (next: number | null) => {
+      if (!controlled) setOwnValue(next);
+      onChange?.(next);
+    },
+    [controlled, onChange],
+  );
+  const scrub = useLabelScrub({ current, commit, min, max, step, enabled: !!scrubbable && !disabled && !readOnly });
   if (description !== undefined) describedBy.push(`${inputId}-description`);
   if (invalid && error !== true) describedBy.push(`${inputId}-error`);
 
@@ -410,9 +501,8 @@ export function NumberInput({
       className={cx('mullion-field', className)}
       id={inputId}
       data-size={size ?? 'sm'}
-      {...(value !== undefined ? { value } : {})}
-      {...(defaultValue !== undefined && defaultValue !== null ? { defaultValue } : {})}
-      {...(onChange ? { onValueChange: (next: number | null) => onChange(next) } : {})}
+      value={current}
+      onValueChange={(next: number | null) => commit(next)}
       {...(min !== undefined ? { min } : {})}
       {...(max !== undefined ? { max } : {})}
       {...(step !== undefined ? { step } : {})}
@@ -425,16 +515,14 @@ export function NumberInput({
     >
       {label !== undefined &&
         (scrubbable ? (
-          // Base UI's inline `touch-action: none` kept a vertical swipe that started on the label from scrolling a panel.
-          <NumberField.ScrubArea className="mullion-field-label mullion-field-label-scrub" style={{ touchAction: 'pan-y' }}>
-            <label htmlFor={inputId}>{label}</label>
+          <label className="mullion-field-label mullion-field-label-scrub" htmlFor={inputId} {...scrub}>
+            {label}
             {required && (
               <span className="mullion-field-required" aria-hidden>
                 *
               </span>
             )}
-            <NumberField.ScrubAreaCursor />
-          </NumberField.ScrubArea>
+          </label>
         ) : (
           <label className="mullion-field-label" htmlFor={inputId}>
             {label}

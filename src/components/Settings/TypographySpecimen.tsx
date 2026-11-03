@@ -66,6 +66,41 @@ const SPECIMENS: Record<string, Specimen> = {
     ),
 };
 
+interface TypographyInheritedProbeProps {
+  elementId: string;
+  texts?: SpecimenTexts | undefined;
+  /** Measure again when this changes, such as the theme the probe sits in. */
+  measureKey?: string | undefined;
+  onInherited: (elementId: string, values: InheritedTypography) => void;
+}
+
+/**
+ * An element drawn with no override and out of sight, where its theme values are read (P81-B). The Settings
+ * specimen holds one; a gear popover beside its element holds one too, since it already sits in the gallery's
+ * theme (designer, 2026-11-03: read the inherited value from the element wherever it is drawn).
+ */
+export function TypographyInheritedProbe({ elementId, texts = {}, measureKey, onInherited }: TypographyInheritedProbeProps) {
+  const { t } = useTranslation('mullion');
+  const twin = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // A theme's tokens can land in an effect after this one (a nested provider writes its own), so read a frame later.
+    const frame = requestAnimationFrame(() => {
+      const target = twin.current?.querySelector<HTMLElement>('[data-typography-target]');
+      if (target) onInherited(elementId, readInherited(getComputedStyle(target)));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [measureKey, elementId, onInherited]);
+
+  const specimen = SPECIMENS[elementId];
+  if (!specimen) return null;
+  return (
+    <div ref={twin} className={styles.twin} aria-hidden="true">
+      {specimen({}, t, texts)}
+    </div>
+  );
+}
+
 interface TypographySpecimenProps {
   elementId: string;
   override: TypographyOverride;
@@ -79,23 +114,12 @@ interface TypographySpecimenProps {
  * One line of an element in its current style, on the gallery theme's ground
  * (P81-B; designer, 2026-11-03), so the panel shows its result without the
  * viewer open. A visual preview of what the fields already hold, so hidden
- * from assistive technology. An unstyled twin beside it is where the theme's
- * values for the empty fields are read.
+ * from assistive technology. The probe beside it is where the theme's values
+ * for the empty fields are read.
  */
 export function TypographySpecimen({ elementId, override, themeId, texts, onInherited }: TypographySpecimenProps) {
   const { t } = useTranslation('mullion');
   const style = useMemo(() => typographyOverrideToStyle(override), [override]);
-  const twin = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // The nested provider writes its theme's tokens in an effect of its own, after this one, so read a frame later.
-    const frame = requestAnimationFrame(() => {
-      const target = twin.current?.querySelector<HTMLElement>('[data-typography-target]');
-      if (target) onInherited(elementId, readInherited(getComputedStyle(target)));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [themeId, elementId, onInherited]);
-
   const specimen = SPECIMENS[elementId];
   if (!specimen) return null;
 
@@ -104,7 +128,7 @@ export function TypographySpecimen({ elementId, override, themeId, texts, onInhe
       <MullionProvider mode="lock" theme={themeId}>
         <div className={styles.ground}>
           {specimen(style, t, texts)}
-          <div ref={twin} className={styles.twin}>{specimen({}, t, texts)}</div>
+          <TypographyInheritedProbe elementId={elementId} texts={texts} measureKey={themeId} onInherited={onInherited} />
         </div>
       </MullionProvider>
     </div>

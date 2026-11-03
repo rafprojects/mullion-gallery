@@ -18,6 +18,8 @@ export interface CssValueInputProps {
   placeholder?: string;
   /** The field's size, so a dense panel's unit fields match its other fields. */
   size?: UnitScrubFieldProps['size'];
+  /** Drag the label to change the value, in a panel whose every number label drags. */
+  scrubbable?: boolean;
 }
 
 /**
@@ -37,6 +39,7 @@ export function CssValueInput({
   allowNegative,
   placeholder,
   size,
+  scrubbable,
 }: CssValueInputProps) {
   const parsed = parseCss(value, defaultUnit);
   // Remembers a unit picked before any number has been typed (value is still undefined).
@@ -63,6 +66,7 @@ export function CssValueInput({
       allowNegative={allowNegative}
       placeholder={placeholder}
       size={size}
+      scrubbable={scrubbable}
     />
   );
 }

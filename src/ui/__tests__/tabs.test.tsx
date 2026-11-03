@@ -289,6 +289,13 @@ describe('the flat accordion', () => {
     expect(control).toMatch(/font-weight:\s*600/);
   });
 
+  // [P81-B] Designer, 2026-11-03: a child section never outweighs its parent. Nested in another section (the
+  // Typography editor's effects inside an element), a flat section is 14px/500; at the top level it keeps 600.
+  it('draws a flat section nested in another section at 500, never heavier than its parent', () => {
+    expect(ruleFor(".mullion-accordion-item .mullion-accordion[data-variant='flat'] .mullion-accordion-control"))
+      .toMatch(/font-weight:\s*500/);
+  });
+
   // A control in the header row (Typography's per-element Reset) must not sit inside the header's button,
   // which may not hold another, or inside its heading, whose name it would join.
   it('puts a section\'s actions beside its heading, outside the button and the heading', () => {

@@ -179,4 +179,9 @@
   .mullion-accordion[data-variant='flat'] .mullion-accordion-content {
     padding-inline: var(--mullion-spacing-xs);
   }
+
+  /* A child section never outweighs its parent (designer, 2026-11-03): nested in another section, 500. */
+  .mullion-accordion-item .mullion-accordion[data-variant='flat'] .mullion-accordion-control {
+    font-weight: 500;
+  }
 }

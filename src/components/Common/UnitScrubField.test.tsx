@@ -166,15 +166,20 @@ describe('UnitScrubField', () => {
 		}
 	});
 
-	// [P81-B] Base UI's scrub area owns the drag (pointer lock and movement), which jsdom cannot drive,
-	// so the drag itself is checked in a browser (e2e/settings-panel.spec.ts). This holds the wiring.
-	it('makes the label of a labelled field the scrub area, and an unlabelled one has none', () => {
+	// [P81-B] Designer, 2026-11-03: within a panel every number label drags or none does, and the Settings sections
+	// other than Typography drag on none, so the drag is asked for rather than given to every labelled field.
+	it('drags only when asked to, and needs a label to drag', () => {
 		const { container, unmount } = render(
 			<UnitScrubField label="Blur" value={10} unit="px" onValueChange={() => { }} onUnitChange={() => { }} allowedUnits={['px', 'em']} />,
 		);
-		expect(screen.getByText('Blur').closest('.mullion-field-label-scrub')).not.toBeNull();
+		expect(screen.getByText('Blur').closest('.mullion-field-label-scrub'), 'not asked').toBeNull();
 		unmount();
-		render(<UnitScrubField value={10} unit="px" onValueChange={() => { }} onUnitChange={() => { }} allowedUnits={['px', 'em']} />);
+		const { unmount: unmount2 } = render(
+			<UnitScrubField label="Blur" value={10} unit="px" scrubbable onValueChange={() => { }} onUnitChange={() => { }} allowedUnits={['px', 'em']} />,
+		);
+		expect(screen.getByText('Blur').closest('.mullion-field-label-scrub')).not.toBeNull();
+		unmount2();
+		render(<UnitScrubField value={10} unit="px" scrubbable onValueChange={() => { }} onUnitChange={() => { }} allowedUnits={['px', 'em']} />);
 		expect(container.ownerDocument.querySelector('.mullion-field-label-scrub')).toBeNull();
 	});
 });

@@ -18,6 +18,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { MullionProvider } from '@/ui';
 import { expectNoA11yViolations } from '@/test/axe';
+import { uiStylesText } from '../styles/uiStyles';
 import { ColorInput, ColorPicker, Pagination, formatColor, paginationRange, parseColor } from '../components';
 
 const mount = (ui: React.ReactNode) => render(<MullionProvider>{ui}</MullionProvider>);
@@ -179,6 +180,14 @@ describe('ColorInput', () => {
 // [P81-B] Designer, 2026-11-03: an empty colour that inherits is not transparent, so it shows the inherited
 // colour's swatch rather than the checkerboard.
 describe('ColorInput with nothing set', () => {
+  // [P81-B] Designer, 2026-11-03: the monospace face is for a hex the user types; a placeholder is a description.
+  it('sets its placeholder in the UI face and a typed value in monospace', () => {
+    const rules = uiStylesText().replace(/\/\*[\s\S]*?\*\//g, '').split('}');
+    const rule = (selector: string) => rules.find((block) => block.split('{')[0]!.split(',').some((part) => part.trim() === selector));
+    expect(rule('.mullion-color-text')).toMatch(/font-family:\s*var\(--mullion-font-family-mono\)/);
+    expect(rule('.mullion-color-text::placeholder')).toMatch(/font-family:\s*var\(--mullion-font-family\)/);
+  });
+
   it('shows the colour it inherits in the swatch, and the checkerboard without one', () => {
     const { unmount } = mount(<ColorInput label="Color" value="" onChange={() => {}} placeholderColor="#336699" />);
     const swatch = () => document.querySelector<HTMLElement>('.mullion-color-preview')!;

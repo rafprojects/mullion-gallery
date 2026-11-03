@@ -4,6 +4,7 @@
  * element shows with none set, read from its computed style.
  */
 
+import { useCallback, useState } from 'react';
 import type { TypographyOverride } from '@/types';
 
 /** What an element shows with nothing set, as measured from its theme: each field's placeholder (P81-B). */
@@ -51,3 +52,18 @@ export function readInherited(cs: CSSStyleDeclaration): InheritedTypography {
     color: cs.color,
   };
 }
+
+/** Whether two readings agree, so an unchanged one does not render again. */
+export function sameInherited(a: InheritedTypography | undefined, b: InheritedTypography): boolean {
+  return a !== undefined && (Object.keys(b) as (keyof InheritedTypography)[]).every((key) => a[key] === b[key]);
+}
+
+/** One element's inherited values, for a host that holds a `TypographyInheritedProbe` (a gear popover). */
+export function useInheritedTypography(): [InheritedTypography | undefined, (elementId: string, values: InheritedTypography) => void] {
+  const [inherited, setInherited] = useState<InheritedTypography>();
+  const onInherited = useCallback((_elementId: string, values: InheritedTypography) => {
+    setInherited((prev) => (sameInherited(prev, values) ? prev : values));
+  }, []);
+  return [inherited, onInherited];
+}
+

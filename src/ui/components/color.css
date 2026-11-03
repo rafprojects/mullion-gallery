@@ -163,4 +163,9 @@
   .mullion-color-text {
     font-family: var(--mullion-font-family-mono);
   }
+
+  /* Monospace is for a hex the user types; a placeholder is a description (designer, 2026-11-03). */
+  .mullion-color-text::placeholder {
+    font-family: var(--mullion-font-family);
+  }
 }

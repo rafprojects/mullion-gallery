@@ -36,12 +36,14 @@ export interface UnitScrubFieldProps {
   error?: ReactNode | undefined;
   /** The field's size, so a dense panel's unit fields match its other fields. */
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | undefined;
+  /** Drag the label to change the value; a labelled field only, and only in a panel whose every number label drags. */
+  scrubbable?: boolean | undefined;
 }
 
 /**
- * A number with its unit and a draggable label. [P81-B] The framework's number field, with the unit
- * as a part of it and Base UI's scrub area on the label, replaces a Mantine field with a second
- * field posted into its right section and a hand-rolled scrub.
+ * A number with its unit, and a label that drags where its panel asks. [P81-B] The framework's number
+ * field, with the unit as a part of it, replaces a Mantine field with a second field posted into its
+ * right section and a hand-rolled scrub.
  *
  * Internal building block for DimensionInput (number+unit contract) and CssValueInput
  * (CSS-string contract), not intended to be used directly by feature code.
@@ -60,6 +62,7 @@ export function UnitScrubField({
   allowNegative = false,
   placeholder,
   disabled,
+  scrubbable = false,
   error,
   size,
 }: UnitScrubFieldProps) {
@@ -88,7 +91,7 @@ export function UnitScrubField({
       unit={unit}
       units={allowedUnits}
       onUnitChange={handleUnitChange}
-      scrubbable={label !== undefined}
+      scrubbable={scrubbable && label !== undefined}
       disabled={disabled}
       error={error}
       size={size}

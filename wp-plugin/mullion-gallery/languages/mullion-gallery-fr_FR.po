@@ -10747,6 +10747,9 @@ msgstr "Réinitialiser {{element}}"
 msgid "Open"
 msgstr "Ouvrir"
 
+msgid "Not applied in the lightbox, which keeps white on black."
+msgstr "Non appliquée dans la visionneuse, qui garde le blanc sur noir."
+
 msgid "Open the color picker"
 msgstr "Ouvrir le sélecteur de couleur"
 

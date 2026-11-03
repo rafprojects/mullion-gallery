@@ -5,7 +5,7 @@ import { usePersistentAccordion } from '@/hooks/usePersistentAccordion';
 import { useTheme } from '@/hooks/useTheme';
 
 import { TypographyEditor, type CustomFontEntry } from '@/components/Common/TypographyEditor';
-import { countSet, type InheritedTypography } from '@/components/Common/typographyFields';
+import { countSet, sameInherited, type InheritedTypography } from '@/components/Common/typographyFields';
 import { FontLibraryManager } from '@/components/Admin/FontLibraryManager';
 import type { ApiClient } from '@/services/apiClient';
 import type { TypographyOverride } from '@/types';
@@ -28,9 +28,6 @@ interface TypographySettingsSectionProps {
   texts?: SpecimenTexts | undefined;
 }
 
-const sameValues = (a: InheritedTypography | undefined, b: InheritedTypography) =>
-  a !== undefined && (Object.keys(b) as (keyof InheritedTypography)[]).every((key) => a[key] === b[key]);
-
 export function TypographySettingsSection({
   apiClient,
   customFonts,
@@ -49,7 +46,7 @@ export function TypographySettingsSection({
   // The theme's values for each open element, read from its specimen and shown in its empty fields.
   const [inherited, setInherited] = useState<Record<string, InheritedTypography>>({});
   const handleInherited = useCallback((elementId: string, values: InheritedTypography) => {
-    setInherited((prev) => (sameValues(prev[elementId], values) ? prev : { ...prev, [elementId]: values }));
+    setInherited((prev) => (sameInherited(prev[elementId], values) ? prev : { ...prev, [elementId]: values }));
   }, []);
   const anySet = Object.values(typographyOverrides).some((override) => countSet(override) > 0);
 
@@ -120,6 +117,10 @@ export function TypographySettingsSection({
                     onChange={(value) => onOverrideChange(element.id, value)}
                     withReset={false}
                     inherited={inherited[element.id]}
+                    // The lightbox's caption is white on its black scrim by rule 15, so no colour reaches it there.
+                    {...(element.id === 'mediaCaption'
+                      ? { colorNote: t('set_typo_caption_color_note', 'Not applied in the lightbox, which keeps white on black.') }
+                      : {})}
                   />
                 </Stack>
               </Accordion.Panel>
