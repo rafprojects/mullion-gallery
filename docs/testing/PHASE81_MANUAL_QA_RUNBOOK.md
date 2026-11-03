@@ -1,0 +1,114 @@
+# Phase 81: manual checks
+
+**Companion to** [PHASE81_REPORT.md](../PHASE81_REPORT.md). The report says what each batch changed and why; this file lists what has to be checked by hand, because the automated suites cannot reach it: a real WordPress theme around the gallery, a screen reader's actual output, a touch screen, a connection that is really slow, and desktop Chrome with a window.
+
+**How it grows.** Each batch adds its checks here when it lands, in the same commit as its report section. A check names the batch it came from, so its rationale can be found in the report.
+
+**Recording a result.** Set the status to ✔ (passed) or ✘ (failed), with the date and the build or commit checked. A failure gets a line under the check saying what was seen; it is then filed in the report's carried table, or in `FUTURE_TASKS.md` if it belongs to no batch.
+
+---
+
+## Setup
+
+| Need | How |
+|---|---|
+| The dev site | A build of this branch, deployed to the local WordPress (the `/see-wp` skill locates it). Checks marked "real theme" need it rather than the Vite dev server, which has no WordPress styles around the gallery. |
+| A page with two galleries | A page holding two `[mullion-gallery]` shortcodes, for different spaces. |
+| An admin | Signed in as an administrator. |
+| A slow connection | Chrome DevTools, Network, a custom throttling profile with an upload of about 50 kbit/s, so a few megabytes of photos take a minute. "Offline" in the same menu drops the connection. |
+| A screen reader | NVDA with Firefox or Chrome on Windows. VoiceOver on macOS or iOS where a check says so. |
+| A touch screen | A phone or tablet on the dev site, or a touch laptop. Chrome's device emulation is not a substitute: it fakes the pointer type, not the gestures. |
+| Real Chrome | Desktop Chrome in a normal window. The browser suites run headless, which shows no permission bubbles. |
+
+The gallery mounts in a shadow root, so its styles are not in `document.styleSheets`; see §0 of [ACCESSIBILITY_MANUAL_AUDIT.md](../guides/ACCESSIBILITY_MANUAL_AUDIT.md) before inspecting anything.
+
+---
+
+## Status
+
+| ID | Check | From | Status |
+|---|---|---|---|
+| AC1 | A screen reader announces a select's active option on the shadow-mounted gallery | Acceptance criteria | Open |
+| AC2 | The "Template updated in another tab" warning stays until it is dismissed | Acceptance criteria | Open |
+| AC3 | On a page with two galleries, one toast and one confirm dialog | Acceptance criteria | Open |
+| WP1 | The wp-admin apps: dialogs, drawers and selects, with WordPress's styles present | P77-B's pass, criterion C10 | Open |
+| AB1 | Two galleries on one page in a real theme: one Admin button and the skip link | Auth bar follow-up | Open |
+| AB2 | A screen reader on the Admin menu's "Signed in as" line and its space items | Auth bar follow-up | Open |
+| ST1 | The Settings panel in a real theme, at desktop and phone widths | Settings batch | Open |
+| ST2 | A screen reader on the unit list | Settings batch | Open |
+| TY1 | The Typography panel with a saved theme and with none | Settings follow-up | Open |
+| TY2 | A screen reader on an element's "N set" count and its Reset | Settings follow-up | Open |
+| TY3 | A touch screen: a vertical swipe on a number label scrolls, a sideways drag changes the value | Settings and Typography follow-ups | Open |
+| TY4 | Real Chrome: a click on a number label shows no "Press Esc" bubble | Typography follow-up | Open |
+| UP1 | Each upload dialog when the connection really drops | Upload dialogs batch | Open |
+| UP2 | Each upload dialog closed mid-upload over a slow connection | Upload follow-up | Open |
+| UP3 | A screen reader on the reason line and the toast's Open | Upload dialogs and follow-up | Open |
+| AP1 | A kept upload list stays with its campaign, in all four places | Admin panel batch | Open |
+| AP2 | Keyboard and screen reader on a campaign row's Edit and More actions | Admin panel batch | Open |
+| AP3 | Dialogs are announced by their title alone | Admin panel batch | Open |
+| AP4 | The campaign list on a phone | Admin panel batch | Open |
+| E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
+
+---
+
+## Acceptance criteria
+
+**AC1. A select's active option is announced.** On the dev site, open Settings, Appearance, and Tab to Default Layout. Open it with Alt+Down, then move with the arrow keys and choose with Enter. Expected: each option is read as it is highlighted, and the chosen value when the list closes. Repeat on a unit field's unit (Settings, Campaign Viewer, any width with a `px` slot). The browser suite proves the list is operable by keyboard inside the shadow root; only a screen reader proves the announcement.
+
+**AC2. The stale-tab warning stays.** Open the Layout Builder on the same template in two tabs. Save a change in the first. Expected: the second shows "Template updated in another tab", and it stays until its close button is pressed, however long you wait. Mantine read the hook's `autoClose: 0` as a zero-length timer, so it vanished at once.
+
+**AC3. One toast and one dialog on a two-gallery page.** On the page with two galleries, raise a toast (archive a campaign from its viewer: "Campaign archived."). Then raise a confirmation: open Settings, change a field, reload the page without saving, and open Settings again, which asks "Unsaved settings found". Expected: one toast and one dialog, not one per gallery, and Restore restores once.
+
+## The wp-admin apps
+
+**WP1. Dialogs, drawers and selects under WordPress's styles.** In wp-admin, open Gallery Spaces and the Asset Library. Exercise P77-B's list: a drawer over the admin menu, a modal opened from inside the drawer, a select's list inside the drawer, and Escape and a click outside to dismiss each. Expected: nothing is covered by the admin bar or menu, every list opens above its dialog, focus returns to what opened it, and WordPress's form styles do not leak into ours. Repeat after any batch that changes the framework's dialogs; the Admin panel batch did (the header's actions slot), so check that the dialogs' titles and buttons still sit as before.
+
+## The auth bar
+
+**AB1. Two galleries, one Admin button.** On the two-gallery page in a real theme: one floating Admin button for the page, its Space group lists both galleries' spaces, and picking the other space opens that gallery. Tab from the top of the page: "Skip to admin menu" appears before the first gallery and moves focus to the button. Drag the button somewhere else and check the menu still opens beside it.
+
+**AB2. The menu with a screen reader.** Open the Admin menu. Expected: the "Signed in as" line is read as the menu's description when it opens, the space items are read as radio items with the current one checked, and Sign out is read as an ordinary item.
+
+## Settings
+
+**ST1. The panel in a real theme.** On the dev site, open Settings and walk every tab and every section, at a desktop width and at a phone width. Expected: nothing cut off at any edge, no sideways scrolling, and every focus ring whole. The suite measures this in its hostile-host fixture; a real theme can bring rules the fixture lacks.
+
+**ST2. The unit list with a screen reader.** Tab to a unit field's unit slot and open it. Expected: the units are read as options, and the chosen unit when the list closes.
+
+## Typography and number labels
+
+**TY1. With a saved theme and with none.** On a space with a saved theme, open Settings, Typography, and open an element. Expected: its specimen shows the theme's face, and its empty fields show the theme's values with "· theme". Repeat on a space whose theme was never saved.
+
+**TY2. The counts and resets with a screen reader.** Set two fields on Viewer Title, then move through the element list. Expected: Viewer Title's header is read with "2 set", and its Reset button is read as "Reset Viewer Title".
+
+**TY3. Dragging and swiping on a touch screen.** In Typography, open an element. Start a vertical swipe on a number label (Font Size): the panel scrolls and the value does not change. Drag sideways on the same label: the value changes, about one step per 2px. A tap focuses the field.
+
+**TY4. No "Press Esc" bubble.** In desktop Chrome, click a number label in Typography. Expected: the field takes focus, the cursor stays, and no "Press Esc to show your cursor" bubble appears. Drag the label: the value changes and the cursor stays visible. No other Settings section's labels drag at all.
+
+## Upload dialogs
+
+The four dialogs: the Admin panel's Media tab (Add Media), a campaign row's Add media in the Admin panel, the builder's media panel, and Manage Media from the campaign viewer's More actions. The campaign editor's Media tab uploads as soon as files are chosen and follows the same rules for its list.
+
+**UP1. A dropped connection.** In each, choose two or three photos and upload over the slow profile, then switch DevTools to Offline before it finishes. Expected: the line above the button says the connection dropped, the files stay listed, and the button reads "Retry 3 files". Back online, Retry finishes, and the photos appear once each.
+
+**UP2. Closed mid-upload.** In each, start an upload over the slow profile and press Close. Expected: the dialog closes and the request carries on (the Network panel shows it). When it ends with nothing left, a toast says how many arrived. When anything is left, the toast offers "Open", stays until it is dismissed, and Open brings the dialog back with the list as it was. Opening the dialog the ordinary way for the same campaign shows the same list.
+
+**UP3. With a screen reader.** Repeat one dropped connection with the dialog open: the reason line is read once, as an alert. Repeat one close mid-upload that ends with a failure: F6 reaches the toast, and its Open button is read.
+
+## The Admin panel
+
+**AP1. A kept list stays with its campaign.** User decision, 2026-11-03: a list kept behind a closed dialog belongs to the campaign it was started for. Over the slow profile:
+- **The Admin panel's rows.** Start an upload from campaign A's More actions, Add media, and close the dialog. Open B's Add media: its list is empty. When A's upload ends with a failure, its toast's Open shows A's list.
+- **The Media tab.** Start an upload for campaign A, close, and choose campaign B above the list. Add Media for B is empty, and B's grid never shows A's photos. A's toast's Open switches the tab back to A with its list, and a retry adds the photos to A.
+- **Manage Media.** The same from A's viewer and then B's viewer.
+- **The campaign editor.** Start an upload in A's editor, close it (discarding), and open B's editor before the upload ends. A's photos do not appear in B's Media tab, and they are in A's when its editor is opened again.
+
+**AP2. A row's actions, by keyboard and screen reader.** Tab along a campaign row. Expected: "Edit" is read as "Edit" and the campaign's title, the dots button as "More actions for" the title, and Enter or Space opens a menu read item by item: Add media, Clone, Move to another space (when moving is allowed), the two exports, Archive or Restore, and Delete. Escape returns focus to the dots button. Start a ZIP export: while it runs the dots button shows a spinner and stays usable, and its ZIP item is disabled.
+
+**AP3. Dialogs named by their title.** Open the campaign editor, the Settings drawer, the Keyboard Shortcuts dialog and a gallery config editor. Expected: each is announced by its title alone ("Edit Campaign, dialog"), not with its buttons. Settings is announced with the space's name when it has one.
+
+**AP4. The campaign list on a phone.** On a phone, open the Admin panel. Each campaign's card shows Edit and the dots button, the menu fits on screen, and every item can be tapped without hitting its neighbour.
+
+## Carried from P81-E
+
+**E1. Doubled list items.** NVDA's Speech viewer showed two entries for each item of the Admin panel's and the Settings panel's category lists, the first cut off after its first word. Compare the accessibility tree of both lists with NVDA's output, and record whether our markup is the cause.
