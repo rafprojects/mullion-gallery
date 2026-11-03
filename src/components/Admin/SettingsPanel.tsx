@@ -606,7 +606,8 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
           <Group gap="xs" wrap="nowrap">
             <Button variant="default" size="sm" onClick={handleClose}>{t('admin_cancel', 'Cancel')}</Button>
             {hasChanges && (
-              <Button variant="subtle" size="sm" onClick={handleReset} disabled={isSaving}>{t('set_reset', 'Reset')}</Button>
+              // [P81-B] Neutral (designer, 2026-11-03; rule 22): it discards unsaved edits, and Save is the header's one primary.
+              <Button variant="subtle" tone="default" size="sm" onClick={handleReset} disabled={isSaving}>{t('set_reset', 'Reset')}</Button>
             )}
             <Button size="sm" onClick={() => { void handleSave(); }} loading={isSaving} disabled={!hasChanges}>
               {t('admin_camp_save', 'Save Changes')}

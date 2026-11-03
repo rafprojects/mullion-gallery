@@ -225,6 +225,15 @@
     box-shadow: 0 0 0 var(--mullion-focus-halo-width) var(--mullion-color-focus-halo);
   }
 
+  /*
+   * One ring at a time (rule 4; designer, 2026-11-03). A part of the row with a ring of its own, such as
+   * the unit picker, a stepper or the reveal eye, shows it alone; the row keeps only its focus border.
+   */
+  .mullion-field-control:focus-within:has([data-mullion-focus]:not(.mullion-field-input):focus) {
+    outline: none;
+    box-shadow: none;
+  }
+
   .mullion-field-input::placeholder {
     color: var(--mullion-input-placeholder-color);
     opacity: 1;

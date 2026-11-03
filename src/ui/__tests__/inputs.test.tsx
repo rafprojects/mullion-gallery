@@ -247,6 +247,24 @@ describe('NumberInput', () => {
   });
 });
 
+// [P81-B] A scrubbing label drops nothing a plain one shows: the required mark lived only in the plain branch.
+describe('the number field\'s label', () => {
+  // Base UI sets `touch-action: none` on the scrub area, so on a phone a vertical swipe that started on a
+  // scrubbing label did not scroll the panel.
+  it('lets a vertical swipe that starts on a scrubbing label scroll the panel', () => {
+    mount(<NumberInput label="Columns" defaultValue={2} scrubbable />);
+    const label = screen.getByText('Columns').closest<HTMLElement>('.mullion-field-label-scrub');
+    expect(label?.style.touchAction).toBe('pan-y');
+  });
+
+  it('keeps the required mark when it scrubs', () => {
+    mount(<NumberInput label="Columns" defaultValue={2} required scrubbable />);
+    const label = screen.getByText('Columns').closest('.mullion-field-label-scrub');
+    expect(label, 'the label scrubs').not.toBeNull();
+    expect(label!.querySelector('.mullion-field-required')).not.toBeNull();
+  });
+});
+
 describe('the structural axe gate', () => {
   it('every field in the family passes with a label, a description and an error', async () => {
     const { container } = mount(

@@ -121,6 +121,42 @@ test('a unit is chosen from the keyboard, from a list in the drawer\'s own root'
   await expect(dialog.getByRole('button', { name: 'Save Changes' })).toBeEnabled();
 });
 
+// [P81-B] Designer, 2026-11-03 (rule 4): one ring at a time. The number takes the field's ring; the unit takes
+// its own inset ring, and the field shows that focus is inside it with its primaryStroke border alone.
+test('the unit field draws one ring at a time: the row for the number, the unit\'s own for the unit', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await admin(page);
+  const dialog = await openSettings(page);
+  await dialog.getByRole('tab', { name: 'Campaign Viewer' }).click();
+  await openSection(dialog, 'Open Mode & Sizing');
+  const field = dialog.locator('.mullion-field', { hasText: 'Content Max Width' }).filter({ hasNotText: 'Fullscreen' }).first();
+  const input = field.getByRole('textbox');
+  const picker = field.getByRole('combobox', { name: 'Unit' });
+  const rings = () => field.evaluate((el) => {
+    const row = el.querySelector<HTMLElement>('.mullion-field-control')!;
+    const unit = el.querySelector<HTMLElement>('.mullion-field-unit-picker')!;
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--mullion-color-primary-stroke)';
+    row.appendChild(probe);
+    const stroke = getComputedStyle(probe).color;
+    probe.remove();
+    const drawn = (node: HTMLElement) => {
+      const cs = getComputedStyle(node);
+      return cs.outlineStyle !== 'none' || cs.boxShadow !== 'none';
+    };
+    return { row: drawn(row), unit: drawn(unit), border: getComputedStyle(row).borderTopColor === stroke };
+  });
+
+  await input.focus();
+  await page.keyboard.press('Tab');
+  await expect(picker).toBeFocused();
+  expect(await rings(), 'the unit has focus').toEqual({ row: false, unit: true, border: true });
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(input).toBeFocused();
+  expect(await rings(), 'the number has focus').toEqual({ row: true, unit: false, border: true });
+});
+
 test('dragging a unit field\'s label changes its value', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await admin(page);

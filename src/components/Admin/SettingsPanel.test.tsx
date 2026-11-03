@@ -320,7 +320,9 @@ describe('SettingsPanel', () => {
 
     const saveButton = screen.getByRole('button', { name: 'Save Changes' });
     expect(saveButton).not.toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Reset' })).toBeDefined();
+    // [P81-B] Neutral (designer, 2026-11-03; rule 22): nothing is saved until Save, so Reset destroys nothing,
+    // and Save is the one primary in the header.
+    expect(screen.getByRole('button', { name: 'Reset' })).toHaveAttribute('data-mullion-tone', 'default');
 
     fireEvent.click(saveButton);
 

@@ -334,8 +334,9 @@ export interface NumberInputProps extends FieldShellProps, FieldStyleProps, Numb
   decrementLabel?: string | undefined;
   /**
    * Drag the label horizontally to change the value. Base UI's `ScrubArea`
-   * owns the pointer capture, the cursor teleport and the sensitivity, all of
-   * which `UnitScrubField` currently hand-rolls.
+   * owns the pointer capture, the cursor teleport and the sensitivity. It
+   * locks the pointer on every mouse press of the label, a plain click
+   * included (measured in P81-B), so it is opt-in.
    */
   scrubbable?: boolean | undefined;
 }
@@ -424,8 +425,14 @@ export function NumberInput({
     >
       {label !== undefined &&
         (scrubbable ? (
-          <NumberField.ScrubArea className="mullion-field-label mullion-field-label-scrub">
+          // Base UI's inline `touch-action: none` kept a vertical swipe that started on the label from scrolling a panel.
+          <NumberField.ScrubArea className="mullion-field-label mullion-field-label-scrub" style={{ touchAction: 'pan-y' }}>
             <label htmlFor={inputId}>{label}</label>
+            {required && (
+              <span className="mullion-field-required" aria-hidden>
+                *
+              </span>
+            )}
             <NumberField.ScrubAreaCursor />
           </NumberField.ScrubArea>
         ) : (
