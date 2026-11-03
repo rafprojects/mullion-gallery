@@ -1,3 +1,12 @@
+// [P81-B] The tab's scroll box clips, and its toolbar sat flush with it: Add Media and Rescan Types lost 6px of
+// their outset ring and the sort select 3px (rule 8). 6px of room inside, taken back outside, so nothing moves.
+.scrollArea {
+  overflow-y: auto;
+  max-height: 70vh;
+  padding: 6px;
+  margin: -6px;
+}
+
 .mediaGridShell {
   width: 100%;
   max-width: var(--mullion-media-grid-max-base, 100%);

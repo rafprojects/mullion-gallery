@@ -284,6 +284,7 @@ class Mullion_Frontend_Strings {
             'admin_grant_count_other' => __('{{count}} grants', 'mullion-gallery'),
             'admin_grants_badge' => __('{{count}} grants', 'mullion-gallery'),
             'admin_edit' => __('Edit', 'mullion-gallery'),
+            'admin_edit_item' => __('Edit {{title}}', 'mullion-gallery'),
             'admin_clone' => __('Clone', 'mullion-gallery'),
             'admin_duplicate_item' => __('Duplicate {{title}}', 'mullion-gallery'),
             'admin_export_item' => __('Export {{title}}', 'mullion-gallery'),

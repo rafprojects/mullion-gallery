@@ -1,14 +1,12 @@
 import { useMemo } from 'react';
-import {
-  IconArchive, IconArchiveOff, IconChevronDown, IconCopy, IconDownload, IconEdit,
-  IconFileZip, IconLayoutGrid, IconTrash,
-} from '@tabler/icons-react';
+import { IconLayoutGrid } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { AccessSummaryItem, AdminCampaign } from '@/services/adminQuery';
 import type { CampaignActionsHandle } from '@/hooks/useAdminCampaignActions';
 import { describeCampaignGalleryOverrides, hasCampaignGalleryOverrides } from '@/utils/campaignGalleryOverrides';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Group, Stack, Text, Box, Center, Badge, Card, Button, Checkbox, Menu, Tooltip, Loader, Pagination } from '@/ui';
+import { CampaignRowActions } from './CampaignRowActions';
+import { uiRem, Group, Stack, Text, Box, Center, Badge, Card, Checkbox, Tooltip, Loader, Pagination } from '@/ui';
 
 // Returns an i18next key + English default so the caller can translate in render.
 function scheduleLabel(publishAt?: string, unpublishAt?: string): { key: string; text: string; tone: 'info' | 'warning' | 'danger' } | null {
@@ -32,6 +30,9 @@ interface Props {
   totalPages: number;
   total: number;
   onPageChange: (page: number) => void;
+  /** Opens the upload dialog for a campaign, as the table's row does. */
+  onAddMedia?: ((campaign: AdminCampaign) => void) | undefined;
+  canMoveCampaigns?: boolean | undefined;
 }
 
 export function CampaignsMobileList({
@@ -44,25 +45,21 @@ export function CampaignsMobileList({
   totalPages,
   total,
   onPageChange,
+  onAddMedia,
+  canMoveCampaigns = false,
 }: Props) {
   const { t } = useTranslation('mullion');
   const {
-    selectedCampaignIds,
-    handleToggleCampaignSelect,
-    handleEdit,
-    setDuplicateSource,
-    handleExportCampaign,
-    handleBinaryExportCampaign,
-    binaryExportingIds,
-    setConfirmRestore,
-    setConfirmArchive,
-    setConfirmDelete,
-    restoringIds,
-    archivingIds,
-    deletingIds,
+    selectedCampaignIds, handleToggleCampaignSelect,
+    handleEdit, setDuplicateSource, setMoveSource, handleExportCampaign, handleBinaryExportCampaign,
+    binaryExportingIds, setConfirmRestore, setConfirmArchive, setConfirmDelete, restoringIds, archivingIds, deletingIds,
   } = campaignActions;
 
   const cards = useMemo(() => {
+    const rowActions = {
+      handleEdit, setDuplicateSource, setMoveSource, handleExportCampaign, handleBinaryExportCampaign,
+      binaryExportingIds, setConfirmRestore, setConfirmArchive, setConfirmDelete, restoringIds, archivingIds, deletingIds,
+    };
     return campaigns.map((c) => {
       const cid = String(c.id);
       const isSelected = selectedCampaignIds.has(cid);
@@ -121,58 +118,18 @@ export function CampaignsMobileList({
             </Group>
 
             {/* Actions */}
-            <Group gap="xs" wrap="wrap" style={{ marginTop: uiRem(0.125) }}>
-              <Button size="xs" variant="outline" leftSection={<IconEdit size={12} />} onClick={() => handleEdit(c)}>
-                {t('admin_edit', 'Edit')}
-              </Button>
-              <Tooltip label={t('admin_clone', 'Clone')}>
-                <Button size="xs" variant="subtle" leftSection={<IconCopy size={12} />} onClick={() => setDuplicateSource(c)} aria-label={t('admin_duplicate_item', 'Duplicate {{title}}', { title: c.title })}>
-                  {t('admin_clone', 'Clone')}
-                </Button>
-              </Tooltip>
-              <Menu>
-                <Menu.Trigger render={<Button size="xs"
-                    variant="subtle"
-                    leftSection={<IconDownload size={12} />}
-                    rightSection={<IconChevronDown size={11} />}
-                    loading={binaryExportingIds.has(cid)}
-                    aria-label={t('admin_export_item', 'Export {{title}}', { title: c.title })} />}>
-                    {t('admin_export', 'Export')}
-                  </Menu.Trigger>
-                <Menu.Content width={210} side="bottom" align="end">
-                  <Menu.Item leftSection={<IconFileZip size={14} />} onClick={() => void handleBinaryExportCampaign(c)}>
-                    {t('admin_export_zip_media', 'Export as ZIP (includes media)')}
-                  </Menu.Item>
-                  <Menu.Item leftSection={<IconDownload size={14} />} onClick={() => void handleExportCampaign(c)}>
-                    {t('admin_export_json', 'Export as JSON (data only)')}
-                  </Menu.Item>
-                </Menu.Content>
-              </Menu>
-              {c.status === 'archived' ? (
-                <Button size="xs" tone="primary" leftSection={<IconArchiveOff size={12} />} loading={restoringIds.has(cid)} onClick={() => setConfirmRestore(c)}>
-                  {t('admin_restore', 'Restore')}
-                </Button>
-              ) : (
-                <Button size="xs" tone="default" variant="light" leftSection={<IconArchive size={12} />} loading={archivingIds.has(cid)} onClick={() => setConfirmArchive(c)}>
-                  {t('admin_archive', 'Archive')}
-                </Button>
-              )}
-              <Tooltip label={t('admin_perm_delete', 'Permanently delete')}>
-                <Button size="xs" tone="danger" variant="subtle" leftSection={<IconTrash size={12} />} loading={deletingIds.has(cid)} onClick={() => setConfirmDelete(c)} aria-label={t('admin_perm_delete_item', 'Permanently delete {{title}}', { title: c.title })}>
-                  {t('admin_delete', 'Delete')}
-                </Button>
-              </Tooltip>
-            </Group>
+            <Box style={{ marginTop: uiRem(0.125) }}>
+              <CampaignRowActions campaign={c} campaignActions={rowActions} onAddMedia={onAddMedia} canMove={canMoveCampaigns} />
+            </Box>
           </Stack>
         </Card>
       );
     });
   }, [
-    campaigns, selectedCampaignIds, grantSummary,
-    handleToggleCampaignSelect, handleEdit, setDuplicateSource,
-    handleExportCampaign, handleBinaryExportCampaign, binaryExportingIds,
-    setConfirmRestore, setConfirmArchive, setConfirmDelete,
-    restoringIds, archivingIds, deletingIds, t,
+    campaigns, selectedCampaignIds, grantSummary, handleToggleCampaignSelect,
+    handleEdit, setDuplicateSource, setMoveSource, handleExportCampaign, handleBinaryExportCampaign,
+    binaryExportingIds, setConfirmRestore, setConfirmArchive, setConfirmDelete,
+    restoringIds, archivingIds, deletingIds, onAddMedia, canMoveCampaigns, t,
   ]);
 
   if (error) return <Text tone="danger" role="alert">{error}</Text>;

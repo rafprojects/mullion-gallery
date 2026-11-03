@@ -1,14 +1,15 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconEdit, IconCopy, IconDownload, IconFileZip, IconArchive, IconArchiveOff, IconLayoutGrid, IconTrash, IconChevronDown, IconArrowsExchange, IconPhotoPlus } from '@tabler/icons-react';
+import { IconLayoutGrid } from '@tabler/icons-react';
 import type { AccessSummaryItem, AdminCampaign } from '@/services/adminQuery';
 import type { CampaignCategoryEntry } from '@/services/apiClient';
 import { useAllCompanies, usePatchCampaign } from '@/services/adminQuery';
 import type { CampaignActionsHandle } from '@/hooks/useAdminCampaignActions';
 import { describeCampaignGalleryOverrides, hasCampaignGalleryOverrides } from '@/utils/campaignGalleryOverrides';
 import { CompanyCombobox } from '@/components/Common/CompanyCombobox';
+import { CampaignRowActions } from '@/components/Admin/CampaignRowActions';
 import type { ApiClient } from '@/services/apiClient';
-import { uiRem, Group, Text, Box, Badge, Button, Checkbox, Menu, notify, VisuallyHidden, Tooltip, Select, Table } from '@/ui';
+import { uiRem, Group, Text, Box, Badge, Checkbox, notify, VisuallyHidden, Tooltip, Select, Table } from '@/ui';
 
 function toSlug(name: string): string {
   return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -31,12 +32,9 @@ interface Options {
 export function useCampaignsRows({ campaigns, campaignActions, grantSummary, apiClient, canMoveCampaigns = false, onAddMedia, categoryItems }: Options) {
   const { t } = useTranslation('mullion');
   const {
-    selectedCampaignIds,
-    handleToggleCampaignSelect, handleEdit,
-    setDuplicateSource, setMoveSource, handleExportCampaign,
-    handleBinaryExportCampaign, binaryExportingIds,
-    setConfirmRestore, setConfirmArchive, setConfirmDelete,
-    restoringIds, archivingIds, deletingIds,
+    selectedCampaignIds, handleToggleCampaignSelect,
+    handleEdit, setDuplicateSource, setMoveSource, handleExportCampaign, handleBinaryExportCampaign,
+    binaryExportingIds, setConfirmRestore, setConfirmArchive, setConfirmDelete, restoringIds, archivingIds, deletingIds,
   } = campaignActions;
 
   const { mutate: patchCampaign } = usePatchCampaign(apiClient);
@@ -53,6 +51,10 @@ export function useCampaignsRows({ campaigns, campaignActions, grantSummary, api
       { value: 'private', label: t('admin_visibility_private', 'Private') },
     ];
     const catMap = new Map((categoryItems ?? []).map((cat) => [cat.id, cat.name]));
+    const rowActions = {
+      handleEdit, setDuplicateSource, setMoveSource, handleExportCampaign, handleBinaryExportCampaign,
+      binaryExportingIds, setConfirmRestore, setConfirmArchive, setConfirmDelete, restoringIds, archivingIds, deletingIds,
+    };
     return campaigns.map((c) => {
       const cid = String(c.id);
       const isSelected = selectedCampaignIds.has(cid);
@@ -205,48 +207,7 @@ export function useCampaignsRows({ campaigns, campaignActions, grantSummary, api
             )}
           </Table.Td>
           <Table.Td>
-            <Group gap="xs" wrap="wrap">
-              <Button variant="outline" size="xs" leftSection={<IconEdit size={14} />} onClick={() => handleEdit(c)}>{t('admin_edit', 'Edit')}</Button>
-              {onAddMedia && (
-                <Tooltip label={t('admin_camprow_add_media_tt', 'Add media to this campaign')}>
-                  <Button variant="subtle" size="xs" leftSection={<IconPhotoPlus size={14} />} onClick={() => onAddMedia(c)} aria-label={t('admin_camprow_add_media_aria', 'Add media to {{title}}', { title: c.title })}>{t('lb_mp_add_media', 'Add media')}</Button>
-                </Tooltip>
-              )}
-              <Tooltip label={t('admin_camprow_clone_tt', 'Clone campaign')}>
-                <Button variant="subtle" size="xs" leftSection={<IconCopy size={14} />} onClick={() => setDuplicateSource(c)} aria-label={t('admin_duplicate_item', 'Duplicate {{title}}', { title: c.title })}>{t('admin_clone', 'Clone')}</Button>
-              </Tooltip>
-              {canMoveCampaigns && (
-                <Tooltip label={t('admin_camprow_move_tt', 'Move to another space')}>
-                  <Button variant="subtle" size="xs" leftSection={<IconArrowsExchange size={14} />} onClick={() => setMoveSource(c)} aria-label={t('admin_camprow_move_aria', 'Move {{title}} to another space', { title: c.title })}>{t('admin_move', 'Move')}</Button>
-                </Tooltip>
-              )}
-              <Menu>
-                <Menu.Trigger render={<Button variant="subtle"
-                    size="xs"
-                    leftSection={<IconDownload size={14} />}
-                    rightSection={<IconChevronDown size={12} />}
-                    loading={binaryExportingIds.has(cid)}
-                    aria-label={t('admin_export_item', 'Export {{title}}', { title: c.title })} />}>
-                    {t('admin_export', 'Export')}
-                  </Menu.Trigger>
-                <Menu.Content width={210} side="bottom" align="end">
-                  <Menu.Item leftSection={<IconFileZip size={14} />} onClick={() => void handleBinaryExportCampaign(c)}>
-                    {t('admin_export_zip_media', 'Export as ZIP (includes media)')}
-                  </Menu.Item>
-                  <Menu.Item leftSection={<IconDownload size={14} />} onClick={() => void handleExportCampaign(c)}>
-                    {t('admin_export_json', 'Export as JSON (data only)')}
-                  </Menu.Item>
-                </Menu.Content>
-              </Menu>
-              {c.status === 'archived' ? (
-                <Button tone="primary" size="xs" leftSection={<IconArchiveOff size={14} />} loading={restoringIds.has(cid)} onClick={() => setConfirmRestore(c)}>{t('admin_restore', 'Restore')}</Button>
-              ) : (
-                <Button tone="default" variant="light" size="xs" leftSection={<IconArchive size={14} />} loading={archivingIds.has(cid)} onClick={() => setConfirmArchive(c)}>{t('admin_archive', 'Archive')}</Button>
-              )}
-              <Tooltip label={t('admin_camprow_delete_tt', 'Permanently delete campaign')}>
-                <Button tone="danger" variant="subtle" size="xs" leftSection={<IconTrash size={14} />} loading={deletingIds.has(cid)} onClick={() => setConfirmDelete(c)} aria-label={t('admin_perm_delete_item', 'Permanently delete {{title}}', { title: c.title })}>{t('admin_delete', 'Delete')}</Button>
-              </Tooltip>
-            </Group>
+            <CampaignRowActions campaign={c} campaignActions={rowActions} onAddMedia={onAddMedia} canMove={canMoveCampaigns} />
           </Table.Td>
         </Table.Tr>
       );

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { act, render, screen, waitFor, fireEvent, pickOption } from '@/test/test-utils';
+import { act, render, screen, waitFor, fireEvent, pickOption, within } from '@/test/test-utils';
 import { SettingsPanel } from './SettingsPanel';
 import type { ApiClient } from '@/services/apiClient';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS, type GalleryConfig } from '@/types';
@@ -207,6 +207,17 @@ describe('SettingsPanel', () => {
     expect(screen.getByRole('tab', { name: /Appearance/i })).toBeDefined();
     expect(screen.getByRole('tab', { name: /Campaign Cards/i })).toBeDefined();
     expect(screen.getByRole('tab', { name: /Gallery Layout/i })).toBeDefined();
+  });
+
+  // [P81-B] Its buttons were inside the heading that names it, and were read as part of the name.
+  it('is named by its heading alone, with its buttons beside it', async () => {
+    render(
+      <SettingsPanel opened={true} apiClient={apiClient} onClose={onClose} onNotify={onNotify} initialSettings={seedSettings} />
+    );
+    await waitForTabs();
+    const dialog = screen.getByRole('dialog', { name: 'Settings' });
+    expect(within(dialog).getByRole('button', { name: 'Save Changes' })).toBeInTheDocument();
+    expect(within(dialog).queryAllByRole('heading').filter((h) => h.closest('.mullion-overlay-title'))).toHaveLength(1);
   });
 
   it('renders the space name as a neutral badge, since a name carries no state (P81-A)', async () => {

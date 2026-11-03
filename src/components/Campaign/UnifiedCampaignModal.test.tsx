@@ -187,6 +187,14 @@ describe('UnifiedCampaignModal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  // [P81-B] Found by the upload dialogs batch: it was announced "Edit Campaign Cancel Save Changes", because its
+  // buttons were inside the heading that names it.
+  it('is named by its title alone, with Cancel and Save beside it', () => {
+    render(<UnifiedCampaignModal modal={makeMockModal()} />);
+    const dialog = screen.getByRole('dialog', { name: 'Edit Campaign' });
+    expect(within(dialog).getByRole('button', { name: 'Save Changes' })).toBeInTheDocument();
+  });
+
   it('renders Details tab with title, description, and company inputs', () => {
     const modal = makeMockModal();
     render(<UnifiedCampaignModal modal={modal} />);

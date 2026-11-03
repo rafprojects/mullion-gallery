@@ -33,7 +33,8 @@ function archiveControls(src: string): string[] {
 describe('Archive', () => {
   it('finds the archive controls it means to check', () => {
     const found = walk(SRC).flatMap((f) => archiveControls(readFileSync(f, 'utf8')));
-    expect(found.length).toBeGreaterThanOrEqual(5);
+    // Four since P81-B: the table and the phone list share one row menu.
+    expect(found.length).toBeGreaterThanOrEqual(4);
   });
 
   it('is never drawn in warning, danger or red', () => {

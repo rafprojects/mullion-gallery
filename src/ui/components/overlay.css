@@ -74,11 +74,21 @@
   }
 
   .mullion-overlay-title {
+    /* Takes the room, so header actions sit beside the close button. */
+    flex: 1 1 auto;
+    min-inline-size: 0;
     margin: 0;
     font-size: var(--mullion-font-size-lg);
     font-weight: 600;
     line-height: var(--mullion-heading-line-height-h4);
     color: var(--mullion-color-text);
+  }
+
+  .mullion-overlay-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mullion-spacing-xs);
   }
 
   /* `scrollBody={false}`: the content scrolls itself, so the body is a column that clips. */

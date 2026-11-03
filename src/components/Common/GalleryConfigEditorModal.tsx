@@ -1,5 +1,5 @@
 
-import { Group, Stack, Text, Button, NumberInput, TextInput, MullionProvider, Menu, ColorInput, Select, Drawer, Accordion, Tabs } from '@/ui';
+import { Stack, Text, Button, NumberInput, TextInput, MullionProvider, Menu, ColorInput, Select, Drawer, Accordion, Tabs } from '@/ui';
 import { IconChevronDown } from '@tabler/icons-react';
 import { useEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -361,32 +361,33 @@ export function GalleryConfigEditorModal({
       {...chromeAttributes}
       {...(chromeStyle ? { style: chromeStyle } : {})}
       title={
-        <Group style={{ width: '100%' }} justify="space-between" wrap="nowrap" gap="sm">
-          <Text weight={600} size="sm" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</Text>
-          <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
-            <Menu>
-              <Menu.Trigger render={<Button variant="subtle" size="sm" rightSection={<IconChevronDown size={14} />} />}>
-                  {t('set_ad_gce_reset', 'Reset')}
-                </Menu.Trigger>
-              <Menu.Content side="bottom" align="end">
-                <Menu.Item onClick={() => updateDraft((c) => resetBreakpointToBaseline(c, resolvedBaseline, activeBreakpoint))}>
-                  {t('set_ad_gce_reset_target', 'Reset {{label}}', { label: activeBreakpointLabel })}
-                </Menu.Item>
-                {getEditableScopes(resolvedDraft.mode ?? 'per-type').map((scope) => (
-                  <Menu.Item key={scope} onClick={() => updateDraft((c) => resetScopeToBaseline(c, resolvedBaseline, scope))}>
-                    {t('set_ad_gce_reset_target', 'Reset {{label}}', { label: formatScopeLabel(scope) })}
-                  </Menu.Item>
-                ))}
-                <Menu.Divider />
-                <Menu.Item tone="danger" onClick={handleResetAllChanges}>
-                  {t('set_ad_gce_reset_all', 'Reset All Changes')}
-                </Menu.Item>
-              </Menu.Content>
-            </Menu>
-            <Button variant="default" size="sm" onClick={onClose}>{t('common_cancel', 'Cancel')}</Button>
-            <Button size="sm" onClick={handleSaveDraft}>{resolvedSaveLabel}</Button>
-          </Group>
-        </Group>
+        <Text span weight={600} size="sm" style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</Text>
+      }
+      // [P81-B] Beside the heading, not in it: inside, they were read as part of the drawer's name.
+      headerActions={
+        <>
+        <Menu>
+          <Menu.Trigger render={<Button variant="subtle" size="sm" rightSection={<IconChevronDown size={14} />} />}>
+              {t('set_ad_gce_reset', 'Reset')}
+            </Menu.Trigger>
+          <Menu.Content side="bottom" align="end">
+            <Menu.Item onClick={() => updateDraft((c) => resetBreakpointToBaseline(c, resolvedBaseline, activeBreakpoint))}>
+              {t('set_ad_gce_reset_target', 'Reset {{label}}', { label: activeBreakpointLabel })}
+            </Menu.Item>
+            {getEditableScopes(resolvedDraft.mode ?? 'per-type').map((scope) => (
+              <Menu.Item key={scope} onClick={() => updateDraft((c) => resetScopeToBaseline(c, resolvedBaseline, scope))}>
+                {t('set_ad_gce_reset_target', 'Reset {{label}}', { label: formatScopeLabel(scope) })}
+              </Menu.Item>
+            ))}
+            <Menu.Divider />
+            <Menu.Item tone="danger" onClick={handleResetAllChanges}>
+              {t('set_ad_gce_reset_all', 'Reset All Changes')}
+            </Menu.Item>
+          </Menu.Content>
+        </Menu>
+        <Button variant="default" size="sm" onClick={onClose}>{t('common_cancel', 'Cancel')}</Button>
+        <Button size="sm" onClick={handleSaveDraft}>{resolvedSaveLabel}</Button>
+        </>
       }
       position="right"
       size="lg"

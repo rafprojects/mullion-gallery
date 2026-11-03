@@ -309,7 +309,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
   };
 
   return (
-    <div ref={scrollContainerRef} style={{ overflowY: 'auto', maxHeight: '70vh' }}>
+    <div ref={scrollContainerRef} className={styles.scrollArea ?? ''}>
       <Group justify="space-between" style={{ marginBottom: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }} wrap="wrap" gap="sm">
         <Group gap="md" wrap="wrap">
           <Text weight={600}>{t('admin_media_heading', 'Media')}</Text>

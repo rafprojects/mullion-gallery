@@ -628,16 +628,15 @@ export function UnifiedCampaignModal({
       <Modal
         opened={opened}
         onClose={guardedClose}
-        title={
-          <Group style={{ width: '100%' }} justify="space-between" wrap="nowrap" gap="sm">
-            <span>{isEdit ? t('admin_camp_edit_title', 'Edit Campaign') : t('admin_camp_new_title', 'New Campaign')}</span>
-            <Group gap="xs" wrap="nowrap">
-              <Button variant="default" size="sm" onClick={guardedClose}>{t('admin_cancel', 'Cancel')}</Button>
-              <Button size="sm" onClick={handleSave} loading={isSaving}>
-                {isEdit ? t('admin_camp_save', 'Save Changes') : t('admin_camp_create', 'Create Campaign')}
-              </Button>
-            </Group>
-          </Group>
+        title={isEdit ? t('admin_camp_edit_title', 'Edit Campaign') : t('admin_camp_new_title', 'New Campaign')}
+        // [P81-B] Beside the heading, not in it: inside, they were read as part of the dialog's name.
+        headerActions={
+          <>
+            <Button variant="default" size="sm" onClick={guardedClose}>{t('admin_cancel', 'Cancel')}</Button>
+            <Button size="sm" onClick={handleSave} loading={isSaving}>
+              {isEdit ? t('admin_camp_save', 'Save Changes') : t('admin_camp_create', 'Create Campaign')}
+            </Button>
+          </>
         }
         size={isExtraSmall ? '100%' : 'xl'}
         fullScreen={!!isExtraSmall}

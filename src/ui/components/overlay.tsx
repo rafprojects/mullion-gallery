@@ -145,6 +145,11 @@ interface DialogCommonProps extends OverlayStyleProps, PortalProps {
   opened: boolean;
   onClose: () => void;
   title?: ReactNode | undefined;
+  /**
+   * Controls for the header row, such as Save, drawn between the title and the close button. They sit outside
+   * the heading, which names the dialog, so a screen reader does not read them as part of its name.
+   */
+  headerActions?: ReactNode | undefined;
   /** Rendered instead of a visible title, for a dialog whose heading is graphical. */
   'aria-label'?: string | undefined;
   padding?: UiSpacing | undefined;
@@ -236,6 +241,7 @@ function DialogShell({
   opened,
   onClose,
   title,
+  headerActions,
   padding,
   radius,
   withCloseButton = true,
@@ -328,7 +334,7 @@ function DialogShell({
           {...dataAttrs}
           {...rest}
         >
-          {(title !== undefined || withCloseButton) && (
+          {(title !== undefined || headerActions !== undefined || withCloseButton) && (
             // A div, not a <header>: outside a sectioning element that is a banner
             // landmark, and a screen reader announced one inside every dialog (P80-D).
             <div className="mullion-overlay-header" {...(scrolled ? { 'data-scrolled': '' } : {})}>
@@ -337,6 +343,7 @@ function DialogShell({
               ) : (
                 <span />
               )}
+              {headerActions !== undefined && <div className="mullion-overlay-actions">{headerActions}</div>}
               {withCloseButton && (
                 <Dialog.Close
                   render={

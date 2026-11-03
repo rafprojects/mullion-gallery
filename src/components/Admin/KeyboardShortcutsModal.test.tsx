@@ -61,6 +61,12 @@ describe('KeyboardShortcutsModal', () => {
   });
 
   describe('with config prop', () => {
+    // [P81-B] A control inside the heading was read as part of the dialog's name.
+    it('is named by its heading alone, with Edit shortcuts beside it', () => {
+      render(<KeyboardShortcutsModal opened onClose={vi.fn()} config={makeConfig()} />);
+      expect(screen.getByRole('dialog', { name: 'Keyboard Shortcuts' })).toBeInTheDocument();
+    });
+
     it('shows "Edit shortcuts" button when config is provided', () => {
       render(<KeyboardShortcutsModal opened onClose={vi.fn()} config={makeConfig()} />);
       expect(screen.getByRole('button', { name: /edit shortcuts/i })).toBeInTheDocument();

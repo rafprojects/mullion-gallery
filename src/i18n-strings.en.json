@@ -257,6 +257,7 @@
   "admin_grant_count_other": "{{count}} grants",
   "admin_grants_badge": "{{count}} grants",
   "admin_edit": "Edit",
+  "admin_edit_item": "Edit {{title}}",
   "admin_clone": "Clone",
   "admin_duplicate_item": "Duplicate {{title}}",
   "admin_export_item": "Export {{title}}",

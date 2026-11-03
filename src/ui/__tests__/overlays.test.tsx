@@ -263,6 +263,29 @@ describe('the dialog shell', () => {
     expect(screen.getByRole('dialog', { name: 'Delete campaign' })).toBeTruthy();
   });
 
+  // [P81-B] The campaign editor was announced "Edit Campaign Cancel Save Changes": its buttons were inside the
+  // heading that names it. A header's actions sit beside the heading, before the close button.
+  it('keeps header actions out of the heading, so they are not part of the name', () => {
+    for (const Dialog of [Modal, Drawer]) {
+      cleanup();
+      mount(
+        <Dialog opened onClose={() => {}} title="Edit Campaign" headerActions={<Button>Save Changes</Button>}>
+          body
+        </Dialog>,
+      );
+      const dialog = screen.getByRole('dialog', { name: 'Edit Campaign' });
+      const heading = within(dialog).getByRole('heading', { name: 'Edit Campaign' });
+      const save = within(dialog).getByRole('button', { name: 'Save Changes' });
+      expect(heading.contains(save)).toBe(false);
+      const header = heading.parentElement!;
+      expect(Array.from(header.children).map((el) => el.getAttribute('aria-label') ?? el.textContent)).toEqual([
+        'Edit Campaign',
+        'Save Changes',
+        'Close',
+      ]);
+    }
+  });
+
   it('renders a close button that calls onClose, and withCloseButton={false} removes it', () => {
     const onClose = vi.fn();
     const { rerender } = mount(

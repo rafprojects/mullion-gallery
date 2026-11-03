@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@/test/test-utils';
+import userEvent from '@testing-library/user-event';
+import { render, screen, fireEvent, within } from '@/test/test-utils';
 import { CampaignsMobileList } from './CampaignsMobileList';
 import type { AdminCampaign } from '@/services/adminQuery';
 import type { CampaignActionsHandle } from '@/hooks/useAdminCampaignActions';
@@ -29,6 +30,7 @@ function makeCampaignActions(overrides: Partial<CampaignActionsHandle> = {}): Ca
     handleToggleCampaignSelect: vi.fn(),
     handleEdit: vi.fn(),
     setDuplicateSource: vi.fn(),
+    setMoveSource: vi.fn(),
     handleExportCampaign: vi.fn().mockResolvedValue(undefined),
     handleBinaryExportCampaign: vi.fn().mockResolvedValue(undefined),
     binaryExportingIds: new Set(),
@@ -87,14 +89,22 @@ describe('CampaignsMobileList — rendering', () => {
     expect(screen.getByText('public')).toBeInTheDocument();
   });
 
-  it('renders Archive button for active campaign, neutral (designer, 2026-11-03)', () => {
+  // [P81-B] Designer, 2026-11-03: the viewer's form, Edit plus a More actions menu, shared with the table.
+  it('shows Edit and a More actions menu as its only actions', () => {
     render(<CampaignsMobileList {...defaultProps} />);
-    expect(screen.getByRole('button', { name: /archive/i }).getAttribute('data-mullion-tone')).toBe('default');
+    const card = screen.getByText('Test Campaign').closest('.mullion-card') as HTMLElement;
+    expect(within(card).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Edit Test Campaign',
+      'More actions for Test Campaign',
+    ]);
   });
 
-  it('renders Restore button for archived campaign', () => {
-    render(<CampaignsMobileList {...defaultProps} campaigns={[makeCampaign({ status: 'archived' })]} />);
-    expect(screen.getByRole('button', { name: /restore/i })).toBeInTheDocument();
+  it('offers Add media and Move, as the table does, when the host passes them', async () => {
+    const user = userEvent.setup();
+    render(<CampaignsMobileList {...defaultProps} onAddMedia={vi.fn()} canMoveCampaigns />);
+    await user.click(screen.getByRole('button', { name: 'More actions for Test Campaign' }));
+    expect(await screen.findByRole('menuitem', { name: 'Add media' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Move to another space' })).toBeInTheDocument();
   });
 
   it('shows pagination when totalPages > 1', () => {
@@ -136,35 +146,29 @@ describe('CampaignsMobileList — interactions', () => {
     expect(handleEdit).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
   });
 
-  it('calls setDuplicateSource when Clone button clicked', () => {
-    const setDuplicateSource = vi.fn();
-    render(<CampaignsMobileList {...defaultProps} campaignActions={makeCampaignActions({ setDuplicateSource })} />);
-    fireEvent.click(screen.getByRole('button', { name: /duplicate/i }));
-    expect(setDuplicateSource).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
+  it('reaches Clone, Archive and Delete through the More actions menu', async () => {
+    const user = userEvent.setup();
+    const actions = makeCampaignActions();
+    render(<CampaignsMobileList {...defaultProps} campaignActions={actions} />);
+    for (const name of ['Clone', 'Archive', 'Delete']) {
+      await user.click(screen.getByRole('button', { name: 'More actions for Test Campaign' }));
+      await user.click(await screen.findByRole('menuitem', { name }));
+    }
+    expect(actions.setDuplicateSource).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
+    expect(actions.setConfirmArchive).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
+    expect(actions.setConfirmDelete).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
   });
 
-  it('calls setConfirmArchive when Archive button clicked', () => {
-    const setConfirmArchive = vi.fn();
-    render(<CampaignsMobileList {...defaultProps} campaignActions={makeCampaignActions({ setConfirmArchive })} />);
-    fireEvent.click(screen.getByRole('button', { name: /archive/i }));
-    expect(setConfirmArchive).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
-  });
-
-  it('calls setConfirmDelete when Delete button clicked', () => {
-    const setConfirmDelete = vi.fn();
-    render(<CampaignsMobileList {...defaultProps} campaignActions={makeCampaignActions({ setConfirmDelete })} />);
-    fireEvent.click(screen.getByRole('button', { name: /delete/i }));
-    expect(setConfirmDelete).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
-  });
-
-  it('calls setConfirmRestore when Restore button clicked', () => {
+  it('reaches Restore through the menu on an archived campaign', async () => {
+    const user = userEvent.setup();
     const setConfirmRestore = vi.fn();
     render(<CampaignsMobileList
       {...defaultProps}
       campaigns={[makeCampaign({ status: 'archived' })]}
       campaignActions={makeCampaignActions({ setConfirmRestore })}
     />);
-    fireEvent.click(screen.getByRole('button', { name: /restore/i }));
+    await user.click(screen.getByRole('button', { name: 'More actions for Test Campaign' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Restore' }));
     expect(setConfirmRestore).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
   });
 

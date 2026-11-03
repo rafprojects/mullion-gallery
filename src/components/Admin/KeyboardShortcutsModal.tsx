@@ -186,20 +186,17 @@ export function KeyboardShortcutsModal({ opened, onClose, config }: KeyboardShor
     <Modal
       opened={opened}
       onClose={handleClose}
-      title={
-        <Group gap="sm">
-          <Text weight={500}>{t('admin_ksc_title', 'Keyboard Shortcuts')}</Text>
-          {config && (
-            <Button
-              size="xs" compact
-              variant={editMode ? 'filled' : 'light'}
-              onClick={() => setEditMode((v) => !v)}
-            >
-              {editMode ? t('admin_ksc_done', 'Done') : t('admin_ksc_edit', 'Edit shortcuts')}
-            </Button>
-          )}
-        </Group>
-      }
+      title={<Text span weight={500}>{t('admin_ksc_title', 'Keyboard Shortcuts')}</Text>}
+      // [P81-B] Beside the heading, not in it: inside, it was read as part of the dialog's name.
+      headerActions={config ? (
+        <Button
+          size="xs" compact
+          variant={editMode ? 'filled' : 'light'}
+          onClick={() => setEditMode((v) => !v)}
+        >
+          {editMode ? t('admin_ksc_done', 'Done') : t('admin_ksc_edit', 'Edit shortcuts')}
+        </Button>
+      ) : undefined}
       size="lg"
       centered
     >

@@ -432,6 +432,8 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
               totalPages={campaignPagination.totalPages}
               total={campaignPagination.total}
               onPageChange={setCampaignPage}
+              onAddMedia={openAddMedia}
+              canMoveCampaigns={canMoveCampaigns}
             />
           ) : (
             <CampaignsTab

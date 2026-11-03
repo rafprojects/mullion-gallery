@@ -594,32 +594,34 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
       {...(chromeClass ? { className: chromeClass } : {})}
       {...chromeAttributes}
       style={{ ...chromeStyle.inner, ...chromeStyle.content, ...(colorHex ? { borderInlineStart: `2px solid ${colorHex}` } : {}) }}
+      // [P81-B] Phrasing content in the heading, and the buttons beside it: inside, they were read as part of the
+      // drawer's name, and a second heading sat inside the first.
       title={
-        <Group style={{ width: '100%' }} justify="space-between" wrap="nowrap" gap="sm">
-          <Group gap="sm">
-            <IconSettings size={22} />
-            <Title order={3}>{t('set_panel_title', 'Settings')}</Title>
-            {spaceId != null && (
-              <Badge
-                size="sm"
-                tone="default"
-                variant="light"
-              >
-                {spaceName ?? t('set_space_fallback', 'Space {{id}}', { id: spaceId })}
-              </Badge>
-            )}
-          </Group>
-          <Group gap="xs" wrap="nowrap">
-            <Button variant="default" size="sm" onClick={handleClose}>{t('admin_cancel', 'Cancel')}</Button>
-            {hasChanges && (
-              // [P81-B] Neutral (designer, 2026-11-03; rule 22): it discards unsaved edits, and Save is the header's one primary.
-              <Button variant="subtle" tone="default" size="sm" onClick={handleReset} disabled={isSaving}>{t('set_reset', 'Reset')}</Button>
-            )}
-            <Button size="sm" onClick={() => { void handleSave(); }} loading={isSaving} disabled={!hasChanges}>
-              {t('admin_camp_save', 'Save Changes')}
-            </Button>
-          </Group>
+        <Group gap="sm" render={<span />}>
+          <IconSettings size={22} aria-hidden />
+          <Title order={3} render={<span />}>{t('set_panel_title', 'Settings')}</Title>
+          {spaceId != null && (
+            <Badge
+              size="sm"
+              tone="default"
+              variant="light"
+            >
+              {spaceName ?? t('set_space_fallback', 'Space {{id}}', { id: spaceId })}
+            </Badge>
+          )}
         </Group>
+      }
+      headerActions={
+        <>
+          <Button variant="default" size="sm" onClick={handleClose}>{t('admin_cancel', 'Cancel')}</Button>
+          {hasChanges && (
+            // [P81-B] Neutral (designer, 2026-11-03; rule 22): it discards unsaved edits, and Save is the header's one primary.
+            <Button variant="subtle" tone="default" size="sm" onClick={handleReset} disabled={isSaving}>{t('set_reset', 'Reset')}</Button>
+          )}
+          <Button size="sm" onClick={() => { void handleSave(); }} loading={isSaving} disabled={!hasChanges}>
+            {t('admin_camp_save', 'Save Changes')}
+          </Button>
+        </>
       }
       position="right"
       size={isSmallScreen ? '100%' : toCss(settings.settingsPanelWidth ?? 600, settings.settingsPanelWidthUnit ?? 'px')}

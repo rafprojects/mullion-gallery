@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { fireEvent, render, screen, waitFor, pickOption, shownOption } from '@/test/test-utils';
+import { fireEvent, render, screen, waitFor, within, pickOption, shownOption } from '@/test/test-utils';
 import { getAdapterSelectOptions } from '@/components/Galleries/Adapters/adapterRegistry';
 
 import { GalleryConfigEditorModal } from './GalleryConfigEditorModal';
@@ -26,6 +26,13 @@ function openAccordionSection(name: string) {
 }
 
 describe('GalleryConfigEditorModal', () => {
+  // [P81-B] Its Reset, Cancel and Save were inside the heading that names it, and were read as part of the name.
+  it('is named by its title alone, with its buttons beside it', () => {
+    render(<GalleryConfigEditorModal opened title="Responsive Gallery Config" value={{ mode: 'per-type', breakpoints: {} }} onClose={vi.fn()} onSave={vi.fn()} />);
+    const dialog = screen.getByRole('dialog', { name: 'Responsive Gallery Config' });
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  });
+
   it('renders the first schema-driven adapter-specific field for masonry selections', async () => {
     render(
       <GalleryConfigEditorModal
