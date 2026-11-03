@@ -9,8 +9,12 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-async function installAdmin(page: Page, mode: 'floating' | 'minimal') {
-  await page.addInitScript(() => {
+async function installAdmin(
+  page: Page,
+  mode: 'floating' | 'minimal' | 'draggable',
+  { galleries = 1, sharedRoot = false }: { galleries?: 1 | 2; sharedRoot?: boolean } = {},
+) {
+  await page.addInitScript(({ galleries, sharedRoot }) => {
     const g = window as Window & {
       __MULLION_AUTH_PROVIDER__?: string;
       __MULLION_API_BASE__?: string;
@@ -19,21 +23,30 @@ async function installAdmin(page: Page, mode: 'floating' | 'minimal') {
     };
     g.__MULLION_AUTH_PROVIDER__ = 'wp-jwt';
     g.__MULLION_API_BASE__ = 'http://127.0.0.1:5173';
-    g.__MULLION_CONFIG__ = { enableJwt: true, restNonce: 'test-nonce' };
+    g.__MULLION_CONFIG__ = { enableJwt: true, restNonce: 'test-nonce', sharedRoot };
     g.__MULLION_PAGE_SPACES__ = [
       { instanceId: 'space-a', id: 1, slug: 'hero', name: 'Hero Gallery' },
       { instanceId: 'space-b', id: 2, slug: 'products', name: 'Products' },
     ];
     localStorage.setItem('mullion_access_token', 'fake-token');
     localStorage.setItem('mullion_user', JSON.stringify({ id: '1', email: 'admin@example.com', role: 'admin' }));
-    // The mount reads its config before DOMContentLoaded, so stamp it as the host is parsed.
+    // The mount reads its config before DOMContentLoaded, so stamp it as the host is parsed. Two
+    // galleries are two `.mullion-gallery` hosts, the shortcode's markup, in place of the dev `#root`.
     new MutationObserver((_, observer) => {
       const root = document.getElementById('root');
       if (!root) return;
       root.setAttribute('data-mullion-config', JSON.stringify({ instanceId: 'space-a' }));
+      if (galleries === 2) {
+        root.removeAttribute('id');
+        root.className = 'mullion-gallery';
+        const second = document.createElement('div');
+        second.className = 'mullion-gallery';
+        second.setAttribute('data-mullion-config', JSON.stringify({ instanceId: 'space-b' }));
+        root.after(second);
+      }
       observer.disconnect();
     }).observe(document, { childList: true, subtree: true });
-  });
+  }, { galleries, sharedRoot });
   const json = (body: unknown) => (route: { fulfill: (r: { status: number; contentType: string; body: string }) => Promise<void> }) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   await page.route('**/wp-json/jwt-auth/v1/token/validate', json({}));
@@ -57,32 +70,85 @@ async function focusedName(page: Page): Promise<string> {
   });
 }
 
-test('the floating Admin menu: Enter opens it, Tab walks it, the switcher takes the arrows, Escape returns focus', async ({ page }) => {
+// [P81-B] Designer, 2026-11-03: the floating button opens the minimal bar's menu, so the two walk alike.
+test('the floating Admin menu: Enter opens it, the arrows walk it, a choice keeps it open, Escape returns focus', async ({ page }) => {
   await installAdmin(page, 'floating');
   await page.goto('/');
   const button = page.getByRole('button', { name: 'Admin menu' });
   await button.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog', { name: 'Admin menu' })).toBeVisible();
+  const menu = page.getByRole('menu', { name: 'Admin menu' });
+  await expect(menu).toBeVisible();
 
   const walk = [await focusedName(page)];
-  for (let i = 0; i < 2; i += 1) {
-    await page.keyboard.press('Tab');
+  for (let i = 0; i < 4; i += 1) {
+    await page.keyboard.press('ArrowDown');
     walk.push(await focusedName(page));
   }
-  expect(walk).toEqual(['Admin Panel', 'Settings', 'Target space Hero Gallery']);
+  expect(walk).toEqual(['Admin Panel', 'Settings', 'Hero Gallery', 'Products', 'Sign out']);
 
+  await page.keyboard.press('ArrowUp');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('menuitemradio', { name: 'Hero Gallery' })).toHaveAttribute('aria-checked', 'true');
-  await page.keyboard.press('ArrowDown');
-  expect(await focusedName(page)).toBe('Products');
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('menu')).toBeHidden();
-  expect(await focusedName(page), 'a choice hands focus back to the switcher, now naming it').toBe('Target space Products');
+  await expect(menu).toBeVisible();
+  await expect(page.getByRole('menuitemradio', { name: 'Products' })).toHaveAttribute('aria-checked', 'true');
+  await expect(menu.getByRole('group', { name: 'Space' })).toBeVisible();
 
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'Admin menu' })).toBeHidden();
+  await expect(menu).toBeHidden();
   expect(await focusedName(page)).toBe('Admin menu');
+});
+
+// [P81-B] Designer, 2026-11-03: every gallery drew a button at the same corner, and only the topmost
+// took a click. Held in both mounts: one React root per gallery, and one root with a portal each.
+for (const sharedRoot of [false, true]) {
+  test(`two galleries draw one Admin button, whose Space group reaches both (${sharedRoot ? 'shared root' : 'a root each'})`, async ({ page }) => {
+    await installAdmin(page, 'floating', { galleries: 2, sharedRoot });
+    await page.goto('/');
+    await expect(page.locator('body > .mullion-gallery')).toHaveCount(2);
+    // Both galleries have mounted when both skip links are there.
+    await expect(page.getByRole('link', { name: 'Skip to admin menu' })).toHaveCount(2);
+    await expect(page.getByRole('button', { name: 'Admin menu' })).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Admin menu' }).click();
+    const group = page.getByRole('menu', { name: 'Admin menu' }).getByRole('group', { name: 'Space' });
+    await expect(group.getByRole('menuitemradio')).toHaveText(['Hero Gallery', 'Products']);
+  });
+}
+
+// [P81-B] Designer, 2026-11-03 (WCAG 2.4.1): the button is the last thing on the page.
+test('an admin skips from the start of the gallery to the Admin button', async ({ page }) => {
+  await installAdmin(page, 'floating');
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Admin menu' });
+  await expect(button).toBeVisible();
+  const skip = page.getByRole('link', { name: 'Skip to admin menu' });
+  const size = () => skip.evaluate((el) => Math.round(el.getBoundingClientRect().width));
+  expect(await size(), 'out of sight until it has focus').toBeLessThanOrEqual(1);
+
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  expect(await size(), 'shown once it has focus').toBeGreaterThan(40);
+  await page.keyboard.press('Enter');
+  await expect(button).toBeFocused();
+});
+
+test('a drag moves the draggable Admin button without opening its menu, and a click opens it', async ({ page }) => {
+  await installAdmin(page, 'draggable');
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Admin menu' });
+  await expect(button).toBeVisible();
+  const before = await button.boundingBox();
+  await page.mouse.move(before!.x + 22, before!.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(before!.x - 100, before!.y - 120, { steps: 6 });
+  await page.mouse.up();
+  const after = await button.boundingBox();
+  expect(Math.round(before!.y - after!.y), 'the button moved with the pointer').toBeGreaterThan(80);
+  await page.waitForTimeout(300);
+  await expect(page.getByRole('menu')).toHaveCount(0);
+
+  await button.click();
+  await expect(page.getByRole('menu', { name: 'Admin menu' })).toBeVisible();
 });
 
 test('the minimal bar menu: the arrows reach the spaces as its own items, and a choice keeps it open', async ({ page }) => {
@@ -105,7 +171,7 @@ test('the minimal bar menu: the arrows reach the spaces as its own items, and a 
   await page.keyboard.press('Enter');
   await expect(menu).toBeVisible();
   await expect(page.getByRole('menuitemradio', { name: 'Products' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByRole('group', { name: 'Target space' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Space' })).toBeVisible();
 
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
@@ -134,22 +200,30 @@ async function seriousViolations(page: Page, reach: string) {
     .analyze();
   const reached = [...results.passes, ...results.violations]
     .flatMap((r) => r.nodes)
-    .some((n) => JSON.stringify(n.target).includes(reach));
+    .some((n) => JSON.stringify(n.target).includes(reach) || n.html.includes(reach));
   expect(reached, `axe never reached ${reach}`).toBe(true);
   return results.violations
     .filter((v) => v.impact === 'critical' || v.impact === 'serious')
     .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
 
-test('the floating Admin menu and its space switcher pass the axe gate', async ({ page }) => {
+test('the floating Admin menu with the spaces in it passes the axe gate', async ({ page }) => {
   await installAdmin(page, 'floating');
   await page.goto('/');
   await page.getByRole('button', { name: 'Admin menu' }).click();
-  await page.getByRole('button', { name: /^Target space/ }).click();
-  const switcher = page.getByRole('menu');
-  await expect(switcher).toBeVisible();
-  await awaitFullyPainted(switcher);
+  const menu = page.getByRole('menu', { name: 'Admin menu' });
+  await expect(menu.getByRole('group', { name: 'Space' })).toBeVisible();
+  await awaitFullyPainted(menu);
   expect(await seriousViolations(page, 'mullion-menu')).toEqual([]);
+});
+
+test('the skip link passes the axe gate once it has focus', async ({ page }) => {
+  await installAdmin(page, 'floating');
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Admin menu' })).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to admin menu' })).toBeFocused();
+  expect(await seriousViolations(page, 'Skip to admin menu')).toEqual([]);
 });
 
 test('the minimal bar menu with the spaces in it passes the axe gate', async ({ page }) => {
@@ -157,7 +231,7 @@ test('the minimal bar menu with the spaces in it passes the axe gate', async ({ 
   await page.goto('/');
   await page.getByRole('button', { name: 'User menu' }).click();
   const menu = page.getByRole('menu');
-  await expect(menu.getByRole('group', { name: 'Target space' })).toBeVisible();
+  await expect(menu.getByRole('group', { name: 'Space' })).toBeVisible();
   await awaitFullyPainted(menu);
   expect(await seriousViolations(page, 'mullion-menu')).toEqual([]);
 });
@@ -189,8 +263,30 @@ test('the floating Admin button keeps its shadow and adds the focus halo when fo
 
   const before = shadowLayers(rest.shadow);
   const after = shadowLayers(focused.shadow);
-  expect(before.length, 'the drop shadow, the white ring and the space ring').toBe(3);
+  // [P81-B] The space ring went with the accent (designer, 2026-11-03).
+  expect(before.length, 'the drop shadow and the white ring').toBe(2);
   expect(after.length).toBe(before.length + 1);
   expect(after[0].startsWith(focused.halo), `the halo leads: ${after[0]}`).toBe(true);
   expect(after.slice(1)).toEqual(before);
+});
+
+// [P81-B] Since the auth bar batch the button sits beside the dialogs, where the modal stack hid it
+// from assistive technology but left it focusable (axe's aria-hidden-focus). It is now inert there too.
+test('behind an open Settings drawer the Admin button takes no focus, and gets it back on close', async ({ page }) => {
+  await installAdmin(page, 'floating');
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Admin menu' });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Settings' }).press('Enter');
+  const dialog = page.getByRole('dialog', { name: /^Settings/ });
+  await expect(dialog.getByRole('tab', { name: 'Appearance' })).toBeVisible();
+
+  const behind = page.locator('[aria-label="Admin menu"]');
+  await behind.evaluate((el) => (el as HTMLElement).focus());
+  expect(await focusedName(page), 'focus landed on the button behind the drawer').not.toBe('Admin menu');
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect.poll(() => focusedName(page)).toBe('Admin menu');
 });

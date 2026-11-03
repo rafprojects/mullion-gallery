@@ -143,6 +143,31 @@ describe('the modal stack inside a shadow root (P80-F)', () => {
     host.remove();
   });
 
+  // [P81-B] Hidden but focusable was what axe's aria-hidden-focus forbids: the floating Admin button, beside
+  // the dialogs since the auth bar batch, took focus behind an open drawer. Measured in Chrome, focus still
+  // returns to it, and into a lower modal, once the top one closes.
+  it('makes what it hides inert as well, and lifts both together', () => {
+    const { host, chrome, toasts, lower, upper } = overlayRoot();
+    const inert = (el: Element) => el.hasAttribute('inert');
+    const offLower = registerModal(lower);
+    const offUpper = registerModal(upper);
+    expect([chrome, toasts, lower, upper].map(inert)).toEqual([true, false, true, false]);
+    offUpper();
+    expect([chrome, toasts, lower, upper].map(inert), 'the lower modal takes focus again').toEqual([true, false, false, true]);
+    offLower();
+    expect([chrome, toasts, lower, upper].some(inert)).toBe(false);
+    host.remove();
+  });
+
+  it('leaves an inert it did not set alone', () => {
+    const { host, chrome, lower } = overlayRoot();
+    chrome.setAttribute('inert', '');
+    const off = registerModal(lower);
+    off();
+    expect(chrome.hasAttribute('inert'), 'someone else made it inert, so it stays inert').toBe(true);
+    host.remove();
+  });
+
   it('leaves an aria-hidden it did not set alone', () => {
     const { host, chrome, lower } = overlayRoot();
     chrome.setAttribute('aria-hidden', 'true');

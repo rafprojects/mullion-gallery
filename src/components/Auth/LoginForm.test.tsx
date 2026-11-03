@@ -20,6 +20,20 @@ describe('LoginForm', () => {
     expect(await screen.findByText('Invalid credentials')).toBeInTheDocument();
   });
 
+  // [P81-B] Designer, 2026-11-03: the glyph already says error and the message says which one, so the
+  // alert carries no "Error" title.
+  it('shows a failure as the message alone, with no title', async () => {
+    const onSubmit = vi.fn().mockRejectedValue(new Error('Incorrect password.'));
+    render(<LoginForm onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'test@example.com' } });
+    fireEvent.change(screen.getByLabelText(/password/i, { selector: 'input' }), { target: { value: 'bad-pass' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/^Incorrect password\.$/);
+    expect(alert).toHaveAttribute('data-mullion-tone', 'danger');
+  });
+
   // [P81-A] What Mantine's useForm did here, held before the form keeps its own state. The inputs are
   // `required` and `type="email"`, so the browser's own check stops an empty or malformed address first;
   // these values pass it and fail the form's (an address without a dot, a short password).

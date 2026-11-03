@@ -1,25 +1,19 @@
-import { useState, useCallback, useRef, useEffect, type CSSProperties } from 'react';
+import { useState, useCallback, useRef, useEffect, useId, type CSSProperties, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { IconMenu2, IconSettings, IconLogout, IconDashboard, IconGripVertical, IconLogin, IconEdit, IconPhoto, IconArchive, IconAdjustments } from '@tabler/icons-react';
-import { safeLocalStorage, spaceColor } from '@mullion/shared-utils';
-import { uiLayer, useMullionPortal, Divider, ActionIcon, Popover, Stack, Text, Button, Group } from '@/ui';
-import { SpaceSwitcher, type SpaceSwitcherSpace } from './SpaceSwitcher';
+import { IconMenu2, IconGripVertical, IconLogin } from '@tabler/icons-react';
+import { safeLocalStorage } from '@mullion/shared-utils';
+import { uiLayer, useMullionPortal, ActionIcon, Anchor, Menu } from '@/ui';
+import { type SpaceSwitcherSpace } from './SpaceSwitcher';
+import { AuthMenuItems } from './AuthMenuItems';
+import { useSpaceTarget } from './useSpaceTarget';
+import { focusFloatingAdmin, registerFloatingAdminButton, useFloatingAdminOwner } from './floatingAdmin';
 import styles from './AuthBarFloating.module.scss';
 
 const STORAGE_KEY = 'mullion-authbar-pos';
 const ICON_SIZE = 44;
 
-/**
- * Minimal campaign shape required by AuthBarFloating.
- * A structural subset of the app's Campaign type — callers may pass the full
- * Campaign object; the component only reads `title`.
- */
-export interface AuthBarCampaignItem {
-  title: string;
-}
-
-interface AuthBarFloatingProps<TCampaign extends AuthBarCampaignItem = AuthBarCampaignItem> {
+interface AuthBarFloatingProps {
   email: string;
   isAdmin: boolean;
   isAuthenticated?: boolean | undefined;
@@ -29,199 +23,14 @@ interface AuthBarFloatingProps<TCampaign extends AuthBarCampaignItem = AuthBarCa
   onOpenSettings: () => void;
   onOpenSignIn?: (() => void) | undefined;
   onLogout: () => void;
-  activeCampaign?: TCampaign | null | undefined;
-  onEditCampaign?: ((campaign: TCampaign) => void) | undefined;
-  onEditGalleryConfig?: ((campaign: TCampaign) => void) | undefined;
-  onArchiveCampaign?: ((campaign: TCampaign) => void) | undefined;
-  onAddExternalMedia?: ((campaign: TCampaign) => void) | undefined;
   instanceId?: string | undefined;
   /** Page spaces for the SpaceSwitcher (injected by the host). */
   pageSpaces?: SpaceSwitcherSpace[] | undefined;
-  /** One layer step up: the instance whose button should win when every gallery's sits at one position. */
-  raised?: boolean | undefined;
 }
 
-function scheduleCloseMenu(closeMenu: () => void) {
-  requestAnimationFrame(() => closeMenu());
-}
-
-interface AuthBarFloatingMenuContentProps<TCampaign extends AuthBarCampaignItem> {
-  email: string;
-  isAdmin: boolean;
-  isAuthenticated: boolean;
-  activeCampaign: TCampaign | null;
-  onEditCampaign?: ((campaign: TCampaign) => void) | undefined;
-  onEditGalleryConfig?: ((campaign: TCampaign) => void) | undefined;
-  onArchiveCampaign?: ((campaign: TCampaign) => void) | undefined;
-  onAddExternalMedia?: ((campaign: TCampaign) => void) | undefined;
-  closeMenu: () => void;
-  onOpenAdminPanel: () => void;
-  onOpenSettings: () => void;
-  onOpenSignIn?: (() => void) | undefined;
-  onLogout: () => void;
-  instanceId?: string | undefined;
-  activeInstanceId?: string | undefined;
-  onSpaceSelect?: ((instanceId: string) => void) | undefined;
-  pageSpaces?: SpaceSwitcherSpace[] | undefined;
-}
-
-function callOpener(instanceId: string, panel: 'settings' | 'admin') {
-  const opener = (window as unknown as Record<string, unknown>)[`__mullionOpen_${instanceId}`];
-  if (typeof opener === 'function') (opener as (p: string) => void)(panel);
-}
-
-function AuthBarFloatingMenuContent<TCampaign extends AuthBarCampaignItem>({
-  email,
-  isAdmin,
-  isAuthenticated,
-  activeCampaign,
-  onEditCampaign,
-  onEditGalleryConfig,
-  onArchiveCampaign,
-  onAddExternalMedia,
-  closeMenu,
-  onOpenAdminPanel,
-  onOpenSettings,
-  onOpenSignIn,
-  onLogout,
-  instanceId,
-  activeInstanceId,
-  onSpaceSelect,
-  pageSpaces,
-}: AuthBarFloatingMenuContentProps<TCampaign>) {
-  const { t } = useTranslation('mullion');
-  const handleOpenAdmin = useCallback(() => {
-    if (activeInstanceId && activeInstanceId !== instanceId) {
-      callOpener(activeInstanceId, 'admin');
-    } else {
-      onOpenAdminPanel();
-    }
-    scheduleCloseMenu(closeMenu);
-  }, [activeInstanceId, instanceId, onOpenAdminPanel, closeMenu]);
-
-  const handleOpenSettings = useCallback(() => {
-    if (activeInstanceId && activeInstanceId !== instanceId) {
-      callOpener(activeInstanceId, 'settings');
-    } else {
-      onOpenSettings();
-    }
-    scheduleCloseMenu(closeMenu);
-  }, [activeInstanceId, instanceId, onOpenSettings, closeMenu]);
-
-  return (
-    <Stack gap="xs">
-      {isAuthenticated ? (
-        <>
-          <Text size="xs" tone="muted" truncate>{t('auth_signed_in_as', 'Signed in as {{email}}', { email })}</Text>
-          <Divider />
-          {isAdmin && (
-            <>
-              <Button
-                variant="subtle"
-                size="xs"
-                leftSection={<IconDashboard size={14} />}
-                className={styles.action}
-                onClick={handleOpenAdmin}
-              >
-                {t('auth_admin_panel', 'Admin Panel')}
-              </Button>
-              <Button
-                variant="subtle"
-                size="xs"
-                leftSection={<IconSettings size={14} />}
-                className={styles.action}
-                onClick={handleOpenSettings}
-              >
-                {t('auth_settings', 'Settings')}
-              </Button>
-              {instanceId && (
-                // [P81-B] In a row, so the switcher keeps its own width rather than the column's.
-                <Group>
-                  <SpaceSwitcher
-                    activeInstanceId={activeInstanceId ?? instanceId}
-                    onSelect={onSpaceSelect ?? (() => {})}
-                    pageSpaces={pageSpaces}
-                  />
-                </Group>
-              )}
-              {activeCampaign && (
-                <>
-                  <Divider label={t('auth_campaign_divider', 'Campaign')} labelPosition="center" />
-                  <Button
-                    variant="subtle"
-                    size="xs"
-                    leftSection={<IconEdit size={14} />}
-                    className={styles.action}
-                    onClick={() => { onEditCampaign?.(activeCampaign); scheduleCloseMenu(closeMenu); }}
-                    aria-label={t('auth_edit_campaign_label', 'Edit {{title}}', { title: activeCampaign.title })}
-                  >
-                    {t('auth_edit_campaign', 'Edit Campaign')}
-                  </Button>
-                  {onEditGalleryConfig && (
-                    <Button
-                      variant="subtle"
-                      size="xs"
-                      leftSection={<IconAdjustments size={14} />}
-                      className={styles.action}
-                      onClick={() => { onEditGalleryConfig(activeCampaign); scheduleCloseMenu(closeMenu); }}
-                      aria-label={t('auth_edit_gallery_config_label', 'Edit campaign gallery for {{title}}', { title: activeCampaign.title })}
-                    >
-                      {t('auth_edit_gallery_config', 'Edit Campaign Gallery')}
-                    </Button>
-                  )}
-                  <Button
-                    variant="subtle"
-                    size="xs"
-                    leftSection={<IconPhoto size={14} />}
-                    className={styles.action}
-                    onClick={() => { onAddExternalMedia?.(activeCampaign); scheduleCloseMenu(closeMenu); }}
-                    aria-label={t('auth_manage_media_label', 'Manage media for {{title}}', { title: activeCampaign.title })}
-                  >
-                    {t('auth_manage_media', 'Manage Media')}
-                  </Button>
-                  {/* Neutral: an archived campaign can be restored (designer, 2026-10-27). */}
-                  <Button
-                    variant="subtle"
-                    size="xs"
-                    leftSection={<IconArchive size={14} />}
-                    className={styles.action}
-                    onClick={() => { onArchiveCampaign?.(activeCampaign); scheduleCloseMenu(closeMenu); }}
-                    aria-label={t('auth_archive_label', 'Archive {{title}}', { title: activeCampaign.title })}
-                  >
-                    {t('auth_archive', 'Archive')}
-                  </Button>
-                </>
-              )}
-              <Divider />
-            </>
-          )}
-          <Group justify="center">
-            <Button
-              variant="subtle"
-              size="xs"
-              tone="danger"
-              leftSection={<IconLogout size={14} />}
-              onClick={onLogout}
-            >
-              {t('auth_sign_out', 'Sign out')}
-            </Button>
-          </Group>
-        </>
-      ) : (
-        <>
-          <Text size="xs" tone="muted">{t('auth_sign_in_prompt', 'Sign in to access private campaigns.')}</Text>
-          <Button
-            variant="light"
-            size="xs"
-            leftSection={<IconLogin size={14} />}
-            onClick={() => { onOpenSignIn?.(); scheduleCloseMenu(closeMenu); }}
-          >
-            {t('auth_sign_in', 'Sign in')}
-          </Button>
-        </>
-      )}
-    </Stack>
-  );
+/** Stops Base UI's own handler for this event, which runs after ours (`mergeProps`). */
+function suppressBaseUi(event: SyntheticEvent) {
+  (event as SyntheticEvent & { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
 }
 
 function readSavedPos(): { x: number; y: number } | null {
@@ -237,7 +46,26 @@ function readSavedPos(): { x: number; y: number } | null {
   return null;
 }
 
-export function AuthBarFloating<TCampaign extends AuthBarCampaignItem = AuthBarCampaignItem>({
+/** An admin's way past the gallery to the button at the end of the page. */
+function SkipToAdminMenu() {
+  const { t } = useTranslation('mullion');
+  return (
+    <div className={styles.skipAnchor}>
+      <Anchor
+        href="#admin-menu"
+        className={styles.skip}
+        onClick={(event) => {
+          event.preventDefault();
+          focusFloatingAdmin();
+        }}
+      >
+        {t('auth_skip_to_admin_menu', 'Skip to admin menu')}
+      </Anchor>
+    </div>
+  );
+}
+
+export function AuthBarFloating({
   email,
   isAdmin,
   isAuthenticated = true,
@@ -247,18 +75,15 @@ export function AuthBarFloating<TCampaign extends AuthBarCampaignItem = AuthBarC
   onOpenSettings,
   onOpenSignIn,
   onLogout,
-  activeCampaign = null,
-  onEditCampaign,
-  onEditGalleryConfig,
-  onArchiveCampaign,
-  onAddExternalMedia,
   instanceId,
   pageSpaces,
-  raised = false,
-}: AuthBarFloatingProps<TCampaign>) {
+}: AuthBarFloatingProps) {
   const { t } = useTranslation('mullion');
   const margin = dragMargin;
   const portal = useMullionPortal();
+  const owner = useFloatingAdminOwner();
+  const target = useSpaceTarget(instanceId, onOpenAdminPanel, onOpenSettings);
+  const descriptionId = useId();
 
   // Read saved position (works in SSR — just returns null)
   const saved = readSavedPos();
@@ -268,8 +93,7 @@ export function AuthBarFloating<TCampaign extends AuthBarCampaignItem = AuthBarC
     !draggable ? { x: 0, y: 0 } : saved,
   );
 
-  const [popoverOpen, setPopoverOpen] = useState(false);
-  const [activeInstanceId, setActiveInstanceId] = useState(instanceId);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
   const didDragRef = useRef(false);
@@ -315,9 +139,12 @@ export function AuthBarFloating<TCampaign extends AuthBarCampaignItem = AuthBarC
     return () => window.removeEventListener('resize', handleResize);
   }, [draggable, clamp]);
 
+  // [P81-B] A menu opens on the press, which is also how a drag starts. So a draggable button keeps Base
+  // UI from seeing the press and opens on the click instead, and the click that ends a drag is dropped.
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
       if (!draggable || !posRef.current) return;
+      suppressBaseUi(e);
       setDragging(true);
       didDragRef.current = false;
       dragStartRef.current = { x: e.clientX - posRef.current.x, y: e.clientY - posRef.current.y };
@@ -343,84 +170,76 @@ export function AuthBarFloating<TCampaign extends AuthBarCampaignItem = AuthBarC
     safeLocalStorage.setItem(STORAGE_KEY, JSON.stringify(posRef.current));
   }, [dragging]);
 
-  // [P81-B] The trigger toggles on its click, so the click that ends a drag is the one to ignore.
-  const handleOpenChange = useCallback((next: boolean) => {
-    if (didDragRef.current) {
-      didDragRef.current = false;
-      return;
-    }
-    setPopoverOpen(next);
+  const onClick = useCallback((e: React.MouseEvent) => {
+    if (!didDragRef.current) return;
+    didDragRef.current = false;
+    suppressBaseUi(e);
   }, []);
 
-  const color = instanceId ? spaceColor(activeInstanceId ?? instanceId) : undefined;
-  const colorRing = color ? `, 0 0 0 4px var(--mantine-color-${color}-5)` : '';
-
   // [P81-A] Above the page, below any dialog: over an open one it is inert, so it must not paint above the backdrop.
-  const layer = raised ? `calc(${uiLayer('overlay')} + 1)` : uiLayer('overlay');
-  const buttonStyle: CSSProperties & Record<'--authbar-shadow', string> = {
+  const buttonStyle: CSSProperties = {
     position: 'fixed',
-    zIndex: layer,
-    '--authbar-shadow': `0 2px 8px rgba(0,0,0,0.3), 0 0 0 3px rgba(255,255,255,0.35)${colorRing}`,
+    zIndex: uiLayer('overlay'),
     ...(draggable
       ? { left: pos?.x ?? 0, top: pos?.y ?? 0, cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none' }
       : { right: 24, bottom: 24 }),
   };
 
+  const skipLink = isAuthenticated && isAdmin ? <SkipToAdminMenu /> : null;
+
+  // One button per page: the other galleries draw only their skip link to it.
   // Don't render until position is computed (prevents flash at wrong location)
-  if (draggable && pos === null) return null;
+  if (!owner || (draggable && pos === null)) return skipLink;
 
   // [P81-B] In the provider's container, beside the dialogs, so a host's transform or sticky header
   // cannot reach the button or its menu; the menu still portals into its trigger's root.
-  return createPortal(
-    <Popover opened={popoverOpen} onChange={handleOpenChange}>
-      <Popover.Trigger
-        render={
-          <ActionIcon
-            className={styles.trigger}
-            size={ICON_SIZE}
-            radius="xl"
-            variant="filled"
-            aria-label={t('auth_admin_menu_label', 'Admin menu')}
-            onPointerDown={draggable ? onPointerDown : undefined}
-            onPointerMove={draggable ? onPointerMove : undefined}
-            onPointerUp={draggable ? onPointerUp : undefined}
-            style={buttonStyle}
-          />
-        }
-      >
-        {draggable ? <IconGripVertical size={22} /> : <IconMenu2 size={22} />}
-      </Popover.Trigger>
-      <Popover.Content
-        side="top"
-        align="end"
-        width={220}
-        style={{
-          backdropFilter: 'blur(8px)',
-          ...(color ? { borderColor: `var(--mantine-color-${color}-5)`, borderWidth: '2px' } : {}),
-        }}
-      >
-        <AuthBarFloatingMenuContent
-          email={email}
-          isAdmin={isAdmin}
-          isAuthenticated={isAuthenticated}
-          activeCampaign={activeCampaign}
-          onEditCampaign={onEditCampaign}
-          onEditGalleryConfig={onEditGalleryConfig}
-          onArchiveCampaign={onArchiveCampaign}
-          onAddExternalMedia={onAddExternalMedia}
-          closeMenu={() => setPopoverOpen(false)}
-          onOpenAdminPanel={onOpenAdminPanel}
-          onOpenSettings={onOpenSettings}
-          onOpenSignIn={onOpenSignIn}
-          onLogout={onLogout}
-          instanceId={instanceId}
-          activeInstanceId={activeInstanceId}
-          onSpaceSelect={setActiveInstanceId}
-          pageSpaces={pageSpaces}
-        />
-      </Popover.Content>
-    </Popover>,
-    portal,
+  return (
+    <>
+      {skipLink}
+      {createPortal(
+        <Menu opened={menuOpen} onChange={setMenuOpen}>
+          <Menu.Trigger
+            ref={registerFloatingAdminButton}
+            render={
+              <ActionIcon
+                className={styles.trigger}
+                size={ICON_SIZE}
+                radius="xl"
+                variant="filled"
+                aria-label={t('auth_admin_menu_label', 'Admin menu')}
+                {...(draggable
+                  ? { onPointerDown, onPointerMove, onPointerUp, onMouseDown: suppressBaseUi, onClick }
+                  : {})}
+                style={buttonStyle}
+              />
+            }
+          >
+            {draggable ? <IconGripVertical size={22} /> : <IconMenu2 size={22} />}
+          </Menu.Trigger>
+          {/* [P81-B] The minimal bar's menu (designer, 2026-11-03), led by the line the minimal bar shows beside it. */}
+          <Menu.Content side="top" align="end" width={220} aria-describedby={descriptionId}>
+            {isAuthenticated ? (
+              <>
+                <Menu.Label id={descriptionId} className={`${styles.line} ${styles.identity}`}>
+                  {t('auth_signed_in_as', 'Signed in as {{email}}', { email })}
+                </Menu.Label>
+                <AuthMenuItems isAdmin={isAdmin} instanceId={instanceId} pageSpaces={pageSpaces} target={target} onLogout={onLogout} />
+              </>
+            ) : (
+              <>
+                <Menu.Label id={descriptionId} className={styles.line}>
+                  {t('auth_sign_in_prompt', 'Sign in to access private campaigns.')}
+                </Menu.Label>
+                <Menu.Item leftSection={<IconLogin size={14} />} onClick={() => onOpenSignIn?.()}>
+                  {t('auth_sign_in', 'Sign in')}
+                </Menu.Item>
+              </>
+            )}
+          </Menu.Content>
+        </Menu>,
+        portal,
+      )}
+    </>
   );
 }
 

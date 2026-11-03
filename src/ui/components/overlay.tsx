@@ -712,6 +712,8 @@ export interface MenuContentProps extends OverlayStyleProps, PortalProps {
   width?: UiSpacing | undefined;
   radius?: UiRadius | undefined;
   zIndex?: string | number | undefined;
+  /** The id of a line in the menu that describes it, such as who is signed in; items alone are announced. */
+  'aria-describedby'?: string | undefined;
 }
 
 export interface MenuItemProps extends OverlayStyleProps {
@@ -854,7 +856,7 @@ function MenuItem({
  * its existing call sites is not a migration path. The accessible form, where
  * the heading actually names the items it heads, is `Menu.Group label=...`.
  */
-function MenuLabel({ children, className, style, ...rest }: OverlayStyleProps & { children?: ReactNode }) {
+function MenuLabel({ children, className, style, ...rest }: OverlayStyleProps & { children?: ReactNode; id?: string | undefined }) {
   return (
     <div className={cx('mullion-menu-label', className)} {...(style ? { style } : {})} {...rest}>
       {children}

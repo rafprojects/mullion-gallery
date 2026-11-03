@@ -17,6 +17,14 @@
  * so a toast raised behind a dialog is still announced. One owner recomputes
  * the whole set on every open and close, so there are no counters to drift.
  *
+ * What it hides it also makes `inert` (P81-B). Hidden but focusable is what
+ * axe's `aria-hidden-focus` forbids, and the floating Admin button, which sits
+ * beside the dialogs, took a programmatic focus behind an open drawer. Measured
+ * in Chrome on 2026-11-03, focus still returns to the Admin button when a
+ * drawer opened from its menu closes, and into the campaign viewer when the
+ * lightbox over it closes: the set is recomputed before Base UI hands focus
+ * back. Each attribute is lifted only where this module set it.
+ *
  * In a light-DOM container Base UI's walk is the whole story, including its
  * one defect: two modals opened in the same commit each hide the other, and
  * Base UI exposes no hook to stop it. That case warns in development.
@@ -24,6 +32,7 @@
 
 const stack: Element[] = [];
 let hiddenByUs: Element[] = [];
+let inertByUs: Element[] = [];
 let openedThisTick = 0;
 
 /** Elements that are never content, so there is nothing to hide. */
@@ -31,7 +40,9 @@ const INERT_TAGS = new Set(['style', 'script', 'link', 'template']);
 
 function recompute(): void {
   for (const el of hiddenByUs) el.removeAttribute('aria-hidden');
+  for (const el of inertByUs) el.removeAttribute('inert');
   hiddenByUs = [];
+  inertByUs = [];
 
   const top = stack[stack.length - 1];
   const root = top?.isConnected ? top.getRootNode() : null;
@@ -52,6 +63,11 @@ function recompute(): void {
       } else if (!child.hasAttribute('aria-hidden')) {
         child.setAttribute('aria-hidden', 'true');
         hiddenByUs.push(child);
+        // Only what this walk hides: something hidden already, such as a Base UI focus guard, keeps its focus.
+        if (!child.hasAttribute('inert')) {
+          child.setAttribute('inert', '');
+          inertByUs.push(child);
+        }
       }
     }
   };

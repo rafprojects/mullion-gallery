@@ -10699,6 +10699,9 @@ msgstr "Уменьшить"
 msgid "Unit"
 msgstr "Единица измерения"
 
+msgid "Skip to admin menu"
+msgstr "Перейти к меню администратора"
+
 msgid "Open the color picker"
 msgstr "Открыть выбор цвета"
 

@@ -38,7 +38,7 @@ export async function openBuilder(page: Page) {
   await page.route('**/wp-json/mullion-gallery/v1/**assets**', json([]));
   await page.goto('/');
   await page.getByRole('button', { name: 'Admin menu' }).click();
-  await page.getByRole('button', { name: 'Admin Panel' }).click();
+  await page.getByRole('menuitem', { name: 'Admin Panel' }).click();
   await page.getByRole('tab', { name: 'Layouts' }).click();
   await page.getByRole('button', { name: 'New Layout' }).click();
   const artboard = page.getByRole('application', { name: 'Layout canvas' });

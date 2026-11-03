@@ -79,7 +79,7 @@ async function installAdminSession(page: Page) {
 
 async function openSettingsDrawer(page: Page) {
   await page.getByRole('button', { name: 'Admin menu' }).click();
-  await page.getByRole('button', { name: /^Settings$/ }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page.getByRole('tab', { name: 'Appearance' })).toBeVisible();
 }
 
@@ -226,7 +226,7 @@ test.describe('style delivery contract', () => {
     await installAdminSession(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'Admin menu' }).click();
-    await page.getByRole('button', { name: 'Admin Panel' }).click();
+    await page.getByRole('menuitem', { name: 'Admin Panel' }).click();
     await expect(page.getByRole('tab', { name: 'Campaigns' })).toBeVisible();
     await page.getByRole('combobox', { name: 'Active space' }).click();
     await page.getByRole('option', { name: /Main/ }).click();

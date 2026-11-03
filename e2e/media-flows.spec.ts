@@ -156,7 +156,7 @@ test('admin media flows: upload, external add, edit, delete, reorder', async ({ 
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Admin menu' }).click();
-  await page.getByRole('button', { name: 'Admin Panel' }).click();
+  await page.getByRole('menuitem', { name: 'Admin Panel' }).click();
   await page.getByRole('tab', { name: 'Media' }).click();
 
   // Upload flow

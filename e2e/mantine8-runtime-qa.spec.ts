@@ -179,7 +179,7 @@ test('shadow DOM settings drawer and nested gallery editor remain usable', async
   await expect(page.getByRole('button', { name: 'Admin menu' })).toBeVisible();
 
   await openAdminMenu(page);
-  await page.getByRole('button', { name: /^Settings$/ }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
 
   // P75-E renamed the panel; its accessible name is "Settings" plus an optional space badge.
   const settingsPanel = page.getByRole('dialog', { name: /^Settings/ });

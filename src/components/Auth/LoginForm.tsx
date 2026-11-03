@@ -81,8 +81,9 @@ export function LoginForm({ onSubmit, compact = false, minPasswordLength = 6 }: 
         {...field('password')}
       />
 
+      {/* [P81-B] No "Error" title (designer, 2026-11-03): the glyph says error and the message says which. */}
       {error && (
-        <Alert tone="danger" title={t('login_error_title', 'Error')} role="alert" aria-live="assertive">
+        <Alert tone="danger" role="alert" aria-live="assertive">
           {error}
         </Alert>
       )}

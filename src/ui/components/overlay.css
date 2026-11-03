@@ -137,8 +137,10 @@
       transform var(--mullion-duration-base) ease;
   }
 
+  /* Inset on both edges, a box with no height of its own stretches to its cap (P81-B). */
   .mullion-modal[data-centered] {
     inset-block: 0;
+    block-size: fit-content;
     margin-block: auto;
   }
 

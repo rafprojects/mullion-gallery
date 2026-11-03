@@ -95,7 +95,7 @@ describe('App', () => {
     fireEvent.click(menuBtn);
 
     expect(await screen.findByText('Sign in to access private campaigns.')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument();
+    expect(await screen.findByRole('menuitem', { name: 'Sign in' })).toBeInTheDocument();
   });
 
   it('shows offline banner when browser is offline', async () => {

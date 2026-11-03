@@ -10699,6 +10699,9 @@ msgstr "减少"
 msgid "Unit"
 msgstr "单位"
 
+msgid "Skip to admin menu"
+msgstr "跳转到管理菜单"
+
 msgid "Open the color picker"
 msgstr "打开颜色选择器"
 

@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Group, Text, Box, Container, Button, ActionIcon, Menu, Tooltip, useMediaQuery } from '@/ui';
-import { IconSettings, IconLogout, IconDashboard, IconDotsVertical } from '@tabler/icons-react';
+import { IconSettings, IconDotsVertical } from '@tabler/icons-react';
 import type { GalleryBehaviorSettings } from '@/types';
 import { getMullionDebugProps } from '@/utils/mullionDebug';
-import { useCampaignContext } from '@/contexts/CampaignContext';
 import { usePageSpaces } from '@/hooks/usePageSpaces';
 import { AuthBarFloating } from './AuthBarFloating';
 import { AuthBarMinimal } from './AuthBarMinimal';
+import { AuthMenuItems } from './AuthMenuItems';
+import { useSpaceTarget } from './useSpaceTarget';
 import { SpaceSwitcher, type SpaceSwitcherSpace } from './SpaceSwitcher';
-import { spaceColor } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
 interface AuthBarProps {
@@ -58,59 +58,25 @@ export function AuthBar({
   onLogout,
   instanceId,
 }: AuthBarProps) {
-  const { activeCampaign, onEditCampaign, onEditGalleryConfig, onArchiveCampaign, onAddExternalMedia } = useCampaignContext();
   // [P51-J] The WP-global page-spaces read stays app-side; inject into the
   // generic AuthBar variants + SpaceSwitcher as a prop.
   const pageSpaces = usePageSpaces();
 
-  // On multi-space pages every floating button shares one fixed viewport position, and the last
-  // overlay root in DOM order would take the click. [P81-B] The instance with an open campaign raises
-  // its own button: raising its gallery host stopped reaching it when the button left the gallery.
-  const raised = Boolean(activeCampaign) && (pageSpaces?.length ?? 0) > 1;
-
   // Route to the appropriate sub-component based on mode
-  if (displayMode === 'floating') {
+  if (displayMode === 'floating' || displayMode === 'draggable') {
     return (
       <AuthBarFloating
         email={email}
         isAdmin={isAdmin}
         isAuthenticated={isAuthenticated}
-        onOpenAdminPanel={onOpenAdminPanel}
-        onOpenSettings={onOpenSettings}
-        onOpenSignIn={onOpenSignIn}
-        onLogout={onLogout}
-        activeCampaign={activeCampaign}
-        onEditCampaign={onEditCampaign}
-        onEditGalleryConfig={onEditGalleryConfig}
-        onArchiveCampaign={onArchiveCampaign}
-        onAddExternalMedia={onAddExternalMedia}
-        instanceId={instanceId}
-        pageSpaces={pageSpaces}
-        raised={raised}
-      />
-    );
-  }
-
-  if (displayMode === 'draggable') {
-    return (
-      <AuthBarFloating
-        email={email}
-        isAdmin={isAdmin}
-        isAuthenticated={isAuthenticated}
-        draggable
+        draggable={displayMode === 'draggable'}
         dragMargin={dragMargin}
         onOpenAdminPanel={onOpenAdminPanel}
         onOpenSettings={onOpenSettings}
         onOpenSignIn={onOpenSignIn}
         onLogout={onLogout}
-        activeCampaign={activeCampaign}
-        onEditCampaign={onEditCampaign}
-        onEditGalleryConfig={onEditGalleryConfig}
-        onArchiveCampaign={onArchiveCampaign}
-        onAddExternalMedia={onAddExternalMedia}
         instanceId={instanceId}
         pageSpaces={pageSpaces}
-        raised={raised}
       />
     );
   }
@@ -170,23 +136,7 @@ function AuthBarFull({
   pageSpaces,
 }: Omit<AuthBarProps, 'displayMode' | 'dragMargin'> & { autoHide?: boolean; pageSpaces?: SpaceSwitcherSpace[] | undefined }) {
   const { t } = useTranslation('mullion');
-  const [activeInstanceId, setActiveInstanceId] = useState(instanceId);
-  const color = instanceId ? spaceColor(activeInstanceId ?? instanceId) : undefined;
-
-  const callOpener = useCallback((id: string, panel: 'settings' | 'admin') => {
-    const opener = (window as unknown as Record<string, unknown>)[`__mullionOpen_${id}`];
-    if (typeof opener === 'function') (opener as (p: string) => void)(panel);
-  }, []);
-
-  const handleOpenAdmin = useCallback(() => {
-    if (activeInstanceId && activeInstanceId !== instanceId) callOpener(activeInstanceId, 'admin');
-    else onOpenAdminPanel();
-  }, [activeInstanceId, instanceId, onOpenAdminPanel, callOpener]);
-
-  const handleOpenSettings = useCallback(() => {
-    if (activeInstanceId && activeInstanceId !== instanceId) callOpener(activeInstanceId, 'settings');
-    else onOpenSettings();
-  }, [activeInstanceId, instanceId, onOpenSettings, callOpener]);
+  const target = useSpaceTarget(instanceId, onOpenAdminPanel, onOpenSettings);
 
   const hidden = useScrollDirection();
   const shouldHide = autoHide && hidden;
@@ -230,35 +180,8 @@ function AuthBarFull({
                   <Menu.Trigger render={<ActionIcon {...getMullionDebugProps('AuthBar', 'menu-trigger')} variant="default" size="lg" aria-label={t('auth_user_menu_label', 'User menu')} />}>
                       <IconDotsVertical size={18} />
                     </Menu.Trigger>
-                  <Menu.Content
-                    width={200}
-                    side="bottom"
-                    align="end"
-                    {...(color ? { style: { borderColor: `var(--mantine-color-${color}-5)` } } : {})}
-                    {...getMullionDebugProps('AuthBar', 'menu-dropdown')}
-                  >
-                    {isAdmin && (
-                      <>
-                        <Menu.Item leftSection={<IconDashboard size={16} />} onClick={handleOpenAdmin}>
-                          {t('auth_admin_panel', 'Admin Panel')}
-                        </Menu.Item>
-                        <Menu.Item leftSection={<IconSettings size={16} />} onClick={handleOpenSettings}>
-                          {t('auth_settings', 'Settings')}
-                        </Menu.Item>
-                        {instanceId && (
-                          <SpaceSwitcher
-                            inMenu
-                            activeInstanceId={activeInstanceId ?? instanceId}
-                            onSelect={setActiveInstanceId}
-                            pageSpaces={pageSpaces}
-                          />
-                        )}
-                        <Menu.Divider />
-                      </>
-                    )}
-                    <Menu.Item leftSection={<IconLogout size={16} />} onClick={onLogout} tone="danger">
-                      {t('auth_sign_out', 'Sign out')}
-                    </Menu.Item>
+                  <Menu.Content width={200} side="bottom" align="end" {...getMullionDebugProps('AuthBar', 'menu-dropdown')}>
+                    <AuthMenuItems isAdmin={isAdmin} instanceId={instanceId} pageSpaces={pageSpaces} target={target} onLogout={onLogout} />
                   </Menu.Content>
                 </Menu>
               ) : (
@@ -268,7 +191,7 @@ function AuthBarFull({
                     <>
                       <Button
                         variant="default"
-                        onClick={handleOpenAdmin}
+                        onClick={target.openAdmin}
                         className="mullion-admin-btn"
                         size="sm"
                       >
@@ -279,7 +202,7 @@ function AuthBarFull({
                           variant="default"
                           size="lg"
                           className="mullion-admin-btn"
-                          onClick={handleOpenSettings}
+                          onClick={target.openSettings}
                           aria-label={t('auth_settings', 'Settings')}
                         >
                           <IconSettings size={20} />
@@ -287,8 +210,8 @@ function AuthBarFull({
                       </Tooltip>
                       {instanceId && (
                         <SpaceSwitcher
-                          activeInstanceId={activeInstanceId ?? instanceId}
-                          onSelect={setActiveInstanceId}
+                          activeInstanceId={target.activeInstanceId ?? instanceId}
+                          onSelect={target.select}
                           pageSpaces={pageSpaces}
                         />
                       )}

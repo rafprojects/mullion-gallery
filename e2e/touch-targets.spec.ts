@@ -249,7 +249,7 @@ for (const [label, viewport] of [
     test('the Settings drawer', async ({ page }) => {
       await setup(page);
       await page.getByRole('button', { name: 'Admin menu' }).click();
-      await page.getByRole('button', { name: /^Settings$/ }).click();
+      await page.getByRole('menuitem', { name: 'Settings' }).click();
       const dialog = page.getByRole('dialog', { name: /Settings/ });
       await expect(dialog).toBeVisible();
       await checkSurface(page, 'settings');
@@ -270,7 +270,7 @@ for (const [label, viewport] of [
       expect(field.size).toBeGreaterThanOrEqual(16);
       expect(field.row).toBeGreaterThanOrEqual(44);
       await page.getByRole('button', { name: 'Admin menu' }).click();
-      await page.getByRole('button', { name: /^Settings$/ }).click();
+      await page.getByRole('menuitem', { name: 'Settings' }).click();
       const dialog = page.getByRole('dialog', { name: /Settings/ });
       await expect(dialog.locator('input.mullion-field-input').first()).toBeVisible();
       const sizes = await dialog.locator('input.mullion-field-input, textarea.mullion-field-input').evaluateAll((els) =>
@@ -283,7 +283,7 @@ for (const [label, viewport] of [
     test('the admin panel', async ({ page }) => {
       await setup(page);
       await page.getByRole('button', { name: 'Admin menu' }).click();
-      await page.getByRole('button', { name: 'Admin Panel' }).click();
+      await page.getByRole('menuitem', { name: 'Admin Panel' }).click();
       // A phone gets a select for the tabs rather than the tab bar.
       await expect(page.getByRole('tab', { name: 'Campaigns' }).or(page.getByRole('combobox', { name: 'Select admin panel tab' }))).toBeVisible();
       await expect(page.getByText('Harbour at dusk').first()).toBeVisible();

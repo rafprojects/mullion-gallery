@@ -25,33 +25,32 @@ describe('AuthBarFloating placement', () => {
         expect(portal).not.toBeNull();
 
         await userEvent.click(button);
-        expect(portal).toContainElement(await screen.findByText('Signed in as admin@example.com'));
+        expect(portal).toContainElement(await screen.findByRole('menu'));
     });
 
-    // [P81-B] Every gallery's button sits at the same viewport position; the one with an active
-    // campaign has to win the click, which raising the gallery's host no longer reaches.
-    it('raises its layer one step when it is the instance that should win a shared position', () => {
-        const { unmount } = render(<AuthBarFloating {...props} />);
+    it('sits on the overlay layer, below any dialog', () => {
+        render(<AuthBarFloating {...props} />);
         expect(screen.getByRole('button', { name: 'Admin menu' }).style.zIndex).toBe('var(--mullion-layer-overlay)');
-        unmount();
-
-        render(<AuthBarFloating {...props} raised />);
-        expect(screen.getByRole('button', { name: 'Admin menu' }).style.zIndex).toBe('calc(var(--mullion-layer-overlay) + 1)');
     });
 
-    it('opens on a click but not on the click that ends a drag', async () => {
+    // [P81-B] A menu opens on the press, where the popover opened on the click, so a press that starts a
+    // drag would open it before the button moved.
+    it('opens neither on the press that starts a drag nor at its end, and opens on a click', async () => {
         render(<AuthBarFloating {...props} draggable />);
         const button = await screen.findByRole('button', { name: 'Admin menu' });
         const user = userEvent.setup();
 
+        await user.pointer({ keys: '[MouseLeft>]', target: button, coords: { clientX: 100, clientY: 100 } });
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        expect(screen.queryByRole('menu'), 'the press opened it').toBeNull();
         await user.pointer([
-            { keys: '[MouseLeft>]', target: button, coords: { clientX: 100, clientY: 100 } },
             { target: button, coords: { clientX: 140, clientY: 140 } },
             { keys: '[/MouseLeft]', target: button },
         ]);
-        expect(screen.queryByText('Signed in as admin@example.com')).toBeNull();
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        expect(screen.queryByRole('menu'), 'the end of the drag opened it').toBeNull();
 
         await user.click(button);
-        expect(await screen.findByText('Signed in as admin@example.com')).toBeTruthy();
+        expect(await screen.findByRole('menu')).toBeTruthy();
     });
 });

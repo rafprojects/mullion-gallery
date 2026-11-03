@@ -71,7 +71,7 @@ async function installHostileHost(page: Page) {
  * into the overlay root, and the test below holds it there.
  */
 async function openSettingsItem(page: Page) {
-  await page.getByRole('button', { name: /^Settings$/ }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
 }
 
 test.describe('portal mode: overlay-root under a hostile host page', () => {
@@ -96,7 +96,7 @@ test.describe('portal mode: overlay-root under a hostile host page', () => {
     expect(placed).toEqual({ rootIsOverlay: true, right: 24, bottom: 24 });
 
     await button.click();
-    const items = page.getByRole('dialog', { name: 'Admin menu' }).getByRole('button');
+    const items = page.getByRole('menu', { name: 'Admin menu' }).locator('[role^="menuitem"]');
     await expect(items.first()).toBeVisible();
     const count = await items.count();
     expect(count, 'the admin menu lists its actions').toBeGreaterThan(2);
@@ -238,7 +238,7 @@ test.describe('portal mode: overlay-root carries the builder sheets', () => {
       r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await page.goto('/?portal=overlay-root');
     await page.getByRole('button', { name: 'Admin menu' }).click();
-    await page.getByRole('button', { name: 'Admin Panel' }).click();
+    await page.getByRole('menuitem', { name: 'Admin Panel' }).click();
     await page.getByRole('tab', { name: 'Layouts' }).click();
     await page.getByRole('button', { name: 'New Layout' }).click();
 

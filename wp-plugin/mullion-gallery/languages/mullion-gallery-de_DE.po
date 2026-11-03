@@ -10699,6 +10699,9 @@ msgstr "Verringern"
 msgid "Unit"
 msgstr "Einheit"
 
+msgid "Skip to admin menu"
+msgstr "Zum Admin-Menü springen"
+
 msgid "Open the color picker"
 msgstr "Farbwähler öffnen"
 

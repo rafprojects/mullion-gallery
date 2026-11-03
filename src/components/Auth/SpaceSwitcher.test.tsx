@@ -19,7 +19,7 @@ describe('SpaceSwitcher — single space', () => {
   it('does not render the interactive aria-label when there is only one space', () => {
     render(<SpaceSwitcher activeInstanceId="space-a" onSelect={vi.fn()} pageSpaces={[SPACE_A]} />);
     // Single-space is a label; multi-space is a button named for what it chooses.
-    expect(screen.queryByRole('button', { name: /^Target space/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Space / })).toBeNull();
   });
 
   it('does not call onSelect when the single-space badge is clicked', () => {
@@ -43,12 +43,12 @@ describe('SpaceSwitcher — multi-space', () => {
   // "Switch targeted gallery space" named a button that showed only "Hero Gallery".
   it('names its button by the space it shows, after what it chooses', () => {
     render(<SpaceSwitcher activeInstanceId="space-a" onSelect={vi.fn()} pageSpaces={[SPACE_A, SPACE_B]} />);
-    expect(screen.getByRole('button', { name: 'Target space Hero Gallery' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Space Hero Gallery' })).toBeTruthy();
   });
 
   it('opens a dropdown listing every page space when the badge is clicked', () => {
     render(<SpaceSwitcher activeInstanceId="space-a" onSelect={vi.fn()} pageSpaces={[SPACE_A, SPACE_B]} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Target space/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Space / }));
     // Products is only present when the dropdown is open — proves it rendered.
     expect(screen.getByText('Products')).toBeTruthy();
     // Hero Gallery appears in both the trigger badge AND the active menu item.
@@ -58,7 +58,7 @@ describe('SpaceSwitcher — multi-space', () => {
   it('calls onSelect with the correct instanceId when an inactive space is clicked', () => {
     const onSelect = vi.fn();
     render(<SpaceSwitcher activeInstanceId="space-a" onSelect={onSelect} pageSpaces={[SPACE_A, SPACE_B]} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Target space/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Space / }));
     fireEvent.click(screen.getByText('Products'));
     expect(onSelect).toHaveBeenCalledOnce();
     expect(onSelect).toHaveBeenCalledWith('space-b');
@@ -68,14 +68,14 @@ describe('SpaceSwitcher — multi-space', () => {
     // The parent's state update is idempotent, so the switcher reports every choice and lets it decide.
     const onSelect = vi.fn();
     render(<SpaceSwitcher activeInstanceId="space-a" onSelect={onSelect} pageSpaces={[SPACE_A, SPACE_B]} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Target space/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Space / }));
     fireEvent.click(screen.getByRole('menuitemradio', { name: /hero gallery/i }));
     expect(onSelect).toHaveBeenCalledWith('space-a');
   });
 
   it('reports the targeted space as checked, and marks it with a check', () => {
     render(<SpaceSwitcher activeInstanceId="space-a" onSelect={vi.fn()} pageSpaces={[SPACE_A, SPACE_B]} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Target space/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Space / }));
 
     const heroItem = screen.getByRole('menuitemradio', { name: /hero gallery/i });
     const productsItem = screen.getByRole('menuitemradio', { name: /products/i });
@@ -85,10 +85,12 @@ describe('SpaceSwitcher — multi-space', () => {
     expect(productsItem.querySelector('svg')).toBeNull();
   });
 
-  it('names its choices "Target space"', () => {
+  // [P81-B] Designer, 2026-11-03: "Target" is our word for what the actions apply to; the user needs only
+  // to know these are their spaces, and the check says which one is chosen.
+  it('names its choices "Space"', () => {
     render(<SpaceSwitcher activeInstanceId="space-a" onSelect={vi.fn()} pageSpaces={[SPACE_A, SPACE_B]} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Target space/ }));
-    expect(screen.getByRole('group', { name: 'Target space' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Space / }));
+    expect(screen.getByRole('group', { name: 'Space' })).toBeTruthy();
   });
 });
 
@@ -110,8 +112,8 @@ describe('SpaceSwitcher — inside another menu', () => {
 
   it('adds the spaces to that menu as a named group, with no trigger of its own', () => {
     inMenu();
-    expect(screen.queryByRole('button', { name: /^Target space/ })).toBeNull();
-    const group = screen.getByRole('group', { name: 'Target space' });
+    expect(screen.queryByRole('button', { name: /^Space / })).toBeNull();
+    const group = screen.getByRole('group', { name: 'Space' });
     expect(within(group).getAllByRole('menuitemradio').map((el) => el.textContent)).toEqual(['Hero Gallery', 'Products']);
   });
 
@@ -122,9 +124,10 @@ describe('SpaceSwitcher — inside another menu', () => {
     expect(screen.getByRole('menu')).toBeTruthy();
   });
 
-  it('is a label in a padded row on a single-space page', () => {
+  // [P81-B] Designer, 2026-11-03: the menu holds the space group only when there is more than one space.
+  it('adds nothing to the menu on a single-space page', () => {
     render(<SpaceSwitcher inMenu activeInstanceId="space-a" onSelect={vi.fn()} pageSpaces={[SPACE_A]} />);
-    expect(screen.getByText('Hero Gallery').closest('.mullion-badge')).not.toBeNull();
+    expect(screen.queryByText('Hero Gallery')).toBeNull();
     expect(screen.queryByRole('menuitemradio')).toBeNull();
   });
 });

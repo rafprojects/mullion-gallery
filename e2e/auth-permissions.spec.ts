@@ -83,7 +83,7 @@ test.describe('auth and permissions', () => {
     await expect(page.getByText('Public Campaign')).toBeVisible();
     await page.getByRole('button', { name: 'Admin menu' }).click();
     await expect(page.getByText('Sign in to access private campaigns.')).toBeVisible();
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('menuitem', { name: 'Sign in' }).click();
     const signInDialog = page.getByRole('dialog', { name: 'Sign in' });
     await expect(signInDialog).toBeVisible();
     await signInDialog.getByLabel('Email').fill('viewer@example.com');

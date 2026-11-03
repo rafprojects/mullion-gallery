@@ -167,7 +167,7 @@ async function waitForShadowMount(page: Page) {
 
 async function openDisplaySettings(page: Page) {
   await page.getByRole('button', { name: 'Admin menu' }).click();
-  await page.getByRole('button', { name: /^Settings$/ }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   const dialog = page.getByRole('dialog', { name: /Settings/ });
   await expect(dialog).toBeVisible();
   // [P81-A] Settled before anything inside is clicked. The no-animation style tag is in the document,

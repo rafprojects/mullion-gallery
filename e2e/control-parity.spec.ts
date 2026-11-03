@@ -726,9 +726,12 @@ test('dialogs take Mantine widths and placement', async ({ page }) => {
   await page.getByTestId('inline-open-centered').click();
   const centred = await page.getByTestId('inline-dialog-centered').evaluate((el) => {
     const b = el.getBoundingClientRect();
-    return b.top + b.height / 2;
+    return { middle: b.top + b.height / 2, height: b.height, content: el.scrollHeight };
   });
-  expect.soft(centred, 'centred when asked').toBeCloseTo(450, 0);
+  expect.soft(centred.middle, 'centred when asked').toBeCloseTo(450, 0);
+  // [P81-B] Inset on both edges with no height of its own, it stretched to its 90dvh cap: the sign-in
+  // dialog measured 720px tall around a 330px form. Mantine's centred modal fitted its content.
+  expect.soft(centred.height, 'a centred dialog fits its content').toBeLessThan(450);
 });
 
 test('a dialog takes a transition kind and duration, and reports its exit', async ({ page }) => {

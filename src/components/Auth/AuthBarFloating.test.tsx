@@ -1,9 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@/test/test-utils';
+import { render, screen, within } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 import { AuthBarFloating } from './AuthBarFloating';
 import { type SpaceSwitcherSpace } from './SpaceSwitcher';
-import type { Campaign, Company, MediaItem } from '@/types';
 
 type Win = typeof window & { [key: string]: unknown };
 
@@ -19,201 +18,152 @@ afterEach(() => {
     delete (window as Win)['__mullionOpen_space-b'];
 });
 
-const company: Company = {
-  id: 'acme',
-  name: 'Acme',
-  logo: 'AC',
-  brandColor: '#123456',
+const adminProps = {
+    email: 'admin@example.com',
+    isAdmin: true,
+    isAuthenticated: true,
+    instanceId: 'space-a',
+    pageSpaces: [SPACE_A, SPACE_B],
+    onOpenAdminPanel: vi.fn(),
+    onOpenSettings: vi.fn(),
+    onLogout: vi.fn(),
 };
 
-const media: MediaItem = {
-  id: 'm1',
-  type: 'image',
-  source: 'upload',
-  url: 'https://example.com/image.jpg',
-  order: 1,
-};
+async function openMenu() {
+    await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
+    return screen.findByRole('menu');
+}
 
-const activeCampaign: Campaign = {
-  id: '1',
-  companyId: company.id,
-  company,
-  title: 'Private Campaign',
-  description: 'Private description',
-  thumbnail: 'https://example.com/thumb.jpg',
-  coverImage: 'https://example.com/cover.jpg',
-  videos: [],
-  images: [media],
-  tags: ['test'],
-  status: 'active',
-  visibility: 'private',
-  createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: '2026-01-02T00:00:00.000Z',
-};
+/** The menu's items in order, radio items included, by name. */
+function itemNames(menu: HTMLElement) {
+    return Array.from(menu.querySelectorAll('[role^="menuitem"]')).map((el) => el.textContent?.trim());
+}
 
-describe('AuthBarFloating', () => {
-  it('shows the Edit Campaign Gallery action for an active admin campaign and calls the handler', async () => {
-    const onEditGalleryConfig = vi.fn();
-
-    render(
-      <AuthBarFloating
-        email="admin@example.com"
-        isAdmin
-        activeCampaign={activeCampaign}
-        onEditGalleryConfig={onEditGalleryConfig}
-        onOpenAdminPanel={() => undefined}
-        onOpenSettings={() => undefined}
-        onLogout={() => undefined}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Edit campaign gallery for Private Campaign' }));
-
-    expect(onEditGalleryConfig).toHaveBeenCalledWith(activeCampaign);
-    await waitFor(() => {
-      expect(screen.queryByRole('button', { name: 'Edit campaign gallery for Private Campaign' })).not.toBeInTheDocument();
+// [P81-B] Designer, 2026-11-03: the floating button opens the minimal bar's menu, with the same items in
+// the same order, where it held 12px subtle buttons and a campaign section a dialog always covered.
+describe('AuthBarFloating — the menu', () => {
+    it('opens a menu with the items of the minimal bar, in its order', async () => {
+        render(<AuthBarFloating {...adminProps} />);
+        const menu = await openMenu();
+        expect(itemNames(menu)).toEqual(['Admin Panel', 'Settings', 'Hero Gallery', 'Products', 'Sign out']);
+        expect(within(menu).getByRole('group', { name: 'Space' })).toBeTruthy();
     });
-  });
 
-  it('draws Archive neutral, as the campaign viewer does', async () => {
-    // [P81-A] Designer, 2026-10-27: an archived campaign can be restored, so Archive is not danger.
-    render(
-      <AuthBarFloating
-        email="admin@example.com"
-        isAdmin
-        activeCampaign={activeCampaign}
-        onArchiveCampaign={() => undefined}
-        onOpenAdminPanel={() => undefined}
-        onOpenSettings={() => undefined}
-        onLogout={() => undefined}
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    const archive = await screen.findByRole('button', { name: 'Archive Private Campaign' });
-    expect(archive.getAttribute('data-variant')).toBe('subtle');
-    expect(getComputedStyle(archive).getPropertyValue('--button-color')).not.toMatch(/red/);
-    expect(archive.outerHTML).not.toMatch(/--mantine-color-red/);
-  });
+    it('leads with who is signed in, as the description of the menu', async () => {
+        render(<AuthBarFloating {...adminProps} />);
+        const menu = await openMenu();
+        expect(within(menu).getByText('Signed in as admin@example.com')).toBeTruthy();
+        expect(menu).toHaveAccessibleDescription('Signed in as admin@example.com');
+    });
+
+    it('draws Sign out neutral, by rule 22', async () => {
+        render(<AuthBarFloating {...adminProps} />);
+        const menu = await openMenu();
+        expect(within(menu).getByRole('menuitem', { name: 'Sign out' })).not.toHaveAttribute('data-mullion-tone', 'danger');
+    });
+
+    it('draws no space accent on the button or the menu', async () => {
+        render(<AuthBarFloating {...adminProps} />);
+        const button = screen.getByRole('button', { name: 'Admin menu' });
+        const menu = await openMenu();
+        expect(button.getAttribute('style') ?? '').not.toMatch(/mantine-color/);
+        expect(menu.outerHTML).not.toMatch(/mantine-color/);
+    });
+
+    it('leaves the space group out on a one-space page', async () => {
+        render(<AuthBarFloating {...adminProps} pageSpaces={[SPACE_A]} />);
+        const menu = await openMenu();
+        expect(itemNames(menu)).toEqual(['Admin Panel', 'Settings', 'Sign out']);
+        expect(within(menu).queryByText('Hero Gallery')).toBeNull();
+    });
+
+    it('offers a visitor the sign-in prompt and a Sign in item', async () => {
+        const onOpenSignIn = vi.fn();
+        render(<AuthBarFloating {...adminProps} isAdmin={false} isAuthenticated={false} onOpenSignIn={onOpenSignIn} />);
+        const menu = await openMenu();
+        expect(menu).toHaveAccessibleDescription('Sign in to access private campaigns.');
+        expect(itemNames(menu)).toEqual(['Sign in']);
+        await userEvent.click(within(menu).getByRole('menuitem', { name: 'Sign in' }));
+        expect(onOpenSignIn).toHaveBeenCalledOnce();
+    });
+});
+
+describe('AuthBarFloating — one button per page', () => {
+    it('draws one Admin button for two galleries', () => {
+        render(
+            <>
+                <AuthBarFloating {...adminProps} />
+                <AuthBarFloating {...adminProps} instanceId="space-b" />
+            </>,
+        );
+        expect(screen.getAllByRole('button', { name: 'Admin menu' })).toHaveLength(1);
+    });
+
+    // [P81-B] Designer, 2026-11-03 (WCAG 2.4.1): the button is last on the page, so a keyboard user
+    // would tab through every thumbnail to reach it.
+    it('gives an admin a skip link in the gallery that moves focus to the button', async () => {
+        const { container } = render(<AuthBarFloating {...adminProps} />);
+        const skip = screen.getByRole('link', { name: 'Skip to admin menu' });
+        expect(container).toContainElement(skip);
+        await userEvent.click(skip);
+        expect(screen.getByRole('button', { name: 'Admin menu' })).toHaveFocus();
+    });
+
+    it('gives the skip link to every gallery, each moving focus to the one button', async () => {
+        render(
+            <>
+                <AuthBarFloating {...adminProps} />
+                <AuthBarFloating {...adminProps} instanceId="space-b" />
+            </>,
+        );
+        const links = screen.getAllByRole('link', { name: 'Skip to admin menu' });
+        expect(links).toHaveLength(2);
+        await userEvent.click(links[1]!);
+        expect(screen.getByRole('button', { name: 'Admin menu' })).toHaveFocus();
+    });
+
+    it('gives a visitor no skip link', () => {
+        render(<AuthBarFloating {...adminProps} isAdmin={false} />);
+        expect(screen.queryByRole('link', { name: 'Skip to admin menu' })).toBeNull();
+    });
 });
 
 // ── Cross-space opener routing ────────────────────────────────────────────────
 //
-// SpaceSwitcher lives inside the Popover (withinPortal={false} → renders inline).
 // After switching the target space, Settings and Admin Panel must call the target
 // space's window opener, not the local prop handlers.
 
-describe('AuthBarFloating — SpaceSwitcher presence', () => {
-  it('shows SpaceSwitcher in the popover for admin + multi-space + instanceId', async () => {
-    render(
-      <AuthBarFloating
-        email="admin@example.com"
-        isAdmin
-        isAuthenticated
-        instanceId="space-a"
-        pageSpaces={[SPACE_A, SPACE_B]}
-        onOpenAdminPanel={vi.fn()}
-        onOpenSettings={vi.fn()}
-        onLogout={vi.fn()}
-      />,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    expect(await screen.findByRole('button', { name: /^Target space/ })).toBeTruthy();
-  });
-
-  it('does NOT show SpaceSwitcher when instanceId is omitted', async () => {
-    render(
-      <AuthBarFloating
-        email="admin@example.com"
-        isAdmin
-        isAuthenticated
-        pageSpaces={[SPACE_A, SPACE_B]}
-        onOpenAdminPanel={vi.fn()}
-        onOpenSettings={vi.fn()}
-        onLogout={vi.fn()}
-      />,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    expect(screen.queryByRole('button', { name: /^Target space/ })).toBeNull();
-  });
-});
-
 describe('AuthBarFloating — cross-space opener routing', () => {
-  const floatingAdminProps = {
-    email: 'admin@example.com',
-    isAdmin: true,
-    isAuthenticated: true as const,
-    instanceId: 'space-a',
-    pageSpaces: [SPACE_A, SPACE_B],
-    onLogout: vi.fn(),
-  };
+    it('calls onOpenSettings directly when own space is active', async () => {
+        const onOpenSettings = vi.fn();
+        render(<AuthBarFloating {...adminProps} onOpenSettings={onOpenSettings} />);
+        const menu = await openMenu();
+        await userEvent.click(within(menu).getByRole('menuitem', { name: 'Settings' }));
+        expect(onOpenSettings).toHaveBeenCalledOnce();
+    });
 
-  it('calls onOpenSettings directly when own space is active', async () => {
-    const onOpenSettings = vi.fn();
-    render(
-      <AuthBarFloating
-        {...floatingAdminProps}
-        onOpenAdminPanel={vi.fn()}
-        onOpenSettings={onOpenSettings}
-      />,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    await userEvent.click(await screen.findByRole('button', { name: /settings/i }));
-    expect(onOpenSettings).toHaveBeenCalledOnce();
-  });
+    it('routes Settings to the target space opener after switching, not the local handler', async () => {
+        const otherOpener = vi.fn();
+        setOpener('space-b', otherOpener);
+        const onOpenSettings = vi.fn();
+        render(<AuthBarFloating {...adminProps} onOpenSettings={onOpenSettings} />);
+        const menu = await openMenu();
+        // A radio item keeps the menu open, so the check is seen to move.
+        await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Products' }));
+        await userEvent.click(within(menu).getByRole('menuitem', { name: 'Settings' }));
+        expect(otherOpener).toHaveBeenCalledWith('settings');
+        expect(onOpenSettings).not.toHaveBeenCalled();
+    });
 
-  it('routes Settings to the target space opener after switching — NOT the local handler', async () => {
-    const otherOpener = vi.fn();
-    setOpener('space-b', otherOpener);
-    const onOpenSettings = vi.fn();
-
-    render(
-      <AuthBarFloating
-        {...floatingAdminProps}
-        onOpenAdminPanel={vi.fn()}
-        onOpenSettings={onOpenSettings}
-      />,
-    );
-
-    // Open the floating popover
-    await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    // Switch target space via SpaceSwitcher inside the popover
-    await userEvent.click(await screen.findByRole('button', { name: /^Target space/ }));
-    await userEvent.click(await screen.findByRole('menuitemradio', { name: /products/i }));
-    // Click Settings — popover may have stayed open; if not, re-open it
-    const settingsBtn = screen.queryByRole('button', { name: /^settings$/i });
-    if (!settingsBtn) {
-      await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    }
-    await userEvent.click(await screen.findByRole('button', { name: /^settings$/i }));
-
-    expect(otherOpener).toHaveBeenCalledWith('settings');
-    expect(onOpenSettings).not.toHaveBeenCalled();
-  });
-
-  it('routes Admin Panel to the target space opener after switching — NOT the local handler', async () => {
-    const otherOpener = vi.fn();
-    setOpener('space-b', otherOpener);
-    const onOpenAdminPanel = vi.fn();
-
-    render(
-      <AuthBarFloating
-        {...floatingAdminProps}
-        onOpenAdminPanel={onOpenAdminPanel}
-        onOpenSettings={vi.fn()}
-      />,
-    );
-
-    await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    await userEvent.click(await screen.findByRole('button', { name: /^Target space/ }));
-    await userEvent.click(await screen.findByRole('menuitemradio', { name: /products/i }));
-    const adminBtn = screen.queryByRole('button', { name: /admin panel/i });
-    if (!adminBtn) {
-      await userEvent.click(screen.getByRole('button', { name: 'Admin menu' }));
-    }
-    await userEvent.click(await screen.findByRole('button', { name: /admin panel/i }));
-
-    expect(otherOpener).toHaveBeenCalledWith('admin');
-    expect(onOpenAdminPanel).not.toHaveBeenCalled();
-  });
+    it('routes Admin Panel to the target space opener after switching, not the local handler', async () => {
+        const otherOpener = vi.fn();
+        setOpener('space-b', otherOpener);
+        const onOpenAdminPanel = vi.fn();
+        render(<AuthBarFloating {...adminProps} onOpenAdminPanel={onOpenAdminPanel} />);
+        const menu = await openMenu();
+        await userEvent.click(within(menu).getByRole('menuitemradio', { name: 'Products' }));
+        await userEvent.click(within(menu).getByRole('menuitem', { name: 'Admin Panel' }));
+        expect(otherOpener).toHaveBeenCalledWith('admin');
+        expect(onOpenAdminPanel).not.toHaveBeenCalled();
+    });
 });

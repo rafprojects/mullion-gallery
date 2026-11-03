@@ -2,6 +2,7 @@
 // state can draw the ring's halo with it: an inline shadow replaced the halo, on the one control
 // that always sits over a photo.
 .trigger {
+  --authbar-shadow: 0 2px 8px rgb(0 0 0 / 0.3), 0 0 0 3px rgb(255 255 255 / 0.35);
   box-shadow: var(--authbar-shadow);
 
   &:focus-visible,
@@ -12,7 +13,45 @@
   }
 }
 
-// The framework button centres its label; a list of actions reads from the start edge.
-.action {
-  justify-content: flex-start;
+// The menu's opening line, at body weight: it is a statement, not a heading over the items.
+.line {
+  font-weight: normal;
+}
+
+// Who is signed in, on one line: an address cut short still reads whole in the menu's description.
+.identity {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// [P81-B] The skip link (WCAG 2.4.1; designer, 2026-11-03). Out of sight until it has focus, then a
+// chip at the gallery's start; the anchor is a zero-height row, so the gallery's flow does not move.
+.skipAnchor {
+  position: relative;
+  block-size: 0;
+}
+
+.skip {
+  position: absolute;
+  inset-block-start: var(--mullion-spacing-xs);
+  inset-inline-start: var(--mullion-spacing-xs);
+  z-index: var(--mullion-layer-sticky);
+  padding-block: var(--mullion-spacing-2xs);
+  padding-inline: var(--mullion-spacing-sm);
+  border: 1px solid var(--mullion-color-border);
+  border-radius: var(--mullion-radius-sm);
+  background-color: var(--mullion-color-surface);
+  box-shadow: var(--mullion-shadow-md);
+  font-size: var(--mullion-font-size-sm);
+  white-space: nowrap;
+
+  &:not(:focus) {
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    border: 0;
+    clip-path: inset(50%);
+  }
 }

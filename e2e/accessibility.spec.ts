@@ -114,8 +114,8 @@ test.describe('accessibility baseline', () => {
 
     // Open the floating auth bar menu
     await page.getByRole('button', { name: 'Admin menu' }).click();
-    // Click "Sign in" inside the popover
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    // Choose "Sign in" in its menu
+    await page.getByRole('menuitem', { name: 'Sign in' }).click();
 
     // Wait for the login modal
     await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
@@ -275,7 +275,7 @@ test.describe('accessibility - admin flows', () => {
     await expect(page.getByRole('button', { name: 'Admin menu' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Admin menu' }).click();
-    await page.getByRole('button', { name: 'Admin Panel' }).click();
+    await page.getByRole('menuitem', { name: 'Admin Panel' }).click();
 
     // Campaigns is the default tab; wait for the tablist + the mocked row.
     await expect(page.getByRole('tab', { name: 'Campaigns' })).toBeVisible();
@@ -294,7 +294,7 @@ test.describe('accessibility - admin flows', () => {
     await expect(page.getByRole('button', { name: 'Admin menu' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Admin menu' }).click();
-    await page.getByRole('button', { name: /^Settings$/ }).click();
+    await page.getByRole('menuitem', { name: 'Settings' }).click();
 
     // The settings dialog's accessible name drifts with its header; wait on a
     // settings-panel-specific control (its first tab) to confirm it opened.

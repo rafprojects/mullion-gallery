@@ -30,7 +30,7 @@ async function admin(page: Page) {
 async function openSettings(page: Page): Promise<Locator> {
   await page.goto('/');
   await page.getByRole('button', { name: 'Admin menu' }).click();
-  await page.getByRole('button', { name: /^Settings$/ }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   const dialog = page.getByRole('dialog', { name: /^Settings/ });
   await expect(dialog.getByRole('tab', { name: 'Appearance' })).toBeVisible();
   return dialog;

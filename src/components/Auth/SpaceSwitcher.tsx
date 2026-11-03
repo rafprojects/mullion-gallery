@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Menu, VisuallyHidden } from '@/ui';
+import { Badge, Button, Menu, VisuallyHidden } from '@/ui';
 import { IconChevronDown } from '@tabler/icons-react';
 import i18n from 'i18next';
 
@@ -29,17 +29,18 @@ export function SpaceSwitcher({ activeInstanceId, onSelect, pageSpaces = [], inM
   const label = active?.name ?? activeInstanceId;
 
   // [P81-B] A name, so the neutral badge (designer, 2026-10-26): the hashed space colour was never the user's.
+  // A menu holds the group only when there is a choice to make (designer, 2026-11-03).
   if (pageSpaces.length <= 1) {
-    const badge = <Badge tone="default" variant="light" size="sm">{label}</Badge>;
-    return inMenu ? <Box paddingInline={8} paddingBlock={4}>{badge}</Box> : badge;
+    return inMenu ? null : <Badge tone="default" variant="light" size="sm">{label}</Badge>;
   }
 
-  const target = i18n.t('auth_target_space', 'Target space');
+  // [P81-B] "Space", not "Target space" (designer, 2026-11-03): "target" is our word, and the check says the rest.
+  const heading = i18n.t('auth_space', 'Space');
 
   // [P81-B] Radio items, so the chosen space is announced as checked. In another menu they stay
   // open for the check to move; in the switcher's own menu a choice closes it, as Mantine's did.
   const choices = (
-    <Menu.RadioGroup label={target} value={activeInstanceId} onChange={onSelect}>
+    <Menu.RadioGroup label={heading} value={activeInstanceId} onChange={onSelect}>
       {pageSpaces.map((space) => (
         <Menu.RadioItem key={space.instanceId} value={space.instanceId} closeOnClick={!inMenu}>
           {space.name}
@@ -56,7 +57,7 @@ export function SpaceSwitcher({ activeInstanceId, onSelect, pageSpaces = [], inM
       <Menu.Trigger
         render={<Button variant="default" size="xs" compact rightSection={<IconChevronDown size={12} />} />}
       >
-        <VisuallyHidden>{`${target} `}</VisuallyHidden>
+        <VisuallyHidden>{`${heading} `}</VisuallyHidden>
         {label}
       </Menu.Trigger>
       <Menu.Content side="bottom" align="start">

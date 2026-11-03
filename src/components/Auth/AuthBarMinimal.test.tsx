@@ -78,13 +78,36 @@ describe('AuthBarMinimal — SpaceSwitcher presence', () => {
         );
         await userEvent.click(screen.getByRole('button', { name: /user menu/i }));
         // [P81-B] Inside the menu the spaces are a group of its own items, with no trigger of their own.
-        expect(await screen.findByRole('group', { name: 'Target space' })).toBeTruthy();
+        expect(await screen.findByRole('group', { name: 'Space' })).toBeTruthy();
     });
 
     it('does NOT show SpaceSwitcher when instanceId is not provided', async () => {
         render(<AuthBarMinimal {...baseProps} isAdmin={true} pageSpaces={[SPACE_A, SPACE_B]} />);
         await userEvent.click(screen.getByRole('button', { name: /user menu/i }));
-        expect(screen.queryByRole('group', { name: 'Target space' })).toBeNull();
+        expect(screen.queryByRole('group', { name: 'Space' })).toBeNull();
+    });
+});
+
+// [P81-B] Designer, 2026-11-03: Sign out is neutral (rule 22), and the hashed space accent goes, with the
+// ordinary menu edge in its place (rules 5 and 13).
+describe('AuthBarMinimal — the menu', () => {
+    const admin = { ...baseProps, isAdmin: true, instanceId: 'space-a', pageSpaces: [SPACE_A, SPACE_B] };
+
+    it('draws Sign out neutral and the menu without a space accent', async () => {
+        render(<AuthBarMinimal {...admin} />);
+        await userEvent.click(screen.getByRole('button', { name: /user menu/i }));
+        const menu = await screen.findByRole('menu');
+        expect(screen.getByRole('menuitem', { name: 'Sign out' })).not.toHaveAttribute('data-mullion-tone', 'danger');
+        expect(menu.outerHTML).not.toMatch(/mantine-color/);
+    });
+
+    it('leaves the space group out on a one-space page', async () => {
+        render(<AuthBarMinimal {...admin} pageSpaces={[SPACE_A]} />);
+        await userEvent.click(screen.getByRole('button', { name: /user menu/i }));
+        const menu = await screen.findByRole('menu');
+        expect(Array.from(menu.querySelectorAll('[role^="menuitem"]')).map((el) => el.textContent?.trim()))
+            .toEqual(['Admin Panel', 'Settings', 'Sign out']);
+        expect(menu.textContent).not.toMatch(/Hero Gallery/);
     });
 });
 

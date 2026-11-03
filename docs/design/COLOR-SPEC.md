@@ -34,6 +34,9 @@ rule's text changed. The copy before this change is archived in
 **2026-10-27: rules 22, 23 and 24 added.** From the designer's answers of 2026-10-27
 (`designer-answers-lightbox-and-seven-2026-10-27.md`). No earlier rule's text changed.
 
+**2026-11-03, the auth bars: rule 22 extended.** From `designer-answers-retry-and-auth-2026-11-03.md`,
+section 2: Sign out is neutral, and the sign-in error has no title. No other rule's text changed.
+
 **2026-11-03, last: rule 19 extended.** From `designer-answers-retry-and-auth-2026-11-03.md`:
 the required asterisk and the password reveal eye, both `textMuted`. No other rule's text changed.
 
@@ -321,7 +324,10 @@ be undone, such as revoking a company's access grants, and then says so in words
 while revoking is ticked, the button reads "Archive and revoke", and a line under the checkbox says
 "Revoked access is not restored if you restore these campaigns." *(2026-11-03.)* The layout
 builder's slot Delete is neutral, because Undo restores the slot; if a delete could not be undone,
-the fix would be to make it undoable, not to colour it. *(2026-11-03.)*
+the fix would be to make it undoable, not to colour it. *(2026-11-03.)* Sign out is neutral in every
+auth menu: it destroys nothing, and signing in again undoes it. A failed sign-in is red, because it
+is a failure, and its alert carries no "Error" title, since the glyph says error and the message says
+which. *(2026-11-03, the auth bars.)*
 
 ### Geometry
 
