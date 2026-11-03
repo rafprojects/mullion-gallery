@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Center, Container, Group, Text, Menu, ActionIcon } from '@/ui';
 import { IconUser, IconChevronDown, IconLogin } from '@tabler/icons-react';
@@ -18,6 +19,8 @@ interface AuthBarMinimalProps {
   instanceId?: string | undefined;
   /** Page spaces for the SpaceSwitcher (injected by the host). */
   pageSpaces?: SpaceSwitcherSpace[] | undefined;
+  /** The "Auth Bar Text" typography override (P81-B). */
+  textStyle?: CSSProperties | undefined;
 }
 
 export function AuthBarMinimal({
@@ -32,6 +35,7 @@ export function AuthBarMinimal({
   onLogout,
   instanceId,
   pageSpaces,
+  textStyle,
 }: AuthBarMinimalProps) {
   const { t } = useTranslation('mullion');
   const target = useSpaceTarget(instanceId, onOpenAdminPanel, onOpenSettings);
@@ -58,7 +62,7 @@ export function AuthBarMinimal({
         <Group justify="space-between" wrap="nowrap" gap="3xs">
           {!isAuthenticated ? (
             <>
-              <Text size="xs" tone="muted" truncate style={{ minWidth: 0, lineHeight: 1 }}>{t('auth_sign_in', 'Sign in')}</Text>
+              <Text size="xs" tone="muted" truncate style={{ minWidth: 0, lineHeight: 1, ...textStyle }}>{t('auth_sign_in', 'Sign in')}</Text>
               <ActionIcon size={22} variant="subtle" onClick={onOpenSignIn} aria-label={t('auth_sign_in', 'Sign in')}>
                 <IconLogin size={14} />
               </ActionIcon>
@@ -70,7 +74,7 @@ export function AuthBarMinimal({
                 <Center inline render={<span aria-hidden />} style={{ inlineSize: 22, blockSize: 22, flex: 'none', color: 'var(--mullion-primary-text)' }}>
                   <IconUser size={14} />
                 </Center>
-                <Text size="xs" truncate style={{ minWidth: 0, lineHeight: 1 }}>{email}</Text>
+                <Text size="xs" truncate style={{ minWidth: 0, lineHeight: 1, ...textStyle }}>{email}</Text>
               </Group>
               <Menu>
                 <Menu.Trigger render={<ActionIcon variant="subtle" size="sm" aria-label={t('auth_user_menu_label', 'User menu')} />}>

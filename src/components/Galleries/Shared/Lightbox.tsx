@@ -54,9 +54,11 @@ export interface LightboxProps {
   videoHeightUnit?: string;
   /** CSS max-height for all media (default '85dvh') */
   mediaMaxHeight?: string;
+  /** The "Media Caption" typography override (P81-B). */
+  captionStyle?: CSSProperties | undefined;
 }
 
-export function Lightbox({ isOpen, media, currentIndex, onPrev, onNext, onClose, videoMaxWidth, videoMaxWidthUnit, videoHeight, videoHeightUnit, mediaMaxHeight }: LightboxProps) {
+export function Lightbox({ isOpen, media, currentIndex, onPrev, onNext, onClose, videoMaxWidth, videoMaxWidthUnit, videoHeight, videoHeightUnit, mediaMaxHeight, captionStyle }: LightboxProps) {
   const { t } = useTranslation('mullion');
   const current = media[currentIndex];
 
@@ -222,7 +224,7 @@ export function Lightbox({ isOpen, media, currentIndex, onPrev, onNext, onClose,
           </VisuallyHidden>
           <Stack gap="xs" aria-hidden="true">
             {current.caption && (
-              <Text size="lg" weight={600} style={{ color: 'white' }}>
+              <Text size="lg" weight={600} style={{ color: 'white', ...captionStyle }}>
                 {current.caption}
               </Text>
             )}

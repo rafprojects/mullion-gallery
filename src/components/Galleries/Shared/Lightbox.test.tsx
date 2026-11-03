@@ -83,6 +83,12 @@ describe('Lightbox', () => {
     await waitFor(() => expect(screen.getByText('Image A')).toBeInTheDocument());
   });
 
+  // [P81-B] "Media Caption" was offered in Settings > Typography since P21-I and never applied.
+  it('styles the caption with the Media Caption override', async () => {
+    open({ currentIndex: 0, captionStyle: { color: 'rgb(255, 0, 0)' } });
+    await waitFor(() => expect(getComputedStyle(screen.getByText('Image A')).color).toBe('rgb(255, 0, 0)'));
+  });
+
   it('calls onClose when the space beside the image is clicked', async () => {
     const onClose = vi.fn();
     open({ onClose });

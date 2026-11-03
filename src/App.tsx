@@ -26,6 +26,7 @@ import { sortByOrder } from '@mullion/shared-utils';
 import { useBuilderDeepLink } from '@mullion/shared-utils';
 import { useTranslation } from 'react-i18next';
 import { useReloadSafeView } from './hooks/useReloadSafeView';
+import { useTypographyStyle } from './hooks/useTypographyStyle';
 import { useRootId } from '@mullion/shared-utils';
 import { useOnlineStatus } from '@mullion/shared-utils';
 import { useNonceHeartbeat } from './hooks/useNonceHeartbeat';
@@ -326,6 +327,8 @@ function AppContent({
   const externalMediaModal = useExternalMediaModal({ apiClient, isAdmin, onMutate: campaignsMutator, onNotify: handleAdminNotify });
 
   const resolvedSettings = settingsResponse ?? DEFAULT_RESOLVED_SETTINGS;
+  // [P81-B] Offered in Settings > Typography since P21-I and never applied until now.
+  const authBarTextStyle = useTypographyStyle('authBarText', resolvedSettings);
   const effectiveAuthBarMode = (authBarMode as GalleryBehaviorSettings['authBarDisplayMode'] | undefined) ?? resolvedSettings.authBarDisplayMode;
   const appContainerSize = resolvedSettings.appMaxWidth > 0 ? resolvedSettings.appMaxWidth : undefined;
   const appContainerFluid = resolvedSettings.appMaxWidth === 0;
@@ -408,6 +411,7 @@ function AppContent({
             onOpenSignIn={openSignIn}
             onLogout={() => void logout()}
             {...(instanceId !== undefined && { instanceId })}
+            textStyle={authBarTextStyle}
           />
         )}
         {actionMessage && (

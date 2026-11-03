@@ -1,4 +1,5 @@
 import { Lightbox } from '@/components/Galleries/Shared/Lightbox';
+import { useTypographyStyle } from '@/hooks/useTypographyStyle';
 import type { GalleryBehaviorSettings, MediaItem } from '@/types';
 
 interface AdapterLightboxProps {
@@ -28,6 +29,8 @@ export function AdapterLightbox({
   onClose,
   settings,
 }: AdapterLightboxProps) {
+  // [P81-B] "Media Caption" was offered in Settings > Typography since P21-I and never applied until now.
+  const captionStyle = useTypographyStyle('mediaCaption', settings);
   return (
     <Lightbox
       isOpen={isOpen}
@@ -41,6 +44,7 @@ export function AdapterLightbox({
       videoHeight={settings.lightboxVideoHeight}
       videoHeightUnit={settings.lightboxVideoHeightUnit}
       mediaMaxHeight={settings.lightboxMediaMaxHeight}
+      captionStyle={captionStyle}
     />
   );
 }

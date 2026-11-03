@@ -66,6 +66,26 @@ describe('AuthBar', () => {
     });
 });
 
+// [P81-B] "Auth Bar Text" was offered in Settings > Typography since P21-I and never applied (found in the
+// Settings follow-up, 2026-11-03). It styles the text the bar shows; the floating control has no bar.
+describe('AuthBar text typography', () => {
+    const red = 'rgb(255, 0, 0)';
+
+    it('applies the override to the classic bar and the minimal bar text', () => {
+        const { unmount } = render(<AuthBar {...baseProps} displayMode="bar" isAuthenticated textStyle={{ color: red }} />);
+        expect(getComputedStyle(screen.getByText('Signed in as user@example.com')).color).toBe(red);
+        unmount();
+
+        render(<AuthBar {...baseProps} displayMode="minimal" isAuthenticated textStyle={{ color: red }} />);
+        expect(getComputedStyle(screen.getByText('user@example.com')).color).toBe(red);
+    });
+
+    it('applies it to the sign-in prompt too', () => {
+        render(<AuthBar {...baseProps} displayMode="bar" isAuthenticated={false} onOpenSignIn={vi.fn()} textStyle={{ color: red }} />);
+        expect(getComputedStyle(screen.getByText('Sign in to access private campaigns.')).color).toBe(red);
+    });
+});
+
 // ── Bar mode (AuthBarFull) — cross-space opener routing ───────────────────────
 //
 // This is the critical invariant: when the user switches the target space via

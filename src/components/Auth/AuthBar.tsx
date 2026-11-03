@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Group, Text, Box, Container, Button, ActionIcon, Menu, Tooltip, useMediaQuery } from '@/ui';
 import { IconSettings, IconDotsVertical } from '@tabler/icons-react';
@@ -26,6 +26,8 @@ interface AuthBarProps {
   onLogout: () => void;
   /** P48-I: stable instance ID used by SpaceSwitcher to identify this gallery. */
   instanceId?: string | undefined;
+  /** The "Auth Bar Text" typography override, for the text a bar shows (P81-B). */
+  textStyle?: CSSProperties | undefined;
 }
 
 /** Detect scroll direction for auto-hide mode. */
@@ -57,6 +59,7 @@ export function AuthBar({
   onOpenSignIn,
   onLogout,
   instanceId,
+  textStyle,
 }: AuthBarProps) {
   // [P51-J] The WP-global page-spaces read stays app-side; inject into the
   // generic AuthBar variants + SpaceSwitcher as a prop.
@@ -95,6 +98,7 @@ export function AuthBar({
         onLogout={onLogout}
         instanceId={instanceId}
         pageSpaces={pageSpaces}
+        textStyle={textStyle}
       />
     );
   }
@@ -114,6 +118,7 @@ export function AuthBar({
       onLogout={onLogout}
       instanceId={instanceId}
       pageSpaces={pageSpaces}
+      textStyle={textStyle}
     />
   );
 }
@@ -134,6 +139,7 @@ function AuthBarFull({
   onLogout,
   instanceId,
   pageSpaces,
+  textStyle,
 }: Omit<AuthBarProps, 'displayMode' | 'dragMargin'> & { autoHide?: boolean; pageSpaces?: SpaceSwitcherSpace[] | undefined }) {
   const { t } = useTranslation('mullion');
   const target = useSpaceTarget(instanceId, onOpenAdminPanel, onOpenSettings);
@@ -165,12 +171,12 @@ function AuthBarFull({
         <Group {...getMullionDebugProps('AuthBar', 'content')} justify="space-between" wrap="nowrap" gap="sm">
           {!isAuthenticated ? (
             <>
-              <Text size="sm" tone="muted">{t('auth_sign_in_prompt', 'Sign in to access private campaigns.')}</Text>
+              <Text size="sm" tone="muted" style={textStyle}>{t('auth_sign_in_prompt', 'Sign in to access private campaigns.')}</Text>
               <Button variant="light" size="sm" onClick={onOpenSignIn}>{t('auth_sign_in', 'Sign in')}</Button>
             </>
           ) : (
             <>
-              <Text size="sm" truncate style={{ minWidth: 0 }}>
+              <Text size="sm" truncate style={{ minWidth: 0, ...textStyle }}>
                 {t('auth_signed_in_as', 'Signed in as {{email}}', { email })}
               </Text>
 

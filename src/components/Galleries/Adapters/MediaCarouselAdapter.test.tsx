@@ -57,6 +57,21 @@ describe('MediaCarouselInner', () => {
     expect(screen.getByRole('tab', { name: 'Go to slide 2' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  // [P81-B] "Media Caption" was offered in Settings > Typography since P21-I and never applied.
+  it('styles the caption with the Media Caption override', () => {
+    const styled = { ...settings, typographyOverrides: { mediaCaption: { color: 'rgb(255, 0, 0)' } } };
+    render(
+      <MediaCarouselInner
+        media={media}
+        settings={styled}
+        commonSettings={resolveGalleryComponentCommonSettings(styled)}
+        breakpoint="desktop"
+        maxWidth={1200}
+      />,
+    );
+    expect(getComputedStyle(screen.getByText('Caption Two')).color).toBe('rgb(255, 0, 0)');
+  });
+
   it('advances the centered focus as arrows move the carousel', () => {
     render(
       <MediaCarouselInner

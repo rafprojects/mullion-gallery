@@ -68,4 +68,21 @@ describe('AdapterLightbox', () => {
       mediaMaxHeight: '80dvh',
     });
   });
+
+  // [P81-B] "Media Caption" was offered in Settings > Typography since P21-I and never applied.
+  it('forwards the Media Caption override as the caption style', () => {
+    lightboxSpy.mockClear();
+    render(
+      <AdapterLightbox
+        isOpen
+        media={media}
+        currentIndex={0}
+        onPrev={vi.fn()}
+        onNext={vi.fn()}
+        onClose={vi.fn()}
+        settings={{ ...settings, typographyOverrides: { mediaCaption: { color: 'red', fontWeight: 300 } } }}
+      />,
+    );
+    expect(lightboxSpy.mock.calls[0]![0]).toMatchObject({ captionStyle: { color: 'red', fontWeight: 300 } });
+  });
 });

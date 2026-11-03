@@ -36,6 +36,7 @@ import {
   shouldUseSyntheticCarouselLoop,
 } from './carouselBehavior';
 import { uiRem, Stack, Text, Box, ActionIcon, Image } from '@/ui';
+import { useTypographyStyle } from '@/hooks/useTypographyStyle';
 
 type GalleryRuntimeCommonSettings = ReturnType<typeof resolveGalleryComponentCommonSettings>;
 
@@ -174,6 +175,8 @@ export interface MediaCarouselInnerProps {
 /** @internal Exported for backward-compat wrappers — prefer MediaCarouselAdapter. */
 export function MediaCarouselInner({ media, settings, commonSettings, breakpoint, maxWidth }: MediaCarouselInnerProps) {
   const { t } = useTranslation('mullion');
+  // [P81-B] "Media Caption" was offered in Settings > Typography since P21-I and never applied until now.
+  const captionStyle = useTypographyStyle('mediaCaption', settings);
   // ── Embla setup ──────────────────────────────────────────────────
 
   const visibleCards = normalizeCarouselVisibleCards(settings.carouselVisibleCards);
@@ -700,7 +703,7 @@ export function MediaCarouselInner({ media, settings, commonSettings, breakpoint
       </Box>
 
       {/* Caption */}
-      <Text {...getMullionDebugProps('MediaCarouselAdapter', 'caption')} size="sm" tone="muted">
+      <Text {...getMullionDebugProps('MediaCarouselAdapter', 'caption')} size="sm" tone="muted" style={captionStyle}>
         {currentItem?.caption || (isCurrentVideo ? t('carousel_untitled_video', 'Untitled video') : t('carousel_untitled_image', 'Untitled image'))}
       </Text>
 

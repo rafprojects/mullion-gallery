@@ -67,6 +67,11 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
     const showInfo = settings?.showCardInfoPanel !== false;
     const safeSettings = settings ?? DEFAULT_GALLERY_BEHAVIOR_SETTINGS;
     const cardTitleStyle = useTypographyStyle('cardTitle', safeSettings);
+    // [P81-B] Offered in Settings > Typography since P21-I and never applied until now.
+    const cardDescriptionStyle = useTypographyStyle('cardDescription', safeSettings);
+    const cardCompanyNameStyle = useTypographyStyle('cardCompanyName', safeSettings);
+    const cardMediaCountsStyle = useTypographyStyle('cardMediaCounts', safeSettings);
+    const accessBadgeTextStyle = useTypographyStyle('accessBadgeText', safeSettings);
     const thumbnailFade = `linear-gradient(to top, color-mix(in srgb, var(--mullion-color-background) ${Math.round(gradientEndOpacity * 100)}%, transparent) 0%, color-mix(in srgb, var(--mullion-color-background) ${Math.round(gradientStartOpacity * 100)}%, transparent) 100%)`;
     return (
       <UnstyledButton
@@ -179,7 +184,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
                 style={{ position: 'absolute', top: uiRem(badgeOffsetY / 16), right: uiRem(0.75) }}
                 icon={<IconEye size={accessIconSize} />}
               >
-                {t('campcard_access', 'Access')}
+                <span style={accessBadgeTextStyle}>{t('campcard_access', 'Access')}</span>
               </Badge>
             )}
 
@@ -190,7 +195,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
               >
                 <Group gap="2xs">
                   <CompanyLogo logo={campaign.company.logo} companyName={campaign.company.name} />
-                  <span>{campaign.company.name}</span>
+                  <span style={cardCompanyNameStyle}>{campaign.company.name}</span>
                 </Group>
               </Badge>
             )}
@@ -207,7 +212,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
                 )}
 
                 {settings?.showCardDescription !== false && (
-                  <Text size="sm" tone="muted" lineClamp={2}>
+                  <Text size="sm" tone="muted" lineClamp={2} style={cardDescriptionStyle}>
                     {campaign.description}
                   </Text>
                 )}
@@ -230,8 +235,8 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
 
                 {settings?.showCardMediaCounts !== false && (
                   <Group gap="xs" style={{ marginTop: 'auto' }} {...(styles.mediaStats ? { className: styles.mediaStats } : {})}>
-                    <span className={styles.mediaStat}>{t('campcard_videos', '🎬 {{count}} videos', { count: campaign.videos.length })}</span>
-                    <span className={styles.mediaStat}>{t('campcard_images', '🖼️ {{count}} images', { count: campaign.images.length })}</span>
+                    <span className={styles.mediaStat} style={cardMediaCountsStyle}>{t('campcard_videos', '🎬 {{count}} videos', { count: campaign.videos.length })}</span>
+                    <span className={styles.mediaStat} style={cardMediaCountsStyle}>{t('campcard_images', '🖼️ {{count}} images', { count: campaign.images.length })}</span>
                   </Group>
                 )}
               </Stack>
