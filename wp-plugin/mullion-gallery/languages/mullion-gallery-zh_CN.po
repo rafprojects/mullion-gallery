@@ -10720,6 +10720,30 @@ msgstr "上传完成前连接已中断。"
 msgid "The server took too long to respond."
 msgstr "服务器响应时间过长。"
 
+msgid "{{value}} · theme"
+msgstr "{{value}} · 主题"
+
+msgid "Theme text"
+msgstr "主题文本"
+
+msgid "{{count}} set"
+msgstr "已设置 {{count}} 项"
+
+msgid "Harbour at dusk"
+msgstr "黄昏时的港口"
+
+msgid "Harbour Studio"
+msgstr "Harbour Studio"
+
+msgid "Photos"
+msgstr "照片"
+
+msgid "Reset all"
+msgstr "全部重置"
+
+msgid "Reset {{element}}"
+msgstr "重置{{element}}"
+
 msgid "Open the color picker"
 msgstr "打开颜色选择器"
 

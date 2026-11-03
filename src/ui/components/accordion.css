@@ -30,14 +30,15 @@
     min-inline-size: 0;
   }
 
-  .mullion-accordion[data-variant='separated'] .mullion-accordion-item {
+  /* Child combinators: an accordion nested in an item (Typography's effects) keeps its own variant's look. */
+  .mullion-accordion[data-variant='separated'] > .mullion-accordion-item {
     border: 1px solid var(--mullion-color-border);
     border-radius: var(--mullion-radius, var(--mullion-radius-md));
     background-color: var(--mullion-color-surface);
     overflow: hidden;
   }
 
-  .mullion-accordion[data-variant='contained'] .mullion-accordion-item + .mullion-accordion-item {
+  .mullion-accordion[data-variant='contained'] > .mullion-accordion-item + .mullion-accordion-item {
     border-block-start: 1px solid var(--mullion-color-border);
   }
 
@@ -45,6 +46,26 @@
     margin: 0;
     font: inherit;
   }
+
+  /* A header with controls beside it: the heading takes the row, the controls their own width. */
+  .mullion-accordion-header-row {
+    display: flex;
+    align-items: center;
+    gap: var(--mullion-spacing-xs);
+  }
+
+  .mullion-accordion-header-row > .mullion-accordion-header {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  .mullion-accordion-actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    padding-inline-end: var(--mullion-spacing-xs);
+  }
+
 
   .mullion-accordion-control {
     display: flex;
@@ -138,5 +159,24 @@
   .mullion-accordion-content {
     padding: calc(var(--mullion-spacing-xs) / 2) var(--mullion-spacing-md) var(--mullion-spacing-md);
     font-size: var(--mullion-font-size-sm);
+  }
+
+  /*
+   * Flat sections (the builder brief, designer 2026-11-03): rows on the panel's own ground, 14px/600 in
+   * `text`, a `border` rule above every section but the first, and the neutral hover.
+   */
+  .mullion-accordion[data-variant='flat'] > .mullion-accordion-item + .mullion-accordion-item {
+    border-block-start: 1px solid var(--mullion-color-border);
+  }
+
+  .mullion-accordion[data-variant='flat'] .mullion-accordion-control {
+    padding-inline: var(--mullion-spacing-xs);
+    border-radius: 0;
+    font-size: var(--mullion-font-size-sm);
+    font-weight: 600;
+  }
+
+  .mullion-accordion[data-variant='flat'] .mullion-accordion-content {
+    padding-inline: var(--mullion-spacing-xs);
   }
 }

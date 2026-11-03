@@ -1,0 +1,21 @@
+// [P81-B] The specimen sits on the gallery theme's own ground (designer, 2026-11-03), one line, cut short.
+.ground {
+  overflow: hidden;
+  padding: var(--mullion-spacing-sm) var(--mullion-spacing-md);
+  border: 1px solid var(--mullion-color-border);
+  border-radius: var(--mullion-radius-sm);
+  background-color: var(--mullion-color-background);
+  color: var(--mullion-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The unstyled twin the theme's values are read from: laid out, so it has computed styles, but not seen.
+.twin {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

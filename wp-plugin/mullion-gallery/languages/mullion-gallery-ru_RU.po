@@ -10720,6 +10720,30 @@ msgstr "Соединение прервалось до завершения за
 msgid "The server took too long to respond."
 msgstr "Сервер слишком долго не отвечал."
 
+msgid "{{value}} · theme"
+msgstr "{{value}} · тема"
+
+msgid "Theme text"
+msgstr "Текст темы"
+
+msgid "{{count}} set"
+msgstr "задано: {{count}}"
+
+msgid "Harbour at dusk"
+msgstr "Гавань в сумерках"
+
+msgid "Harbour Studio"
+msgstr "Harbour Studio"
+
+msgid "Photos"
+msgstr "Фотографии"
+
+msgid "Reset all"
+msgstr "Сбросить всё"
+
+msgid "Reset {{element}}"
+msgstr "Сбросить {{element}}"
+
 msgid "Open the color picker"
 msgstr "Открыть выбор цвета"
 

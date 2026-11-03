@@ -169,7 +169,8 @@ describe('NumberInput', () => {
       const onUnitChange = vi.fn();
       mount(<NumberInput label="Width" defaultValue={10} unit="px" units={['px', '%', 'em']} onUnitChange={onUnitChange} />);
       await user.click(screen.getByRole('combobox', { name: 'Unit' }));
-      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['px', '%', 'em']);
+      // The list can open a tick after the click, which a loaded run shows.
+      expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual(['px', '%', 'em']);
       await user.click(screen.getByRole('option', { name: '%' }));
       expect(onUnitChange).toHaveBeenCalledWith('%');
     });

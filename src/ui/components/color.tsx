@@ -377,6 +377,8 @@ export interface ColorInputProps extends FieldShellProps, FieldStyleProps {
   onChangeEnd?: ((value: string) => void) | undefined;
   format?: UiColorFormat | undefined;
   placeholder?: string | undefined;
+  /** The colour the swatch shows while the field is empty, for a value that inherits one; the checkerboard when omitted. */
+  placeholderColor?: string | undefined;
   swatches?: readonly string[] | undefined;
   /** Offers the browser's colour dropper where it exists, and nothing where it does not. */
   withEyeDropper?: boolean | undefined;
@@ -407,6 +409,7 @@ export function ColorInput({
   onChangeEnd,
   format = 'hex',
   placeholder,
+  placeholderColor,
   swatches,
   withEyeDropper,
   eyeDropperLabel,
@@ -428,6 +431,8 @@ export function ColorInput({
   const [internal, setInternal] = useState(defaultValue ?? '');
   const text = controlled ? (value ?? '') : internal;
   const parsed = useMemo(() => parseColor(text), [text]);
+  const inherited = useMemo(() => (placeholderColor ? parseColor(placeholderColor) : null), [placeholderColor]);
+  const placeholderSwatch = inherited ? formatColor(inherited, 'rgba') : 'transparent';
 
   const commit = useCallback(
     (next: string, settled: boolean) => {
@@ -463,7 +468,7 @@ export function ColorInput({
                 className="mullion-color-preview"
                 aria-label={pickerLabel ?? labels.openColorPicker}
                 disabled={disabled}
-                style={customProperties({ '--mullion-swatch': parsed ? formatColor(parsed, 'rgba') : 'transparent' })}
+                style={customProperties({ '--mullion-swatch': parsed ? formatColor(parsed, 'rgba') : placeholderSwatch })}
                 {...focusable}
               />
             }

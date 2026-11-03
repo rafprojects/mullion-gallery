@@ -20,11 +20,16 @@
  * level and the button semantics are not ours to get wrong.
  */
 
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
-import { cx, focusable } from './element';
+import { cx, focusable, focusableInset } from './element';
 import type { FieldStyleProps } from './field';
 import { customProperties, radiusValue, type UiRadius } from './scale';
+
+export type UiAccordionVariant = 'separated' | 'contained' | 'flat';
+
+/** Read by the header, whose ring depends on the variant. */
+const VariantContext = createContext<UiAccordionVariant>('separated');
 
 /** Where the chevron sits relative to the label. */
 export type UiChevronPosition = 'left' | 'right';
@@ -40,9 +45,11 @@ export interface AccordionProps extends FieldStyleProps {
   /**
    * `separated` gives each item its own bordered card, which is what all
    * twelve call sites that set a variant ask for; `contained` stacks them in
-   * one. The default is `separated` for that reason.
+   * one. The default is `separated` for that reason. `flat` draws sections as
+   * rows on the panel's own ground with a rule between them, for sections
+   * inside a panel that is already a card (the builder brief, 2026-11-03).
    */
-  variant?: 'separated' | 'contained' | undefined;
+  variant?: UiAccordionVariant | undefined;
   chevronPosition?: UiChevronPosition | undefined;
   radius?: UiRadius | undefined;
   disabled?: boolean | undefined;
@@ -58,8 +65,14 @@ export interface AccordionControlProps extends FieldStyleProps {
   children?: ReactNode;
   /** Content before the label, after the chevron when the chevron leads. */
   leftSection?: ReactNode | undefined;
-  /** Content at the trailing edge: a count, a badge, a reset control. */
+  /** Content at the trailing edge inside the header button: a count, a badge. */
   rightSection?: ReactNode | undefined;
+  /**
+   * Controls beside the header, such as a reset. Outside the header button,
+   * which may not hold another, and outside the heading, whose name they
+   * would otherwise join.
+   */
+  actions?: ReactNode | undefined;
   disabled?: boolean | undefined;
 }
 
@@ -113,7 +126,7 @@ export function Accordion({
       {...(disabled ? { disabled: true } : {})}
       {...rest}
     >
-      {children}
+      <VariantContext.Provider value={variant}>{children}</VariantContext.Provider>
     </BaseAccordion.Root>
   );
 }
@@ -144,23 +157,26 @@ function AccordionItem({ children, value, disabled, className, style, ...rest }:
  *
  * The OUTSET ring, unlike a menu row or a tab: a control is the full width of
  * an item that is itself inside a gap, so the 6px the ring reaches is there.
+ * A flat section has no gap around it, so it takes the inset ring.
  */
 function AccordionControl({
   children,
   leftSection,
   rightSection,
+  actions,
   disabled,
   className,
   style,
   ...rest
 }: AccordionControlProps) {
-  return (
+  const variant = useContext(VariantContext);
+  const header = (
     <BaseAccordion.Header className="mullion-accordion-header">
       <BaseAccordion.Trigger
         className={cx('mullion-accordion-control', className)}
         {...(disabled ? { disabled: true } : {})}
         {...(style ? { style } : {})}
-        {...focusable}
+        {...(variant === 'flat' ? focusableInset : focusable)}
         {...rest}
       >
         <ChevronIcon />
@@ -169,6 +185,13 @@ function AccordionControl({
         {rightSection !== undefined && <span className="mullion-accordion-section">{rightSection}</span>}
       </BaseAccordion.Trigger>
     </BaseAccordion.Header>
+  );
+  if (actions === undefined) return header;
+  return (
+    <div className="mullion-accordion-header-row">
+      {header}
+      <span className="mullion-accordion-actions">{actions}</span>
+    </div>
   );
 }
 

@@ -10720,6 +10720,30 @@ msgstr "Die Verbindung brach ab, bevor der Upload abgeschlossen war."
 msgid "The server took too long to respond."
 msgstr "Der Server hat zu lange nicht geantwortet."
 
+msgid "{{value}} · theme"
+msgstr "{{value}} · Theme"
+
+msgid "Theme text"
+msgstr "Theme-Text"
+
+msgid "{{count}} set"
+msgstr "{{count}} gesetzt"
+
+msgid "Harbour at dusk"
+msgstr "Hafen in der Dämmerung"
+
+msgid "Harbour Studio"
+msgstr "Harbour Studio"
+
+msgid "Photos"
+msgstr "Fotos"
+
+msgid "Reset all"
+msgstr "Alles zurücksetzen"
+
+msgid "Reset {{element}}"
+msgstr "{{element}} zurücksetzen"
+
 msgid "Open the color picker"
 msgstr "Farbwähler öffnen"
 

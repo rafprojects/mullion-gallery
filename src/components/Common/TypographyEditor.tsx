@@ -4,16 +4,16 @@ import {
   Stack,
   Text,
   Badge,
-  ActionIcon,
+  Button,
   NumberInput,
   ColorInput,
   Select,
   Accordion,
 } from '@/ui';
-import { IconTrash } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { CssValueInput } from '@/components/Common/CssValueInput';
 import type { TypographyOverride } from '@/types';
+import { countSet, type InheritedTypography } from './typographyFields';
 import {
   loadGoogleFont,
   getFailedFonts,
@@ -37,7 +37,15 @@ interface TypographyEditorProps {
   onChange: (updated: TypographyOverride) => void;
   /** Custom-uploaded fonts available on this site (populated by L-6). */
   customFonts?: CustomFontEntry[];
+  /** The element's theme values, shown in its empty fields; without them an empty field says "Default". */
+  inherited?: InheritedTypography | undefined;
+  /** A Reset row above the fields; off for a host that puts the reset in its own header row. */
+  withReset?: boolean | undefined;
 }
+
+const STROKE_KEYS = ['textStrokeWidth', 'textStrokeColor'] as const;
+const SHADOW_KEYS = ['textShadowOffsetX', 'textShadowOffsetY', 'textShadowBlur', 'textShadowColor'] as const;
+const GLOW_KEYS = ['textGlowColor', 'textGlowBlur'] as const;
 
 // GOOGLE_FONT_NAMES lives in `@/data/googleFontNames` (extracted in P62-G so the layer
 // renderers and public viewers can use it without importing this authoring component).
@@ -123,7 +131,7 @@ function clean(override: TypographyOverride): TypographyOverride {
   return result as TypographyOverride;
 }
 
-export function TypographyEditor({ value, onChange, customFonts }: TypographyEditorProps) {
+export function TypographyEditor({ value, onChange, customFonts, inherited, withReset = true }: TypographyEditorProps) {
   const { t } = useTranslation('mullion');
   const { recentFonts, addRecentFont } = useRecentFonts();
 
@@ -132,16 +140,15 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
   // Memoised on `t` (stable per locale) so the arrays and their ~30 translation
   // lookups are not rebuilt on every keystroke-driven re-render — mirrors the
   // adjacent `fontFamilyData` memo.
+  // [P81-B] No "(default)" option: an empty field shows what it inherits as its placeholder (designer, 2026-11-03).
   const { fallbackFontOptions, fontWeights, fontStyles, textTransforms, textDecorations } = useMemo(() => {
     const noneOpt = t('typo_opt_none_paren', '(none)');
-    const defaultOpt = t('typo_opt_default_paren', '(default)');
     return {
       fallbackFontOptions: [
         { value: '', label: noneOpt },
         ...FALLBACK_FONT_NAMES.map((n) => ({ value: n, label: n })),
       ],
       fontWeights: [
-        { value: '', label: defaultOpt },
         { value: '100', label: `100 — ${t('typo_w_thin', 'Thin')}` },
         { value: '200', label: `200 — ${t('typo_w_extralight', 'Extra Light')}` },
         { value: '300', label: `300 — ${t('typo_w_light', 'Light')}` },
@@ -153,7 +160,6 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
         { value: '900', label: `900 — ${t('typo_w_black', 'Black')}` },
       ],
       fontStyles: [
-        { value: '', label: defaultOpt },
         { value: 'normal', label: t('typo_style_normal', 'Normal') },
         { value: 'italic', label: t('typo_style_italic', 'Italic') },
         { value: 'oblique', label: t('typo_style_oblique', 'Oblique') },
@@ -161,14 +167,12 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
       // UPPERCASE / lowercase / Capitalize labels demonstrate the CSS transform
       // itself (locale-invariant illustration), so only the neutral options localise.
       textTransforms: [
-        { value: '', label: defaultOpt },
         { value: 'none', label: t('typo_opt_none', 'None') },
         { value: 'uppercase', label: 'UPPERCASE' },
         { value: 'lowercase', label: 'lowercase' },
         { value: 'capitalize', label: 'Capitalize' },
       ],
       textDecorations: [
-        { value: '', label: defaultOpt },
         { value: 'none', label: t('typo_opt_none', 'None') },
         { value: 'underline', label: t('typo_td_underline', 'Underline') },
         { value: 'overline', label: t('typo_td_overline', 'Overline') },
@@ -220,33 +224,35 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
   const terminalFamily = primaryLabel ? getTerminalFamily(primaryLabel) : '';
   const isFailed = primaryLabel ? getFailedFonts().has(primaryLabel) : false;
 
-  const hasStroke = !!(value.textStrokeWidth || value.textStrokeColor);
-  const hasShadow = !!(value.textShadowBlur || value.textShadowColor);
-  const hasGlow = !!(value.textGlowColor || value.textGlowBlur);
   const isEmpty = Object.keys(value).length === 0;
+
+  // [P81-B] An empty field means "use the theme", so it shows the theme's value and says so (designer, 2026-11-03).
+  const inheritedText = (v: string | undefined) =>
+    v ? t('typo_inherited', '{{value}} · theme', { value: v }) : t('typo_default', 'Default');
+  const optionLabel = (options: { value: string; label: string }[], v: string | undefined) =>
+    options.find((o) => o.value === v)?.label ?? v;
+  const strokeSet = countSet(value, STROKE_KEYS);
+  const shadowSet = countSet(value, SHADOW_KEYS);
+  const glowSet = countSet(value, GLOW_KEYS);
+  const setCount = (count: number) =>
+    count > 0 ? <Text size="xs" tone="muted">{t('typo_n_set', '{{count}} set', { count })}</Text> : undefined;
 
   return (
     <Stack gap="sm">
-      {/* Reset button */}
-      {!isEmpty && (
+      {/* [P81-B] Neutral (rule 22: nothing is saved until Save), and always in its row, so nothing moves when it is enabled. */}
+      {withReset && (
         <Group justify="flex-end">
-          <ActionIcon
-            variant="subtle"
-            tone="danger"
-            size="sm"
-            title={t('typo_reset', 'Reset all overrides')}
-            aria-label={t('typo_reset', 'Reset all overrides')}
-            onClick={() => onChange({})}
-          >
-            <IconTrash size={14} />
-          </ActionIcon>
+          <Button variant="subtle" tone="default" size="xs" disabled={isEmpty} onClick={() => onChange({})}>
+            {t('typo_reset_btn', 'Reset')}
+          </Button>
         </Group>
       )}
 
       {/* ── Core Typography ── */}
       <Select
         label={t('typo_font_family', 'Font Family')}
-        value={value.fontFamily ?? ''}
+        value={value.fontFamily ?? null}
+        placeholder={inheritedText(inherited?.fontFamily)}
         onChange={(v) => {
           if (v) {
             const name = v.split(',')[0]!.trim();
@@ -303,6 +309,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
         </Stack>
       )}
 
+      {/* Rows follow how type is specified (designer, 2026-11-03): size and weight, style and case, colour and decoration, spacing. */}
       <Group grow gap="sm">
         <CssValueInput
           size="xs"
@@ -311,12 +318,15 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
           onChange={(v) => set('fontSize', v)}
           allowedUnits={CSS_SPACING_UNITS}
           max={500}
+          placeholder={inheritedText(inherited?.fontSize)}
         />
         <Select
           label={t('typo_font_weight', 'Font Weight')}
-          value={value.fontWeight != null ? String(value.fontWeight) : ''}
+          value={value.fontWeight != null ? String(value.fontWeight) : null}
+          placeholder={inheritedText(inherited?.fontWeight)}
           onChange={(v) => set('fontWeight', v ? Number(v) : undefined)}
           data={fontWeights}
+          clearable
           size="xs"
         />
       </Group>
@@ -324,32 +334,40 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
       <Group grow gap="sm">
         <Select
           label={t('typo_font_style', 'Font Style')}
-          value={value.fontStyle ?? ''}
+          value={value.fontStyle ?? null}
+          placeholder={inheritedText(optionLabel(fontStyles, inherited?.fontStyle))}
           onChange={(v) => set('fontStyle', (v as TypographyOverride['fontStyle']) || undefined)}
           data={fontStyles}
+          clearable
           size="xs"
         />
         <Select
           label={t('typo_transform', 'Transform')}
-          value={value.textTransform ?? ''}
+          value={value.textTransform ?? null}
+          placeholder={inheritedText(optionLabel(textTransforms, inherited?.textTransform))}
           onChange={(v) => set('textTransform', (v as TypographyOverride['textTransform']) || undefined)}
           data={textTransforms}
+          clearable
           size="xs"
         />
       </Group>
 
       <Group grow gap="sm">
-        <Select
-          label={t('typo_decoration', 'Decoration')}
-          value={value.textDecoration ?? ''}
-          onChange={(v) => set('textDecoration', (v as TypographyOverride['textDecoration']) || undefined)}
-          data={textDecorations}
-          size="xs"
-        />
         <ColorInput
           label={t('typo_color', 'Color')}
           value={value.color ?? ''}
           onChange={(v) => set('color', v || undefined)}
+          placeholder={inherited ? t('typo_theme_text', 'Theme text') : t('typo_default', 'Default')}
+          {...(inherited?.color ? { placeholderColor: inherited.color } : {})}
+          size="xs"
+        />
+        <Select
+          label={t('typo_decoration', 'Decoration')}
+          value={value.textDecoration ?? null}
+          placeholder={inheritedText(optionLabel(textDecorations, inherited?.textDecoration))}
+          onChange={(v) => set('textDecoration', (v as TypographyOverride['textDecoration']) || undefined)}
+          data={textDecorations}
+          clearable
           size="xs"
         />
       </Group>
@@ -357,7 +375,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
       <Group grow gap="sm">
         <NumberInput
           label={t('typo_line_height', 'Line Height')}
-          placeholder={t('typo_line_height_ph', 'e.g. 1.4')}
+          placeholder={inheritedText(inherited?.lineHeight)}
           value={value.lineHeight ?? null}
           onChange={(v) => set('lineHeight', v ?? undefined)}
           min={0.5}
@@ -367,15 +385,18 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
           size="xs"
           scrubbable
         />
+        {/* Spacing starts in em, which scales with the size it is set against (designer, 2026-11-03). */}
         <CssValueInput
           size="xs"
           label={t('typo_letter_spacing', 'Letter Spacing')}
           value={value.letterSpacing}
           onChange={(v) => set('letterSpacing', v)}
           allowedUnits={CSS_TRACKING_UNITS}
+          defaultUnit="em"
           allowNegative
           step={0.01}
           max={20}
+          placeholder={inheritedText(inherited?.letterSpacing)}
         />
         <CssValueInput
           size="xs"
@@ -383,21 +404,19 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
           value={value.wordSpacing}
           onChange={(v) => set('wordSpacing', v)}
           allowedUnits={CSS_TRACKING_UNITS}
+          defaultUnit="em"
           allowNegative
           step={0.01}
           max={50}
+          placeholder={inheritedText(inherited?.wordSpacing)}
         />
       </Group>
 
-      {/* ── Advanced Effects ── */}
-      <Accordion variant="separated" chevronPosition="left" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+      {/* ── Effects: the builder's flat sections, not cards inside the element's card (rule 13's ceiling) ── */}
+      <Accordion variant="flat" chevronPosition="left">
         {/* Stroke */}
         <Accordion.Item value="stroke">
-          <Accordion.Control>
-            <Text size="xs" weight={500}>
-              {t('typo_stroke', 'Stroke')} {hasStroke ? '●' : ''}
-            </Text>
-          </Accordion.Control>
+          <Accordion.Control rightSection={setCount(strokeSet)}>{t('typo_stroke', 'Stroke')}</Accordion.Control>
           <Accordion.Panel>
             <Group grow gap="sm">
               <CssValueInput
@@ -421,11 +440,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
 
         {/* Shadow */}
         <Accordion.Item value="shadow">
-          <Accordion.Control>
-            <Text size="xs" weight={500}>
-              {t('typo_shadow', 'Shadow')} {hasShadow ? '●' : ''}
-            </Text>
-          </Accordion.Control>
+          <Accordion.Control rightSection={setCount(shadowSet)}>{t('typo_shadow', 'Shadow')}</Accordion.Control>
           <Accordion.Panel>
             <Stack gap="sm">
               <Group grow gap="sm">
@@ -471,11 +486,7 @@ export function TypographyEditor({ value, onChange, customFonts }: TypographyEdi
 
         {/* Glow */}
         <Accordion.Item value="glow">
-          <Accordion.Control>
-            <Text size="xs" weight={500}>
-              {t('typo_glow', 'Glow')} {hasGlow ? '●' : ''}
-            </Text>
-          </Accordion.Control>
+          <Accordion.Control rightSection={setCount(glowSet)}>{t('typo_glow', 'Glow')}</Accordion.Control>
           <Accordion.Panel>
             <Group grow gap="sm">
               <ColorInput

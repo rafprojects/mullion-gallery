@@ -4,6 +4,7 @@ import type { TypographyOverride } from '@/types';
 import type { SettingsData } from '@/contexts/SettingsStore';
 import type { CustomFontEntry } from '@/components/Common/TypographyEditor';
 import { TypographySettingsSection } from '../TypographySettingsSection';
+import type { SpecimenTexts } from '../typographyElements';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
 interface SettingsTypographyTabProps {
@@ -15,6 +16,9 @@ interface SettingsTypographyTabProps {
   updateTypoOverride: (elementId: string, override: TypographyOverride) => void;
   /** P53-A: gates the font-delete action (system-admin only). */
   isSystemAdmin?: boolean;
+  /** The gallery's theme, for the specimens (P81-B). */
+  themeId?: string | undefined;
+  texts?: SpecimenTexts | undefined;
 }
 
 export const SettingsTypographyTab = memo(function SettingsTypographyTab({
@@ -25,6 +29,8 @@ export const SettingsTypographyTab = memo(function SettingsTypographyTab({
   updateSetting,
   updateTypoOverride,
   isSystemAdmin = false,
+  themeId,
+  texts,
 }: SettingsTypographyTabProps) {
   return (
     <TypographySettingsSection
@@ -35,6 +41,8 @@ export const SettingsTypographyTab = memo(function SettingsTypographyTab({
       onResetAll={() => updateSetting('typographyOverrides', {})}
       onOverrideChange={updateTypoOverride}
       isSystemAdmin={isSystemAdmin}
+      themeId={themeId}
+      texts={texts}
     />
   );
 });

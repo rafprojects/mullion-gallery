@@ -287,6 +287,12 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
           updateSetting={updateSetting}
           updateTypoOverride={updateTypoOverride}
           isSystemAdmin={isSystemAdmin}
+          themeId={settings.theme}
+          texts={{
+            galleryTitle: settings.galleryTitleText,
+            gallerySubtitle: settings.gallerySubtitleText,
+            aboutHeading: settings.campaignAboutHeadingText,
+          }}
         />
       </Tabs.Panel>
 

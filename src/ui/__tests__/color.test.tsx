@@ -176,6 +176,19 @@ describe('ColorInput', () => {
   });
 });
 
+// [P81-B] Designer, 2026-11-03: an empty colour that inherits is not transparent, so it shows the inherited
+// colour's swatch rather than the checkerboard.
+describe('ColorInput with nothing set', () => {
+  it('shows the colour it inherits in the swatch, and the checkerboard without one', () => {
+    const { unmount } = mount(<ColorInput label="Color" value="" onChange={() => {}} placeholderColor="#336699" />);
+    const swatch = () => document.querySelector<HTMLElement>('.mullion-color-preview')!;
+    expect(swatch().style.getPropertyValue('--mullion-swatch')).toBe('rgba(51, 102, 153, 1)');
+    unmount();
+    mount(<ColorInput label="Color" value="" onChange={() => {}} />);
+    expect(swatch().style.getPropertyValue('--mullion-swatch')).toBe('transparent');
+  });
+});
+
 describe('paginationRange', () => {
   it('shows every page when they all fit', () => {
     expect(paginationRange(1, 5)).toEqual([1, 2, 3, 4, 5]);

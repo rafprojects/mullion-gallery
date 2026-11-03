@@ -10720,6 +10720,30 @@ msgstr "La connexion a été coupée avant la fin du téléversement."
 msgid "The server took too long to respond."
 msgstr "Le serveur a mis trop de temps à répondre."
 
+msgid "{{value}} · theme"
+msgstr "{{value}} · thème"
+
+msgid "Theme text"
+msgstr "Texte du thème"
+
+msgid "{{count}} set"
+msgstr "définis : {{count}}"
+
+msgid "Harbour at dusk"
+msgstr "Port au crépuscule"
+
+msgid "Harbour Studio"
+msgstr "Harbour Studio"
+
+msgid "Photos"
+msgstr "Photos"
+
+msgid "Reset all"
+msgstr "Tout réinitialiser"
+
+msgid "Reset {{element}}"
+msgstr "Réinitialiser {{element}}"
+
 msgid "Open the color picker"
 msgstr "Ouvrir le sélecteur de couleur"
 

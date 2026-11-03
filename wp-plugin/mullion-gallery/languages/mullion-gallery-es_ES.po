@@ -10720,6 +10720,30 @@ msgstr "La conexión se cortó antes de que terminara la subida."
 msgid "The server took too long to respond."
 msgstr "El servidor tardó demasiado en responder."
 
+msgid "{{value}} · theme"
+msgstr "{{value}} · tema"
+
+msgid "Theme text"
+msgstr "Texto del tema"
+
+msgid "{{count}} set"
+msgstr "definidos: {{count}}"
+
+msgid "Harbour at dusk"
+msgstr "Puerto al anochecer"
+
+msgid "Harbour Studio"
+msgstr "Harbour Studio"
+
+msgid "Photos"
+msgstr "Fotos"
+
+msgid "Reset all"
+msgstr "Restablecer todo"
+
+msgid "Reset {{element}}"
+msgstr "Restablecer {{element}}"
+
 msgid "Open the color picker"
 msgstr "Abrir el selector de color"
 

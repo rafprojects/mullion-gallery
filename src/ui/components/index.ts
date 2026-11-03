@@ -207,6 +207,7 @@ export {
   type AccordionPanelProps,
   type AccordionProps,
   type UiChevronPosition,
+  type UiAccordionVariant,
 } from './accordion';
 export {
   ColorInput,

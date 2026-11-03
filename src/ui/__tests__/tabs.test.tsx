@@ -265,6 +265,48 @@ describe('SegmentedControl', () => {
   });
 });
 
+// [P81-B] The builder brief's flat sections (designer, 2026-11-03), first used by the Typography panel's
+// effects: 14px/600 rows on the panel's ground, a rule above every section but the first, the inset ring.
+describe('the flat accordion', () => {
+  const ruleFor = (selector: string) =>
+    uiStylesText()
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('}')
+      .find((block) => block.split('{')[0]!.split(',').some((part) => part.trim() === selector));
+
+  it('draws its sections as rows with a rule between them, and the inset ring', () => {
+    mount(
+      <Accordion variant="flat">
+        <Accordion.Item value="a"><Accordion.Control>Stroke</Accordion.Control><Accordion.Panel>a</Accordion.Panel></Accordion.Item>
+        <Accordion.Item value="b"><Accordion.Control>Shadow</Accordion.Control><Accordion.Panel>b</Accordion.Panel></Accordion.Item>
+      </Accordion>,
+    );
+    expect(screen.getByRole('button', { name: 'Stroke' }).getAttribute('data-mullion-focus')).toBe('inset');
+    expect(ruleFor(".mullion-accordion[data-variant='flat'] > .mullion-accordion-item + .mullion-accordion-item"))
+      .toMatch(/border-block-start:\s*1px solid var\(--mullion-color-border\)/);
+    const control = ruleFor(".mullion-accordion[data-variant='flat'] .mullion-accordion-control");
+    expect(control).toMatch(/font-size:\s*var\(--mullion-font-size-sm\)/);
+    expect(control).toMatch(/font-weight:\s*600/);
+  });
+
+  // A control in the header row (Typography's per-element Reset) must not sit inside the header's button,
+  // which may not hold another, or inside its heading, whose name it would join.
+  it('puts a section\'s actions beside its heading, outside the button and the heading', () => {
+    mount(
+      <Accordion>
+        <Accordion.Item value="a">
+          <Accordion.Control actions={<button type="button">Reset</button>}>Viewer Title</Accordion.Control>
+          <Accordion.Panel>a</Accordion.Panel>
+        </Accordion.Item>
+      </Accordion>,
+    );
+    const header = screen.getByRole('button', { name: 'Viewer Title' });
+    const reset = screen.getByRole('button', { name: 'Reset' });
+    expect(header.contains(reset)).toBe(false);
+    expect(screen.getByRole('heading', { name: 'Viewer Title' }).contains(reset)).toBe(false);
+  });
+});
+
 describe('Accordion', () => {
   function AccordionFixture(props: { multiple?: boolean }) {
     return (
