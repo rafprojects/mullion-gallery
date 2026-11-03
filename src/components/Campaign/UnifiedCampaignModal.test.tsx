@@ -132,6 +132,11 @@ function makeMockModal(overrides: Partial<UnifiedCampaignModalHandle> = {}): Uni
     handleAddExternalMedia: vi.fn(),
     uploadFiles: [],
     uploadErrors: [],
+    uploadInterruption: null,
+    uploadAction: { kind: 'none', count: 0 },
+    handleRetryUpload: vi.fn(),
+    handleRemoveUpload: vi.fn(),
+    handleClearUploads: vi.fn(),
     uploadProgresses: null,
     uploadLoading: false,
     addMediaUrl: '',
@@ -676,5 +681,47 @@ describe('UnifiedCampaignModal', () => {
       render(<UnifiedCampaignModal modal={modal} />);
       expect(screen.getByPlaceholderText('Add tags…')).toBeInTheDocument();
     });
+  });
+});
+
+// [P81-B] Designer, 2026-11-03: the editor's upload list says what its button does. Retry after a dropped
+// connection, with the reason; Done once only refusals remain; a refused file can be removed.
+describe('UnifiedCampaignModal — the upload list after a failure', () => {
+  const harbour = new File(['a'], 'harbour.jpg', { type: 'image/jpeg' });
+  const dusk = new File(['b'], 'dusk.jpg', { type: 'image/jpeg' });
+
+  it('offers to retry what a dropped connection left, and says why', () => {
+    const handleRetryUpload = vi.fn();
+    const modal = makeMockModal({
+      activeTab: 'media',
+      uploadFiles: [harbour, dusk],
+      uploadErrors: [null, null],
+      uploadInterruption: 'The connection dropped before the upload finished.',
+      uploadAction: { kind: 'retry', count: 2 },
+      handleRetryUpload,
+    });
+    render(<UnifiedCampaignModal modal={modal} />);
+    expect(screen.getByText('The connection dropped before the upload finished.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry 2 files' }));
+    expect(handleRetryUpload).toHaveBeenCalledOnce();
+  });
+
+  it('lists a refused file with its reason and a remove button, and Done clears the list', () => {
+    const handleRemoveUpload = vi.fn();
+    const handleClearUploads = vi.fn();
+    const modal = makeMockModal({
+      activeTab: 'media',
+      uploadFiles: [dusk],
+      uploadErrors: ['Too large'],
+      uploadAction: { kind: 'done', count: 0 },
+      handleRemoveUpload,
+      handleClearUploads,
+    });
+    render(<UnifiedCampaignModal modal={modal} />);
+    expect(screen.getByText('Too large')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove dusk.jpg' }));
+    expect(handleRemoveUpload).toHaveBeenCalledWith(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(handleClearUploads).toHaveBeenCalledOnce();
   });
 });

@@ -10702,6 +10702,24 @@ msgstr "Unidad"
 msgid "Skip to admin menu"
 msgstr "Saltar al menú de administración"
 
+msgid "Retry {{count}} file"
+msgstr "Reintentar {{count}} archivo"
+
+msgid "Retry {{count}} files"
+msgstr "Reintentar {{count}} archivos"
+
+msgid "{{count}} file not uploaded"
+msgstr "{{count}} archivo no subido"
+
+msgid "{{count}} files not uploaded"
+msgstr "{{count}} archivos no subidos"
+
+msgid "The connection dropped before the upload finished."
+msgstr "La conexión se cortó antes de que terminara la subida."
+
+msgid "The server took too long to respond."
+msgstr "El servidor tardó demasiado en responder."
+
 msgid "Open the color picker"
 msgstr "Abrir el selector de color"
 

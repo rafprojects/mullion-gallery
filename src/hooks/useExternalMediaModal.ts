@@ -15,6 +15,8 @@ import type {
 import { ApiError } from '@/services/apiClient';
 import { getErrorMessage } from '@mullion/shared-utils';
 import { useXhrUpload } from '@mullion/shared-utils';
+import { useUploadQueue, type UploadOutcome } from './useUploadQueue';
+import { classifyUploadError } from '@/utils/uploadFailure';
 
 function normalizeSelectedFiles(value: File | File[] | null): File[] {
   if (!value) {
@@ -43,8 +45,8 @@ export function useExternalMediaModal({
   const [externalMediaError, setExternalMediaError] = useState<string | null>(null);
   const [externalMediaPreview, setExternalMediaPreview] = useState<OEmbedResponse | null>(null);
   const [externalMediaLoading, setExternalMediaLoading] = useState(false);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [uploadErrors, setUploadErrors] = useState<Array<string | null>>([]);
+  const queue = useUploadQueue();
+  const selectedFiles = queue.files;
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadCaption, setUploadCaption] = useState('');
@@ -56,23 +58,20 @@ export function useExternalMediaModal({
   const handleSelectFiles = useCallback((value: File | File[] | null) => {
     const nextFiles = normalizeSelectedFiles(value);
     const mediaFiles = nextFiles.filter((file) => file.type.startsWith('image/') || file.type.startsWith('video/'));
-    const limitedFiles = mediaFiles.slice(0, maxBatchUploadSize);
-
     if (nextFiles.length !== mediaFiles.length) {
       onNotify({ type: 'error', text: 'Only image and video files can be uploaded.' });
     }
 
-    if (mediaFiles.length > maxBatchUploadSize) {
+    // [P81-B] A choice adds to the list, as in the other upload dialogs, so a refused file stays beside it.
+    const { queued, truncated } = queue.add(mediaFiles, maxBatchUploadSize);
+    if (truncated) {
       onNotify({ type: 'error', text: `Only the first ${maxBatchUploadSize} files were kept.` });
     }
-
-    setSelectedFiles(limitedFiles);
-    setUploadErrors(Array(limitedFiles.length).fill(null));
-    if (limitedFiles.length !== 1) {
+    if (queued.length !== 1) {
       setUploadTitle('');
       setUploadCaption('');
     }
-  }, [maxBatchUploadSize, onNotify]);
+  }, [maxBatchUploadSize, onNotify, queue]);
 
   useEffect(() => {
     const element = dropRef.current;
@@ -117,8 +116,7 @@ export function useExternalMediaModal({
   }, [selectedFiles]);
 
   const resetModalState = () => {
-    setSelectedFiles([]);
-    setUploadErrors([]);
+    queue.clear();
     setPreviewUrl(null);
     setUploadTitle('');
     setUploadCaption('');
@@ -220,11 +218,11 @@ export function useExternalMediaModal({
   };
 
   const confirmUploadMedia = async () => {
+    // [P81-B] Only the queued files go: a refused file stays listed, and is not sent again.
+    const selectedFiles = queue.queued;
     if (!externalMediaCampaign || selectedFiles.length === 0) return;
 
     try {
-      setUploadErrors(Array(selectedFiles.length).fill(null));
-
       const authHeaders = await apiClient.getAuthHeaders();
       const uploadResponse = await uploadMany<BatchUploadResponse>({
         url: `${apiClient.getBaseUrl()}/wp-json/mullion-gallery/v1/media/upload`,
@@ -264,10 +262,9 @@ export function useExternalMediaModal({
         }))
         .filter((entry): entry is { file: File; error: string } => Boolean(entry.file) && Boolean(entry.error));
 
-      if (failedUploadEntries.length > 0) {
-        setSelectedFiles(failedUploadEntries.map((entry) => entry.file));
-        setUploadErrors(failedUploadEntries.map((entry) => entry.error));
-      } else {
+      const outcomes = new Map<File, UploadOutcome>(selectedFiles.map((file) => [file, { kind: 'done' }]));
+      for (const entry of failedUploadEntries) outcomes.set(entry.file, { kind: 'refused', reason: entry.error });
+      if (queue.settle(outcomes).entries.length === 0) {
         setExternalMediaCampaign(null);
         resetModalState();
       }
@@ -280,7 +277,9 @@ export function useExternalMediaModal({
       });
       await onMutate();
     } catch (err) {
-      onNotify({ type: 'error', text: getErrorMessage(err, 'Upload failed.') });
+      const failure = classifyUploadError(err);
+      queue.fail(selectedFiles, failure);
+      onNotify({ type: 'error', text: failure.reason });
     } finally {
       resetProgress();
     }
@@ -298,7 +297,9 @@ export function useExternalMediaModal({
     dropRef,
     selectedFiles,
     setSelectedFiles: handleSelectFiles,
-    uploadErrors,
+    removeSelectedFile: queue.remove,
+    uploadErrors: queue.refusals,
+    interruption: queue.interruption,
     previewUrl,
     uploadTitle,
     setUploadTitle,

@@ -30,15 +30,11 @@ import { useXhrUpload } from '@mullion/shared-utils';
 import { getAssetLibraryQueryKey } from '@/services/layoutTemplateQuery';
 import { getMediaItemsQueryKey } from '@/services/adminQuery';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
+import { useUploadQueue, type UploadOutcome } from '@/hooks/useUploadQueue';
+import { classifyUploadError } from '@/utils/uploadFailure';
 
 /** Sentinel target value for the campaign-agnostic general asset library. */
 export const GENERAL_LIBRARY_TARGET = '__general__';
-
-/** A file the server refused, and why. */
-interface FailedUpload {
-  file: File;
-  error: string;
-}
 
 export interface MediaUploadControllerProps {
   opened: boolean;
@@ -73,10 +69,9 @@ export function MediaUploadController({
 
   const initialTarget = defaultTarget ?? (allowGeneral ? GENERAL_LIBRARY_TARGET : '');
   const [target, setTarget] = useState<string>(initialTarget);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const queue = useUploadQueue();
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadCaption, setUploadCaption] = useState('');
-  const [uploadErrors, setUploadErrors] = useState<Array<string | null>>([]);
   const [markUniversal, setMarkUniversal] = useState(false);
   const [tags, setTags] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -99,17 +94,17 @@ export function MediaUploadController({
     ...campaigns.map((c) => ({ value: String(c.id), label: c.title })),
   ];
 
+  const { add: addToQueue, remove: removeFromQueue, clear: clearQueue } = queue;
   const resetState = useCallback(() => {
-    setSelectedFiles([]);
+    clearQueue();
     setUploadTitle('');
     setUploadCaption('');
-    setUploadErrors([]);
     setMarkUniversal(false);
     setTags([]);
     setExternalUrl('');
     setExternalError(null);
     setExternalPreview(null);
-  }, []);
+  }, [clearQueue]);
 
   const handleClose = useCallback(() => {
     if (busy || isUploading) return;
@@ -118,27 +113,14 @@ export function MediaUploadController({
   }, [busy, isUploading, resetState, onClose]);
 
   const handleSelectFiles = useCallback((files: File[]) => {
-    setSelectedFiles((current) => {
-      const seen = new Set(current.map((f) => `${f.name}-${f.size}-${f.lastModified}`));
-      const merged = [...current];
-      for (const f of files) {
-        const key = `${f.name}-${f.size}-${f.lastModified}`;
-        if (!seen.has(key)) merged.push(f);
-      }
-      return merged;
-    });
-  }, []);
-
-  const handleRemoveFile = useCallback((index: number) => {
-    setSelectedFiles((current) => current.filter((_, i) => i !== index));
-    // A failed file's reason goes with it, so the reasons stay beside their files.
-    setUploadErrors((current) => current.filter((_, i) => i !== index));
-  }, []);
+    addToQueue(files);
+  }, [addToQueue]);
 
   // ── General library upload (per file → asset-library) ──────────────
-  const uploadToGeneral = useCallback(async () => {
-    const failures: FailedUpload[] = [];
-    for (const file of selectedFiles) {
+  // [P81-B] One request a file, so each file's failure is sorted on its own: no answer is retried, a refusal is not.
+  const uploadToGeneral = useCallback(async (files: File[]) => {
+    const outcomes = new Map<File, UploadOutcome>();
+    for (const file of files) {
       try {
         const formData = new FormData();
         formData.append('file', file);
@@ -146,27 +128,29 @@ export function MediaUploadController({
         if (markUniversal) formData.append('is_universal', '1');
         if (tags.length) formData.append('tags', JSON.stringify(tags));
         await apiClient.postForm('/wp-json/mullion-gallery/v1/admin/asset-library', formData);
+        outcomes.set(file, { kind: 'done' });
       } catch (err) {
-        failures.push({ file, error: err instanceof Error && err.message ? err.message : t('admin_upload_failed_generic', 'Upload failed.') });
+        const failure = classifyUploadError(err);
+        outcomes.set(file, failure.retryable ? { kind: 'unsent', reason: failure.reason } : { kind: 'refused', reason: failure.reason });
       }
     }
     await queryClient.invalidateQueries({ queryKey: getAssetLibraryQueryKey(apiClient) });
-    return failures;
-  }, [selectedFiles, uploadTitle, markUniversal, tags, apiClient, queryClient, t]);
+    return outcomes;
+  }, [uploadTitle, markUniversal, tags, apiClient, queryClient]);
 
   // ── Campaign upload (batch → media/upload → addCampaignMediaBatch) ────
-  const uploadToCampaign = useCallback(async (campaignId: string) => {
+  const uploadToCampaign = useCallback(async (campaignId: string, files: File[]) => {
     const authHeaders = await apiClient.getAuthHeaders();
     const response = await uploadMany<BatchUploadResponse>({
       url: `${apiClient.getBaseUrl()}/wp-json/mullion-gallery/v1/media/upload`,
-      files: selectedFiles,
+      files,
       headers: authHeaders,
       extraFields: { campaign_id: campaignId },
     });
 
-    const single = selectedFiles.length === 1;
+    const single = files.length === 1;
     const batchItems: CampaignMediaBatchRequestItem[] = response.results
-      .map((result, index) => ({ result, file: selectedFiles[index] }))
+      .map((result, index) => ({ result, file: files[index] }))
       .filter(({ result, file }) => Boolean(file) && result.success && result.attachmentId && result.url)
       .map(({ result, file }) => ({
         type: file!.type.startsWith('image') ? ('image' as const) : ('video' as const),
@@ -183,20 +167,28 @@ export function MediaUploadController({
       await apiClient.addCampaignMediaBatch(campaignId, batchItems);
       await queryClient.invalidateQueries({ queryKey: getMediaItemsQueryKey(apiClient, campaignId) });
     }
-    return response.results
-      .map((result, index) => ({ result, file: selectedFiles[index] }))
-      .filter((entry): entry is { result: typeof entry.result; file: File } => Boolean(entry.file) && !entry.result.success)
-      .map(({ result, file }) => ({ file, error: result.error || t('admin_upload_failed_generic', 'Upload failed.') }));
-  }, [apiClient, uploadMany, selectedFiles, uploadCaption, uploadTitle, queryClient, t]);
+    const outcomes = new Map<File, UploadOutcome>();
+    response.results.forEach((result, index) => {
+      const file = files[index];
+      if (!file) return;
+      outcomes.set(file, result.success
+        ? { kind: 'done' }
+        : { kind: 'refused', reason: result.error || t('admin_upload_failed_generic', 'Upload failed.') });
+    });
+    return outcomes;
+  }, [apiClient, uploadMany, uploadCaption, uploadTitle, queryClient, t]);
 
+  const { queued, settle, fail } = queue;
   const handleUpload = useCallback(async () => {
-    if (selectedFiles.length === 0 || !target) return;
+    const files = queued;
+    if (files.length === 0 || !target) return;
     setBusy(true);
-    setUploadErrors([]);
     try {
-      const failed = isGeneral ? await uploadToGeneral() : await uploadToCampaign(target);
-      const failures = failed.length;
-      const total = selectedFiles.length;
+      const outcomes = isGeneral ? await uploadToGeneral(files) : await uploadToCampaign(target, files);
+      const left = settle(outcomes);
+      const outcomeList = [...outcomes.values()];
+      const failures = outcomeList.filter((outcome) => outcome.kind !== 'done').length;
+      const total = files.length;
       const succeeded = total - failures;
       if (succeeded > 0) {
         notify.show({
@@ -209,23 +201,24 @@ export function MediaUploadController({
         onUploaded?.(target);
       }
       if (failures > 0) {
-        // Only the failures stay, each with its reason, so Upload retries just those (P81-A).
-        setSelectedFiles(failed.map((entry) => entry.file));
-        setUploadErrors(failed.map((entry) => entry.error));
+        // [P81-B] The failures stay listed: a refusal with its reason, a dropped file queued to retry.
         notify.show({
           title: t('admin_upload_some_failed_title', 'Some uploads failed'),
           message: t('admin_upload_failed_msg', '{{failures}} of {{total}} file could not be uploaded.', { failures, total, count: total }),
           color: 'red',
           autoClose: 5000,
         });
-      } else {
+      } else if (left.entries.length === 0) {
+        // Closed only when nothing is left: a refusal from an earlier attempt stays for the record until Done.
         resetState();
         onClose();
       }
     } catch (err) {
+      const failure = classifyUploadError(err);
+      fail(files, failure);
       notify.show({
         title: t('admin_upload_failed_title', 'Upload failed'),
-        message: err instanceof Error ? err.message : t('admin_upload_failed_generic', 'Upload failed.'),
+        message: failure.reason,
         color: 'red',
         autoClose: 5000,
       });
@@ -234,7 +227,7 @@ export function MediaUploadController({
       // A finished batch leaves no bars behind: at 100% a failed file read as uploaded.
       resetProgress();
     }
-  }, [selectedFiles, target, isGeneral, uploadToGeneral, uploadToCampaign, onUploaded, resetState, onClose, resetProgress, t]);
+  }, [queued, target, isGeneral, uploadToGeneral, uploadToCampaign, settle, fail, onUploaded, resetState, onClose, resetProgress, t]);
 
   // ── External URL (direct image registration) ─────────────────────────
   const handleFetchExternal = useCallback(() => {
@@ -287,18 +280,20 @@ export function MediaUploadController({
       {...(title !== undefined ? { title } : {})}
       {...(zIndex !== undefined ? { zIndex } : {})}
       dropRef={dropRef}
-      selectedFiles={selectedFiles}
+      selectedFiles={queue.files}
       onSelectFiles={handleSelectFiles}
-      onRemoveFile={handleRemoveFile}
-      onClearFiles={() => setSelectedFiles([])}
+      onRemoveFile={removeFromQueue}
+      onClearFiles={clearQueue}
       uploadTitle={uploadTitle}
       onUploadTitleChange={setUploadTitle}
       uploadCaption={uploadCaption}
       onUploadCaptionChange={setUploadCaption}
       uploadProgresses={isGeneral ? null : batchProgress}
-      uploadErrors={uploadErrors}
+      uploadErrors={queue.refusals}
+      interruption={queue.interruption}
       uploading={busy || isUploading}
       onUpload={handleUpload}
+      onDone={handleClose}
       externalUrl={externalUrl}
       onExternalUrlChange={setExternalUrl}
       externalError={externalError}

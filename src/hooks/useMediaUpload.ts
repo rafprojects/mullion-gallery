@@ -13,6 +13,8 @@ import type {
 } from '@/types';
 import type { QueryClient } from '@tanstack/react-query';
 import { notify } from '@/ui';
+import { useUploadQueue, type UploadOutcome } from './useUploadQueue';
+import { classifyUploadError } from '@/utils/uploadFailure';
 
 export interface NearDuplicateEntry {
   file: File;
@@ -55,8 +57,7 @@ export function useMediaUpload({
   onCampaignsUpdated?: (() => void) | undefined;
   setAddOpen: Dispatch<SetStateAction<boolean>>;
 }) {
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [uploadErrors, setUploadErrors] = useState<Array<string | null>>([]);
+  const queue = useUploadQueue();
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadCaption, setUploadCaption] = useState('');
   const [pendingNearDuplicates, setPendingNearDuplicates] = useState<NearDuplicateEntry[]>([]);
@@ -78,47 +79,40 @@ export function useMediaUpload({
       });
     }
 
-    const existingKeys = new Set(selectedFiles.map((f) => `${f.name}-${f.size}-${f.lastModified}`));
-    const merged = [
-      ...selectedFiles,
-      ...mediaFiles.filter((f) => !existingKeys.has(`${f.name}-${f.size}-${f.lastModified}`)),
-    ];
-
-    if (merged.length > maxBatchUploadSize) {
+    const { queued, truncated } = queue.add(mediaFiles, maxBatchUploadSize);
+    if (truncated) {
       notify.show({
         title: t('mediaup_batch_limit_title', 'Batch limit reached'),
         message: t('mediaup_batch_limit_msg', 'Only the first {{count}} files were kept.', { count: maxBatchUploadSize }),
         color: 'yellow',
       });
     }
-
-    const limited = merged.slice(0, maxBatchUploadSize);
-    setSelectedFiles(limited);
-    setUploadErrors(Array(limited.length).fill(null));
-    if (limited.length !== 1) {
+    if (queued.length !== 1) {
       setUploadTitle('');
       setUploadCaption('');
     }
-  }, [maxBatchUploadSize, selectedFiles]);
+  }, [maxBatchUploadSize, queue]);
 
-  const handleRemoveFile = useCallback((index: number) => {
-    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
-    setUploadErrors((prev) => prev.filter((_, i) => i !== index));
-  }, []);
+  const { remove: handleRemoveFile, clear: clearQueue } = queue;
 
   const handleClearFiles = useCallback(() => {
-    setSelectedFiles([]);
-    setUploadErrors([]);
+    clearQueue();
     setUploadTitle('');
     setUploadCaption('');
-  }, []);
+  }, [clearQueue]);
+
+  // [P81-B] Done, once only refused files remain: the list was kept for the record, and goes with the dialog.
+  const handleDone = useCallback(() => {
+    handleClearFiles();
+    setAddOpen(false);
+  }, [handleClearFiles, setAddOpen]);
 
   async function handleUpload() {
+    // [P81-B] Only the queued files go: a refused file stays listed, and is not sent again.
+    const selectedFiles = queue.queued;
     if (selectedFiles.length === 0) return;
 
     try {
-      setUploadErrors(Array(selectedFiles.length).fill(null));
-
       const authHeaders = await apiClient.getAuthHeaders();
       const uploadResponse = await uploadMany<BatchUploadResponse>({
         url: `${apiClient.getBaseUrl()}/wp-json/mullion-gallery/v1/media/upload`,
@@ -180,6 +174,13 @@ export function useMediaUpload({
 
       const nearDupFiles = new Set(nearDupEntries.map((e) => e.file));
 
+      const outcomes = new Map<File, UploadOutcome>();
+      uploadResponse.results.forEach((result, index) => {
+        const file = selectedFiles[index];
+        // A near-duplicate leaves the list for its own question below, as an arrived file does.
+        if (file && (result.success || result.near_duplicate === true)) outcomes.set(file, { kind: 'done' });
+      });
+
       const failedUploadEntries = uploadResponse.results
         .map((result, index) => {
           let error: string | null = null;
@@ -212,12 +213,9 @@ export function useMediaUpload({
       const totalCount = selectedFiles.length;
       const hasFailures = failedUploadEntries.length > 0 || batchAddFailures > 0;
 
-      if (failedUploadEntries.length > 0) {
-        setSelectedFiles(failedUploadEntries.map((entry) => entry.file));
-        setUploadErrors(failedUploadEntries.map((entry) => entry.error));
-      } else {
-        setSelectedFiles([]);
-        setUploadErrors([]);
+      for (const entry of failedUploadEntries) outcomes.set(entry.file, { kind: 'refused', reason: entry.error });
+      const left = queue.settle(outcomes);
+      if (left.entries.length === 0) {
         setUploadTitle('');
         setUploadCaption('');
         setAddOpen(false);
@@ -234,7 +232,9 @@ export function useMediaUpload({
       });
     } catch (err) {
       console.error(err);
-      notify.show({ title: t('mediaup_upload_failed_title', 'Upload failed'), message: getErrorMessage(err, t('mediaup_upload_failed_msg', 'Upload failed.')), color: 'red' });
+      const failure = classifyUploadError(err);
+      queue.fail(selectedFiles, failure);
+      notify.show({ title: t('mediaup_upload_failed_title', 'Upload failed'), message: failure.reason, color: 'red' });
     } finally {
       resetProgress();
     }
@@ -319,8 +319,10 @@ export function useMediaUpload({
   }
 
   return {
-    selectedFiles,
-    uploadErrors,
+    selectedFiles: queue.files,
+    uploadErrors: queue.refusals,
+    interruption: queue.interruption,
+    uploadAction: queue.action,
     uploadTitle,
     setUploadTitle,
     uploadCaption,
@@ -332,6 +334,7 @@ export function useMediaUpload({
     handleSelectFiles,
     handleRemoveFile,
     handleClearFiles,
+    handleDone,
     handleUpload,
     handleNearDupUseExisting,
     handleNearDupUploadAnyway,

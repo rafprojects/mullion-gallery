@@ -10702,6 +10702,24 @@ msgstr "Unité"
 msgid "Skip to admin menu"
 msgstr "Aller au menu d’administration"
 
+msgid "Retry {{count}} file"
+msgstr "Réessayer {{count}} fichier"
+
+msgid "Retry {{count}} files"
+msgstr "Réessayer {{count}} fichiers"
+
+msgid "{{count}} file not uploaded"
+msgstr "{{count}} fichier non téléversé"
+
+msgid "{{count}} files not uploaded"
+msgstr "{{count}} fichiers non téléversés"
+
+msgid "The connection dropped before the upload finished."
+msgstr "La connexion a été coupée avant la fin du téléversement."
+
+msgid "The server took too long to respond."
+msgstr "Le serveur a mis trop de temps à répondre."
+
 msgid "Open the color picker"
 msgstr "Ouvrir le sélecteur de couleur"
 

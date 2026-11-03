@@ -8,6 +8,7 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import React from 'react';
+import { UploadRequestError } from '@mullion/shared-utils';
 
 const h = vi.hoisted(() => ({
   uploadMany: vi.fn(),
@@ -249,5 +250,42 @@ describe('media handlers', () => {
     await act(async () => { await hook.result.current.handleUploadMedia(new File(['x'], 'a.png', { type: 'image/png' })); });
     expect(h.uploadMany).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(onNotify).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' })));
+  });
+});
+
+// [P81-B] Designer, 2026-11-03, the same rules as every upload dialog. The editor uploads as soon as files
+// are chosen, so its list carries the button: Retry for what a dropped connection left, Done for refusals.
+describe('useUnifiedCampaignModal — what a failed upload leaves', () => {
+  const image = (name: string) => new File([name], name, { type: 'image/jpeg' });
+  const sent = (call: number) => (h.uploadMany.mock.calls[call]![0].files as File[]).map((f) => f.name);
+
+  it('keeps a batch a dropped connection stopped, and retries it', async () => {
+    h.uploadMany.mockRejectedValueOnce(new UploadRequestError('Upload failed.', 0));
+    const { hook } = setup({ api: makeApi() });
+    await act(async () => { await hook.result.current.openForEdit({ id: '7' } as never); });
+    await act(async () => { await hook.result.current.handleUploadMedia([image('a.jpg'), image('b.jpg')]); });
+    expect(hook.result.current.uploadAction).toEqual({ kind: 'retry', count: 2 });
+    expect(hook.result.current.uploadInterruption).toBe('The connection dropped before the upload finished.');
+
+    h.uploadMany.mockResolvedValueOnce({ results: [{ success: true, attachmentId: 1, url: 'a' }, { success: true, attachmentId: 2, url: 'b' }] });
+    await act(async () => { await hook.result.current.handleRetryUpload(); });
+    expect(sent(1)).toEqual(['a.jpg', 'b.jpg']);
+  });
+
+  it('keeps a refused file listed, uploads a later choice alone, and clears the list on Done', async () => {
+    h.uploadMany.mockResolvedValueOnce({ results: [{ success: false, error: 'Too large' }] });
+    const { hook } = setup({ api: makeApi() });
+    await act(async () => { await hook.result.current.openForEdit({ id: '7' } as never); });
+    await act(async () => { await hook.result.current.handleUploadMedia([image('big.jpg')]); });
+    expect(hook.result.current.uploadErrors).toEqual(['Too large']);
+
+    h.uploadMany.mockResolvedValueOnce({ results: [{ success: true, attachmentId: 3, url: 'pier' }] });
+    await act(async () => { await hook.result.current.handleUploadMedia([image('pier.jpg')]); });
+    expect(sent(1)).toEqual(['pier.jpg']);
+    expect(hook.result.current.uploadFiles.map((f) => f.name)).toEqual(['big.jpg']);
+    expect(hook.result.current.uploadAction.kind).toBe('done');
+
+    act(() => hook.result.current.handleClearUploads());
+    expect(hook.result.current.uploadFiles).toEqual([]);
   });
 });

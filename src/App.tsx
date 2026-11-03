@@ -509,6 +509,7 @@ function AppContent({
           dropRef={externalMediaModal.dropRef}
           selectedFiles={externalMediaModal.selectedFiles}
           onSelectFiles={externalMediaModal.setSelectedFiles}
+          onRemoveFile={externalMediaModal.removeSelectedFile}
           previewUrl={externalMediaModal.previewUrl}
           uploadTitle={externalMediaModal.uploadTitle}
           onUploadTitleChange={externalMediaModal.setUploadTitle}
@@ -516,8 +517,10 @@ function AppContent({
           onUploadCaptionChange={externalMediaModal.setUploadCaption}
           uploadProgresses={externalMediaModal.uploadProgresses}
           uploadErrors={externalMediaModal.uploadErrors}
+          interruption={externalMediaModal.interruption}
           uploading={externalMediaModal.uploading}
           onUpload={externalMediaModal.confirmUploadMedia}
+          onDone={externalMediaModal.closeExternalMediaModal}
           externalUrl={externalMediaModal.externalMediaUrl}
           onExternalUrlChange={externalMediaModal.setExternalMediaUrl}
           externalError={externalMediaModal.externalMediaError}

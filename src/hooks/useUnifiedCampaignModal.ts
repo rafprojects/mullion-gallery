@@ -28,6 +28,8 @@ import {
 } from '@/utils/campaignGalleryOverrides';
 import { useXhrUpload } from '@mullion/shared-utils';
 import type { GalleryConfig } from '@/types';
+import { useUploadQueue, type UploadOutcome } from './useUploadQueue';
+import { classifyUploadError } from '@/utils/uploadFailure';
 
 function toSlug(name: string): string {
   return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -122,8 +124,8 @@ export function useUnifiedCampaignModal({
   const [addMediaType, setAddMediaType] = useState<'video' | 'image'>('video');
   const [addMediaCaption, setAddMediaCaption] = useState('');
   const [addMediaLoading, setAddMediaLoading] = useState(false);
-  const [uploadFiles, setUploadFiles] = useState<File[]>([]);
-  const [uploadErrors, setUploadErrors] = useState<Array<string | null>>([]);
+  const uploadQueue = useUploadQueue();
+  const { clear: clearUploads } = uploadQueue;
   const { uploadMany, batchProgress: uploadProgresses, isUploading: uploadLoading, resetProgress } = useXhrUpload();
 
   // Library
@@ -210,10 +212,9 @@ export function useUnifiedCampaignModal({
     setFormState({ ...emptyForm });
     setMediaItems([]);
     setCoverImageChanged(false);
-    setUploadFiles([]);
-    setUploadErrors([]);
+    clearUploads();
     resetProgress();
-  }, [resetProgress]);
+  }, [resetProgress, clearUploads]);
 
   // ── Form helpers ──────────────────────────────────────────
 
@@ -395,18 +396,11 @@ export function useUnifiedCampaignModal({
     }
   }, [editingCampaignId, addMediaUrl, addMediaType, addMediaCaption, mediaItems, apiClient, onNotify, onMutate]);
 
-  const handleUploadMedia = useCallback(async (value: File | File[] | null) => {
-    if (!editingCampaignId) return;
-
-    const files = normalizeSelectedFiles(value).filter(
-      (file) => file.type.startsWith('image/') || file.type.startsWith('video/'),
-    );
-    if (files.length === 0) {
-      return;
-    }
-
-    setUploadFiles(files);
-    setUploadErrors(Array(files.length).fill(null));
+  // [P81-B] The editor uploads as soon as files are chosen, so a choice joins the list and everything
+  // queued is sent; a refused file stays listed for the record, and is not sent again.
+  const { add: addUploads, settle: settleUploads, fail: failUploads } = uploadQueue;
+  const sendUploads = useCallback(async (files: File[]) => {
+    if (!editingCampaignId || files.length === 0) return;
 
     try {
       const authHeaders = await apiClient.getAuthHeaders();
@@ -450,13 +444,9 @@ export function useUnifiedCampaignModal({
         }))
         .filter((entry): entry is { file: File; error: string } => Boolean(entry.file) && Boolean(entry.error));
 
-      if (failedUploadEntries.length > 0) {
-        setUploadFiles(failedUploadEntries.map((entry) => entry.file));
-        setUploadErrors(failedUploadEntries.map((entry) => entry.error));
-      } else {
-        setUploadFiles([]);
-        setUploadErrors([]);
-      }
+      const outcomes = new Map<File, UploadOutcome>(files.map((file) => [file, { kind: 'done' }]));
+      for (const entry of failedUploadEntries) outcomes.set(entry.file, { kind: 'refused', reason: entry.error });
+      settleUploads(outcomes);
 
       const hasFailures = failedUploadEntries.length > 0 || batchAddFailures > 0;
       onNotify({
@@ -468,11 +458,25 @@ export function useUnifiedCampaignModal({
         await onMutate();
       }
     } catch (err) {
-      onNotify({ type: 'error', text: getErrorMessage(err, 'Upload failed.') });
+      const failure = classifyUploadError(err);
+      failUploads(files, failure);
+      onNotify({ type: 'error', text: failure.reason });
     } finally {
       resetProgress();
     }
-  }, [editingCampaignId, mediaItems, apiClient, uploadMany, resetProgress, onNotify, onMutate]);
+  }, [editingCampaignId, mediaItems, apiClient, uploadMany, resetProgress, onNotify, onMutate, settleUploads, failUploads]);
+
+  const handleUploadMedia = useCallback(async (value: File | File[] | null) => {
+    if (!editingCampaignId) return;
+    const files = normalizeSelectedFiles(value).filter(
+      (file) => file.type.startsWith('image/') || file.type.startsWith('video/'),
+    );
+    if (files.length === 0) return;
+    await sendUploads(addUploads(files).queued);
+  }, [editingCampaignId, addUploads, sendUploads]);
+
+  const { queued: queuedUploads } = uploadQueue;
+  const handleRetryUpload = useCallback(() => sendUploads(queuedUploads), [sendUploads, queuedUploads]);
 
   return {
     // Modal state
@@ -502,8 +506,13 @@ export function useUnifiedCampaignModal({
     handleAddFromLibrary,
     handleUploadMedia,
     handleAddExternalMedia,
-    uploadFiles,
-    uploadErrors,
+    uploadFiles: uploadQueue.files,
+    uploadErrors: uploadQueue.refusals,
+    uploadInterruption: uploadQueue.interruption,
+    uploadAction: uploadQueue.action,
+    handleRetryUpload,
+    handleRemoveUpload: uploadQueue.remove,
+    handleClearUploads: clearUploads,
     uploadProgresses,
     uploadLoading,
     addMediaUrl,

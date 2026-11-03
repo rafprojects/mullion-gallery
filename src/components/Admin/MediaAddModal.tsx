@@ -4,6 +4,7 @@ import { IconUpload, IconX, IconFile, IconVideo } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { OEmbedResponse } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
+import { uploadAction, uploadActionLabel } from '@/hooks/useUploadQueue';
 import { uiRem, Group, Stack, Text, Card, Paper, ActionIcon, Button, FileButton, TextInput, Textarea, Select, Modal, Progress } from '@/ui';
 
 interface MediaAddModalProps {
@@ -20,10 +21,16 @@ interface MediaAddModalProps {
   onUploadTitleChange: (value: string) => void;
   uploadCaption: string;
   onUploadCaptionChange: (value: string) => void;
+  /** One bar per file being sent, in the order the queued files are listed. */
   uploadProgresses: number[] | null;
+  /** The server's reason for each refused file; a refused file is listed but not sent again. */
   uploadErrors?: Array<string | null>;
+  /** Why the last upload did not finish, while the files it left wait to be retried. */
+  interruption?: string | null;
   uploading: boolean;
   onUpload: () => void;
+  /** Closes the dialog once only refused files remain; `onClose` when omitted. */
+  onDone?: () => void;
   externalUrl: string;
   onExternalUrlChange: (value: string) => void;
   externalError: string | null;
@@ -60,8 +67,10 @@ export function MediaAddModal({
   onUploadCaptionChange,
   uploadProgresses,
   uploadErrors = [],
+  interruption = null,
   uploading,
   onUpload,
+  onDone,
   externalUrl,
   onExternalUrlChange,
   externalError,
@@ -80,7 +89,15 @@ export function MediaAddModal({
   const fileNameId = useId();
   const hasFiles = selectedFiles.length > 0;
   const showTargetSelect = Array.isArray(targetOptions) && targetOptions.length > 0;
-  const isBatchSelection = selectedFiles.length > 1;
+  // [P81-B] What the button does follows from the list (designer, 2026-11-03): upload, retry, or done.
+  const action = uploadAction({
+    entries: selectedFiles.map((file, index) => ({ file, refusal: uploadErrors[index] ?? null })),
+    interruption,
+  });
+  const queuedCount = action.count;
+  const refusedCount = selectedFiles.length - queuedCount;
+  const isBatchSelection = queuedCount > 1;
+  const queuedProgressIndex = (index: number) => uploadErrors.slice(0, index).filter((error) => !error).length;
 
   const [isDragOver, setIsDragOver] = useState(false);
   const enterCountRef = useRef(0);
@@ -183,7 +200,7 @@ export function MediaAddModal({
               </Group>
               {hasFiles && (
                 <Text size="sm" tone="muted">
-                  {isBatchSelection ? t('admin_media_queued', '{{count}} file queued', { count: selectedFiles.length }) : selectedFiles[0]?.name}
+                  {selectedFiles.length > 1 ? t('admin_media_queued', '{{count}} file queued', { count: queuedCount }) : selectedFiles[0]?.name}
                 </Text>
               )}
             </Group>
@@ -192,10 +209,13 @@ export function MediaAddModal({
               <Stack gap="xs">
                 <Group justify="space-between">
                   <Text size="sm" weight={500}>
-                    {t('admin_media_queued', '{{count}} file queued', { count: selectedFiles.length })}
+                    {queuedCount > 0
+                      ? t('admin_media_queued', '{{count}} file queued', { count: queuedCount })
+                      : t('upload_refused_count', '{{count}} file not uploaded', { count: refusedCount })}
                   </Text>
+                  {/* Neutral, by rule 22: clearing a selection destroys nothing. */}
                   {onClearFiles && (
-                    <Button variant="subtle" tone="danger" size="xs" onClick={onClearFiles} disabled={uploading}>
+                    <Button variant="subtle" tone="default" size="xs" onClick={onClearFiles} disabled={uploading}>
                       {t('admin_media_clear_all', 'Clear all')}
                     </Button>
                   )}
@@ -206,8 +226,9 @@ export function MediaAddModal({
                     const url = thumbUrls.get(key);
                     const isImage = file.type.startsWith('image/');
                     const isVideo = file.type.startsWith('video/');
-                    const progress = uploadProgresses?.[index] ?? null;
                     const error = uploadErrors[index] ?? null;
+                    // A refused file is not sent, so it has no bar; the bars follow the queued files in order.
+                    const progress = error ? null : (uploadProgresses?.[queuedProgressIndex(index)] ?? null);
 
                     return (
                       <div key={key} style={{ position: 'relative', width: 80 }}>
@@ -234,7 +255,7 @@ export function MediaAddModal({
                           <ActionIcon
                             size="xs"
                             variant="filled"
-                            tone="danger"
+                            tone="default"
                             style={{ position: 'absolute', top: 2, right: 2 }}
                             onClick={() => onRemoveFile(index)}
                             disabled={uploading}
@@ -256,7 +277,7 @@ export function MediaAddModal({
               </Stack>
             )}
 
-            {selectedFiles.length === 1 && (
+            {queuedCount === 1 && (
               <Stack gap="xs">
                 <TextInput
                   label={t('admin_media_edit_title_label', 'Title')}
@@ -280,16 +301,19 @@ export function MediaAddModal({
                 {t('admin_media_batch_hint', 'When uploading multiple files, each item uses its filename as the default caption.')}
               </Text>
             )}
+            {interruption && action.kind === 'retry' && (
+              <Text size="sm" tone="danger" glyph>{interruption}</Text>
+            )}
             <Group justify="flex-end">
               <Button
-                onClick={onUpload}
+                onClick={action.kind === 'done' ? (onDone ?? onClose) : onUpload}
                 loading={uploading}
-                disabled={!hasFiles}
+                disabled={action.kind === 'none'}
                 variant="filled"
                 tone="primary"
-                leftSection={<IconUpload size={16} />}
+                {...(action.kind === 'done' ? {} : { leftSection: <IconUpload size={16} /> })}
               >
-                {isBatchSelection ? t('admin_media_upload_n', 'Upload {{count}} files', { count: selectedFiles.length }) : t('admin_media_upload', 'Upload')}
+                {uploadActionLabel(action, t)}
               </Button>
             </Group>
             <div
@@ -299,9 +323,9 @@ export function MediaAddModal({
               style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }}
             >
               {uploading && uploadProgresses && uploadProgresses.every((p) => p >= 100)
-                ? t('admin_media_uploaded_status', '{{count}} file uploaded successfully', { count: selectedFiles.length })
+                ? t('admin_media_uploaded_status', '{{count}} file uploaded successfully', { count: queuedCount })
                 : uploading
-                  ? t('admin_media_uploading_status', 'Uploading {{count}} file…', { count: selectedFiles.length })
+                  ? t('admin_media_uploading_status', 'Uploading {{count}} file…', { count: queuedCount })
                   : null}
             </div>
           </Stack>

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@/test/test-utils';
 import { MediaUploadController, GENERAL_LIBRARY_TARGET } from './MediaUploadController';
 import type { ApiClient } from '@/services/apiClient';
+import { UploadRequestError } from '@mullion/shared-utils';
 
 // Silence notifications (no <Notifications/> provider in the test tree).
 vi.mock('@/ui', async (importOriginal) => ({
@@ -146,5 +147,74 @@ describe('MediaUploadController', () => {
     expect(screen.getAllByText('dusk.tiff').length).toBeGreaterThan(0);
     expect(screen.queryAllByText('harbour.jpg')).toHaveLength(0);
     expect(resetProgress).toHaveBeenCalled();
+  });
+
+  // [P81-B] Designer, 2026-11-03: Retry only where retrying can work. A refused file stays listed for the
+  // record and is not sent again; files a dropped connection left are retried; Done once only refusals remain.
+  describe('after a failed upload', () => {
+    const pick = (...names: string[]) => {
+      const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+      const files = names.map((name) => new File([name], name, { type: 'image/jpeg' }));
+      fireEvent.change(input, { target: { files } });
+      return files;
+    };
+    const sentNames = (call: number) => (uploadMany.mock.calls[call]![0].files as File[]).map((f) => f.name);
+
+    it('sends a refused file no more, and closes on Done once only refusals remain', async () => {
+      uploadMany.mockResolvedValueOnce({
+        results: [
+          { filename: 'harbour.jpg', success: true, attachmentId: 9, url: 'https://wp.test/harbour.jpg' },
+          { filename: 'dusk.jpg', success: false, error: 'File too large' },
+        ],
+      });
+      const onClose = vi.fn();
+      render(<MediaUploadController opened onClose={onClose} apiClient={makeApiClient()} campaigns={campaigns} defaultTarget="1" />);
+      pick('harbour.jpg', 'dusk.jpg');
+      fireEvent.click(screen.getByRole('button', { name: 'Upload 2 files' }));
+      await screen.findByText('File too large');
+
+      // A new choice is uploaded alone, with the refused file still listed beside it.
+      pick('pier.jpg');
+      fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+      await waitFor(() => expect(uploadMany).toHaveBeenCalledTimes(2));
+      expect(sentNames(1)).toEqual(['pier.jpg']);
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Done' }));
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('keeps every file after a dropped connection and retries them all', async () => {
+      uploadMany.mockRejectedValueOnce(new UploadRequestError('Upload failed.', 0));
+      render(<MediaUploadController opened onClose={vi.fn()} apiClient={makeApiClient()} campaigns={campaigns} defaultTarget="1" />);
+      pick('harbour.jpg', 'dusk.jpg');
+      fireEvent.click(screen.getByRole('button', { name: 'Upload 2 files' }));
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Retry 2 files' }));
+      expect(screen.getByText('The connection dropped before the upload finished.')).toBeTruthy();
+      await waitFor(() => expect(uploadMany).toHaveBeenCalledTimes(2));
+      expect(sentNames(1)).toEqual(['harbour.jpg', 'dusk.jpg']);
+    });
+
+    it('refuses every file of a request the server refused whole', async () => {
+      uploadMany.mockRejectedValueOnce(new UploadRequestError('Permission denied.', 403));
+      render(<MediaUploadController opened onClose={vi.fn()} apiClient={makeApiClient()} campaigns={campaigns} defaultTarget="1" />);
+      pick('harbour.jpg', 'dusk.jpg');
+      fireEvent.click(screen.getByRole('button', { name: 'Upload 2 files' }));
+      expect(await screen.findByRole('button', { name: 'Done' })).toBeTruthy();
+      expect(screen.getAllByText('Permission denied.')).toHaveLength(2);
+    });
+
+    it('retries only the general-library files whose request got no answer', async () => {
+      const postForm = vi.fn()
+        .mockResolvedValueOnce({ id: 'ov1' })
+        .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        .mockResolvedValueOnce({ id: 'ov2' });
+      render(<MediaUploadController opened onClose={vi.fn()} apiClient={makeApiClient({ postForm })} campaigns={campaigns} />);
+      pick('harbour.jpg', 'dusk.jpg');
+      fireEvent.click(screen.getByRole('button', { name: 'Upload 2 files' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Retry 1 file' }));
+      await waitFor(() => expect(postForm).toHaveBeenCalledTimes(3));
+      expect((postForm.mock.calls[2]![1] as FormData).get('file')).toHaveProperty('name', 'dusk.jpg');
+    });
   });
 });

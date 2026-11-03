@@ -134,4 +134,52 @@ describe('MediaAddModal', () => {
     expect(failure.querySelector('svg.mullion-role-glyph')).not.toBeNull();
     expect(screen.getByRole('progressbar', { name: 'harbour.jpg' }).getAttribute('aria-valuenow')).toBe('40');
   });
+
+  // [P81-B] Designer, 2026-11-03: the button names what pressing it does, and Retry is offered only
+  // where retrying can work. A refused file stays listed for the record and is not sent again.
+  describe('after a failed upload', () => {
+    const harbour = new File(['a'], 'harbour.jpg', { type: 'image/jpeg' });
+    const dusk = new File(['b'], 'dusk.jpg', { type: 'image/jpeg' });
+
+    it('offers to retry the files a dropped connection left, and says why', () => {
+      render(<MediaAddModal {...defaults} selectedFiles={[harbour, dusk]} interruption="The connection dropped before the upload finished." />);
+      expect(screen.getByRole('button', { name: 'Retry 2 files' })).toBeTruthy();
+      const why = screen.getByText('The connection dropped before the upload finished.');
+      expect(why.querySelector('svg.mullion-role-glyph')).not.toBeNull();
+    });
+
+    it('offers Done when only refused files remain, and Done closes', () => {
+      const onDone = vi.fn();
+      const onUpload = vi.fn();
+      render(<MediaAddModal {...defaults} selectedFiles={[dusk]} uploadErrors={['File too large']} onDone={onDone} onUpload={onUpload} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+      expect(onDone).toHaveBeenCalledOnce();
+      expect(onUpload).not.toHaveBeenCalled();
+      expect(screen.getByText('File too large')).toBeTruthy();
+    });
+
+    it('counts and uploads only the queued files, beside a refused one', () => {
+      render(<MediaAddModal {...defaults} selectedFiles={[harbour, dusk]} uploadErrors={[null, 'File too large']} />);
+      expect(screen.getByRole('button', { name: 'Upload' })).toBeTruthy();
+      expect(screen.getAllByText('1 file queued').length).toBeGreaterThan(0);
+      // One file goes, so the single file's title and caption apply to it.
+      expect(screen.getByRole('textbox', { name: 'Title' })).toBeTruthy();
+    });
+
+    it('gives a refused file a remove button, neutral by rule 22, since removing it destroys nothing', () => {
+      const onRemoveFile = vi.fn();
+      render(<MediaAddModal {...defaults} selectedFiles={[harbour, dusk]} uploadErrors={[null, 'File too large']} onRemoveFile={onRemoveFile} onClearFiles={vi.fn()} />);
+      const remove = screen.getByRole('button', { name: 'Remove dusk.jpg' });
+      expect(remove).not.toHaveAttribute('data-mullion-tone', 'danger');
+      expect(screen.getByRole('button', { name: 'Clear all' })).not.toHaveAttribute('data-mullion-tone', 'danger');
+      fireEvent.click(remove);
+      expect(onRemoveFile).toHaveBeenCalledWith(1);
+    });
+
+    it('draws a bar only for a file being sent, matched to its own progress', () => {
+      render(<MediaAddModal {...defaults} uploading selectedFiles={[dusk, harbour]} uploadErrors={['File too large', null]} uploadProgresses={[60]} />);
+      expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+      expect(screen.getByRole('progressbar', { name: 'harbour.jpg' }).getAttribute('aria-valuenow')).toBe('60');
+    });
+  });
 });

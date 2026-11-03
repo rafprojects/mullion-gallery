@@ -209,6 +209,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
   const {
     selectedFiles,
     uploadErrors,
+    interruption,
     uploadTitle,
     setUploadTitle,
     uploadCaption,
@@ -220,6 +221,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
     handleSelectFiles,
     handleRemoveFile,
     handleClearFiles,
+    handleDone,
     handleUpload,
     handleNearDupUseExisting,
     handleNearDupUploadAnyway,
@@ -507,8 +509,10 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated }: 
         onUploadCaptionChange={setUploadCaption}
         uploadProgresses={batchProgress}
         uploadErrors={uploadErrors}
+        interruption={interruption}
         uploading={uploading}
         onUpload={handleUpload}
+        onDone={handleDone}
         externalUrl={externalUrl}
         onExternalUrlChange={setExternalUrl}
         externalError={externalError}

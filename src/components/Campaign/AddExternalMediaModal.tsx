@@ -11,6 +11,7 @@ interface AddExternalMediaModalProps {
   dropRef: RefObject<HTMLDivElement | null>;
   selectedFiles: File[];
   onSelectFiles: (files: File[]) => void;
+  onRemoveFile?: (index: number) => void;
   previewUrl: string | null;
   uploadTitle: string;
   onUploadTitleChange: (value: string) => void;
@@ -18,8 +19,10 @@ interface AddExternalMediaModalProps {
   onUploadCaptionChange: (value: string) => void;
   uploadProgresses: number[] | null;
   uploadErrors?: Array<string | null>;
+  interruption?: string | null;
   uploading: boolean;
   onUpload: () => void;
+  onDone?: () => void;
   externalUrl: string;
   onExternalUrlChange: (value: string) => void;
   externalError: string | null;

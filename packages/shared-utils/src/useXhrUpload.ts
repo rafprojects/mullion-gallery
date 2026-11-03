@@ -16,6 +16,17 @@ interface UploadManyParams {
   extraFields?: Record<string, string>;
 }
 
+/** A failed upload request and its HTTP status, 0 when no response arrived; a caller can tell a refusal from a dropped connection (P81-B). */
+export class UploadRequestError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'UploadRequestError';
+    this.status = status;
+  }
+}
+
 export function useXhrUpload() {
   const [progress, setProgress] = useState<number | null>(null);
   const [batchProgress, setBatchProgress] = useState<number[] | null>(null);
@@ -124,11 +135,11 @@ export function useXhrUpload() {
             500: 'Server error during upload. Please try again.',
           };
           const friendly = friendlyMessages[xhr.status];
-          reject(new Error(serverMessage || friendly || `Upload failed (status ${xhr.status}).`));
+          reject(new UploadRequestError(serverMessage || friendly || `Upload failed (status ${xhr.status}).`, xhr.status));
         };
 
         const handleError = () => {
-          reject(new Error('Upload failed.'));
+          reject(new UploadRequestError('Upload failed.', 0));
         };
 
         if (typeof xhr.addEventListener === 'function') {
@@ -250,11 +261,11 @@ export function useXhrUpload() {
             500: 'Server error during upload. Please try again.',
           };
           const friendly = friendlyMessages[xhr.status];
-          reject(new Error(serverMessage || friendly || `Upload failed (status ${xhr.status}).`));
+          reject(new UploadRequestError(serverMessage || friendly || `Upload failed (status ${xhr.status}).`, xhr.status));
         };
 
         const handleError = () => {
-          reject(new Error('Upload failed.'));
+          reject(new UploadRequestError('Upload failed.', 0));
         };
 
         if (typeof xhr.addEventListener === 'function') {

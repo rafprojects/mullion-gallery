@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { useXhrUpload } from './useXhrUpload';
+import { UploadRequestError, useXhrUpload } from './useXhrUpload';
 
 function createMockXhr() {
   const uploadListeners = new Map<string, (e: ProgressEvent) => void>();
@@ -182,6 +182,58 @@ describe('useXhrUpload', () => {
       });
 
       expect(caughtError?.message).toBe('Upload failed.');
+    });
+  });
+
+  // [P81-B] The upload dialogs offer Retry only when retrying can work (designer, 2026-11-03), which
+  // depends on how a request failed: no response at all, a server that may answer next time, or a refusal.
+  describe('the failure says how it failed', () => {
+    async function failMany(fire: () => void) {
+      const { result } = renderHook(() => useXhrUpload());
+      let caught: unknown;
+      await act(async () => {
+        try {
+          const promise = result.current.uploadMany({ url: 'https://example.com/upload', files: [makeFile('a.jpg', 10)] });
+          fire();
+          await promise;
+        } catch (err) {
+          caught = err;
+        }
+      });
+      return caught;
+    }
+
+    it('reports a request that got no response as status 0', async () => {
+      const caught = await failMany(() => mockXhr._fireError());
+      expect(caught).toBeInstanceOf(UploadRequestError);
+      expect((caught as UploadRequestError).status).toBe(0);
+      expect((caught as Error).message).toBe('Upload failed.');
+    });
+
+    it('reports a refused request with its status and message', async () => {
+      const caught = await failMany(() => {
+        mockXhr.status = 503;
+        mockXhr._fireLoad();
+      });
+      expect(caught).toBeInstanceOf(UploadRequestError);
+      expect((caught as UploadRequestError).status).toBe(503);
+      expect((caught as Error).message).toBe('Upload failed (status 503).');
+    });
+
+    it('reports the status on a single-file upload too', async () => {
+      const { result } = renderHook(() => useXhrUpload());
+      let caught: unknown;
+      await act(async () => {
+        try {
+          const promise = result.current.upload({ url: 'https://example.com/upload', file: makeFile('a.jpg', 10) });
+          mockXhr.status = 413;
+          mockXhr._fireLoad();
+          await promise;
+        } catch (err) {
+          caught = err;
+        }
+      });
+      expect((caught as UploadRequestError).status).toBe(413);
     });
   });
 

@@ -10702,6 +10702,24 @@ msgstr "Einheit"
 msgid "Skip to admin menu"
 msgstr "Zum Admin-Menü springen"
 
+msgid "Retry {{count}} file"
+msgstr "{{count}} Datei erneut hochladen"
+
+msgid "Retry {{count}} files"
+msgstr "{{count}} Dateien erneut hochladen"
+
+msgid "{{count}} file not uploaded"
+msgstr "{{count}} Datei nicht hochgeladen"
+
+msgid "{{count}} files not uploaded"
+msgstr "{{count}} Dateien nicht hochgeladen"
+
+msgid "The connection dropped before the upload finished."
+msgstr "Die Verbindung brach ab, bevor der Upload abgeschlossen war."
+
+msgid "The server took too long to respond."
+msgstr "Der Server hat zu lange nicht geantwortet."
+
 msgid "Open the color picker"
 msgstr "Farbwähler öffnen"
 

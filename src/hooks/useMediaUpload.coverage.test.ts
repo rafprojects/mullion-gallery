@@ -8,6 +8,7 @@ import { useMediaUpload } from './useMediaUpload';
 import type { ApiClient } from '@/services/apiClient';
 import type { MediaItem } from '@/types';
 import type { QueryClient } from '@tanstack/react-query';
+import { UploadRequestError } from '@mullion/shared-utils';
 
 // ── Mantine mock ───────────────────────────────────────────────────────────
 vi.mock('@/ui', async (importOriginal) => ({
@@ -203,6 +204,39 @@ describe('handleUpload — upload throws', () => {
     await act(async () => result.current.handleUpload());
     expect(notify.show).toHaveBeenCalledWith(expect.objectContaining({ title: 'Upload failed' }));
     expect(resetProgressMock).toHaveBeenCalled();
+  });
+});
+
+// [P81-B] Designer, 2026-11-03: Retry only where retrying can work. A refused file stays listed for the
+// record and is not sent again; files a dropped connection left are retried; Done once only refusals remain.
+describe('handleUpload — what a failure leaves', () => {
+  it('sends a refused file no more, and keeps the dialog open while its refusal is listed', async () => {
+    uploadManyMock.mockResolvedValueOnce({ results: [{ success: false, error: 'Too large' }] });
+    const { result, setAddOpen } = makeHook();
+    act(() => result.current.handleSelectFiles([makeFile('big.jpg')]));
+    await act(async () => result.current.handleUpload());
+    expect(result.current.uploadAction).toEqual({ kind: 'done', count: 0 });
+
+    uploadManyMock.mockResolvedValueOnce({ results: [{ success: true, attachmentId: 3, url: '/pier.jpg' }] });
+    act(() => result.current.handleSelectFiles([makeFile('pier.jpg')]));
+    await act(async () => result.current.handleUpload());
+    expect((uploadManyMock.mock.calls[1]![0].files as File[]).map((f) => f.name)).toEqual(['pier.jpg']);
+    expect(result.current.selectedFiles.map((f) => f.name), 'the refusal stays for the record').toEqual(['big.jpg']);
+    expect(setAddOpen).not.toHaveBeenCalledWith(false);
+
+    act(() => result.current.handleDone());
+    expect(result.current.selectedFiles).toEqual([]);
+    expect(setAddOpen).toHaveBeenCalledWith(false);
+  });
+
+  it('keeps every file after a dropped connection and offers to retry them, with the reason', async () => {
+    uploadManyMock.mockRejectedValueOnce(new UploadRequestError('Upload failed.', 0));
+    const { result } = makeHook();
+    act(() => result.current.handleSelectFiles([makeFile('a.jpg'), makeFile('b.jpg')]));
+    await act(async () => result.current.handleUpload());
+    expect(result.current.uploadAction).toEqual({ kind: 'retry', count: 2 });
+    expect(result.current.interruption).toBe('The connection dropped before the upload finished.');
+    expect(result.current.uploadErrors).toEqual([null, null]);
   });
 });
 

@@ -3,6 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useExternalMediaModal } from './useExternalMediaModal';
 import type { ApiClient } from '@/services/apiClient';
 import type { Campaign } from '@/types';
+import { UploadRequestError } from '@mullion/shared-utils';
 
 // ── Module mocks ─────────────────────────────────────────────────────────────
 
@@ -210,6 +211,42 @@ describe('useExternalMediaModal', () => {
       expect(result.current.selectedFiles).toHaveLength(1);
       expect(result.current.selectedFiles[0]).toBe(file2);
       expect(result.current.uploadErrors).toEqual(['File too large.']);
+    });
+  });
+
+  // [P81-B] Designer, 2026-11-03, the same rules as every upload dialog: a choice adds to the list, a refused
+  // file stays for the record with a way to remove it, a dropped connection is retried, and Done ends it.
+  describe('after a failed upload', () => {
+    function opened(apiClient = makeApiClient()) {
+      const hook = renderHook(() => useExternalMediaModal({ apiClient, ...baseOptions }));
+      act(() => hook.result.current.handleAddExternalMedia(makeCampaign()));
+      return hook;
+    }
+
+    it('adds a later choice to the list, beside a refused file, and sends only the new one', async () => {
+      mockUploadMany.mockResolvedValueOnce({ results: [{ success: false, error: 'File too large.' }] });
+      const { result } = opened();
+      act(() => result.current.setSelectedFiles([makeImageFile('big.jpg')]));
+      await act(async () => { await result.current.confirmUploadMedia(); });
+
+      mockUploadMany.mockResolvedValueOnce({ results: [{ success: true, attachmentId: 2, url: 'https://example.com/pier.jpg' }] });
+      act(() => result.current.setSelectedFiles([makeImageFile('pier.jpg')]));
+      expect(result.current.selectedFiles.map((f) => f.name)).toEqual(['big.jpg', 'pier.jpg']);
+      await act(async () => { await result.current.confirmUploadMedia(); });
+      expect((mockUploadMany.mock.calls[1]![0].files as File[]).map((f) => f.name)).toEqual(['pier.jpg']);
+      expect(result.current.externalMediaCampaign, 'the refusal keeps the dialog open').not.toBeNull();
+
+      act(() => result.current.removeSelectedFile(0));
+      expect(result.current.selectedFiles).toEqual([]);
+    });
+
+    it('keeps the files after a dropped connection and offers to retry them', async () => {
+      mockUploadMany.mockRejectedValueOnce(new UploadRequestError('Upload failed.', 0));
+      const { result } = opened();
+      act(() => result.current.setSelectedFiles([makeImageFile('a.jpg'), makeImageFile('b.jpg')]));
+      await act(async () => { await result.current.confirmUploadMedia(); });
+      expect(result.current.uploadErrors).toEqual([null, null]);
+      expect(result.current.interruption).toBe('The connection dropped before the upload finished.');
     });
   });
 

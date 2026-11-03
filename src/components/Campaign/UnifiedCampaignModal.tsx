@@ -13,6 +13,7 @@ import { GalleryConfigEditorLoader } from '@/components/Common/GalleryConfigEdit
 import { MediaLibraryPicker } from '@/components/Campaign/MediaLibraryPicker';
 import { getAdapterSelectOptions } from '@/components/Galleries/Adapters/adapterRegistry';
 import type { UnifiedCampaignModalHandle } from '@/hooks/useUnifiedCampaignModal';
+import { uploadActionLabel, type UploadAction } from '@/hooks/useUploadQueue';
 import { useCampaignContext } from '@/contexts/CampaignContext';
 import { resolveGalleryMode } from '@/utils/resolveAdapterId';
 import {
@@ -23,7 +24,7 @@ import {
   setCampaignBreakpointScopeAdapterOverride,
   syncCampaignGalleryOverrideMode,
 } from '@/utils/campaignGalleryOverrides';
-import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs, Image, Loader, Progress, useMediaQuery } from '@/ui';
+import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, CloseButton, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs, Image, Loader, Progress, useMediaQuery } from '@/ui';
 
 
 const LazyGalleryConfigEditorModal = lazy(() =>
@@ -552,6 +553,7 @@ export function UnifiedCampaignModal({
     mediaItems, mediaLoading, handleRemoveMedia, handleAddFromLibrary,
     handleUploadMedia, handleAddExternalMedia,
     uploadFiles, uploadErrors, uploadProgresses, uploadLoading,
+    uploadInterruption, uploadAction, handleRetryUpload, handleRemoveUpload, handleClearUploads,
     addMediaUrl, setAddMediaUrl, addMediaType, setAddMediaType,
     addMediaCaption, setAddMediaCaption, addMediaLoading,
     libraryMedia, libraryLoading, librarySearch, setLibrarySearch, loadLibraryMedia,
@@ -674,6 +676,11 @@ export function UnifiedCampaignModal({
                   uploadErrors={uploadErrors}
                   uploadProgresses={uploadProgresses}
                   uploadLoading={uploadLoading}
+                  uploadInterruption={uploadInterruption}
+                  uploadAction={uploadAction}
+                  onRetryUpload={() => void handleRetryUpload()}
+                  onRemoveUpload={handleRemoveUpload}
+                  onClearUploads={handleClearUploads}
                   onUploadFile={handleUploadMedia}
                   maxBatchUploadSize={galleryBehaviorSettings.maxBatchUploadSize}
                   addMediaType={addMediaType}
@@ -768,6 +775,12 @@ interface MediaTabContentProps {
   uploadErrors: Array<string | null>;
   uploadProgresses: number[] | null;
   uploadLoading: boolean;
+  /** Why the last upload did not finish, while the files it left wait to be retried. */
+  uploadInterruption: string | null;
+  uploadAction: UploadAction;
+  onRetryUpload: () => void;
+  onRemoveUpload: (index: number) => void;
+  onClearUploads: () => void;
   onUploadFile: (value: File | File[] | null) => void;
   maxBatchUploadSize: number;
   addMediaType: 'video' | 'image';
@@ -793,6 +806,11 @@ function MediaTabContent({
   uploadErrors,
   uploadProgresses,
   uploadLoading,
+  uploadInterruption,
+  uploadAction,
+  onRetryUpload,
+  onRemoveUpload,
+  onClearUploads,
   onUploadFile,
   maxBatchUploadSize,
   addMediaType,
@@ -858,19 +876,45 @@ function MediaTabContent({
           {uploadFiles.length > 0 && (
             <Stack gap="3xs">
               {uploadFiles.map((file, index) => {
-                const progress = uploadProgresses?.[index] ?? null;
                 const error = uploadErrors[index] ?? null;
+                // A refused file is not sent, so it has no bar; the bars follow the queued files in order.
+                const queuedIndex = uploadErrors.slice(0, index).filter((e) => !e).length;
+                const progress = error ? null : (uploadProgresses?.[queuedIndex] ?? null);
                 const identity = `${file.name}-${file.size}-${file.lastModified}`;
 
                 return (
                   <Stack key={identity} gap="3xs">
-                    <Text id={`${fileNameId}-${index}`} size="sm" lineClamp={1}>{file.name}</Text>
+                    <Group justify="space-between" wrap="nowrap" gap="xs">
+                      <Text id={`${fileNameId}-${index}`} size="sm" lineClamp={1}>{file.name}</Text>
+                      {!uploadLoading && (
+                        <CloseButton
+                          size="sm"
+                          aria-label={t('admin_media_remove_file', 'Remove {{name}}', { name: file.name })}
+                          onClick={() => onRemoveUpload(index)}
+                        />
+                      )}
+                    </Group>
                     {/* The bar writes its own percentage; a failure says so under it, with the glyph (designer, 2026-11-03). */}
                     {progress !== null && <Progress value={progress} size="sm" striped animated={uploadLoading && progress < 100} tone={error ? 'danger' : undefined} aria-labelledby={`${fileNameId}-${index}`} />}
                     {error && <Text size="xs" tone="danger" glyph>{error}</Text>}
                   </Stack>
                 );
               })}
+              {/* [P81-B] The list carries the button the editor otherwise lacks (designer, 2026-11-03). */}
+              {uploadInterruption && uploadAction.kind === 'retry' && (
+                <Text size="sm" tone="danger" glyph>{uploadInterruption}</Text>
+              )}
+              {!uploadLoading && uploadAction.kind !== 'none' && (
+                <Group justify="flex-end">
+                  <Button
+                    size="xs"
+                    variant={uploadAction.kind === 'done' ? 'default' : 'light'}
+                    onClick={uploadAction.kind === 'done' ? onClearUploads : onRetryUpload}
+                  >
+                    {uploadActionLabel(uploadAction, t)}
+                  </Button>
+                </Group>
+              )}
             </Stack>
           )}
           <Text size="xs" tone="muted">

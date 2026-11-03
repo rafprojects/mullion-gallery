@@ -10702,6 +10702,24 @@ msgstr "单位"
 msgid "Skip to admin menu"
 msgstr "跳转到管理菜单"
 
+msgid "Retry {{count}} file"
+msgstr "重试 {{count}} 个文件"
+
+msgid "Retry {{count}} files"
+msgstr "重试 {{count}} 个文件"
+
+msgid "{{count}} file not uploaded"
+msgstr "{{count}} 个文件未上传"
+
+msgid "{{count}} files not uploaded"
+msgstr "{{count}} 个文件未上传"
+
+msgid "The connection dropped before the upload finished."
+msgstr "上传完成前连接已中断。"
+
+msgid "The server took too long to respond."
+msgstr "服务器响应时间过长。"
+
 msgid "Open the color picker"
 msgstr "打开颜色选择器"
 
