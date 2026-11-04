@@ -40,6 +40,8 @@ export interface MediaPickerSidebarProps {
   onClearMedia: (slotId: string) => void;
   /** Called to auto-assign all media in order. */
   onAutoAssign: () => void;
+  /** [P81-B] Sets several slots as one undo step, named for the action: the Auto menu's reverse, shuffle and clear. */
+  onAssignSlots: (updates: Record<string, Partial<LayoutSlot>>, label: string) => void;
   /** [P81-B] The slot its Media row is choosing for: an item chosen goes to it, and the choice is reported. */
   choosingSlotId?: string | null | undefined;
   onChosen?: (() => void) | undefined;
@@ -65,6 +67,11 @@ function buildMediaSlotMap(
 
 // ── Component ────────────────────────────────────────────────
 
+/** A slot's fields for one media item, as `assignMediaToSlot` sets them. */
+function assignment(item: MediaItem): Partial<LayoutSlot> {
+  return { mediaId: item.id, mediaAttachmentId: item.attachmentId, mediaUrl: item.url };
+}
+
 export function MediaPickerSidebar({
   media,
   template,
@@ -72,6 +79,7 @@ export function MediaPickerSidebar({
   onAssignMedia,
   onClearMedia,
   onAutoAssign,
+  onAssignSlots,
   choosingSlotId,
   onChosen,
 }: MediaPickerSidebarProps) {
@@ -103,18 +111,17 @@ export function MediaPickerSidebar({
     [media, searchQuery],
   );
 
+  // [P81-B] Each of these is one undo step, named as in the menu; they set the slots one call at a time, and Undo walked
+  // them back one slot a step (the carried row "Clearing every assignment").
   // Auto-fill reverse: slots in reverse order, media in forward order
   const handleAutoAssignReverse = useCallback(() => {
-    const slots = [...template.slots].reverse();
-    slots.forEach((slot, idx) => {
+    const updates: Record<string, Partial<LayoutSlot>> = {};
+    [...template.slots].reverse().forEach((slot, idx) => {
       const item = media[idx];
-      if (!item) return;
-      onAssignMedia(slot.id, item.id, {
-        ...(item.attachmentId !== undefined ? { attachmentId: item.attachmentId } : {}),
-        url: item.url,
-      });
+      if (item) updates[slot.id] = assignment(item);
     });
-  }, [template.slots, media, onAssignMedia]);
+    onAssignSlots(updates, t('lb_mps_autofill_rev', 'Auto-fill (reverse)'));
+  }, [template.slots, media, onAssignSlots, t]);
 
   // Shuffle & fill: Fisher-Yates shuffle then assign in slot order
   const handleShuffleAssign = useCallback(() => {
@@ -123,23 +130,20 @@ export function MediaPickerSidebar({
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
     }
+    const updates: Record<string, Partial<LayoutSlot>> = {};
     template.slots.forEach((slot, idx) => {
-      if (idx < shuffled.length) {
-        const item = shuffled[idx]!;
-        onAssignMedia(slot.id, item.id, {
-          ...(item.attachmentId !== undefined ? { attachmentId: item.attachmentId } : {}),
-          url: item.url,
-        });
-      }
+      const item = shuffled[idx];
+      if (item) updates[slot.id] = assignment(item);
     });
-  }, [template.slots, media, onAssignMedia]);
+    onAssignSlots(updates, t('lb_mps_shuffle', 'Shuffle & fill'));
+  }, [template.slots, media, onAssignSlots, t]);
 
-  // Clear all slot assignments
+  // Clear all: unassign every assigned slot
   const handleClearAll = useCallback(() => {
-    template.slots.forEach((slot) => {
-      if (slot.mediaId) onClearMedia(slot.id);
-    });
-  }, [template.slots, onClearMedia]);
+    const cleared: Partial<LayoutSlot> = { mediaId: undefined, mediaAttachmentId: undefined, mediaUrl: undefined };
+    const updates = Object.fromEntries(template.slots.filter((s) => s.mediaId).map((s) => [s.id, cleared]));
+    onAssignSlots(updates, t('lb_mps_clear_all', 'Clear all assigns'));
+  }, [template.slots, onAssignSlots, t]);
 
   // Handle click on a media item: assign to the slot being chosen for, or else the selected slot
   const handleMediaClick = useCallback(

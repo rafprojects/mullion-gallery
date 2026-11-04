@@ -2374,6 +2374,7 @@ class Mullion_Frontend_Strings {
             'lb_row_delete_group' => __('Delete group', 'mullion-gallery'),
             'lb_row_rename' => __('Layer name', 'mullion-gallery'),
             'lb_row_state_hidden' => __('Hidden', 'mullion-gallery'),
+            'lb_row_state_hidden_group' => __('Hidden with its group', 'mullion-gallery'),
             'lb_row_state_locked' => __('Locked', 'mullion-gallery'),
             'lb_lp_group' => __('Group', 'mullion-gallery'),
             'lb_lp_ungroup' => __('Ungroup', 'mullion-gallery'),

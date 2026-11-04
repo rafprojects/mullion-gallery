@@ -10777,3 +10777,6 @@ msgstr "删除组"
 
 msgid "Group deleted"
 msgstr "已删除组"
+
+msgid "Hidden with its group"
+msgstr "随组隐藏"

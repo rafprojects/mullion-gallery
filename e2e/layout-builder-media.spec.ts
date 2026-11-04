@@ -5,7 +5,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { openBuilder } from './helpers/layoutBuilder';
+import { openBuilder, addSlots } from './helpers/layoutBuilder';
 
 test.describe.configure({ timeout: 180_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -186,4 +186,26 @@ test('an asset tile keeps its picture clear until its More actions control is re
   await expect(page.getByRole('menuitemcheckbox', { name: 'Available in all spaces' })).toHaveAttribute('aria-checked', 'true');
   await page.keyboard.press('Escape');
   await expect(tile.getByRole('img', { name: 'Available in all spaces' })).toBeVisible();
+});
+
+// [P81-B] The carried row "Clearing every assignment": Clear all assigns cleared one slot per undo step.
+test('Clear all assigns and Auto-fill (reverse) are each one undo step', async ({ page }) => {
+  await openBuilder(page, { media: [PIER, GULL] });
+  await addSlots(page, 2);
+  // The media list names each file's slots, "Gull, assigned to Slot 1"; Pier's file answers 404, so its slot reads "not found".
+  const assigned = page.getByRole('button', { name: /assigned to Slot/ });
+  const auto = page.getByRole('button', { name: 'Auto', exact: true });
+  const undo = page.locator('[data-lb-header]').getByRole('button', { name: 'Undo' });
+
+  await auto.click();
+  await page.getByRole('menuitem', { name: 'Auto-fill (reverse)' }).click();
+  await expect(assigned).toHaveCount(2);
+  await auto.click();
+  await page.getByRole('menuitem', { name: 'Clear all assigns' }).click();
+  await expect(assigned).toHaveCount(0);
+
+  await undo.click();
+  await expect(assigned, 'one Undo brings both back').toHaveCount(2);
+  await undo.click();
+  await expect(assigned, 'and one more takes the whole fill away').toHaveCount(0);
 });

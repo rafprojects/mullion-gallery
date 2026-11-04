@@ -122,6 +122,7 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
           onAssignMedia={builder.assignMediaToSlot}
           onClearMedia={builder.clearSlotMedia}
           onAutoAssign={handleAutoAssign}
+          onAssignSlots={builder.updateSlots}
           choosingSlotId={choosing?.slotId ?? null}
           onChosen={endChoosing}
         />

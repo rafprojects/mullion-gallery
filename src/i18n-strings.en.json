@@ -2347,6 +2347,7 @@
   "lb_row_delete_group": "Delete group",
   "lb_row_rename": "Layer name",
   "lb_row_state_hidden": "Hidden",
+  "lb_row_state_hidden_group": "Hidden with its group",
   "lb_row_state_locked": "Locked",
   "lb_lp_group": "Group",
   "lb_lp_ungroup": "Ungroup",

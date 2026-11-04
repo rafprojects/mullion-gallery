@@ -74,6 +74,8 @@ export interface LayerRowProps {
   expanded?: boolean | undefined;
   onToggleExpanded?: (() => void) | undefined;
   onUngroup?: (() => void) | undefined;
+  /** [P81-B] Hidden because a group around it is: the name is muted, and the crossed eye stays the group's. */
+  hiddenByGroup?: boolean | undefined;
 }
 
 /** Joins a name and its states the way the reader's language lists things ("Media Layer 1, Hidden, Locked"). */
@@ -128,6 +130,7 @@ export function LayerRow({
   expanded,
   onToggleExpanded,
   onUngroup,
+  hiddenByGroup = false,
 }: LayerRowProps) {
   const { t, i18n } = useTranslation('mullion');
   const isBackground = item.kind === 'background';
@@ -220,6 +223,7 @@ export function LayerRow({
   const states = [
     displayName,
     ...(!isBackground && !visible ? [t('lb_row_state_hidden', 'Hidden')] : []),
+    ...(!isBackground && visible && hiddenByGroup ? [t('lb_row_state_hidden_group', 'Hidden with its group')] : []),
     ...(locked ? [t('lb_row_state_locked', 'Locked')] : []),
     ...(missing ? [t('lb_slot_file_missing', 'File not found')] : []),
   ];
@@ -253,7 +257,7 @@ export function LayerRow({
       className={styles.row}
       style={{ '--layer-indent': `${indent}px` } as CSSProperties}
       data-layer-id={item.id}
-      {...(!visible && !isBackground ? { 'data-layer-hidden': '' } : {})}
+      {...((!visible || hiddenByGroup) && !isBackground ? { 'data-layer-hidden': '' } : {})}
       {...(dragOver ? { 'data-drop-target': '' } : {})}
       draggable={!isNonInteractive}
       onFocus={(e) => { if (e.target === e.currentTarget) onFocusRow(item.id); }}

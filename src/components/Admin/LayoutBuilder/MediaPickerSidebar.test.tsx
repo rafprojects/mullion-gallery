@@ -64,6 +64,7 @@ function renderSidebar({
   onAssignMedia = vi.fn(),
   onClearMedia = vi.fn(),
   onAutoAssign = vi.fn(),
+  onAssignSlots = vi.fn(),
 } = {}) {
   render(
     <MediaPickerSidebar
@@ -73,9 +74,10 @@ function renderSidebar({
       onAssignMedia={onAssignMedia}
       onClearMedia={onClearMedia}
       onAutoAssign={onAutoAssign}
+      onAssignSlots={onAssignSlots}
     />,
   );
-  return { onAssignMedia, onClearMedia, onAutoAssign };
+  return { onAssignMedia, onClearMedia, onAutoAssign, onAssignSlots };
 }
 
 // ── Rendering ─────────────────────────────────────────────────────────────────
@@ -330,7 +332,7 @@ describe('MediaPickerSidebar — P81-B', () => {
   it('uses no Mantine colour', () => {
     const { container } = render(
       <MediaPickerSidebar media={[makeMedia()]} template={makeTemplate([{ ...baseSlot, mediaId: 'media-1' }])}
-        selectedSlotIds={new Set()} onAssignMedia={vi.fn()} onClearMedia={vi.fn()} onAutoAssign={vi.fn()} />,
+        selectedSlotIds={new Set()} onAssignMedia={vi.fn()} onClearMedia={vi.fn()} onAutoAssign={vi.fn()} onAssignSlots={vi.fn()} />,
     );
     fireEvent.click(within(container).getByRole('radio', { name: 'Grid view' }));
     // The elements' own styles: the test wrapper's Mantine provider writes a <style> of its own.
@@ -354,6 +356,7 @@ describe('MediaPickerSidebar — choosing for a slot (P81-B)', () => {
         onAssignMedia={onAssignMedia}
         onClearMedia={vi.fn()}
         onAutoAssign={vi.fn()}
+        onAssignSlots={vi.fn()}
         choosingSlotId="s2"
         onChosen={onChosen}
       />,
@@ -410,5 +413,48 @@ describe('MediaPickerSidebar — a missing file (P81-B)', () => {
     fireEvent.error(tile.querySelector('img')!);
     expect(within(tile).getByRole('img', { name: 'File not found' })).toBeInTheDocument();
     expect(tile).toHaveTextContent('Pier at dusk: not found');
+  });
+});
+
+// [P81-B] The carried row "Clearing every assignment": Clear all assigns, Auto-fill (reverse) and Shuffle & fill set
+// each slot through its own call, so Undo walked them back one slot a step. Each is one history entry now, named for it.
+describe('MediaPickerSidebar — the Auto menu, one undo step each (P81-B)', () => {
+  const slots = [{ ...baseSlot, id: 's1', mediaId: 'media-1' }, { ...baseSlot, id: 's2' }, { ...baseSlot, id: 's3', mediaId: 'media-2' }];
+  const media = [makeMedia({ id: 'media-1', url: 'https://example.com/1.jpg' }), makeMedia({ id: 'media-2', url: 'https://example.com/2.jpg', attachmentId: 7 })];
+
+  async function choose(name: string) {
+    fireEvent.click(screen.getByRole('button', { name: /Auto/ }));
+    fireEvent.click(await screen.findByRole('menuitem', { name }));
+  }
+
+  it('clears every assignment in one step', async () => {
+    const calls = renderSidebar({ media, template: makeTemplate(slots) });
+    await choose('Clear all assigns');
+    const cleared = { mediaId: undefined, mediaAttachmentId: undefined, mediaUrl: undefined };
+    expect(calls.onAssignSlots).toHaveBeenCalledTimes(1);
+    expect(calls.onAssignSlots).toHaveBeenCalledWith({ s1: cleared, s3: cleared }, 'Clear all assigns');
+    expect(calls.onClearMedia).not.toHaveBeenCalled();
+  });
+
+  it('fills in reverse in one step', async () => {
+    const calls = renderSidebar({ media, template: makeTemplate(slots) });
+    await choose('Auto-fill (reverse)');
+    expect(calls.onAssignSlots).toHaveBeenCalledTimes(1);
+    expect(calls.onAssignSlots).toHaveBeenCalledWith({
+      s3: { mediaId: 'media-1', mediaAttachmentId: undefined, mediaUrl: 'https://example.com/1.jpg' },
+      s2: { mediaId: 'media-2', mediaAttachmentId: 7, mediaUrl: 'https://example.com/2.jpg' },
+    }, 'Auto-fill (reverse)');
+    expect(calls.onAssignMedia).not.toHaveBeenCalled();
+  });
+
+  it('shuffles and fills in one step', async () => {
+    const calls = renderSidebar({ media, template: makeTemplate(slots) });
+    await choose('Shuffle & fill');
+    expect(calls.onAssignSlots).toHaveBeenCalledTimes(1);
+    const [updates, label] = calls.onAssignSlots.mock.calls[0]!;
+    expect(label).toBe('Shuffle & fill');
+    expect(Object.keys(updates).sort()).toEqual(['s1', 's2']);
+    expect(new Set(Object.values(updates as Record<string, { mediaId: string }>).map((u) => u.mediaId))).toEqual(new Set(['media-1', 'media-2']));
+    expect(calls.onAssignMedia).not.toHaveBeenCalled();
   });
 });

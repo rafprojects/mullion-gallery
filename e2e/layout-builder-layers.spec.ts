@@ -186,6 +186,14 @@ test('a group row has a layer row\'s controls, renames from its menu, and delete
   await group.getByRole('button', { name: 'Hide group' }).click();
   await page.mouse.move(700, 450);
   await expect(tree(page).getByRole('row', { name: 'Group, Hidden' }).getByRole('button', { name: 'Show group' })).toBeVisible();
+  // Its members are hidden with it: muted names, and no crossed eye of their own (designer, 2026-11-05). Selected rows
+  // keep the selection's ink, so the selection moves to the third slot first.
+  await rows.filter({ hasText: 'Media Layer 3' }).first().click();
+  await page.mouse.move(700, 450);
+  const member = tree(page).getByRole('row', { name: 'Media Layer 2, Hidden with its group' });
+  const muted = await tokenColor(member, '--mullion-color-text-muted');
+  expect(await member.getByText('Media Layer 2', { exact: true }).evaluate((el) => getComputedStyle(el).color)).toBe(muted);
+  await expect(member.getByRole('button', { name: 'Hide layer' })).toBeHidden();
 
   // Rename from the menu: focus goes to the field, not back to the menu's button.
   const hidden = tree(page).getByRole('row', { name: 'Group, Hidden' });

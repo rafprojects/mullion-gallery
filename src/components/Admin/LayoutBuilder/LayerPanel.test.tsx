@@ -660,6 +660,18 @@ describe('LayerPanel, the group row', () => {
     expect(props.onDissolveGroup).toHaveBeenCalledWith('group-1');
   });
 
+  // [P81-B] Designer, 2026-11-05 (`designer-signoff-builder-2026-11-05.md`): a hidden group's members are hidden too, so
+  // their names are muted; the crossed eye stays the group's, and a member's own eye works as before.
+  it('mutes the names of a hidden group\'s members, without a crossed eye of their own', () => {
+    render(<LayerPanel {...groupProps({ template: grouped({ visible: false }) })} />);
+    const member = row('slot-1');
+    expect(member).toHaveAttribute('data-layer-hidden');
+    expect(member).toHaveAccessibleName('Media Layer 1, Hidden with its group');
+    const eye = within(member).getByRole('button', { name: 'Hide layer' });
+    expect(eye.closest('[role="gridcell"]')).not.toHaveAttribute('data-active');
+    expect(row('slot-2'), 'outside the group').not.toHaveAttribute('data-layer-hidden');
+  });
+
   it('renames with F2 and toggles with Space and L, as a layer row does', () => {
     const props = groupProps({ template: grouped() });
     render(<LayerPanel {...props} />);

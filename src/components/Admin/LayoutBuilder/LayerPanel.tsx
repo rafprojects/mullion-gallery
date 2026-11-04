@@ -215,6 +215,10 @@ export function LayerPanel({
       (item.kind === 'mask' && item.parentSlotId === selectedMaskSlotId);
   }
 
+  // [P81-B] A layer inside a hidden group is hidden with it (designer, 2026-11-05), at any depth.
+  const hiddenGroups = new Set((template.groups ?? []).filter((g) => g.visible === false).map((g) => g.id));
+  const hiddenByGroup = (item: LayerItem) => item.ancestorGroupIds.some((gid) => hiddenGroups.has(gid));
+
   const selectedRowId = visibleRows.find((item) => item.kind !== 'group' && rowSelected(item))?.id;
   const tabStopId = hasFocus && activeId && visibleIds.includes(activeId)
     ? activeId
@@ -350,6 +354,7 @@ export function LayerPanel({
                   rowRef={rowRef(groupItem.id)}
                   onFocusRow={setActiveId}
                   expanded={!isCollapsed}
+                  hiddenByGroup={hiddenByGroup(groupItem)}
                   onToggleExpanded={() => toggleGroup(groupItem.id, !isCollapsed)}
                   onUngroup={onDissolveGroup ? () => onDissolveGroup(groupItem.id) : undefined}
                   onSelect={() => onSelectGroup?.(groupItem.id)}
@@ -384,6 +389,7 @@ export function LayerPanel({
                 tabStop={tabStopId === item.id}
                 rowRef={rowRef(item.id)}
                 onFocusRow={setActiveId}
+                hiddenByGroup={hiddenByGroup(item)}
                 onSelect={(_id) => {
                   if (isBackground) onSelectBackground?.();
                   else if (isMask) onSelectMask?.(item.parentSlotId);

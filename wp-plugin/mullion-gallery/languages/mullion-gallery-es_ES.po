@@ -10777,3 +10777,6 @@ msgstr "Eliminar grupo"
 
 msgid "Group deleted"
 msgstr "Grupo eliminado"
+
+msgid "Hidden with its group"
+msgstr "Oculta con su grupo"
