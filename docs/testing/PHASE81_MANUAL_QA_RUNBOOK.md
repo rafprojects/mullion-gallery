@@ -155,7 +155,7 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 
 **BP1. The properties panel.** Select a slot, then a text layer, then nothing. Expected: the panel's tab reads "Properties · Slot", "Properties · Text layer" and "Properties · Canvas". With a screen reader, Tab through the slot's panel: every field is announced by its label ("Name", "X position", "Fit", "Radius"), and each section's row is announced as a button with its expanded state. Tab to the focus grid: it is announced as a radio group, "Focus", with the centre checked; the arrow keys move the selection by column and by row, and Home and End go to the corners. Every slider is announced with its value, and the value is printed at the row's end.
 
-**BP2. Dragging labels and letters.** With a mouse, drag sideways on "X" inside the X position field, on the "Radius" label and on the "Z-Index" label: each changes its value about one step per 2px, and a plain click only focuses the field. On a touch screen, a vertical swipe that starts on one of them scrolls the panel, and a sideways drag changes the value.
+**BP2. Dragging labels and letters.** With a mouse, drag sideways on "X" inside the X position field, on the "Radius" label, on the "Z-Index" label and on a text layer's "Rotation" label: each changes its value about one step per 2px, and a plain click only focuses the field. On a touch screen, a vertical swipe that starts on one of them scrolls the panel, and a sideways drag changes the value.
 
 ## Carried from P81-E
 
