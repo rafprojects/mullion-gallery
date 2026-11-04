@@ -87,6 +87,7 @@ import { CampaignViewer } from './CampaignViewer';
 import { CampaignContextProvider, useCampaignContext } from '@/contexts/CampaignContext';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS, type Campaign, type Company, type MediaItem } from '@/types';
 import type { ApiClient } from '@/services/apiClient';
+import { fallbackImageSrc } from '@/utils/fallback';
 
 const company: Company = {
   id: 'acme',
@@ -396,5 +397,51 @@ describe('CampaignViewer', () => {
 
     expect(screen.getByTestId('per-type-gallery-section')).toBeInTheDocument();
     expect(screen.queryByTestId('unified-gallery-section')).not.toBeInTheDocument();
+  });
+});
+
+// [P81-B] Designer, 2026-11-05 (`designer-answers-gallery-fallback-2026-11-05.md`): with no cover to show, the viewer
+// drops the photo band rather than fill it with a cover-sized placeholder, which reads as the product's mark. The badge,
+// the gear and the close move into a plain header row, the close becoming the dialog's ordinary one.
+describe('CampaignViewer, with no cover to show', () => {
+  function renderViewer(over: Partial<Campaign> = {}) {
+    return render(
+      <CampaignContextProvider>
+        <CampaignViewer
+          campaign={{ ...campaign, visibility: 'public', ...over }}
+          opened
+          hasAccess
+          galleryBehaviorSettings={DEFAULT_GALLERY_BEHAVIOR_SETTINGS}
+          isAdmin={false}
+          onClose={() => undefined}
+        />
+      </CampaignContextProvider>,
+    );
+  }
+  const coverImg = () => screen.queryByRole('img', { name: 'Private Campaign' });
+  const close = () => screen.getByRole('button', { name: 'Close campaign viewer' });
+
+  it('draws the photo band, with the close as a photo control, when the cover loads', () => {
+    renderViewer();
+    expect(coverImg()).toBeInTheDocument();
+    expect(close().closest('[data-cv-header-row]')).toBeNull();
+  });
+
+  it('drops the band for a campaign with no cover, the close in a header row with the badge', () => {
+    renderViewer({ coverImage: '' });
+    expect(coverImg()).toBeNull();
+    const row = close().closest('[data-cv-header-row]')!;
+    expect(row).not.toBeNull();
+    expect(row).toHaveTextContent(company.name);
+  });
+
+  it('drops the band for the placeholder, and when the cover file fails', () => {
+    const { unmount } = renderViewer({ coverImage: fallbackImageSrc({ surface: '#ffffff', border: '#cccccc' }) });
+    expect(coverImg()).toBeNull();
+    unmount();
+    renderViewer();
+    fireEvent.error(coverImg()!);
+    expect(coverImg()).toBeNull();
+    expect(close().closest('[data-cv-header-row]')).not.toBeNull();
   });
 });

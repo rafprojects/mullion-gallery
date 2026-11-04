@@ -739,3 +739,34 @@ describe('UnifiedCampaignModal — the upload list after a failure', () => {
     expect(handleClearUploads).toHaveBeenCalledOnce();
   });
 });
+
+// [P81-B] Designer, 2026-11-05 (`designer-answers-gallery-fallback-2026-11-05.md`): visitors get the quiet version of a
+// missing cover, and admins are told. As with a slot's Media row, the cover field marks a cover whose file has gone.
+describe('UnifiedCampaignModal, a cover whose file is missing', () => {
+  const withCover = (coverImage: string) => {
+    const modal = makeMockModal();
+    return makeMockModal({ formState: { ...modal.formState, coverImage } });
+  };
+  const preview = () => screen.getByRole('img', { name: 'Campaign thumbnail preview' });
+
+  it('says so with the warning glyph and "not found", with Replace in place of Upload', () => {
+    const modal = withCover('https://example.com/gone.jpg');
+    render(<UnifiedCampaignModal modal={modal} />);
+    expect(screen.queryByText(/not found/)).toBeNull();
+    fireEvent.error(preview());
+    expect(screen.getByRole('img', { name: 'File not found' })).toBeInTheDocument();
+    expect(screen.getByText(/Thumbnail:/).closest('p, div')).toHaveTextContent('Thumbnail: not found');
+    expect(screen.getByRole('button', { name: 'Replace' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Upload Custom Thumbnail' })).toBeNull();
+  });
+
+  it('says nothing for a cover that loads, or none at all', () => {
+    const { unmount } = render(<UnifiedCampaignModal modal={withCover('https://example.com/cover.jpg')} />);
+    fireEvent.load(preview());
+    expect(screen.queryByRole('img', { name: 'File not found' })).toBeNull();
+    unmount();
+    render(<UnifiedCampaignModal modal={withCover('')} />);
+    expect(screen.queryByRole('img', { name: 'File not found' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Upload Custom Thumbnail' })).toBeInTheDocument();
+  });
+});

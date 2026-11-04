@@ -43,6 +43,21 @@
   }
 }
 
+// [P81-B] With no photo to show, the badge, the gear and the close sit in a plain row above the title, on the title's
+// ground and at its inset (designer, 2026-11-05); the fade that softened the photo's foot goes with the photo.
+.headerRow {
+  padding: var(--mullion-spacing-md) var(--mullion-spacing-md) 0;
+  background-color: var(--mullion-color-surface);
+
+  @media (min-width: 62em) {
+    padding: var(--mullion-spacing-lg) var(--mullion-spacing-lg) 0;
+  }
+}
+
+.coverText[data-no-photo]::before {
+  display: none;
+}
+
 // Read by the framework's SimpleGrid; unlayered, so it wins over the grid's reset.
 .stats {
   --mullion-gap: var(--mullion-spacing-sm);

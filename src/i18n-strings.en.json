@@ -275,6 +275,7 @@
   "admin_camp_company_label": "Company",
   "admin_camp_thumbnail": "Campaign Thumbnail (Card Image)",
   "admin_camp_thumbnail_alt": "Campaign thumbnail preview",
+  "admin_camp_thumb_name": "Thumbnail",
   "admin_camp_use_media_thumb": "Use existing campaign media as thumbnail",
   "admin_camp_choose_thumb": "Choose media image/thumbnail",
   "admin_camp_media_label": "{{type}} #{{id}}",

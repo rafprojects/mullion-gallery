@@ -302,6 +302,7 @@ class Mullion_Frontend_Strings {
             'admin_camp_company_label' => __('Company', 'mullion-gallery'),
             'admin_camp_thumbnail' => __('Campaign Thumbnail (Card Image)', 'mullion-gallery'),
             'admin_camp_thumbnail_alt' => __('Campaign thumbnail preview', 'mullion-gallery'),
+            'admin_camp_thumb_name' => __('Thumbnail', 'mullion-gallery'),
             'admin_camp_use_media_thumb' => __('Use existing campaign media as thumbnail', 'mullion-gallery'),
             'admin_camp_choose_thumb' => __('Choose media image/thumbnail', 'mullion-gallery'),
             'admin_camp_media_label' => __('{{type}} #{{id}}', 'mullion-gallery'),

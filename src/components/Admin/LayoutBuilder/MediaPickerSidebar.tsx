@@ -26,7 +26,7 @@ import type { LayoutSlot, LayoutTemplate, MediaItem } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { uiRem, Stack, Group, Text, Badge, Button, UnstyledButton, TextInput, Menu, Tooltip, ScrollArea, SegmentedControl } from '@/ui';
 import { MediaThumb } from './MediaThumb';
-import { MissingGlyph, NotFound } from './MediaRow';
+import { MissingGlyph, NotFound } from '@/components/Common/MissingFile';
 
 // ── Props ────────────────────────────────────────────────────
 

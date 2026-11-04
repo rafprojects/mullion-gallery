@@ -525,6 +525,8 @@ test.describe('phase-1 visual snapshots', () => {
 // admin's "Edit campaign" sits on the title's meta line and returns focus when
 // the editor closes; the cover gear clears the company badge by at least `xs`;
 // each 22px gear has a 24px target; the close button is black at 0.60, 0.75 on hover.
+const COVER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='240'><rect width='400' height='240' fill='%23557799'/></svg>";
+
 test.describe('campaign viewer', () => {
   test.use({ viewport: { width: 1280, height: 860 } });
 
@@ -532,7 +534,9 @@ test.describe('campaign viewer', () => {
     await installThemeSession(page, { themeId: 'default-light' });
     const campaign = {
       id: '101', companyId: 'acme', title: 'Harbour at dusk', description: 'A campaign with a photo',
-      thumbnail: '', coverImage: '', status: 'active', visibility: 'public', tags: ['coast'],
+      // [P81-B] A cover that loads: with none, the viewer now drops its photo band and its photo-control close
+      // (designer, 2026-11-05), and these checks are of the affordances over a photo. The old fallback filled it.
+      thumbnail: '', coverImage: COVER, status: 'active', visibility: 'public', tags: ['coast'],
       createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z',
     };
     await page.route('**/wp-json/mullion-gallery/v1/campaigns**', (r) =>

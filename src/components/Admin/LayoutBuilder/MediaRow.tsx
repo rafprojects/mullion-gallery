@@ -1,7 +1,8 @@
-import { Trans, useTranslation } from 'react-i18next';
-import { Button, Group, Text, resolveRoleGlyph } from '@/ui';
+import { useTranslation } from 'react-i18next';
+import { Button, Group, Text } from '@/ui';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { MediaThumb } from './MediaThumb';
+import { MissingGlyph, NotFound } from '@/components/Common/MissingFile';
 
 /** What a slot holds, as its Media row shows it. */
 export type MediaRowState =
@@ -15,30 +16,6 @@ interface MediaRowProps {
   /** Opens the Media panel to choose for this slot; the button is where focus comes back to. */
   onChoose: (trigger: HTMLElement) => void;
   'aria-label'?: string | undefined;
-}
-
-const WARNING_INK = { color: 'var(--mullion-warning-text)' } as const;
-
-/** The warning glyph that marks a missing file, here and in the Media panel's list. */
-export function MissingGlyph() {
-  const { t } = useTranslation('mullion');
-  return (
-    <span role="img" aria-label={t('lb_slot_file_missing', 'File not found')} style={{ display: 'inline-flex', flexShrink: 0, ...WARNING_INK }}>
-      {resolveRoleGlyph('warning', undefined)}
-    </span>
-  );
-}
-
-/** "Pier at dusk: not found", the last two words in the warning ink and kept together. */
-export function NotFound({ name }: { name: string }) {
-  return (
-    <Trans
-      i18nKey="lb_media_row_missing"
-      values={{ name }}
-      components={{ warn: <span style={{ ...WARNING_INK, whiteSpace: 'nowrap' }} /> }}
-      defaults="{{name}}: <warn>not found</warn>"
-    />
-  );
 }
 
 /**

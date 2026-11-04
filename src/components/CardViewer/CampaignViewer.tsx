@@ -1,6 +1,6 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useFallbackImageSrc } from '@/utils/fallback';
+import { isFallbackImageSrc } from '@/utils/fallback';
 import { IconAdjustments, IconArchive, IconCalendar, IconDots, IconPencil, IconPhoto, IconTag } from '@tabler/icons-react';
 import type { Campaign, GalleryBehaviorSettings, GalleryConfig } from '@/types';
 import type { ApiClient } from '@/services/apiClient';
@@ -66,6 +66,11 @@ interface CampaignViewerCoverHeaderProps {
   coverHeights: { base: string | number; sm: string | number; md: string | number };
   /** An admin's actions, on the title's meta line; absent for visitors. */
   adminActions?: CampaignAdminActionHandlers | undefined;
+  /** [P81-B] Whether there is a photo to show; without one there is no band, and the close sits in a header row. */
+  hasPhoto: boolean;
+  onCoverError: () => void;
+  /** The dialog's ordinary close, for the header row. */
+  close: ReactNode;
 }
 
 interface CampaignAdminActionHandlers {
@@ -136,14 +141,61 @@ function CampaignViewerCoverHeader({
   campaignDateStyle,
   coverHeights,
   adminActions,
+  hasPhoto,
+  onCoverError,
+  close,
 }: CampaignViewerCoverHeaderProps) {
   const { t } = useTranslation('mullion');
-  const fallbackSrc = useFallbackImageSrc();
   const [titleInherited, onTitleInherited] = useInheritedTypography();
+  const badgeAndGear = (
+    <>
+      {settings.showCampaignCompanyName !== false && (
+        <Badge tone="default" variant="filled"
+          style={{ backgroundColor: displayedCampaign.company.brandColor, color: inkOn(displayedCampaign.company.brandColor) }}
+          size="lg"
+        >
+          <Group gap="2xs">
+            <CompanyLogo logo={displayedCampaign.company.logo} companyName={displayedCampaign.company.name} />
+            <span>{displayedCampaign.company.name}</span>
+          </Group>
+        </Badge>
+      )}
+      <InContextEditor
+        visible={isAdmin && settings.showInContextEditors}
+        position="inline"
+      >
+        <Stack gap="sm">
+          <Text weight={600} size="sm">{t('cv_hdr', 'Campaign Header')}</Text>
+          <Switch label={t('cv_show_company', 'Show Company Name')} checked={settings.showCampaignCompanyName !== false} onChange={(checked) => inContextSave('showCampaignCompanyName', checked)} size="xs" />
+          <Switch label={t('cv_show_date', 'Show Date')} checked={settings.showCampaignDate !== false} onChange={(checked) => inContextSave('showCampaignDate', checked)} size="xs" />
+          {/* The title sits on the theme's own ground now, so its values are read as the other popovers' are. */}
+          <TypographyInheritedProbe elementId="campaignTitle" texts={{}} onInherited={onTitleInherited} />
+          <TypographyEditor
+            title={t('cv_title_typo', 'Title Typography')}
+            inherited={titleInherited}
+            value={settings.typographyOverrides.campaignTitle ?? {}}
+            onChange={(value) => {
+              const overrides = { ...settings.typographyOverrides };
+              if (Object.keys(value).length === 0) delete overrides.campaignTitle;
+              else overrides.campaignTitle = value;
+              inContextSave('typographyOverrides', overrides);
+            }}
+          />
+        </Stack>
+      </InContextEditor>
+    </>
+  );
   return (
     // [P81-B] The photo keeps its full height and the title and date follow it on `surface`, moving the content down
-    // (designer, 2026-11-03): a cover's photo is its point. The badge, the gear and the close stay on the photo.
+    // (designer, 2026-11-03): a cover's photo is its point. The badge, the gear and the close stay on the photo. With no
+    // photo there is no band (designer, 2026-11-05): they sit in a plain row above the title, the close the dialog's own.
     <div>
+      {!hasPhoto ? (
+        <Group data-cv-header-row="" className={styles.headerRow} justify="space-between" align="center" wrap="nowrap">
+          <Group gap="xs">{badgeAndGear}</Group>
+          {close}
+        </Group>
+      ) : (
       <Box
         className={styles.cover}
         style={{
@@ -156,8 +208,8 @@ function CampaignViewerCoverHeader({
       >
         <Image
           src={displayedCampaign.coverImage}
-          // [P81-B] A cover whose file fails shows the brand placeholder in the gallery's theme.
-          fallbackSrc={fallbackSrc}
+          // [P81-B] A cover whose file fails takes the band with it, rather than show a placeholder at cover size.
+          onError={onCoverError}
           alt={displayedCampaign.title}
           // `.cover` sets the responsive height from the three properties above; the image fills it.
           height="100%"
@@ -169,44 +221,12 @@ function CampaignViewerCoverHeader({
 
         {/* The company badge, then the admin's cover gear clear of it by `xs` (designer, 2026-10-26). */}
         <Group gap="xs" style={{ position: 'absolute', top: uiRem(1), left: uiRem(1), zIndex: 10 }}>
-          {settings.showCampaignCompanyName !== false && (
-            <Badge tone="default" variant="filled"
-              style={{ backgroundColor: displayedCampaign.company.brandColor, color: inkOn(displayedCampaign.company.brandColor) }}
-              size="lg"
-            >
-              <Group gap="2xs">
-                <CompanyLogo logo={displayedCampaign.company.logo} companyName={displayedCampaign.company.name} />
-                <span>{displayedCampaign.company.name}</span>
-              </Group>
-            </Badge>
-          )}
-          <InContextEditor
-            visible={isAdmin && settings.showInContextEditors}
-            position="inline"
-          >
-            <Stack gap="sm">
-              <Text weight={600} size="sm">{t('cv_hdr', 'Campaign Header')}</Text>
-              <Switch label={t('cv_show_company', 'Show Company Name')} checked={settings.showCampaignCompanyName !== false} onChange={(checked) => inContextSave('showCampaignCompanyName', checked)} size="xs" />
-              <Switch label={t('cv_show_date', 'Show Date')} checked={settings.showCampaignDate !== false} onChange={(checked) => inContextSave('showCampaignDate', checked)} size="xs" />
-              {/* The title sits on the theme's own ground now, so its values are read as the other popovers' are. */}
-              <TypographyInheritedProbe elementId="campaignTitle" texts={{}} onInherited={onTitleInherited} />
-              <TypographyEditor
-                title={t('cv_title_typo', 'Title Typography')}
-                inherited={titleInherited}
-                value={settings.typographyOverrides.campaignTitle ?? {}}
-                onChange={(value) => {
-                  const overrides = { ...settings.typographyOverrides };
-                  if (Object.keys(value).length === 0) delete overrides.campaignTitle;
-                  else overrides.campaignTitle = value;
-                  inContextSave('typographyOverrides', overrides);
-                }}
-              />
-            </Stack>
-          </InContextEditor>
+          {badgeAndGear}
         </Group>
       </Box>
+      )}
 
-      <Box className={styles.coverText}>
+      <Box className={styles.coverText} {...(!hasPhoto ? { 'data-no-photo': '' } : {})}>
         <Title order={2} size={3} style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))', ...campaignTitleStyle }}>
           {displayedCampaign.title}
         </Title>
@@ -548,6 +568,12 @@ export function CampaignViewer({
     return undefined; // 'theme' = no override
   }, [useFullscreen, s.modalBgType, s.modalBgColor, s.modalBgGradient]);
   const showCover = !galleriesOnly && s.showCampaignCoverImage !== false;
+  // [P81-B] A photo to show: a cover that is set, is not the placeholder, and has not failed to load (designer,
+  // 2026-11-05). Keyed on the cover, so another campaign's cover is tried afresh.
+  const [failedCover, setFailedCover] = useState<string | null>(null);
+  const cover = displayedCampaign.coverImage;
+  const hasPhoto = !!cover && !isFallbackImageSrc(cover) && failedCover !== cover;
+  const closeLabel = t('cv_close_aria', 'Close campaign viewer');
   const adminActions: CampaignAdminActionHandlers | undefined = isAdmin && onEditCampaign
     ? {
         onEdit: () => onEditCampaign(displayedCampaign),
@@ -575,14 +601,17 @@ export function CampaignViewer({
       fullScreen={useFullscreen}
       style={useFullscreen ? { maxHeight: '100dvh', ...modalBgStyle } : { maxHeight: `${clampedMaxHeight}dvh` }}
     >
-      <CloseButton
-        {...getMullionDebugProps('CampaignViewer', 'close')}
-        className={photoControl.control}
-        size="lg"
-        onClick={onClose}
-        aria-label={t('cv_close_aria', 'Close campaign viewer')}
-        style={{ position: 'absolute', top: uiRem(0.5), right: uiRem(0.5), zIndex: 10, width: uiRem(2.25), height: uiRem(2.25) }}
-      />
+      {/* Over the photo, a photo control; with no photo to show, the header row holds the dialog's ordinary close. */}
+      {!(showCover && !hasPhoto) && (
+        <CloseButton
+          {...getMullionDebugProps('CampaignViewer', 'close')}
+          className={photoControl.control}
+          size="lg"
+          onClick={onClose}
+          aria-label={closeLabel}
+          style={{ position: 'absolute', top: uiRem(0.5), right: uiRem(0.5), zIndex: 10, width: uiRem(2.25), height: uiRem(2.25) }}
+        />
+      )}
       {/* Cover Image Header — hidden in galleries-only mode or when cover image disabled */}
       {showCover && (
         <CampaignViewerCoverHeader
@@ -594,6 +623,9 @@ export function CampaignViewer({
           campaignDateStyle={campaignDateStyle}
           coverHeights={coverHeights}
           adminActions={adminActions}
+          hasPhoto={hasPhoto}
+          onCoverError={() => setFailedCover(cover)}
+          close={<CloseButton {...getMullionDebugProps('CampaignViewer', 'close')} size="lg" onClick={onClose} aria-label={closeLabel} />}
         />
       )}
 

@@ -10780,3 +10780,6 @@ msgstr "Groupe supprimé"
 
 msgid "Hidden with its group"
 msgstr "Masqué avec son groupe"
+
+msgid "Thumbnail"
+msgstr "Vignette"

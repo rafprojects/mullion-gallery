@@ -10780,3 +10780,6 @@ msgstr "已删除组"
 
 msgid "Hidden with its group"
 msgstr "随组隐藏"
+
+msgid "Thumbnail"
+msgstr "缩略图"

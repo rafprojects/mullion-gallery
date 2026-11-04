@@ -10780,3 +10780,6 @@ msgstr "Группа удалена"
 
 msgid "Hidden with its group"
 msgstr "Скрыт вместе с группой"
+
+msgid "Thumbnail"
+msgstr "Миниатюра"

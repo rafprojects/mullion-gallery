@@ -1,8 +1,8 @@
 /**
  * The gallery's "no image" fallback (P81-B; the carried row "The gallery's fallback image"). It was a grey gradient with
  * "Mullion" in Arial on every theme, printing the product's name on the site owner's page. It is now the brand
- * placeholder, three panes in the theme's `border` on `surface`, wherever a campaign has no image or its file fails:
- * the card's thumbnail and the viewer's cover included, which showed the browser's broken image when their file failed.
+ * placeholder, three panes in the theme's `border` on `surface`, wherever a campaign has no image or its file fails, the
+ * card's thumbnail included, which showed the browser's broken image. The viewer drops its photo band instead.
  */
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
@@ -65,10 +65,22 @@ for (const theme of ['default-light', 'default-dark']) {
       await expect(thumb).toHaveAttribute('alt', title);
     }
 
-    await page.getByRole('button', { name: `Open campaign ${broken.title}` }).click();
-    const viewer = page.getByRole('dialog', { name: broken.title });
-    const cover = viewer.getByRole('img', { name: broken.title }).first();
-    const { fills, surface, border } = await placeholderOf(cover);
-    expect(fills, 'the viewer cover too').toEqual([surface, border]);
+    // [P81-B] Designer, 2026-11-05: the viewer drops the photo band rather than show the panes at cover size, which
+    // read as the product's mark; the badge and the close sit in a plain row above the title.
+    for (const title of [empty.title, broken.title]) {
+      await page.getByRole('button', { name: `Open campaign ${title}` }).click();
+      const viewer = page.getByRole('dialog', { name: new RegExp(title) });
+      await expect(viewer.getByText(title, { exact: true }).first()).toBeVisible();
+      await expect(viewer.getByRole('img', { name: title }), `${title}: no photo band`).toHaveCount(0);
+      const close = viewer.getByRole('button', { name: 'Close campaign viewer' });
+      const row = viewer.locator('[data-cv-header-row]');
+      await expect(row.getByRole('button', { name: 'Close campaign viewer' })).toBeVisible();
+      await expect(row).toContainText('Acme');
+      const [r, heading] = [(await row.boundingBox())!, (await viewer.getByRole('heading', { name: title }).boundingBox())!];
+      expect(heading.y, 'the title follows the row').toBeGreaterThan(r.y + r.height - 1);
+      expect(heading.y - (await viewer.boundingBox())!.y, 'with no band above it').toBeLessThan(120);
+      await close.click();
+      await expect(viewer).toHaveCount(0);
+    }
   });
 }

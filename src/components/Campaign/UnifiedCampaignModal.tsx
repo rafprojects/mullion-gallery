@@ -6,7 +6,8 @@ import { CompanyCombobox } from '@/components/Common/CompanyCombobox';
 import { useTranslation } from 'react-i18next';
 import { IconLink, IconTrash, IconUpload } from '@tabler/icons-react';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS, type GalleryBehaviorSettings, type LayoutTemplate, type MediaItem } from '@/types';
-import { useFallbackImageSrc } from '@/utils/fallback';
+import { isFallbackImageSrc, useFallbackImageSrc } from '@/utils/fallback';
+import { MissingGlyph, NotFound } from '@/components/Common/MissingFile';
 import { useDirtyGuard, useLatestRef } from '@mullion/shared-utils';
 import { ConfirmModal } from '@/components/Common/ConfirmModal';
 import { GalleryConfigEditorLoader } from '@/components/Common/GalleryConfigEditorLoader';
@@ -170,6 +171,10 @@ const UnifiedCampaignDetailsPanel: NamedComponent<UnifiedCampaignDetailsPanelPro
 }) => {
   const { t } = useTranslation('mullion');
   const fallbackSrc = useFallbackImageSrc();
+  // [P81-B] A cover whose file has gone is marked here, as a slot's is in the builder (designer, 2026-11-05); a visitor
+  // sees no photo band instead. Keyed on the cover, so a new one is tried afresh.
+  const [failedCover, setFailedCover] = useState<string | null>(null);
+  const coverMissing = !!formState.coverImage && !isFallbackImageSrc(formState.coverImage) && failedCover === formState.coverImage;
   return (
   <Tabs.Panel keepMounted value="details" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
     <Stack gap="md">
@@ -205,7 +210,25 @@ const UnifiedCampaignDetailsPanel: NamedComponent<UnifiedCampaignDetailsPanelPro
             height={140}
             fit="cover"
             fallbackSrc={fallbackSrc}
+            onError={() => setFailedCover(formState.coverImage)}
           />
+          {coverMissing && (
+            <Group gap="3xs" align="center" wrap="nowrap">
+              <MissingGlyph />
+              <Text size="sm" style={{ flex: 1, minWidth: 0 }}>
+                <NotFound name={t('admin_camp_thumb_name', 'Thumbnail')} />
+              </Text>
+              {isEdit && (
+                <FileButton onChange={(file) => file && void onUploadCoverImage(file)} accept="image/*">
+                  {(props) => (
+                    <Button {...props} size="xs" variant="default" loading={coverImageUploading}>
+                      {t('lb_media_row_replace', 'Replace')}
+                    </Button>
+                  )}
+                </FileButton>
+              )}
+            </Group>
+          )}
           {isEdit && mediaItems.length > 0 && (
             <Select
               label={t('admin_camp_use_media_thumb', 'Use existing campaign media as thumbnail')}
@@ -223,7 +246,7 @@ const UnifiedCampaignDetailsPanel: NamedComponent<UnifiedCampaignDetailsPanelPro
               nothingFoundMessage={t('admin_camp_no_media_avail', 'No campaign media available')}
             />
           )}
-          {isEdit && (
+          {isEdit && !coverMissing && (
             <FileButton
               onChange={(file) => file && void onUploadCoverImage(file)}
               accept="image/*"
