@@ -136,7 +136,7 @@ The four dialogs: the Admin panel's Media tab (Add Media), a campaign row's Add 
 
 **BC1. The chrome at every zoom.** Open a layout, add a slot and select it. Zoom from 25% to 400% with the zoom keys and the readout. Expected: the slot toolbar, the size chip above the artboard, the index badge, the rotate handle and the corner dots stay the same size on screen at every zoom; only the layout grows and shrinks. The chip is never cut off, including in a short window where the artboard fits by its height. Repeat on a touch screen: each toolbar button takes a tap at any zoom.
 
-**BC2. The handles still work.** At 25%, 100% and 200%, drag a corner dot to resize the slot, an edge to stretch it, and the rotate handle to turn it. Expected: each starts on the first press within about 12px of the dot's centre, and the live size readout under the slot stays legible. Hover an unselected slot: it shows a thin outline and its corner dots, and a drag on a corner resizes it.
+**BC2. The handles still work.** At 25%, 100% and 200%, drag a corner dot to resize the slot, an edge to stretch it, and the rotate handle to turn it. Expected: each starts on the first press within about 12px of the dot's centre, and the live size readout under the slot stays legible. Hover an unselected slot with a mouse: it shows a thin outline and its corner dots, and a drag on a corner resizes it. Move away: the dots go, and a drag started near that corner selects or marquees rather than resizing. On a touch screen, press an unselected slot's corner: it selects the slot and resizes nothing; then drag a corner dot of the selected slot: it resizes (synthetic touch in the browser tests never resized, so this is the first real check).
 
 ## Carried from P81-E
 

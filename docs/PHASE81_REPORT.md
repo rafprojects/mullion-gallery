@@ -1224,6 +1224,13 @@ No Mantine blue is left in a slot; a browser test checks every element in the ar
 - **Ports.** Nothing was left listening on the test ports.
 - **Still to do.** BC1 and BC2 in the runbook, and the designer's two answers: dots on hover, and the ring's weight.
 
+**Approved, with three changes** (`designer-answers-builder-canvas-2026-11-04.md`):
+- **The toolbar's Delete is neutral,** for one slot and for several, by rule 22: Undo restores a deleted slot with everything it had. It was still red.
+- **The ring is 4px:** the 2px `primaryStroke` core with its inner edge on the slot's edge, and a 2px `focusHalo` outside only. The inner halo covered the outer 2px of whatever the slot held, and one halo is enough to keep a tone apart from what is behind. The hover outline is unchanged.
+- **A corner resizes only where its dot shows.** An unselected slot's corners resized with no dot showing, which made a drag-select started near a corner resize that slot. Resizing is now enabled only on the selected slot and on a slot under a mouse. Hover is taken from pointer events of type `mouse`, so on a touch screen, which has no hover, a press on an unselected slot's corner selects it; its corners resize once it is selected and its dots show. The dots no longer fade, since a corner without one cannot resize.
+
+Every changed test was seen failing first. The Delete test found `danger` on both buttons, and the ring test found three shadows. On a touch screen, an unselected slot's four corners could still be pressed. A first touch test drove a resize with synthetic touch events and passed on the old code. A control showed why: the same drag did not resize even a selected slot, though a mouse drag does. So the test checks the handles a press can reach instead, and a real touch screen is BC2 in the runbook. The sheet is `builder-canvas-answers-2026-11-04.png`. Validation: typecheck, lint, the allow-list and both i18n checks clean (2,414 strings); Vitest 291 files and 4,741 tests; Playwright 319 of 319, none flaky; nothing left on the test ports.
+
 ### Acceptance criteria
 
 - **Every migrated dropdown is operable by keyboard on a shadow mount**, verified in a browser rather than jsdom: arrow keys move the highlight, Enter selects, and a screen reader announces the active option.
