@@ -10798,3 +10798,6 @@ msgstr "Entzogener Zugriff wird nicht wiederhergestellt, wenn Sie diese Kampagne
 
 msgid "Not applied on the badge's own color."
 msgstr "Gilt nicht auf der eigenen Farbe des Badges."
+
+msgid "{{name}}, not found"
+msgstr "{{name}}, nicht gefunden"

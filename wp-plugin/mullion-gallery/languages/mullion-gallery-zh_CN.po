@@ -10798,3 +10798,6 @@ msgstr "恢复这些活动不会恢复已撤销的访问权限。"
 
 msgid "Not applied on the badge's own color."
 msgstr "不应用于徽章自身的底色。"
+
+msgid "{{name}}, not found"
+msgstr "{{name}}，未找到"

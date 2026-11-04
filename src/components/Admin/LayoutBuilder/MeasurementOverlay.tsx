@@ -9,13 +9,13 @@
  */
 import { useMemo } from 'react';
 import type { PctRect } from '@mullion/shared-utils';
-import { computeEdgeDistances, formatMeasurement } from '@mullion/shared-utils';
+import { computeEdgeDistances, formatMeasurement, useCanvasTransform } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { useBuilderOverlayColors, type BuilderOverlayColors } from '@/hooks/useBuilderOverlayColors';
+import { CanvasLabel, TwoToneLine } from './CanvasChrome';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const LINE_DASH = '4 3';
+const LINE_DASH = [4, 3];
 const ARROW_SIZE = 4;
 
 // ── Props ─────────────────────────────────────────────────────────────────────
@@ -42,41 +42,15 @@ interface MeasureLineData {
   axis: 'h' | 'v';
 }
 
-interface MeasureLineProps extends MeasureLineData {
-  colors: BuilderOverlayColors;
-}
-
-function MeasureLine({ x1, y1, x2, y2, labelX, labelY, label, colors }: MeasureLineProps) {
+// [P81-B] Over the artboard, so the ring's two tones at screen scale, the label on the primary fill (designer, 2026-11-03).
+function MeasureLine({ x1, y1, x2, y2, labelX, labelY, label, k }: MeasureLineData & { k: number }) {
+  const end = { r: (ARROW_SIZE / 2) * k, style: { fill: 'var(--mullion-color-primary-stroke)', stroke: 'var(--mullion-color-focus-halo)' }, strokeWidth: k };
   return (
     <g>
-      <line
-        x1={x1} y1={y1} x2={x2} y2={y2}
-        stroke={colors.measureLine}
-        strokeWidth={1}
-        strokeDasharray={LINE_DASH}
-      />
-      {/* Arrow at start */}
-      <circle cx={x1} cy={y1} r={ARROW_SIZE / 2} fill={colors.measureLine} />
-      {/* Arrow at end */}
-      <circle cx={x2} cy={y2} r={ARROW_SIZE / 2} fill={colors.measureLine} />
-      {/* Label background */}
-      <rect
-        x={labelX - 2}
-        y={labelY - 9}
-        width={label.length * 5.5 + 4}
-        height={12}
-        rx={2}
-        fill={colors.measureLabelBg}
-      />
-      <text
-        x={labelX}
-        y={labelY}
-        fill={colors.measureLabelFg}
-        fontSize={9}
-        fontFamily="monospace"
-      >
-        {label}
-      </text>
+      <TwoToneLine x1={x1} y1={y1} x2={x2} y2={y2} dash={LINE_DASH} />
+      <circle cx={x1} cy={y1} {...end} />
+      <circle cx={x2} cy={y2} {...end} />
+      <CanvasLabel x={labelX} y={labelY} text={label} fontSize={9} monospace />
     </g>
   );
 }
@@ -84,7 +58,9 @@ function MeasureLine({ x1, y1, x2, y2, labelX, labelY, label, colors }: MeasureL
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export function MeasurementOverlay({ selectionPct, canvasWidth, canvasHeight }: MeasurementOverlayProps) {
-  const colors = useBuilderOverlayColors();
+  // Label offsets are on screen, so they stay beside their line at any zoom.
+  const { scale } = useCanvasTransform();
+  const k = 1 / scale;
   const lines = useMemo<MeasureLineData[]>(() => {
     const d = computeEdgeDistances(selectionPct);
 
@@ -103,7 +79,7 @@ export function MeasurementOverlay({ selectionPct, canvasWidth, canvasHeight }: 
       const lx = slotLeft / 2;
       result.push({
         x1: 0, y1: midY, x2: slotLeft, y2: midY,
-        labelX: Math.max(2, lx - 20), labelY: midY - 4,
+        labelX: Math.max(2 * k, lx - 20 * k), labelY: midY - 4 * k,
         label: formatMeasurement(d.left, canvasWidth),
         axis: 'h',
       });
@@ -114,7 +90,7 @@ export function MeasurementOverlay({ selectionPct, canvasWidth, canvasHeight }: 
       const rx = slotRight + (canvasWidth - slotRight) / 2;
       result.push({
         x1: slotRight, y1: midY, x2: canvasWidth, y2: midY,
-        labelX: Math.min(rx - 20, canvasWidth - 80), labelY: midY - 4,
+        labelX: Math.min(rx - 20 * k, canvasWidth - 80 * k), labelY: midY - 4 * k,
         label: formatMeasurement(d.right, canvasWidth),
         axis: 'h',
       });
@@ -125,7 +101,7 @@ export function MeasurementOverlay({ selectionPct, canvasWidth, canvasHeight }: 
       const ty = slotTop / 2;
       result.push({
         x1: midX, y1: 0, x2: midX, y2: slotTop,
-        labelX: midX + 3, labelY: Math.max(10, ty),
+        labelX: midX + 4 * k, labelY: Math.max(12 * k, ty),
         label: formatMeasurement(d.top, canvasHeight),
         axis: 'v',
       });
@@ -136,14 +112,14 @@ export function MeasurementOverlay({ selectionPct, canvasWidth, canvasHeight }: 
       const by = slotBottom + (canvasHeight - slotBottom) / 2;
       result.push({
         x1: midX, y1: slotBottom, x2: midX, y2: canvasHeight,
-        labelX: midX + 3, labelY: Math.min(by, canvasHeight - 4),
+        labelX: midX + 4 * k, labelY: Math.min(by, canvasHeight - 4 * k),
         label: formatMeasurement(d.bottom, canvasHeight),
         axis: 'v',
       });
     }
 
     return result;
-  }, [selectionPct, canvasWidth, canvasHeight]);
+  }, [selectionPct, canvasWidth, canvasHeight, k]);
 
   if (lines.length === 0) return null;
 
@@ -163,7 +139,7 @@ export function MeasurementOverlay({ selectionPct, canvasWidth, canvasHeight }: 
       data-testid="measurement-overlay"
     >
       {lines.map((line, i) => (
-        <MeasureLine key={i} {...line} colors={colors} />
+        <MeasureLine key={i} {...line} k={k} />
       ))}
     </svg>
   );

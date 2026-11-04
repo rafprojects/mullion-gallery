@@ -42,10 +42,15 @@ function Wrapper({
 }
 
 describe('PersistentGuidesOverlay (P57-E)', () => {
-  it('renders one <line> per guide', () => {
+  // [P81-B] Designer, 2026-11-03: over the artboard, a guide takes the ring's two tones, a halo line under its core.
+  it('draws each guide as two lines, its halo and its core', () => {
     const { container } = render(<Wrapper guides={[guide1, guide2]} />);
-    const lines = container.querySelectorAll('line');
-    expect(lines.length).toBe(2);
+    const lines = [...container.querySelectorAll('line')];
+    expect(lines.length).toBe(4);
+    expect(lines.map((line) => line.style.stroke)).toEqual([
+      'var(--mullion-color-focus-halo)', 'var(--mullion-color-primary-stroke)',
+      'var(--mullion-color-focus-halo)', 'var(--mullion-color-primary-stroke)',
+    ]);
   });
 
   it('renders no SVG elements when guides array is empty', () => {
@@ -190,11 +195,9 @@ describe('PersistentGuidesOverlay (P57-E)', () => {
     expect(deletePos.x).not.toBe(lockPos.x);
   });
 
-  it('renders the selected guide with a thicker, fully-opaque stroke', () => {
+  it('renders the selected guide with a thicker core, each in its halo', () => {
     const { container } = render(<Wrapper guides={[guide1, guide2]} selectedGuideId="g1" />);
-    const lines = container.querySelectorAll('line');
-    expect(lines[0]!.getAttribute('stroke-width')).toBe('2.5');
-    expect(lines[0]!.getAttribute('opacity')).toBe('1');
-    expect(lines[1]!.getAttribute('stroke-width')).toBe('1');
+    const widths = [...container.querySelectorAll('line')].map((line) => line.getAttribute('stroke-width'));
+    expect(widths).toEqual(['4', '2', '3', '1']);
   });
 });

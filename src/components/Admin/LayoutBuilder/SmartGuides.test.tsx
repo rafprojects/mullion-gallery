@@ -77,7 +77,7 @@ describe('SmartGuides', () => {
     expect(svg).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('renders a line element for each guide', () => {
+  it('draws each guide as two lines, its halo and its core', () => {
     const guides: GuideLine[] = [
       makeEdge('x', 25),
       makeCenter('y', 50),
@@ -87,7 +87,7 @@ describe('SmartGuides', () => {
       <SmartGuides guides={guides} canvasWidth={800} canvasHeight={450} />,
     );
     const lines = container.querySelectorAll('line');
-    expect(lines).toHaveLength(3);
+    expect(lines).toHaveLength(6);
   });
 
   it('edge guide renders with solid stroke (no dasharray)', () => {
@@ -213,54 +213,18 @@ describe('SmartGuides', () => {
     expect(text).toBeNull();
   });
 
-  it('renders edge guide with red stroke colour', () => {
-    const { container } = render(
-      <SmartGuides
-        guides={[makeEdge('x', 50)]}
-        canvasWidth={800}
-        canvasHeight={450}
-      />,
-    );
-    const line = container.querySelector('line')!;
-    expect(line.getAttribute('stroke')).toBe('#ff6b6b');
-  });
-
-  it('renders center guide with blue stroke colour', () => {
-    const { container } = render(
-      <SmartGuides
-        guides={[makeCenter('x', 50)]}
-        canvasWidth={800}
-        canvasHeight={450}
-      />,
-    );
-    const line = container.querySelector('line')!;
-    expect(line.getAttribute('stroke')).toBe('#4dabf7');
-  });
-
-  it('renders spacing guide with green stroke colour', () => {
-    const { container } = render(
-      <SmartGuides
-        guides={[makeSpacing('x', 50)]}
-        canvasWidth={800}
-        canvasHeight={450}
-      />,
-    );
-    const line = container.querySelector('line')!;
-    expect(line.getAttribute('stroke')).toBe('#69db7c');
-  });
-
-  it('renders multiple guides with correct individual colours', () => {
-    const guides: GuideLine[] = [
-      makeEdge('x', 10),
-      makeCenter('x', 50),
-      makeSpacing('x', 90),
-    ];
+  // [P81-B] Designer, 2026-11-03: anything drawn over the artboard takes the ring's two tones, so one separates from
+  // whatever is behind; the three kinds were red, blue and green, and keep their dashes.
+  it('draws every kind in the ring\'s two tones, the halo under the core', () => {
+    const guides: GuideLine[] = [makeEdge('x', 10), makeCenter('x', 50), makeSpacing('x', 90)];
     const { container } = render(
       <SmartGuides guides={guides} canvasWidth={800} canvasHeight={450} />,
     );
-    const lines = container.querySelectorAll('line');
-    expect(lines[0].getAttribute('stroke')).toBe('#ff6b6b');
-    expect(lines[1].getAttribute('stroke')).toBe('#4dabf7');
-    expect(lines[2].getAttribute('stroke')).toBe('#69db7c');
+    const strokes = [...container.querySelectorAll('line')].map((line) => line.style.stroke);
+    expect(strokes).toEqual([
+      'var(--mullion-color-focus-halo)', 'var(--mullion-color-primary-stroke)',
+      'var(--mullion-color-focus-halo)', 'var(--mullion-color-primary-stroke)',
+      'var(--mullion-color-focus-halo)', 'var(--mullion-color-primary-stroke)',
+    ]);
   });
 });

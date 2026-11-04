@@ -10798,3 +10798,6 @@ msgstr "Отозванный доступ не восстанавливаетс�
 
 msgid "Not applied on the badge's own color."
 msgstr "Не применяется на собственном цвете значка."
+
+msgid "{{name}}, not found"
+msgstr "{{name}}, не найдено"

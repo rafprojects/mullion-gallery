@@ -409,7 +409,8 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
           style={{
             flex: 1,
             overflow: 'hidden',
-            background: 'var(--mantine-color-dark-8)',
+            // [P81-B] The builder's own ground round the artboard, as its panels stand on theirs.
+            background: 'var(--mullion-builder-background)',
             // Centre the preview frame when a preset constrains width
             display: 'flex',
             flexDirection: 'column',

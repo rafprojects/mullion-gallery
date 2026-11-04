@@ -10798,3 +10798,6 @@ msgstr "El acceso revocado no se recupera si restaura estas campañas."
 
 msgid "Not applied on the badge's own color."
 msgstr "No se aplica sobre el color propio de la insignia."
+
+msgid "{{name}}, not found"
+msgstr "{{name}}, no encontrado"

@@ -407,3 +407,52 @@ describe('LayoutSlotComponent — rotation (P57-F)', () => {
     expect(rotWrappers.length).toBe(0);
   });
 });
+
+// [P81-B] Designer, 2026-11-03 and 2026-11-04 (`designer-answers-canvas-and-small-2026-11-03.md`, 2.2 and 2.3): what
+// the builder draws over the artboard takes two tones that keep 3:1 between them, whatever is behind, and a slot whose
+// image fails shows the brand placeholder, its media's name only in the tooltip and the accessible name.
+describe('LayoutSlotComponent, over the artboard', () => {
+  const editSlot = (slot: Partial<LayoutSlot> = {}, extra: Record<string, unknown> = {}) =>
+    render(<LayoutSlotComponent slot={{ ...baseSlot, ...slot }} {...defaultProps} isPreview={false} {...extra} />);
+
+  it('outlines an empty slot in a dashed borderStrong with a surface halo', () => {
+    editSlot();
+    const box = screen.getByRole('img', { name: /^Slot 1/ });
+    expect(box.style.border).toMatch(/dashed var\(--mullion-color-border-strong\)/);
+    expect(box.style.boxShadow).toContain('var(--mullion-color-surface)');
+    expect(box.style.border + box.style.boxShadow).not.toMatch(/mantine/);
+  });
+
+  it('marks a drop target with a dashed primaryStroke edge and a focusHalo beside it', () => {
+    editSlot();
+    const box = screen.getByRole('img', { name: /^Slot 1/ });
+    fireEvent.dragOver(box, { dataTransfer: { types: ['application/x-mullion-media-id'], dropEffect: 'none' } });
+    expect(box.style.border).toMatch(/dashed var\(--mullion-color-primary-stroke\)/);
+    expect(box.style.boxShadow).toContain('var(--mullion-color-focus-halo)');
+  });
+
+  it('draws the mask overlay and its handles in the ring\'s roles', () => {
+    const { container } = editSlot(
+      { maskLayer: { url: 'https://example.com/mask.png', x: 10, y: 10, width: 50, height: 50 } } as Partial<LayoutSlot>,
+      { isSelected: true, isMaskSelected: true, onSlotUpdate: vi.fn() },
+    );
+    const overlay = container.querySelector<HTMLElement>('[title="Drag to reposition mask"]')!;
+    expect(overlay.style.border).toMatch(/dashed var\(--mullion-color-primary-stroke\)/);
+    const handle = overlay.querySelector<HTMLElement>('div')!;
+    expect(handle.style.background).toBe('var(--mullion-color-surface)');
+    expect(handle.style.border).toContain('var(--mullion-color-primary-stroke)');
+  });
+
+  it.each([false, true])('shows the brand placeholder when the image fails, preview %s', (isPreview) => {
+    const { container } = render(
+      <LayoutSlotComponent slot={baseSlot} {...defaultProps} isPreview={isPreview} mediaItem={{ ...mediaItem, caption: 'Pier at dusk' }} />,
+    );
+    fireEvent.error(container.querySelector('img')!);
+    expect(container.querySelector('img'), 'the failed image, which the browser draws as a broken icon and its alt').toBeNull();
+    expect(container.querySelector('[data-lb-placeholder]')).toBeInTheDocument();
+    const slot = screen.getByRole('img', { name: /^Slot 1/ });
+    expect(slot).toHaveAccessibleName('Slot 1: Pier at dusk, not found');
+    expect(slot).toHaveAttribute('title', 'Pier at dusk');
+  });
+});
+

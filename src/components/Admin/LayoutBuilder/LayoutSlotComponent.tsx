@@ -11,6 +11,8 @@ import { useFeatheredMask } from '@/hooks/useFeatheredMask';
 import { useBuilderOverlayColors } from '@/hooks/useBuilderOverlayColors';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { atScreenScale, screenPx } from './screenScale';
+import { HANDLE_STYLES, HOVER_OUTLINE, SELECTION_RING, handleDots, mouseHover, twoToneEdge } from './canvasChromeStyles';
+import { BrandPlaceholder, HandleDot } from './CanvasChrome';
 
 // ── MaskDragOverlay: draggable mask position/size on canvas ──
 
@@ -157,10 +159,10 @@ function MaskDragOverlay({ maskLayer, maskUrl, slotWidth, slotHeight, onUpdate }
 
   const handleStyle: React.CSSProperties = {
     position: 'absolute',
-    width: 8,
-    height: 8,
-    background: 'var(--mantine-color-violet-5)',
-    border: '1.5px solid #fff',
+    width: screenPx(8),
+    height: screenPx(8),
+    background: 'var(--mullion-color-surface)',
+    border: `${screenPx(1.5)} solid var(--mullion-color-primary-stroke)`,
     borderRadius: '50%',
     zIndex: 6,
     pointerEvents: 'auto',
@@ -179,7 +181,7 @@ function MaskDragOverlay({ maskLayer, maskUrl, slotWidth, slotHeight, onUpdate }
         backgroundImage: `url(${maskUrl})`,
         backgroundSize: '100% 100%',
         opacity: 0.6,
-        border: '1.5px dashed var(--mantine-color-violet-5)',
+        border: `${screenPx(1.5)} dashed var(--mullion-color-primary-stroke)`,
         cursor: 'grab',
         zIndex: 5,
         pointerEvents: 'auto',
@@ -188,44 +190,15 @@ function MaskDragOverlay({ maskLayer, maskUrl, slotWidth, slotHeight, onUpdate }
       title={t('lb_slotc_drag_mask', 'Drag to reposition mask')}
     >
       {/* Corner resize handles */}
-      <div onMouseDown={(e) => handleResizeMouseDown(e, 'top-left')} style={{ ...handleStyle, top: -4, left: -4, cursor: 'nwse-resize' }} />
-      <div onMouseDown={(e) => handleResizeMouseDown(e, 'top-right')} style={{ ...handleStyle, top: -4, right: -4, cursor: 'nesw-resize' }} />
-      <div onMouseDown={(e) => handleResizeMouseDown(e, 'bottom-left')} style={{ ...handleStyle, bottom: -4, left: -4, cursor: 'nesw-resize' }} />
-      <div onMouseDown={(e) => handleResizeMouseDown(e, 'bottom-right')} style={{ ...handleStyle, bottom: -4, right: -4, cursor: 'nwse-resize' }} />
+      <div onMouseDown={(e) => handleResizeMouseDown(e, 'top-left')} style={{ ...handleStyle, top: screenPx(-4), left: screenPx(-4), cursor: 'nwse-resize' }} />
+      <div onMouseDown={(e) => handleResizeMouseDown(e, 'top-right')} style={{ ...handleStyle, top: screenPx(-4), right: screenPx(-4), cursor: 'nesw-resize' }} />
+      <div onMouseDown={(e) => handleResizeMouseDown(e, 'bottom-left')} style={{ ...handleStyle, bottom: screenPx(-4), left: screenPx(-4), cursor: 'nesw-resize' }} />
+      <div onMouseDown={(e) => handleResizeMouseDown(e, 'bottom-right')} style={{ ...handleStyle, bottom: screenPx(-4), right: screenPx(-4), cursor: 'nwse-resize' }} />
     </div>
   );
 }
 
 setMullionDebugDisplayName(MaskDragOverlay, 'LayoutBuilder:MaskDragOverlay');
-
-// ── Selection, at screen scale (P81-B; designer, 2026-11-03) ─────
-
-// The core's inner edge is the slot's edge and the halo is outside only, so the frame is the bound and covers none of
-// what the slot holds (designer, 2026-11-04). One halo keeps a tone that separates from whatever is behind.
-const SELECTION_RING = [
-  `0 0 0 ${screenPx(2)} var(--mullion-color-primary-stroke)`,
-  `0 0 0 ${screenPx(4)} var(--mullion-color-focus-halo)`,
-].join(', ');
-const HOVER_OUTLINE = `0 0 0 ${screenPx(1)} var(--mullion-color-primary-stroke)`;
-
-/** A corner handle's drawn dot: 8px of `surface` with a 1.5px `primaryStroke` edge. */
-function SlotHandleDot() {
-  return (
-    <span
-      data-lb-handle-dot=""
-      style={{
-        display: 'block',
-        boxSizing: 'border-box',
-        width: screenPx(8),
-        height: screenPx(8),
-        borderRadius: '50%',
-        background: 'var(--mullion-color-surface)',
-        border: `${screenPx(1.5)} solid var(--mullion-color-primary-stroke)`,
-        pointerEvents: 'none',
-      }}
-    />
-  );
-}
 
 // ── SlotIndexBadge ────────────────────────────────────────────
 
@@ -486,6 +459,15 @@ export function LayoutSlotComponent({
 
   // ── HTML5 Drop handlers (media assignment) ──
   const [isDragOver, setIsDragOver] = useState(false);
+  // [P81-B] A file gone from the library shows the brand placeholder, its name only in the tooltip and the slot's name,
+  // never the browser's broken image and alt (designer, 2026-11-03). Keyed on the URL, so a new file clears it.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const broken = !!mediaItem?.url && failedUrl === mediaItem.url;
+  const mediaName = mediaItem ? mediaItem.caption || mediaItem.title || mediaItem.url.split('/').pop() || '' : '';
+  const slotName = `Slot ${index + 1}: ${broken
+    ? t('lb_slot_media_missing', '{{name}}, not found', { name: mediaName })
+    : mediaItem?.url ? 'assigned' : 'empty'}`;
+  const markFailed = () => { if (mediaItem?.url) setFailedUrl(mediaItem.url); };
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     if (
@@ -587,29 +569,17 @@ export function LayoutSlotComponent({
   const rectBorder =
     slot.borderWidth > 0
       ? `${slot.borderWidth}px solid ${slot.borderColor}`
-      : '1px dashed var(--mantine-color-dark-3)';
+      : `${screenPx(1)} dashed var(--mullion-color-border-strong)`;
+  // [P81-B] An empty slot's bounds take the neutral pair, `borderStrong` in `surface`, so they hold on any ground.
+  const emptyHalo = slot.borderWidth > 0 ? undefined : `inset 0 0 0 ${screenPx(2)} var(--mullion-color-surface)`;
 
-  // ── Handles at screen scale (P81-B; designer, 2026-11-03) ─────────────
-  // Each corner is a 24px target (rule 21's band) centred on the corner, with its 8px dot drawn in the middle.
-  const cornerBand = (vertical: 'top' | 'bottom', horizontal: 'left' | 'right'): React.CSSProperties => ({
-    width: screenPx(24),
-    height: screenPx(24),
-    [vertical]: screenPx(-12),
-    [horizontal]: screenPx(-12),
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 10,
-  });
-  const barHandleH: React.CSSProperties = { height: screenPx(8), cursor: 'ns-resize' };
-  const barHandleV: React.CSSProperties = { width: screenPx(8), cursor: 'ew-resize' };
-  const handleDot = <SlotHandleDot />;
+  const handleDot = <HandleDot />;
 
   // ── Preview mode: no chrome ──
   if (isPreview) {
     const cursor = slot.clickAction === 'lightbox' ? 'pointer' : 'default';
-    const ariaLabel = `Slot ${index + 1}: ${mediaItem?.url ? 'assigned' : 'empty'}`;
-    const imageEl = mediaItem ? (
+    const ariaLabel = slotName;
+    const imageEl = mediaItem ? (broken ? <BrandPlaceholder /> : (
       <img
         src={mediaItem.url}
         alt={mediaItem.caption || mediaItem.title || ''}
@@ -621,7 +591,8 @@ export function LayoutSlotComponent({
           display: 'block',
         }}
         draggable={false}
-      />
+        onError={markFailed}
+      />)
     ) : (
       <div
         style={{
@@ -659,6 +630,7 @@ export function LayoutSlotComponent({
           }}
           role="img"
           aria-label={ariaLabel}
+          {...(broken ? { title: mediaName } : {})}
         >
           {slot.borderWidth > 0 && (
             <div
@@ -711,6 +683,7 @@ export function LayoutSlotComponent({
         }}
         role="img"
         aria-label={ariaLabel}
+          {...(broken ? { title: mediaName } : {})}
       >
         {imageEl}
         {overlayBg && <SlotOverlayLayer overlayBg={overlayBg} />}
@@ -780,8 +753,7 @@ export function LayoutSlotComponent({
         );
       }}
       onMouseDown={handleMouseDown}
-      onPointerEnter={(e: React.PointerEvent) => setHovered(e.pointerType === 'mouse')}
-      onPointerLeave={() => setHovered(false)}
+      {...mouseHover(setHovered)}
       scale={scale}
       lockAspectRatio={slot.lockAspectRatio ?? false}
       enableResizing={!isPreview && !(slot.locked ?? false) && !isHandTool && (isSelected || hovered)}
@@ -796,17 +768,8 @@ export function LayoutSlotComponent({
         // focus ring is, a 2px `primaryStroke` core in the `focusHalo`; an unselected slot under the pointer, 1px.
         boxShadow: isSelected ? SELECTION_RING : hovered ? HOVER_OUTLINE : undefined,
       }}
-      resizeHandleStyles={{
-        topLeft: cornerBand('top', 'left'),
-        topRight: cornerBand('top', 'right'),
-        bottomLeft: cornerBand('bottom', 'left'),
-        bottomRight: cornerBand('bottom', 'right'),
-        top: { ...barHandleH, top: screenPx(-4) },
-        bottom: { ...barHandleH, bottom: screenPx(-4) },
-        left: { ...barHandleV, left: screenPx(-4) },
-        right: { ...barHandleV, right: screenPx(-4) },
-      }}
-      resizeHandleComponent={{ topLeft: handleDot, topRight: handleDot, bottomLeft: handleDot, bottomRight: handleDot }}
+      resizeHandleStyles={HANDLE_STYLES}
+      resizeHandleComponent={handleDots(handleDot)}
     >
       {/* Rotation handle (P57-F): inside slot top-center to avoid overflow:hidden clipping */}
       {isSelected && !(slot.locked ?? false) && !isHandTool && (
@@ -903,13 +866,14 @@ export function LayoutSlotComponent({
               clipPath,
               ...maskCssProps,
               overflow: 'hidden',
-              outline: isDragOver ? '3px dashed var(--mantine-color-green-5)' : undefined,
+              ...(isDragOver ? twoToneEdge(2) : {}),
             }}
             role="img"
-            aria-label={`Slot ${index + 1}: ${mediaItem?.url ? 'assigned' : 'empty'}`}
+            aria-label={slotName}
+            {...(broken ? { title: mediaName } : {})}
             tabIndex={0}
           >
-            {mediaItem ? (
+            {mediaItem ? (broken ? <BrandPlaceholder /> : (
               <img
                 src={mediaItem.url}
                 alt={mediaItem.caption || mediaItem.title || ''}
@@ -922,7 +886,8 @@ export function LayoutSlotComponent({
                   pointerEvents: 'none',
                 }}
                 draggable={false}
-              />
+                onError={markFailed}
+              />)
             ) : (
               <div
                 style={{
@@ -975,7 +940,10 @@ export function LayoutSlotComponent({
             height: '100%',
             borderRadius: slot.borderRadius,
             overflow: 'hidden',
-            border: isDragOver ? '2px dashed var(--mantine-color-green-5)' : rectBorder,
+            border: rectBorder,
+            ...(emptyHalo ? { boxShadow: emptyHalo } : {}),
+            // [P81-B] A drop target is drawn as the ring is, in its two tones (designer, 2026-11-03).
+            ...(isDragOver ? twoToneEdge(2) : {}),
             boxSizing: 'border-box',
             position: 'relative',
             cursor: 'move',
@@ -983,10 +951,11 @@ export function LayoutSlotComponent({
             mixBlendMode: (blendCss as React.CSSProperties['mixBlendMode']) || undefined,
           }}
           role="img"
-          aria-label={`Slot ${index + 1}: ${mediaItem?.url ? 'assigned' : 'empty'}`}
+          aria-label={slotName}
+            {...(broken ? { title: mediaName } : {})}
           tabIndex={0}
         >
-          {mediaItem ? (
+          {mediaItem ? (broken ? <BrandPlaceholder /> : (
             <img
               src={mediaItem.url}
               alt={mediaItem.caption || mediaItem.title || ''}
@@ -999,7 +968,8 @@ export function LayoutSlotComponent({
                 pointerEvents: 'none',
               }}
               draggable={false}
-            />
+              onError={markFailed}
+            />)
           ) : (
             <div
               style={{

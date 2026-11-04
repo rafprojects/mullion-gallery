@@ -4,8 +4,9 @@
  */
 
 import type { GuideLine } from '@mullion/shared-utils';
+import { useCanvasTransform } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { useBuilderOverlayColors, type BuilderOverlayColors } from '@/hooks/useBuilderOverlayColors';
+import { CanvasLabel, TwoToneLine } from './CanvasChrome';
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -20,25 +21,15 @@ export interface SmartGuidesProps {
 
 // ── Helpers ──────────────────────────────────────────────────
 
-function guideColor(type: GuideLine['type'], colors: BuilderOverlayColors): string {
+// [P81-B] Every kind takes the ring's two tones (designer, 2026-11-03); a kind keeps its own dash, on screen.
+function guideDash(type: GuideLine['type']): number[] | undefined {
   switch (type) {
     case 'edge':
-      return colors.guideEdge;
+      return undefined;
     case 'center':
-      return colors.guideCenter;
+      return [6, 3];
     case 'spacing':
-      return colors.guideSpacing;
-  }
-}
-
-function guideDash(type: GuideLine['type']): string {
-  switch (type) {
-    case 'edge':
-      return 'none';
-    case 'center':
-      return '6 3';
-    case 'spacing':
-      return '4 2';
+      return [4, 2];
   }
 }
 
@@ -49,12 +40,14 @@ export function SmartGuides({
   canvasWidth,
   canvasHeight,
 }: SmartGuidesProps) {
-  const colors = useBuilderOverlayColors();
+  const { scale } = useCanvasTransform();
+  const k = 1 / scale;
 
   if (guides.length === 0) return null;
 
   return (
     <svg
+      data-lb-smart-guides=""
       width={canvasWidth}
       height={canvasHeight}
       style={{
@@ -68,7 +61,6 @@ export function SmartGuides({
       aria-hidden="true"
     >
       {guides.map((guide, i) => {
-        const color = guideColor(guide.type, colors);
         const dash = guideDash(guide.type);
 
         if (guide.axis === 'x') {
@@ -76,27 +68,8 @@ export function SmartGuides({
           const px = (guide.position / 100) * canvasWidth;
           return (
             <g key={`g-${i}`}>
-              <line
-                x1={px}
-                y1={0}
-                x2={px}
-                y2={canvasHeight}
-                stroke={color}
-                strokeWidth={1}
-                strokeDasharray={dash}
-              />
-              {guide.label && (
-                <text
-                  x={px + 4}
-                  y={14}
-                  fill={color}
-                  fontSize={10}
-                  fontWeight={600}
-                  fontFamily="sans-serif"
-                >
-                  {guide.label}
-                </text>
-              )}
+              <TwoToneLine x1={px} y1={0} x2={px} y2={canvasHeight} dash={dash} />
+              {guide.label && <CanvasLabel x={px + 6 * k} y={16 * k} text={guide.label} />}
             </g>
           );
         }
@@ -105,27 +78,8 @@ export function SmartGuides({
         const py = (guide.position / 100) * canvasHeight;
         return (
           <g key={`g-${i}`}>
-            <line
-              x1={0}
-              y1={py}
-              x2={canvasWidth}
-              y2={py}
-              stroke={color}
-              strokeWidth={1}
-              strokeDasharray={dash}
-            />
-            {guide.label && (
-              <text
-                x={4}
-                y={py - 4}
-                fill={color}
-                fontSize={10}
-                fontWeight={600}
-                fontFamily="sans-serif"
-              >
-                {guide.label}
-              </text>
-            )}
+            <TwoToneLine x1={0} y1={py} x2={canvasWidth} y2={py} dash={dash} />
+            {guide.label && <CanvasLabel x={6 * k} y={py - 6 * k} text={guide.label} />}
           </g>
         );
       })}

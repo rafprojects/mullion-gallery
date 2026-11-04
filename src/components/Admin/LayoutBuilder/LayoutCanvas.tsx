@@ -21,6 +21,8 @@ import { LayoutSlotComponent } from './LayoutSlotComponent';
 import { SmartGuides } from './SmartGuides';
 import { ContextualToolbar, type ContextualToolbarCallbacks } from './ContextualToolbar';
 import { INVERSE_ZOOM, atScreenScale, screenPx } from './screenScale';
+import { BOUNDS, HANDLE_STYLES, HOVER_OUTLINE, SELECTION_RING, handleDots, mouseHover } from './canvasChromeStyles';
+import { HandleDot } from './CanvasChrome';
 import { CanvasGrid } from './CanvasGrid';
 import { CanvasRulers } from './CanvasRulers';
 import { MeasurementOverlay } from './MeasurementOverlay';
@@ -180,6 +182,8 @@ export function LayoutCanvas({
   const { t } = useTranslation('mullion');
   const canvasRef = useRef<HTMLDivElement>(null);
   const { scale, isHandTool } = useCanvasTransform();
+  // [P81-B] The text or graphic layer under a mouse, which shows its handles; a corner resizes only where they show.
+  const [hoveredLayerId, setHoveredLayerId] = useState<string | null>(null);
   const viewportHeight = useViewportHeight();
   // P59-B: which text layer is in inline-edit mode (double-click to enter).
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
@@ -671,17 +675,32 @@ export function LayoutCanvas({
           const bandLeft = (canvasWidth - bandWidth) / 2;
           const label = `${activeBreakpoint.charAt(0).toUpperCase()}${activeBreakpoint.slice(1)} · ${breakpointViewportPx}px`;
           return (
-            <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 9000 }}>
-              <div style={{ position: 'absolute', top: 0, bottom: 0, left: bandLeft, borderLeft: '2px dashed var(--mantine-color-blue-5)' }} />
-              <div style={{ position: 'absolute', top: 0, bottom: 0, left: bandLeft + bandWidth, borderLeft: '2px dashed var(--mantine-color-blue-5)' }} />
+            <div data-lb-band="" aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 9000 }}>
+              {/* [P81-B] The ring's two tones at screen scale, and the label on the primary fill (designer, 2026-11-03). */}
+              {[bandLeft, bandLeft + bandWidth].map((left) => (
+                <div
+                  key={left}
+                  data-lb-band-edge=""
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left,
+                    borderLeft: `${screenPx(2)} dashed var(--mullion-color-primary-stroke)`,
+                    boxShadow: `0 0 0 ${screenPx(1)} var(--mullion-color-focus-halo)`,
+                  }}
+                />
+              ))}
               <div
+                data-lb-band-label=""
                 style={{
                   position: 'absolute',
-                  top: 4,
+                  top: screenPx(4),
                   left: bandLeft + bandWidth / 2,
-                  transform: 'translateX(-50%)',
-                  background: 'var(--mantine-color-blue-6)',
-                  color: '#fff',
+                  transform: 'translateX(-50%) scale(var(--lb-inv, 1))',
+                  transformOrigin: 'top center',
+                  background: 'var(--mullion-color-primary)',
+                  color: 'var(--mullion-color-primary-on)',
                   fontSize: 11,
                   lineHeight: 1.4,
                   padding: '1px 6px',
@@ -802,6 +821,10 @@ export function LayoutCanvas({
               maxWidth={canvasWidth}
               maxHeight={canvasHeight}
               scale={scale}
+              data-overlay-id={overlay.id}
+              {...mouseHover((on) => setHoveredLayerId(on ? overlay.id : null))}
+              resizeHandleStyles={HANDLE_STYLES}
+              resizeHandleComponent={handleDots(<HandleDot />)}
               onDragStop={(_e, data) => {
                 const pct = pxToPct(data.x, data.y);
                 onOverlayMove?.(overlay.id, pct.x, pct.y);
@@ -825,10 +848,10 @@ export function LayoutCanvas({
                 zIndex: overlay.zIndex,
                 // Ghost effect when overlay visibility is toggled off in builder.
                 opacity: !(overlay.visible ?? true) ? 0.1 : overlay.opacity,
-                outline: '1px dashed rgba(138, 43, 226, 0.6)',
+                ...(hoveredLayerId === overlay.id ? { boxShadow: HOVER_OUTLINE } : BOUNDS),
                 pointerEvents: !(overlay.visible ?? true) || isHandTool ? 'none' : undefined,
               }}
-              enableResizing={!(overlay.locked ?? false) && !isHandTool}
+              enableResizing={!(overlay.locked ?? false) && !isHandTool && hoveredLayerId === overlay.id}
               disableDragging={(overlay.locked ?? false) || isHandTool}
             >
               <GraphicLayerContent
@@ -871,6 +894,10 @@ export function LayoutCanvas({
           return (
             <Rnd
               key={text.id}
+              data-text-id={text.id}
+              {...mouseHover((on) => setHoveredLayerId(on ? text.id : null))}
+              resizeHandleStyles={HANDLE_STYLES}
+              resizeHandleComponent={handleDots(<HandleDot />)}
               position={{ x: tPos.x, y: tPos.y }}
               size={{ width: tPos.width!, height: tPos.height! }}
               bounds="parent"
@@ -890,14 +917,13 @@ export function LayoutCanvas({
               style={{
                 zIndex: text.zIndex,
                 opacity: isHidden ? 0.1 : text.opacity,
-                outline: isSelected
-                  ? '1.5px solid var(--mantine-color-violet-5)'
-                  : '1px dashed rgba(138, 43, 226, 0.4)',
+                // [P81-B] Selected as a slot is; otherwise its bounds, or the hover outline (designer, 2026-11-04).
+                ...(isSelected ? { boxShadow: SELECTION_RING } : hoveredLayerId === text.id ? { boxShadow: HOVER_OUTLINE } : BOUNDS),
                 transform: rotate,
                 pointerEvents: isHidden || isHandTool ? 'none' : undefined,
                 cursor: isEditing ? 'text' : 'move',
               }}
-              enableResizing={!isEditing && !(text.locked ?? false) && !isHandTool}
+              enableResizing={!isEditing && !(text.locked ?? false) && !isHandTool && (isSelected || hoveredLayerId === text.id)}
               disableDragging={isEditing || (text.locked ?? false) || isHandTool}
             >
               <div
@@ -1003,14 +1029,18 @@ export function LayoutCanvas({
         {/* P58-D: Marquee (rubber-band) selection box */}
         {!isPreview && marqueeRect && (
           <div
+            data-lb-marquee=""
             style={{
               position: 'absolute',
               left: `${marqueeRect.x}%`,
               top: `${marqueeRect.y}%`,
               width: `${marqueeRect.width}%`,
               height: `${marqueeRect.height}%`,
-              border: '1px dashed var(--mantine-color-blue-5)',
-              background: 'rgba(51,154,240,0.12)',
+              // [P81-B] The ring's two tones, the halo outside only as the selection's is (designer, 2026-11-04): halo
+              // either side buried the dashes in a pale frame.
+              border: `${screenPx(1)} dashed var(--mullion-color-primary-stroke)`,
+              boxShadow: `0 0 0 ${screenPx(1)} var(--mullion-color-focus-halo)`,
+              background: 'color-mix(in srgb, var(--mullion-color-primary-stroke) 12%, transparent)',
               pointerEvents: 'none',
               zIndex: 9999,
             }}

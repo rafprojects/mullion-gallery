@@ -2018,6 +2018,7 @@ class Mullion_Frontend_Strings {
             'lb_slot_shape_ellipse' => __('⬭ Ellipse', 'mullion-gallery'),
             'lb_slot_shape_hexagon' => __('⬢ Hexagon', 'mullion-gallery'),
             'lb_slot_shape_diamond' => __('◆ Diamond', 'mullion-gallery'),
+            'lb_slot_media_missing' => __('{{name}}, not found', 'mullion-gallery'),
             'lb_slot_shape_parallelogram-left' => __('▱ Parallelogram ←', 'mullion-gallery'),
             'lb_slot_shape_parallelogram-right' => __('▱ Parallelogram →', 'mullion-gallery'),
             'lb_slot_shape_chevron' => __('❯ Chevron', 'mullion-gallery'),
