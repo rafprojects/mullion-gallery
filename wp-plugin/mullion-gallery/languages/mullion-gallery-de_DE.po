@@ -7789,14 +7789,6 @@ msgstr "Grafikebene zur Arbeitsfläche hinzugefügt"
 msgid "New slot created with assigned media"
 msgstr "Neuer Slot mit zugewiesenem Medium erstellt"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2302
-msgid "Fit to viewport"
-msgstr "An Viewport anpassen"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2303
-msgid "Fit to canvas"
-msgstr "An Arbeitsfläche anpassen"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2304
 msgid "{{bp}} viewport"
 msgstr "{{bp}}-Viewport"
@@ -7817,18 +7809,6 @@ msgstr "{{count}} Slots in {{where}} einpassen"
 msgid "Slots already fit the {{where}}"
 msgstr "Slots passen bereits in {{where}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2309
-msgid "Max width:"
-msgstr "Maximale Breite:"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2310
-msgid "Canvas max width"
-msgstr "Maximale Breite der Arbeitsfläche"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2311
-msgid "Fit to container"
-msgstr "An Container anpassen"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2312
 msgid "Snap:"
 msgstr "Einrasten:"
@@ -7845,34 +7825,6 @@ msgstr "Empfindlichkeit:"
 msgid "Snap sensitivity"
 msgstr "Einrastempfindlichkeit"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2317
-msgid "Toggle grid overlay"
-msgstr "Rasterüberlagerung umschalten"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2318
-msgid "Grid cell size"
-msgstr "Rasterzellengröße"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2319
-msgid "Rulers"
-msgstr "Lineale"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2320
-msgid "Toggle canvas rulers"
-msgstr "Lineale der Arbeitsfläche umschalten"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2321
-msgid "Measure"
-msgstr "Messen"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2322
-msgid "Toggle measurement overlay"
-msgstr "Messüberlagerung umschalten"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2323
-msgid "Guides:"
-msgstr "Hilfslinien:"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2324
 msgid "Add vertical guide"
 msgstr "Vertikale Hilfslinie hinzufügen"
@@ -7888,30 +7840,6 @@ msgstr "Breakpoint:"
 #: includes/i18n/class-mullion-frontend-strings.php:2327
 msgid "Breakpoint edit mode"
 msgstr "Breakpoint-Bearbeitungsmodus"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2328
-msgid "Move/scale the selected slots (or all slots) to fit this device's viewport — applies to this breakpoint only"
-msgstr "Die ausgewählten Slots (oder alle Slots) verschieben/skalieren, damit sie in den Viewport dieses Geräts passen — gilt nur für diesen Breakpoint"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2329
-msgid "Move/scale the selected slots (or all slots) back inside the canvas bounds"
-msgstr "Die ausgewählten Slots (oder alle Slots) zurück in die Grenzen der Arbeitsfläche verschieben/skalieren"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2330
-msgid "Fit slots to viewport"
-msgstr "Slots an Viewport anpassen"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2331
-msgid "Fit slots to canvas"
-msgstr "Slots an Arbeitsfläche anpassen"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2332
-msgid "Indices"
-msgstr "Indizes"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2333
-msgid "Toggle slot index badges"
-msgstr "Slot-Index-Badges umschalten"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2334
 msgid "Switch to select tool"
@@ -10816,3 +10744,36 @@ msgstr "Schlagwörter für {{name}}"
 
 msgid "{{name}}: not found"
 msgstr "{{name}}: nicht gefunden"
+
+msgid "Fit (F)"
+msgstr "Einpassen (F)"
+
+msgid "Fit selection to canvas"
+msgstr "Auswahl in die Arbeitsfläche einpassen"
+
+msgid "Fit all slots to canvas"
+msgstr "Alle Slots in die Arbeitsfläche einpassen"
+
+msgid "Fit selection to {{bp}}"
+msgstr "Auswahl in {{bp}} einpassen"
+
+msgid "Fit all slots to {{bp}}"
+msgstr "Alle Slots in {{bp}} einpassen"
+
+msgid "Show slot numbers"
+msgstr "Slot-Nummern anzeigen"
+
+msgid "Guides"
+msgstr "Hilfslinien"
+
+msgid "Arrange"
+msgstr "Anordnen"
+
+msgid "Max width"
+msgstr "Max. Breite"
+
+msgid "Use container width"
+msgstr "Containerbreite verwenden"
+
+msgid "Grid size"
+msgstr "Rastergröße"

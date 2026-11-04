@@ -47,6 +47,8 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
     listingMode,
     media,
     startChoosing,
+    gridSizePx,
+    setGridSizePx,
   } = useBuilderDock();
   const missingMedia = useMissingMedia();
 
@@ -252,6 +254,44 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
             )}
           </Group>
         </Box>
+        {/* [P81-B] The canvas's width and the grid's cell size, from the footer (designer, 2026-11-03; part 3c).
+            "Use container width" clears the maximum, which a 0 means. */}
+        <PropertiesGroupLabel>{t('lb_props_width', 'Width')}</PropertiesGroupLabel>
+        <NumberInput
+          labelPosition="start"
+          scrubbable
+          size="xs"
+          label={t('lb_props_max_width', 'Max width')}
+          unit="px"
+          value={builder.template.canvasMaxWidth || 0}
+          onChange={(val) => builder.setTemplateField('canvasMaxWidth', Number(val) || 0)}
+          min={0}
+          max={3840}
+          step={10}
+        />
+        <Button
+          size="xs"
+          variant="subtle"
+          tone="default"
+          disabled={!builder.template.canvasMaxWidth}
+          onClick={() => builder.setTemplateField('canvasMaxWidth', 0)}
+          style={{ alignSelf: 'flex-start' }}
+        >
+          {t('lb_props_use_container', 'Use container width')}
+        </Button>
+        <PropertiesGroupLabel>{t('lb_props_grid', 'Grid')}</PropertiesGroupLabel>
+        <NumberInput
+          labelPosition="start"
+          scrubbable
+          size="xs"
+          label={t('lb_props_grid_size', 'Grid size')}
+          unit="px"
+          value={gridSizePx}
+          onChange={(val) => setGridSizePx(Number(val) || 20)}
+          min={4}
+          max={200}
+          step={4}
+        />
         <Divider />
         <Button
           size="xs"

@@ -7789,14 +7789,6 @@ msgstr "Capa gráfica añadida al lienzo"
 msgid "New slot created with assigned media"
 msgstr "Nueva ranura creada con el medio asignado"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2302
-msgid "Fit to viewport"
-msgstr "Ajustar a la ventana"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2303
-msgid "Fit to canvas"
-msgstr "Ajustar al lienzo"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2304
 msgid "{{bp}} viewport"
 msgstr "Ventana {{bp}}"
@@ -7817,18 +7809,6 @@ msgstr "Ajustar {{count}} ranuras en {{where}}"
 msgid "Slots already fit the {{where}}"
 msgstr "Las ranuras ya caben en {{where}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2309
-msgid "Max width:"
-msgstr "Ancho máximo:"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2310
-msgid "Canvas max width"
-msgstr "Ancho máximo del lienzo"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2311
-msgid "Fit to container"
-msgstr "Ajustar al contenedor"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2312
 msgid "Snap:"
 msgstr "Ajuste:"
@@ -7845,34 +7825,6 @@ msgstr "Sensibilidad:"
 msgid "Snap sensitivity"
 msgstr "Sensibilidad del ajuste"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2317
-msgid "Toggle grid overlay"
-msgstr "Alternar la superposición de cuadrícula"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2318
-msgid "Grid cell size"
-msgstr "Tamaño de las celdas de la cuadrícula"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2319
-msgid "Rulers"
-msgstr "Reglas"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2320
-msgid "Toggle canvas rulers"
-msgstr "Alternar las reglas del lienzo"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2321
-msgid "Measure"
-msgstr "Medir"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2322
-msgid "Toggle measurement overlay"
-msgstr "Alternar la superposición de medición"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2323
-msgid "Guides:"
-msgstr "Guías:"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2324
 msgid "Add vertical guide"
 msgstr "Añadir guía vertical"
@@ -7888,30 +7840,6 @@ msgstr "Punto de interrupción:"
 #: includes/i18n/class-mullion-frontend-strings.php:2327
 msgid "Breakpoint edit mode"
 msgstr "Modo de edición del punto de interrupción"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2328
-msgid "Move/scale the selected slots (or all slots) to fit this device's viewport — applies to this breakpoint only"
-msgstr "Mover/escalar las ranuras seleccionadas (o todas) para ajustarse a la ventana de este dispositivo — se aplica solo a este punto de interrupción"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2329
-msgid "Move/scale the selected slots (or all slots) back inside the canvas bounds"
-msgstr "Mover/escalar las ranuras seleccionadas (o todas) de vuelta dentro de los límites del lienzo"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2330
-msgid "Fit slots to viewport"
-msgstr "Ajustar las ranuras a la ventana"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2331
-msgid "Fit slots to canvas"
-msgstr "Ajustar las ranuras al lienzo"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2332
-msgid "Indices"
-msgstr "Índices"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2333
-msgid "Toggle slot index badges"
-msgstr "Alternar las insignias de índice de las ranuras"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2334
 msgid "Switch to select tool"
@@ -10816,3 +10744,36 @@ msgstr "Etiquetas de {{name}}"
 
 msgid "{{name}}: not found"
 msgstr "{{name}}: no encontrado"
+
+msgid "Fit (F)"
+msgstr "Ajustar (F)"
+
+msgid "Fit selection to canvas"
+msgstr "Ajustar la selección al lienzo"
+
+msgid "Fit all slots to canvas"
+msgstr "Ajustar todas las ranuras al lienzo"
+
+msgid "Fit selection to {{bp}}"
+msgstr "Ajustar la selección a {{bp}}"
+
+msgid "Fit all slots to {{bp}}"
+msgstr "Ajustar todas las ranuras a {{bp}}"
+
+msgid "Show slot numbers"
+msgstr "Mostrar números de ranura"
+
+msgid "Guides"
+msgstr "Guías"
+
+msgid "Arrange"
+msgstr "Organizar"
+
+msgid "Max width"
+msgstr "Ancho máximo"
+
+msgid "Use container width"
+msgstr "Usar el ancho del contenedor"
+
+msgid "Grid size"
+msgstr "Tamaño de la cuadrícula"

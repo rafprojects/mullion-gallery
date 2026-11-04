@@ -7789,14 +7789,6 @@ msgstr "Calque graphique ajouté au canevas"
 msgid "New slot created with assigned media"
 msgstr "Nouvel emplacement créé avec le média attribué"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2302
-msgid "Fit to viewport"
-msgstr "Ajuster à la fenêtre d’affichage"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2303
-msgid "Fit to canvas"
-msgstr "Ajuster au canevas"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2304
 msgid "{{bp}} viewport"
 msgstr "Fenêtre d’affichage {{bp}}"
@@ -7817,18 +7809,6 @@ msgstr "Ajuster {{count}} emplacements dans le {{where}}"
 msgid "Slots already fit the {{where}}"
 msgstr "Les emplacements tiennent déjà dans le {{where}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2309
-msgid "Max width:"
-msgstr "Largeur maximale :"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2310
-msgid "Canvas max width"
-msgstr "Largeur maximale du canevas"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2311
-msgid "Fit to container"
-msgstr "Ajuster au conteneur"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2312
 msgid "Snap:"
 msgstr "Magnétisme :"
@@ -7845,34 +7825,6 @@ msgstr "Sensibilité :"
 msgid "Snap sensitivity"
 msgstr "Sensibilité du magnétisme"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2317
-msgid "Toggle grid overlay"
-msgstr "Basculer la superposition de grille"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2318
-msgid "Grid cell size"
-msgstr "Taille des cellules de la grille"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2319
-msgid "Rulers"
-msgstr "Règles"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2320
-msgid "Toggle canvas rulers"
-msgstr "Basculer les règles du canevas"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2321
-msgid "Measure"
-msgstr "Mesurer"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2322
-msgid "Toggle measurement overlay"
-msgstr "Basculer la superposition de mesure"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2323
-msgid "Guides:"
-msgstr "Repères :"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2324
 msgid "Add vertical guide"
 msgstr "Ajouter un repère vertical"
@@ -7888,30 +7840,6 @@ msgstr "Point de rupture :"
 #: includes/i18n/class-mullion-frontend-strings.php:2327
 msgid "Breakpoint edit mode"
 msgstr "Mode d’édition du point de rupture"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2328
-msgid "Move/scale the selected slots (or all slots) to fit this device's viewport — applies to this breakpoint only"
-msgstr "Déplacer/redimensionner les emplacements sélectionnés (ou tous les emplacements) pour tenir dans la fenêtre d’affichage de cet appareil — s’applique uniquement à ce point de rupture"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2329
-msgid "Move/scale the selected slots (or all slots) back inside the canvas bounds"
-msgstr "Déplacer/redimensionner les emplacements sélectionnés (ou tous les emplacements) pour les ramener dans les limites du canevas"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2330
-msgid "Fit slots to viewport"
-msgstr "Ajuster les emplacements à la fenêtre d’affichage"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2331
-msgid "Fit slots to canvas"
-msgstr "Ajuster les emplacements au canevas"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2332
-msgid "Indices"
-msgstr "Indices"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2333
-msgid "Toggle slot index badges"
-msgstr "Basculer les badges d’index des emplacements"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2334
 msgid "Switch to select tool"
@@ -10816,3 +10744,36 @@ msgstr "Étiquettes de {{name}}"
 
 msgid "{{name}}: not found"
 msgstr "{{name}} : introuvable"
+
+msgid "Fit (F)"
+msgstr "Ajuster (F)"
+
+msgid "Fit selection to canvas"
+msgstr "Ajuster la sélection au canevas"
+
+msgid "Fit all slots to canvas"
+msgstr "Ajuster tous les emplacements au canevas"
+
+msgid "Fit selection to {{bp}}"
+msgstr "Ajuster la sélection à {{bp}}"
+
+msgid "Fit all slots to {{bp}}"
+msgstr "Ajuster tous les emplacements à {{bp}}"
+
+msgid "Show slot numbers"
+msgstr "Afficher les numéros d'emplacement"
+
+msgid "Guides"
+msgstr "Repères"
+
+msgid "Arrange"
+msgstr "Disposer"
+
+msgid "Max width"
+msgstr "Largeur max."
+
+msgid "Use container width"
+msgstr "Utiliser la largeur du conteneur"
+
+msgid "Grid size"
+msgstr "Taille de la grille"

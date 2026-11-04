@@ -7789,14 +7789,6 @@ msgstr "Графический слой добавлен на холст"
 msgid "New slot created with assigned media"
 msgstr "Новый слот создан с назначенным медиа"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2302
-msgid "Fit to viewport"
-msgstr "Подогнать к области просмотра"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2303
-msgid "Fit to canvas"
-msgstr "Подогнать к холсту"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2304
 msgid "{{bp}} viewport"
 msgstr "Область просмотра {{bp}}"
@@ -7817,18 +7809,6 @@ msgstr "Подогнать {{count}} слотов в {{where}}"
 msgid "Slots already fit the {{where}}"
 msgstr "Слоты уже подходят к {{where}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2309
-msgid "Max width:"
-msgstr "Макс. ширина:"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2310
-msgid "Canvas max width"
-msgstr "Максимальная ширина холста"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2311
-msgid "Fit to container"
-msgstr "Подогнать к контейнеру"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2312
 msgid "Snap:"
 msgstr "Привязка:"
@@ -7845,34 +7825,6 @@ msgstr "Чувствительность:"
 msgid "Snap sensitivity"
 msgstr "Чувствительность привязки"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2317
-msgid "Toggle grid overlay"
-msgstr "Переключить наложение сетки"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2318
-msgid "Grid cell size"
-msgstr "Размер ячейки сетки"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2319
-msgid "Rulers"
-msgstr "Линейки"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2320
-msgid "Toggle canvas rulers"
-msgstr "Переключить линейки холста"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2321
-msgid "Measure"
-msgstr "Измерение"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2322
-msgid "Toggle measurement overlay"
-msgstr "Переключить наложение измерений"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2323
-msgid "Guides:"
-msgstr "Направляющие:"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2324
 msgid "Add vertical guide"
 msgstr "Добавить вертикальную направляющую"
@@ -7888,30 +7840,6 @@ msgstr "Контрольная точка:"
 #: includes/i18n/class-mullion-frontend-strings.php:2327
 msgid "Breakpoint edit mode"
 msgstr "Режим редактирования контрольной точки"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2328
-msgid "Move/scale the selected slots (or all slots) to fit this device's viewport — applies to this breakpoint only"
-msgstr "Переместить/масштабировать выбранные слоты (или все слоты), чтобы они поместились в область просмотра этого устройства — применяется только к этой контрольной точке"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2329
-msgid "Move/scale the selected slots (or all slots) back inside the canvas bounds"
-msgstr "Переместить/масштабировать выбранные слоты (или все слоты) обратно в границы холста"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2330
-msgid "Fit slots to viewport"
-msgstr "Подогнать слоты к области просмотра"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2331
-msgid "Fit slots to canvas"
-msgstr "Подогнать слоты к холсту"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2332
-msgid "Indices"
-msgstr "Индексы"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2333
-msgid "Toggle slot index badges"
-msgstr "Переключить значки индексов слотов"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2334
 msgid "Switch to select tool"
@@ -10816,3 +10744,36 @@ msgstr "Метки для {{name}}"
 
 msgid "{{name}}: not found"
 msgstr "{{name}}: не найдено"
+
+msgid "Fit (F)"
+msgstr "Вписать (F)"
+
+msgid "Fit selection to canvas"
+msgstr "Вписать выделение в холст"
+
+msgid "Fit all slots to canvas"
+msgstr "Вписать все слоты в холст"
+
+msgid "Fit selection to {{bp}}"
+msgstr "Вписать выделение в {{bp}}"
+
+msgid "Fit all slots to {{bp}}"
+msgstr "Вписать все слоты в {{bp}}"
+
+msgid "Show slot numbers"
+msgstr "Показывать номера слотов"
+
+msgid "Guides"
+msgstr "Направляющие"
+
+msgid "Arrange"
+msgstr "Упорядочить"
+
+msgid "Max width"
+msgstr "Макс. ширина"
+
+msgid "Use container width"
+msgstr "Использовать ширину контейнера"
+
+msgid "Grid size"
+msgstr "Размер сетки"

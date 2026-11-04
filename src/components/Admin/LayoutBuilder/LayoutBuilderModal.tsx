@@ -29,6 +29,8 @@ import {
 } from './BuilderDockContext';
 import { MissingMediaContext } from './missingMedia';
 import { addSidePanel } from './dockPanels';
+import { pressedToggle } from './pressedToggle';
+import { useFitSlots } from './fitSlots';
 import { LayoutBuilderLayersPanel } from './LayoutBuilderLayersPanel';
 import { LayoutBuilderMediaPanel } from './LayoutBuilderMediaPanel';
 import { LayoutBuilderCanvasPanel } from './LayoutBuilderCanvasPanel';
@@ -443,6 +445,12 @@ export function LayoutBuilderModal({
     initialTemplateId: initialTemplate?.id ?? '',
   });
 
+  // [P81-B] Fit … to canvas, for Edit's Arrange group (part 3c).
+  const fitSlots = useFitSlots(builder, announce);
+
+  // [P81-B] Slot numbers on the canvas, now a View item rather than a footer switch (part 3c).
+  const [showSlotIndices, setShowSlotIndices] = useState(true);
+
   // ── Choosing a slot's media from its Media row (P81-B; designer, 2026-11-04, §3) ──
   const [choosingSlotId, setChoosingSlotId] = useState<string | null>(null);
   const chooseTriggerRef = useRef<HTMLElement | null>(null);
@@ -518,7 +526,7 @@ export function LayoutBuilderModal({
     selectedMaskSlotId, setSelectedMaskSlotId,
     selectedTextId, setSelectedTextId, selectedText,
     snapMode, setSnapMode, snapThreshold, setSnapThreshold,
-    showGrid, setShowGrid, gridSizePx, setGridSizePx,
+    showGrid, setShowGrid, gridSizePx, setGridSizePx, showSlotIndices, setShowSlotIndices,
     showRulers, setShowRulers, showMeasurements, setShowMeasurements,
     designAssetsOpen, setDesignAssetsOpen, bgSectionRef, dockApiRef,
     choosing, startChoosing, endChoosing,
@@ -693,6 +701,10 @@ export function LayoutBuilderModal({
               setShowRulers={setShowRulers}
               showMeasurements={showMeasurements}
               setShowMeasurements={setShowMeasurements}
+              showSlotIndices={showSlotIndices}
+              setShowSlotIndices={setShowSlotIndices}
+              onAddGuide={builder.addGuide}
+              fitSlots={fitSlots}
               dockApiRef={dockApiRef}
               templateId={initialTemplate?.id ?? ''}
               rootId={rootId}
@@ -705,15 +717,11 @@ export function LayoutBuilderModal({
             {/* Right: preview + save + close */}
             <Group gap="sm" wrap="nowrap">
               <Tooltip label={builder.isPreview ? tr('lb_mod_exit_preview', 'Exit preview') : tr('lb_mod_preview_mode', 'Preview mode')}>
-                {/* [P81-B] A toggle (designer, 2026-11-04): neutral when off, and on, the checked chip's wash and
-                    `primaryStroke` edge. Its name stays "Preview" while `aria-pressed` reports the state. */}
+                {/* [P81-B] A toggle (designer, 2026-11-04): its name stays "Preview" while `aria-pressed` reports it. */}
                 <ActionIcon
-                  variant={builder.isPreview ? 'light' : 'subtle'}
-                  tone={builder.isPreview ? 'primary' : 'default'}
+                  {...pressedToggle(builder.isPreview)}
                   onClick={builder.togglePreview}
                   aria-label={tr('lb_mod_preview', 'Preview')}
-                  aria-pressed={builder.isPreview}
-                  style={builder.isPreview ? { borderColor: 'var(--mullion-color-primary-stroke)' } : {}}
                 >
                   {builder.isPreview ? (
                     <IconEyeOff size={18} />

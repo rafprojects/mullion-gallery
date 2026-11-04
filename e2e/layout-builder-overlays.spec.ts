@@ -82,7 +82,9 @@ test('a guide and its controls take the two tones at screen scale, and its delet
   const artboard = await openBuilder(page);
   await settledZoom(page);
   const t = await tokens(artboard);
-  await page.getByRole('button', { name: 'Add vertical guide' }).click();
+  // [P81-B] From View since part 3c.
+  await page.getByRole('button', { name: 'View', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Add vertical guide' }).click();
   const overlay = artboard.locator('svg', { has: page.locator('line') }).first();
   const scale = await scaleOf(artboard);
   // Unselected: a 1px core in a 1px halo either side.
@@ -179,7 +181,9 @@ test('measurements take the two tones, with their labels on the primary fill', a
   await addSlot(page);
   await settledZoom(page);
   const t = await tokens(artboard);
-  await page.getByRole('switch', { name: 'Toggle measurement overlay' }).click();
+  // [P81-B] From View since part 3c.
+  await page.getByRole('button', { name: 'View', exact: true }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Show measurements' }).click();
   const overlay = artboard.locator('[data-testid="measurement-overlay"]');
   await expect(overlay.locator('line').first()).toBeAttached();
   const scale = await scaleOf(artboard);

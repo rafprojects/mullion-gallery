@@ -150,6 +150,9 @@ export function useLayoutBuilderKeyboardHandlers({
         }
         e.preventDefault();
       }
+      // [P81-B] An Escape on an open menu's or popover's trigger is that popup's to close; reaching here, it closed
+      // the whole builder when nothing was selected.
+      if (e.key === 'Escape' && origin?.closest('[aria-expanded="true"]')) return;
       if (e.key === 'Escape') {
         if (builder.selectedSlotIds.size > 0) {
           // Something is selected — deselect and absorb the event so the

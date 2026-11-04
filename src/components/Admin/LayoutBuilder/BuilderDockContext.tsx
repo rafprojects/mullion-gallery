@@ -71,6 +71,9 @@ export interface BuilderDockContextValue {
   setShowRulers: Dispatch<SetStateAction<boolean>>;
   showMeasurements: boolean;
   setShowMeasurements: Dispatch<SetStateAction<boolean>>;
+  /** [P81-B] Slot numbers on the canvas, set from View. */
+  showSlotIndices: boolean;
+  setShowSlotIndices: Dispatch<SetStateAction<boolean>>;
 
   // Design assets accordion
   designAssetsOpen: boolean;

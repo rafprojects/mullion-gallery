@@ -1,19 +1,21 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ResponsiveBreakpoint } from '@/types';
-import { IconHandGrab, IconArrowsMaximize, IconSeparatorVertical, IconSeparatorHorizontal } from '@tabler/icons-react';
+import { IconHandGrab, IconArrowsMaximize } from '@tabler/icons-react';
 import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import type { IDockviewPanelProps } from 'dockview';
 import { useBuilderDock } from './BuilderDockContext';
+import { pressedToggle } from './pressedToggle';
+import { BREAKPOINT_EDIT_WIDTHS, useFitSlots } from './fitSlots';
 import { LayoutCanvas } from './LayoutCanvas';
 import type { ContextualToolbarCallbacks } from './ContextualToolbar';
 import { CanvasTransformContext, useRootId } from '@mullion/shared-utils';
 import { SNAP_MODE_LABELS, type SnapMode } from '@mullion/shared-utils';
-import { safeLocalStorage, fitRectsIntoBand } from '@mullion/shared-utils';
+import { safeLocalStorage } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { useMullionLicense } from '@/hooks/useMullionLicense';
 import { showProUpsell } from '@/utils/mullionUpsell';
-import { uiRem, Group, Text, Box, Alert, Button, ActionIcon, Switch, Slider, SegmentedControl, NumberInput, VisuallyHidden, Tooltip, Divider, getHotkeyHandler, useElementSize, useMergedRef } from '@/ui';
+import { uiRem, Group, Text, Box, Alert, Button, ActionIcon, Switch, Slider, SegmentedControl, NumberInput, Tooltip, Divider, getHotkeyHandler, useElementSize, useMergedRef } from '@/ui';
 
 // ── P30-C: Device preview presets ────────────────────────────────────────────
 
@@ -39,11 +41,6 @@ const PRESET_SEGMENTED_DATA = (Object.entries(PRESET_DEFS) as [PreviewPreset, Pr
 
 // ── P58-B: Breakpoint edit mode ──────────────────────────────────────────────
 
-const BREAKPOINT_EDIT_WIDTHS: Record<ResponsiveBreakpoint, number | null> = {
-  desktop: null,
-  tablet: 768,
-  mobile: 390,
-};
 
 const BREAKPOINT_EDIT_DATA: { value: ResponsiveBreakpoint; label: string }[] = [
   { value: 'desktop', label: 'Desktop' },
@@ -70,7 +67,6 @@ const SNAP_MODE_DATA = (Object.entries(SNAP_MODE_LABELS) as [SnapMode, string][]
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
-  const fitDescriptionId = useId();
   const {
     builder,
     media,
@@ -79,13 +75,10 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
     snapThreshold,
     setSnapThreshold,
     showGrid,
-    setShowGrid,
     gridSizePx,
-    setGridSizePx,
+    showSlotIndices,
     showRulers,
-    setShowRulers,
     showMeasurements,
-    setShowMeasurements,
     setSelectedOverlayId,
     setIsBackgroundSelected,
     setSelectedTextId,
@@ -104,7 +97,6 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
     handleBringForwardSelected,
     handleSendBackwardSelected,
     guides,
-    addGuide,
     moveGuide,
     removeGuide,
     toggleGuideLock,
@@ -117,6 +109,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
 
   const rootId = useRootId();
 
+  const fitSlots = useFitSlots(builder, announce);
   const contextualToolbarCallbacks = useMemo<ContextualToolbarCallbacks>(
     () => ({
       onDuplicate: handleDuplicateSelected,
@@ -129,12 +122,13 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
       onBringForward: handleBringForwardSelected,
       onSendBackward: handleSendBackwardSelected,
       announce,
+      fitSelection: { label: fitSlots.label, run: fitSlots.run },
     }),
     [
       handleDuplicateSelected, handleDeleteSelected,
       handleCreateGroup, handleUngroupSelected,
       handleGroupLockToggle, handleGroupVisibilityToggle, handleGroupRename,
-      handleBringForwardSelected, handleSendBackwardSelected, announce,
+      handleBringForwardSelected, handleSendBackwardSelected, announce, fitSlots.label, fitSlots.run,
     ],
   );
 
@@ -184,7 +178,6 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
   // ── Zoom / pan state ──────────────────────────────────────────────────────
   const [scale, setScale] = useState(1);
   const [isHandTool, setIsHandTool] = useState(false);
-  const [showSlotIndices, setShowSlotIndices] = useState(true);
   const transformRef = useRef<ReactZoomPanPinchRef>(null);
   const canvasAreaRef = useRef<HTMLDivElement>(null);
   // react-hooks/refs: the device-preview frame's width used to be computed by
@@ -340,32 +333,6 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
     return BREAKPOINT_EDIT_WIDTHS[builder.activeBreakpoint];
   }, [builder.isPreview, builder.activeBreakpoint]);
 
-  // P58-B: scale+center the selection (or all slots) into the active breakpoint's target
-  // band, writing per-breakpoint overrides (via breakpoint-aware updateSlots). For a
-  // non-desktop breakpoint the band is the centered device viewport; for desktop it is the
-  // full canvas (pulls stray/overflowing slots back into bounds).
-  const handleFitToViewport = useCallback(() => {
-    let leftPct = 0;
-    let widthPct = 100;
-    if (breakpointViewportPx) {
-      const canvasW = Math.max(400, Math.min(1200, builder.template.canvasMaxWidth || 1200));
-      widthPct = Math.min(100, (breakpointViewportPx / canvasW) * 100);
-      leftPct = (100 - widthPct) / 2;
-    }
-    const selected = builder.template.slots.filter((s) => builder.selectedSlotIds.has(s.id));
-    const target = selected.length > 0 ? selected : builder.template.slots;
-    if (target.length === 0) return;
-    const updates = fitRectsIntoBand(target, leftPct, widthPct);
-    const where = breakpointViewportPx
-      ? tr('lb_canvas_where_vp', '{{bp}} viewport', { bp: tr(`admin_bp_${builder.activeBreakpoint}`, builder.activeBreakpoint) })
-      : tr('lb_canvas_where_canvas', 'canvas');
-    if (Object.keys(updates).length > 0) {
-      builder.updateSlots(updates, breakpointViewportPx ? tr('lb_canvas_fit_viewport', 'Fit to viewport') : tr('lb_canvas_fit_canvas', 'Fit to canvas'));
-      announce(tr('lb_canvas_ann_fit', 'Fit {{count}} slot into the {{where}}', { count: target.length, where }));
-    } else {
-      announce(tr('lb_canvas_ann_already_fit', 'Slots already fit the {{where}}', { where }));
-    }
-  }, [breakpointViewportPx, builder, announce, tr]);
 
   /**
    * Breakpoint whose slot overrides the canvas should render. In edit mode this
@@ -540,6 +507,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
         {/* ── Edit-mode footer ─────────────────────────────────── */}
         {!builder.isPreview && (
           <Box
+            data-lb-footer=""
             paddingInline="md"
             paddingBlock={6}
             style={{
@@ -548,224 +516,101 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
               flexShrink: 0,
             }}
           >
-            {/* [P81-A] Wraps rather than overflowing and hiding its ends (designer, 2026-11-03). */}
-            <Group gap="md" justify="center" wrap="wrap">
-              <Group gap="3xs" wrap="nowrap">
-                <Text size="xs" tone="muted">{tr('lb_canvas_max_width', 'Max width:')}</Text>
-                <NumberInput
-                  value={builder.template.canvasMaxWidth || 0}
-                  onChange={(val) => {
-                    const n = Number(val) || 0;
-                    builder.setTemplate({
-                      ...builder.template,
-                      canvasMaxWidth: n,
-                      updatedAt: new Date().toISOString(),
-                    });
-                  }}
-                  min={0}
-                  max={3840}
-                  step={10}
-                  size="xs"
-                  style={{ width: uiRem(5) }}
-                  unit="px"
-                  aria-label={tr('lb_canvas_max_width_aria', 'Canvas max width')}
-                />
-              </Group>
-              <Button
-                size="xs"
-                variant="subtle"
-                onClick={() => {
-                  builder.setTemplate({
-                    ...builder.template,
-                    canvasMaxWidth: 0,
-                    updatedAt: new Date().toISOString(),
-                  });
-                }}
-              >
-                {tr('lb_canvas_fit_container', 'Fit to container')}
-              </Button>
-              <Divider orientation="vertical" />
-
-              {/* ── Snap mode selector ──────────────────────────── */}
-              <Group gap="2xs" wrap="nowrap" align="center">
-                <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>{tr('lb_canvas_snap', 'Snap:')}</Text>
-                <SegmentedControl
-                  data={SNAP_MODE_DATA}
-                  value={snapMode}
-                  onChange={(v) => setSnapMode(v as SnapMode)}
-                  size="xs"
-                  aria-label={tr('lb_canvas_snap_mode', 'Snap mode')}
-                />
-                {snapMode !== 'off' && (
+            {/* [P81-B] One row (designer, 2026-11-03, the builder pass): the breakpoint at the left, the hand tool, Fit
+                and zoom at the right. The view switches are in View and the width and grid size in the Canvas section;
+                snap stays until the designer answers how its sensitivity works (part 3c). */}
+            <Group gap="md" justify="space-between" wrap="wrap">
+              <Group gap="md" wrap="nowrap">
+                {/* ── P58-B: Breakpoint edit mode ─────────────────── */}
+                {/* P62-G: per-breakpoint editing is Pro — the whole switcher (and its
+                    trailing divider) is absent from the free WP.org build, so free users
+                    edit desktop only. Saved tablet/mobile overrides still render in
+                    preview/published via the renderer. In premium the runtime isPro check
+                    still upsells expired/unlicensed installs. */}
+                {__MULLION_PREMIUM__ && (
                   <>
-                    <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>
-                      {tr('lb_canvas_sensitivity', 'Sensitivity:')}
-                    </Text>
-                    <Slider
-                      value={snapThreshold}
-                      onChange={setSnapThreshold}
-                      min={2}
-                      max={30}
-                      step={1}
-                      size="xs"
-                      style={{ width: uiRem(5) }}
-                      label={(v) => `${v}px`}
-                      aria-label={tr('lb_canvas_snap_sens', 'Snap sensitivity')}
-                    />
+                    <Group gap="2xs" wrap="nowrap" align="center">
+                      <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>{tr('lb_canvas_breakpoint', 'Breakpoint:')}</Text>
+                      <SegmentedControl
+                        data={breakpointEditData}
+                        value={builder.activeBreakpoint}
+                        onChange={(v) => {
+                          // P62-A: per-breakpoint overrides are a Pro feature. Gate
+                          // the edit-mode switch itself (every override mutation
+                          // happens while activeBreakpoint !== 'desktop'). `desktop`
+                          // stays free; rendering saved tablet/mobile overrides in
+                          // preview is never gated.
+                          if (!isPro && v !== 'desktop') {
+                            showProUpsell(
+                              'upsell_breakpoints',
+                              'Per-breakpoint responsive editing is a Pro feature. Upgrade to fine-tune tablet and mobile layouts.',
+                              upgradeUrl,
+                            );
+                            return;
+                          }
+                          builder.setActiveBreakpoint(v as ResponsiveBreakpoint);
+                        }}
+                        size="xs"
+                        aria-label={tr('lb_canvas_bp_edit_aria', 'Breakpoint edit mode')}
+                        data-testid="breakpoint-edit-selector"
+                      />
+                    </Group>
+                    <Divider orientation="vertical" />
                   </>
                 )}
-              </Group>
-              <Divider orientation="vertical" />
 
-              {/* ── Grid overlay ────────────────────────────────── */}
-              <Group gap="2xs" wrap="nowrap" align="center">
-                <Switch
-                  label={tr('lb_canvas_grid', 'Grid')}
-                  size="xs"
-                  checked={showGrid}
-                  onChange={(checked) => setShowGrid(checked)}
-                  aria-label={tr('lb_canvas_grid_aria', 'Toggle grid overlay')}
-                />
-                {showGrid && (
-                  <NumberInput
-                    value={gridSizePx}
-                    onChange={(val) => setGridSizePx(Number(val) || 20)}
-                    min={4}
-                    max={200}
-                    step={4}
+                {/* ── Snap mode selector ──────────────────────────── */}
+                <Group gap="2xs" wrap="nowrap" align="center">
+                  <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>{tr('lb_canvas_snap', 'Snap:')}</Text>
+                  <SegmentedControl
+                    data={SNAP_MODE_DATA}
+                    value={snapMode}
+                    onChange={(v) => setSnapMode(v as SnapMode)}
                     size="xs"
-                    style={{ width: uiRem(4.25) }}
-                    unit="px"
-                    aria-label={tr('lb_canvas_grid_size_aria', 'Grid cell size')}
+                    aria-label={tr('lb_canvas_snap_mode', 'Snap mode')}
                   />
-                )}
-              </Group>
-              <Divider orientation="vertical" />
-
-              {/* ── Rulers & measurements ───────────────────────── */}
-              <Group gap="2xs" wrap="nowrap">
-                <Switch
-                  label={tr('lb_canvas_rulers', 'Rulers')}
-                  size="xs"
-                  checked={showRulers}
-                  onChange={(checked) => setShowRulers(checked)}
-                  aria-label={tr('lb_canvas_rulers_aria', 'Toggle canvas rulers')}
-                />
-                <Switch
-                  label={tr('lb_canvas_measure', 'Measure')}
-                  size="xs"
-                  checked={showMeasurements}
-                  onChange={(checked) => setShowMeasurements(checked)}
-                  aria-label={tr('lb_canvas_measure_aria', 'Toggle measurement overlay')}
-                />
-              </Group>
-              <Divider orientation="vertical" />
-
-              {/* ── Persistent guides (P57-E) ──────────────────── */}
-              <Group gap="3xs" wrap="nowrap" align="center">
-                <Text size="xs" tone="muted">{tr('lb_canvas_guides', 'Guides:')}</Text>
-                <Tooltip label={tr('lb_canvas_add_vguide', 'Add vertical guide')}>
-                  <ActionIcon size="sm" variant="subtle" onClick={() => addGuide('x')} aria-label={tr('lb_canvas_add_vguide', 'Add vertical guide')}>
-                    <IconSeparatorVertical size={14} />
-                  </ActionIcon>
-                </Tooltip>
-                <Tooltip label={tr('lb_canvas_add_hguide', 'Add horizontal guide')}>
-                  <ActionIcon size="sm" variant="subtle" onClick={() => addGuide('y')} aria-label={tr('lb_canvas_add_hguide', 'Add horizontal guide')}>
-                    <IconSeparatorHorizontal size={14} />
-                  </ActionIcon>
-                </Tooltip>
-              </Group>
-              <Divider orientation="vertical" />
-
-              {/* ── P58-B: Breakpoint edit mode ─────────────────── */}
-              {/* P62-G: per-breakpoint editing is Pro — the whole switcher (and its
-                  trailing divider) is absent from the free WP.org build, so free users
-                  edit desktop only. Saved tablet/mobile overrides still render in
-                  preview/published via the renderer. In premium the runtime isPro check
-                  still upsells expired/unlicensed installs. */}
-              {__MULLION_PREMIUM__ && (
-                <>
-                  <Group gap="2xs" wrap="nowrap" align="center">
-                    <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>{tr('lb_canvas_breakpoint', 'Breakpoint:')}</Text>
-                    <SegmentedControl
-                      data={breakpointEditData}
-                      value={builder.activeBreakpoint}
-                      onChange={(v) => {
-                        // P62-A: per-breakpoint overrides are a Pro feature. Gate
-                        // the edit-mode switch itself (every override mutation
-                        // happens while activeBreakpoint !== 'desktop'). `desktop`
-                        // stays free; rendering saved tablet/mobile overrides in
-                        // preview is never gated.
-                        if (!isPro && v !== 'desktop') {
-                          showProUpsell(
-                            'upsell_breakpoints',
-                            'Per-breakpoint responsive editing is a Pro feature. Upgrade to fine-tune tablet and mobile layouts.',
-                            upgradeUrl,
-                          );
-                          return;
-                        }
-                        builder.setActiveBreakpoint(v as ResponsiveBreakpoint);
-                      }}
-                      size="xs"
-                      aria-label={tr('lb_canvas_bp_edit_aria', 'Breakpoint edit mode')}
-                      data-testid="breakpoint-edit-selector"
-                    />
-                    <Tooltip
-                      label={
-                        breakpointViewportPx
-                          ? tr('lb_canvas_fit_vp_tt', "Move/scale the selected slots (or all slots) to fit this device's viewport — applies to this breakpoint only")
-                          : tr('lb_canvas_fit_cv_tt', 'Move/scale the selected slots (or all slots) back inside the canvas bounds')
-                      }
-                    >
-                      <Button
+                  {snapMode !== 'off' && (
+                    <>
+                      <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>
+                        {tr('lb_canvas_sensitivity', 'Sensitivity:')}
+                      </Text>
+                      <Slider
+                        value={snapThreshold}
+                        onChange={setSnapThreshold}
+                        min={2}
+                        max={30}
+                        step={1}
                         size="xs"
-                        variant="light"
-                        onClick={handleFitToViewport}
-                        // Named by its visible text (WCAG 2.5.3), described by what the tooltip explains.
-                        aria-describedby={fitDescriptionId}
-                        data-testid="fit-to-viewport"
-                      >
-                        {breakpointViewportPx ? tr('lb_canvas_fit_viewport', 'Fit to viewport') : tr('lb_canvas_fit_canvas', 'Fit to canvas')}
-                      </Button>
-                    </Tooltip>
-                    {/* What the tooltip explains, as the button's description (P81-A). */}
-                    <VisuallyHidden id={fitDescriptionId}>
-                      {breakpointViewportPx
-                        ? tr('lb_canvas_fit_vp_tt', "Move/scale the selected slots (or all slots) to fit this device's viewport — applies to this breakpoint only")
-                        : tr('lb_canvas_fit_cv_tt', 'Move/scale the selected slots (or all slots) back inside the canvas bounds')}
-                    </VisuallyHidden>
-                  </Group>
-                  <Divider orientation="vertical" />
-                </>
-              )}
+                        style={{ width: uiRem(5) }}
+                        label={(v) => `${v}px`}
+                        aria-label={tr('lb_canvas_snap_sens', 'Snap sensitivity')}
+                      />
+                    </>
+                  )}
+                </Group>
+              </Group>
 
-              <Switch
-                label={tr('lb_canvas_indices', 'Indices')}
-                size="xs"
-                checked={showSlotIndices}
-                onChange={(checked) => setShowSlotIndices(checked)}
-                aria-label={tr('lb_canvas_indices_aria', 'Toggle slot index badges')}
-              />
-              <Divider orientation="vertical" />
               {/* ── Zoom controls ────────────────────────────────── */}
               <Group gap="3xs" wrap="nowrap">
                 <Tooltip label={isHandTool ? tr('lb_canvas_select_tool', 'Switch to select tool') : tr('lb_canvas_hand_tool_tt', 'Hand tool — pan canvas (H)')}>
+                  {/* A toggle keeps its name and reports its state (designer, 2026-11-04). */}
                   <ActionIcon aria-keyshortcuts="H"
-                    variant={isHandTool ? 'filled' : 'subtle'}
+                    {...pressedToggle(isHandTool)}
                     size="sm"
                     onClick={() => setIsHandTool((v) => !v)}
-                    aria-label={isHandTool ? tr('lb_canvas_select_tool', 'Switch to select tool') : tr('lb_canvas_hand_tool', 'Hand tool')}
-                    aria-pressed={isHandTool}
+                    aria-label={tr('lb_canvas_hand_tool', 'Hand tool')}
                   >
                     <IconHandGrab size={14} />
                   </ActionIcon>
                 </Tooltip>
-                <Tooltip label={tr('lb_canvas_fit_cv_f', 'Fit canvas to viewport (F)')}>
+                {/* The one view fit: Fit (F) changes the view, Fit … to canvas moves slots (designer, 2026-11-03). */}
+                <Tooltip label={tr('lb_canvas_fit_tt', 'Fit (F)')}>
                   <ActionIcon aria-keyshortcuts="F"
                     variant="subtle"
+                    tone="default"
                     size="sm"
                     onClick={handleFitCanvas}
-                    aria-label={tr('lb_canvas_fit_cv_aria', 'Fit canvas to viewport')}
+                    aria-label={tr('lb_canvas_fit', 'Fit')}
                   >
                     <IconArrowsMaximize size={14} />
                   </ActionIcon>
@@ -774,6 +619,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
                   <Button
                     size="xs"
                     variant="subtle"
+                    tone="default"
                     onClick={handleResetZoom}
                     style={{ minWidth: 52, fontVariantNumeric: 'tabular-nums' }}
                     aria-label={tr('lb_canvas_zoom_aria', 'Zoom {{pct}}%, click to reset', { pct: Math.round(scale * 100) })}

@@ -153,3 +153,16 @@ for (const [scheme, settings] of [
     expect(ratio(ink!, ground!), `dot ${ink} on ${ground}`).toBeGreaterThanOrEqual(3);
   });
 }
+
+// [P81-B] Found in part 3c: Escape on a header menu reached the builder's own listener whenever focus was still on
+// the menu's trigger, and with nothing selected that closed the builder. Edit and Options did it every time.
+test('Escape closes a header menu and leaves the builder open', async ({ page }) => {
+  const canvas = await openBuilder(page);
+  for (const name of ['File', 'Edit', 'View', 'Options']) {
+    await page.locator('[data-lb-header]').getByRole('button', { name, exact: true }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu'), name).toHaveCount(0);
+    await expect(canvas, `the builder after Escape on ${name}`).toBeVisible();
+  }
+});

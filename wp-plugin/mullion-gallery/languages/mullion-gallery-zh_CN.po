@@ -7789,14 +7789,6 @@ msgstr "已将图形图层添加到画布"
 msgid "New slot created with assigned media"
 msgstr "已创建带有分配媒体的新插槽"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2302
-msgid "Fit to viewport"
-msgstr "适应视口"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2303
-msgid "Fit to canvas"
-msgstr "适应画布"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2304
 msgid "{{bp}} viewport"
 msgstr "{{bp}} 视口"
@@ -7817,18 +7809,6 @@ msgstr "将 {{count}} 个插槽适应到{{where}}中"
 msgid "Slots already fit the {{where}}"
 msgstr "插槽已适应{{where}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2309
-msgid "Max width:"
-msgstr "最大宽度："
-
-#: includes/i18n/class-mullion-frontend-strings.php:2310
-msgid "Canvas max width"
-msgstr "画布最大宽度"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2311
-msgid "Fit to container"
-msgstr "适应容器"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2312
 msgid "Snap:"
 msgstr "吸附："
@@ -7845,34 +7825,6 @@ msgstr "灵敏度："
 msgid "Snap sensitivity"
 msgstr "吸附灵敏度"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2317
-msgid "Toggle grid overlay"
-msgstr "切换网格叠加层"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2318
-msgid "Grid cell size"
-msgstr "网格单元格大小"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2319
-msgid "Rulers"
-msgstr "标尺"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2320
-msgid "Toggle canvas rulers"
-msgstr "切换画布标尺"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2321
-msgid "Measure"
-msgstr "测量"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2322
-msgid "Toggle measurement overlay"
-msgstr "切换测量叠加层"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2323
-msgid "Guides:"
-msgstr "参考线："
-
 #: includes/i18n/class-mullion-frontend-strings.php:2324
 msgid "Add vertical guide"
 msgstr "添加垂直参考线"
@@ -7888,30 +7840,6 @@ msgstr "断点："
 #: includes/i18n/class-mullion-frontend-strings.php:2327
 msgid "Breakpoint edit mode"
 msgstr "断点编辑模式"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2328
-msgid "Move/scale the selected slots (or all slots) to fit this device's viewport — applies to this breakpoint only"
-msgstr "移动/缩放所选插槽（或所有插槽）以适应此设备的视口 — 仅适用于此断点"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2329
-msgid "Move/scale the selected slots (or all slots) back inside the canvas bounds"
-msgstr "将所选插槽（或所有插槽）移动/缩放回画布边界内"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2330
-msgid "Fit slots to viewport"
-msgstr "将插槽适应视口"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2331
-msgid "Fit slots to canvas"
-msgstr "将插槽适应画布"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2332
-msgid "Indices"
-msgstr "索引"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2333
-msgid "Toggle slot index badges"
-msgstr "切换插槽索引徽章"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2334
 msgid "Switch to select tool"
@@ -10816,3 +10744,36 @@ msgstr "{{name}} 的标签"
 
 msgid "{{name}}: not found"
 msgstr "{{name}}：未找到"
+
+msgid "Fit (F)"
+msgstr "适应 (F)"
+
+msgid "Fit selection to canvas"
+msgstr "将所选内容适应画布"
+
+msgid "Fit all slots to canvas"
+msgstr "将所有插槽适应画布"
+
+msgid "Fit selection to {{bp}}"
+msgstr "将所选内容适应 {{bp}}"
+
+msgid "Fit all slots to {{bp}}"
+msgstr "将所有插槽适应 {{bp}}"
+
+msgid "Show slot numbers"
+msgstr "显示插槽编号"
+
+msgid "Guides"
+msgstr "参考线"
+
+msgid "Arrange"
+msgstr "排列"
+
+msgid "Max width"
+msgstr "最大宽度"
+
+msgid "Use container width"
+msgstr "使用容器宽度"
+
+msgid "Grid size"
+msgstr "网格大小"

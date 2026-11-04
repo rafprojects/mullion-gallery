@@ -344,6 +344,24 @@ describe('LayoutBuilderModal — keyboard shortcuts (P19-A)', () => {
     mockSelectedSlotIds.delete('slot-1');
   });
 
+  // [P81-B] An Escape that closes an open menu is the menu's: with focus still on its trigger it reached this
+  // listener and, with nothing selected, closed the whole builder (found in part 3c, and at the commit before it).
+  it('Escape from an open menu\'s trigger leaves the builder and the selection alone', () => {
+    const mockOnClose = vi.fn();
+    mockSelectedSlotIds.add('slot-1');
+    renderModal({ onClose: mockOnClose });
+    const builderDiv = document.body.querySelector('[data-testid="builder-keyboard-handler"]') as HTMLElement;
+    const trigger = document.createElement('button');
+    trigger.setAttribute('aria-expanded', 'true');
+    builderDiv.appendChild(trigger);
+    fireEvent.keyDown(trigger, { key: 'Escape', bubbles: true, composed: true });
+    mockSelectedSlotIds.delete('slot-1');
+    fireEvent.keyDown(trigger, { key: 'Escape', bubbles: true, composed: true });
+    expect(mockClearSelection).not.toHaveBeenCalled();
+    expect(mockOnClose).not.toHaveBeenCalled();
+    trigger.remove();
+  });
+
   it('Escape calls onClose when nothing is selected', () => {
     const mockOnClose = vi.fn();
     renderModal({ onClose: mockOnClose });

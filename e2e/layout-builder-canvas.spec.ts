@@ -73,18 +73,15 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
 
   test('the canvas footer never hides a control', async ({ page }) => {
     await openBuilder(page);
-    const grid = page.getByRole('switch', { name: 'Toggle grid overlay' });
-    const clipped = await grid.evaluate((el) => {
-      // The footer: the nearest box holding both the grid switch and the zoom readout.
-      let footer: Element | null = el;
-      while (footer && !footer.querySelector('[aria-label^="Zoom "]')) footer = footer.parentElement;
+    // [P81-B] The footer has its own hook since part 3c moved its grid switch into View.
+    const clipped = await page.locator('[data-lb-footer]').evaluate((footer) => {
       // The footer can be wider than the panel; what clips it is the nearest box that hides overflow.
-      let clip: Element | null = footer!;
+      let clip: Element | null = footer;
       while (clip && getComputedStyle(clip).overflow === 'visible') clip = clip.parentElement;
-      const outer = footer!.getBoundingClientRect();
+      const outer = footer.getBoundingClientRect();
       const panel = clip!.getBoundingClientRect();
       const box = { left: Math.max(outer.left, panel.left), right: Math.min(outer.right, panel.right) };
-      const controls = [...footer!.querySelectorAll('button, input, [role="switch"], [role="radio"], [role="slider"]')];
+      const controls = [...footer.querySelectorAll('button, input, [role="switch"], [role="radio"], [role="slider"]')];
       return controls
         .map((c) => ({ c, r: c.getBoundingClientRect() }))
         // Skip the 1px inputs a switch or segmented control hides behind its visible box.

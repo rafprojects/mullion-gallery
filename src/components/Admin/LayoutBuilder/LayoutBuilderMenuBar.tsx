@@ -11,14 +11,11 @@ import {
   IconCopy,
   IconTrash,
   IconHistory,
-  IconLayout,
-  IconLayoutSidebar,
-  IconLayoutSidebarRight,
   IconGrid4x4,
-  IconRuler,
-  IconDimensions,
   IconRefresh,
-  IconCheck,
+  IconArrowsMinimize,
+  IconSeparatorVertical,
+  IconSeparatorHorizontal,
 } from '@tabler/icons-react';
 import type { DockviewApi } from 'dockview';
 import type { LayoutScope } from '@/hooks/useBuilderWorkspacePrefs';
@@ -31,13 +28,6 @@ const PANEL_LABELS: Record<SidePanel, string> = {
   media: 'Media & Assets',
   properties: 'Properties',
 };
-
-const PANEL_ICONS: Record<SidePanel, React.ReactNode> = {
-  layers: <IconLayoutSidebar size={14} />,
-  media: <IconLayout size={14} />,
-  properties: <IconLayoutSidebarRight size={14} />,
-};
-
 
 export interface LayoutBuilderMenuBarProps {
   // builder state
@@ -62,6 +52,8 @@ export interface LayoutBuilderMenuBarProps {
   setShowRulers: (v: boolean) => void;
   showMeasurements: boolean;
   setShowMeasurements: (v: boolean) => void;
+  showSlotIndices: boolean;
+  setShowSlotIndices: (v: boolean) => void;
   // dockview
   dockApiRef: React.RefObject<DockviewApi | null>;
   templateId: string;
@@ -72,6 +64,9 @@ export interface LayoutBuilderMenuBarProps {
   // guides (P59-F)
   guideCount: number;
   onClearGuides: () => void;
+  onAddGuide: (axis: 'x' | 'y') => void;
+  /** [P81-B] Fit … to canvas, named for what it moves (part 3c). */
+  fitSlots: { label: string; run: () => void; disabled: boolean };
 }
 
 // [P81-B] Neutral triggers: Save is the header's one primary (designer, 2026-11-03, the builder pass §4.8).
@@ -89,28 +84,6 @@ function MenuButton({ label, children }: { label: string; children: React.ReactN
   );
 }
 
-function CheckItem({
-  checked,
-  label,
-  icon,
-  onClick,
-}: {
-  checked: boolean;
-  label: string;
-  icon?: React.ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <Menu.Item
-      leftSection={icon ?? <span style={{ width: 14 }} />}
-      rightSection={checked ? <IconCheck size={12} /> : <span style={{ width: 12 }} />}
-      onClick={onClick}
-    >
-      {label}
-    </Menu.Item>
-  );
-}
-
 export function LayoutBuilderMenuBar({
   canUndo, canRedo, hasSelection,
   onUndo, onRedo, onDuplicate, onDelete, onOpenHistory, onOpenGridGenerator,
@@ -118,9 +91,10 @@ export function LayoutBuilderMenuBar({
   showGrid, setShowGrid,
   showRulers, setShowRulers,
   showMeasurements, setShowMeasurements,
+  showSlotIndices, setShowSlotIndices,
   dockApiRef, templateId, rootId,
   layoutScope, setLayoutScope,
-  guideCount, onClearGuides,
+  guideCount, onClearGuides, onAddGuide, fitSlots,
 }: LayoutBuilderMenuBarProps) {
   const { t } = useTranslation('mullion');
   const panelTitle = useCallback((id: SidePanel) => t(`lb_menu_panel_${id}`, PANEL_LABELS[id]), [t]);
@@ -203,6 +177,13 @@ export function LayoutBuilderMenuBar({
           {t('lb_menu_delete', 'Delete')}
         </Menu.Item>
         <Menu.Divider />
+        {/* [P81-B] Fit … to canvas moves slots, so it is an arrange action, named for what it moves (part 3c). */}
+        <Menu.Group label={t('lb_menu_arrange', 'Arrange')}>
+          <Menu.Item leftSection={<IconArrowsMinimize size={14} />} onClick={fitSlots.run} disabled={fitSlots.disabled}>
+            {fitSlots.label}
+          </Menu.Item>
+        </Menu.Group>
+        <Menu.Divider />
         <Menu.Item leftSection={<IconGrid4x4 size={14} />} onClick={onOpenGridGenerator}>
           {t('lb_menu_gen_grid', 'Generate grid…')}
         </Menu.Item>
@@ -221,28 +202,42 @@ export function LayoutBuilderMenuBar({
             {t('lb_menu_view', 'View')}
           </Menu.Trigger>
         <Menu.Content width={220} side="bottom" align="start">
-          <Menu.Label>{t('lb_menu_panels', 'Panels')}</Menu.Label>
-          {SIDE_PANELS.map((id) => (
-            <CheckItem
-              key={id}
-              checked={openPanels.has(id)}
-              label={panelTitle(id)}
-              icon={PANEL_ICONS[id]}
-              onClick={() => togglePanel(id)}
-            />
-          ))}
+          {/* [P81-B] Checkable items, which report their state; a check drawn into a plain item said nothing. The
+              footer's view switches and guide buttons moved here (part 3c). */}
+          <Menu.Group label={t('lb_menu_panels', 'Panels')}>
+            {SIDE_PANELS.map((id) => (
+              <Menu.CheckboxItem key={id} checked={openPanels.has(id)} onCheckedChange={() => togglePanel(id)} closeOnClick>
+                {panelTitle(id)}
+              </Menu.CheckboxItem>
+            ))}
+          </Menu.Group>
           <Menu.Divider />
-          <Menu.Label>{t('lb_menu_canvas', 'Canvas')}</Menu.Label>
-          <CheckItem checked={showGrid} label={t('lb_menu_show_grid', 'Show grid')} icon={<IconGrid4x4 size={14} />} onClick={() => setShowGrid(!showGrid)} />
-          <CheckItem checked={showRulers} label={t('lb_menu_show_rulers', 'Show rulers')} icon={<IconRuler size={14} />} onClick={() => setShowRulers(!showRulers)} />
-          <CheckItem checked={showMeasurements} label={t('lb_menu_show_meas', 'Show measurements')} icon={<IconDimensions size={14} />} onClick={() => setShowMeasurements(!showMeasurements)} />
-          <Menu.Item
-            leftSection={<IconTrash size={14} />}
-            onClick={onClearGuides}
-            disabled={guideCount === 0}
-          >
-            {t('lb_menu_clear_guides', 'Clear guides')}
-          </Menu.Item>
+          <Menu.Group label={t('lb_menu_canvas', 'Canvas')}>
+            <Menu.CheckboxItem checked={showGrid} onCheckedChange={setShowGrid} closeOnClick>
+              {t('lb_menu_show_grid', 'Show grid')}
+            </Menu.CheckboxItem>
+            <Menu.CheckboxItem checked={showRulers} onCheckedChange={setShowRulers} closeOnClick>
+              {t('lb_menu_show_rulers', 'Show rulers')}
+            </Menu.CheckboxItem>
+            <Menu.CheckboxItem checked={showMeasurements} onCheckedChange={setShowMeasurements} closeOnClick>
+              {t('lb_menu_show_meas', 'Show measurements')}
+            </Menu.CheckboxItem>
+            <Menu.CheckboxItem checked={showSlotIndices} onCheckedChange={setShowSlotIndices} closeOnClick>
+              {t('lb_menu_show_indices', 'Show slot numbers')}
+            </Menu.CheckboxItem>
+          </Menu.Group>
+          <Menu.Divider />
+          <Menu.Group label={t('lb_menu_guides', 'Guides')}>
+            <Menu.Item leftSection={<IconSeparatorVertical size={14} />} onClick={() => onAddGuide('x')}>
+              {t('lb_canvas_add_vguide', 'Add vertical guide')}
+            </Menu.Item>
+            <Menu.Item leftSection={<IconSeparatorHorizontal size={14} />} onClick={() => onAddGuide('y')}>
+              {t('lb_canvas_add_hguide', 'Add horizontal guide')}
+            </Menu.Item>
+            <Menu.Item leftSection={<IconTrash size={14} />} onClick={onClearGuides} disabled={guideCount === 0}>
+              {t('lb_menu_clear_guides', 'Clear guides')}
+            </Menu.Item>
+          </Menu.Group>
           <Menu.Divider />
           <Menu.Item leftSection={<IconRefresh size={14} />} onClick={handleResetLayout}>
             {t('lb_menu_reset_layout', 'Reset layout')}
@@ -252,17 +247,15 @@ export function LayoutBuilderMenuBar({
 
       {/* ── Options ── */}
       <MenuButton label={t('lb_menu_options', 'Options')}>
-        <Menu.Label>{t('lb_menu_workspace', 'Layout workspace')}</Menu.Label>
-        <CheckItem
-          checked={layoutScope === 'global'}
-          label={t('lb_menu_scope_global', 'Shared across all templates')}
-          onClick={() => setLayoutScope('global')}
-        />
-        <CheckItem
-          checked={layoutScope === 'per-template'}
-          label={t('lb_menu_scope_per', 'Save per template')}
-          onClick={() => setLayoutScope('per-template')}
-        />
+        {/* [P81-B] One of two, so a radio group that reports which. */}
+        <Menu.RadioGroup
+          label={t('lb_menu_workspace', 'Layout workspace')}
+          value={layoutScope}
+          onChange={(v) => setLayoutScope(v as LayoutScope)}
+        >
+          <Menu.RadioItem value="global" closeOnClick>{t('lb_menu_scope_global', 'Shared across all templates')}</Menu.RadioItem>
+          <Menu.RadioItem value="per-template" closeOnClick>{t('lb_menu_scope_per', 'Save per template')}</Menu.RadioItem>
+        </Menu.RadioGroup>
       </MenuButton>
 
       <Divider orientation="vertical" style={{ marginInline: uiRem(0.25) }} />

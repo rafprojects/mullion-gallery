@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Group, ActionIcon, Button, TextInput, Modal, Tooltip } from '@/ui';
 import {
+  IconArrowsMinimize,
   IconArrowDown,
   IconArrowUp,
   IconCopy,
@@ -39,6 +40,8 @@ export interface ContextualToolbarCallbacks {
   onBringForward: (ids: string[]) => void;
   onSendBackward: (ids: string[]) => void;
   announce: (msg: string) => void;
+  /** [P81-B] Fit … to canvas, named for what it moves (part 3c); shown with a multi-slot selection. */
+  fitSelection?: { label: string; run: () => void } | undefined;
 }
 
 export interface ContextualToolbarProps {
@@ -275,6 +278,19 @@ export function ContextualToolbar({
               <IconCopy size={14} />
             </ActionIcon>
           </Tooltip>
+          {callbacks.fitSelection && (
+            <Tooltip label={callbacks.fitSelection.label} openDelay={400}>
+              <ActionIcon
+                size="sm"
+                variant="subtle"
+                tone="default"
+                onClick={callbacks.fitSelection.run}
+                aria-label={callbacks.fitSelection.label}
+              >
+                <IconArrowsMinimize size={14} />
+              </ActionIcon>
+            </Tooltip>
+          )}
           <ToolbarDivider />
           {/* [P81-B] Neutral by rule 22: Undo restores a deleted slot with everything it had (designer, 2026-11-04). */}
           <Tooltip label={t('lb_ctb_del_tt', 'Delete (Del)')} openDelay={400}>
