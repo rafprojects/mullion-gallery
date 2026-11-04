@@ -65,6 +65,7 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | BF4 | Align and distribute in Edit and on the toolbar, with a screen reader; snap's sensitivity while snap is off | Builder batch 3c, the designer's answers | Open |
 | BF5 | The Layers treegrid and the dock's tablists with a screen reader, and a row's actions on touch | Builder batch 3d | Open |
 | BF6 | Guides by keyboard with a screen reader, and the focus ring along a guide on a light and a dark layout | Builder batch 3d, the Layers answers | Open |
+| FB1 | The gallery's fallback image on the real site, on a light and a dark theme | The fallback image row | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -174,6 +175,8 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **BF5. The Layers rows and the dock's tabs.** Add four slots, group two, hide one and lock one. Tab into the Layers list with a screen reader on: it is read as a tree grid named Layers, and the focused row with its states ("Media Layer 3, Hidden, selected"). The arrows move without selecting; Enter selects and is announced; Right reaches the row's buttons and Left returns; Left and Right on the group collapse and expand it, read as collapsed and expanded. F2 renames, and Escape or Enter returns to the row. On the group row, the same four controls are read with the group's name ("Hide group", "Group options"); Group options holds Ungroup and Rename, and Rename leaves focus in the name field. Hide the group: its members' names go muted, and each is read as "Hidden with its group". Tab out of the list in one press. On a phone or tablet, each row shows its eye, lock, more and delete without hover. Then Tab to the dock's tabs: each row of tabs is read as a tab list, the chosen tab as selected, the arrows move without choosing, and Enter chooses; the panel below is read as the tab's panel.
 
 **BF6. Guides by keyboard.** Add a vertical and a horizontal guide from View. With a screen reader, Tab from the Canvas panel until a guide takes focus: the vertical one first, read as "Vertical guide, slider, 50%". The arrows across it move it 1% a press and Shift 10%; along it they do nothing. Its lock and delete appear beside it, and it is not drawn as selected. L reads it as locked, and the arrows no longer move it; Delete removes it and focus goes to the next guide. Check the ring along the line can be seen on a light layout and a dark one.
+
+**FB1. The fallback image.** On the dev site, make a campaign with no media and no cover, and give another a cover whose file you then delete from the media library. On a light theme and a dark one: both cards show the three panes in the theme's border colour on its surface, with no "Mullion" text and no broken-image icon; the second's viewer shows the same as its cover. Edit the first campaign and save it without touching the cover: it still has no cover afterwards, not the placeholder.
 
 ## Carried from P81-E
 
