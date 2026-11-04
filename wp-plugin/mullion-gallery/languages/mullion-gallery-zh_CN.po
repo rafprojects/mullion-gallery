@@ -7993,14 +7993,6 @@ msgstr "添加蒙版"
 msgid "Delete layer"
 msgstr "删除图层"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2381
-msgid "Expand group"
-msgstr "展开组"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2382
-msgid "Collapse group"
-msgstr "折叠组"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2383
 msgid "Group"
 msgstr "组合"
@@ -10765,3 +10757,12 @@ msgstr "请选择三个或更多插槽以进行分布。"
 
 msgid "Align and distribute"
 msgstr "对齐和分布"
+
+msgid "Layer name"
+msgstr "图层名称"
+
+msgid "Hidden"
+msgstr "已隐藏"
+
+msgid "Locked"
+msgstr "已锁定"

@@ -7993,14 +7993,6 @@ msgstr "Добавить маску"
 msgid "Delete layer"
 msgstr "Удалить слой"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2381
-msgid "Expand group"
-msgstr "Развернуть группу"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2382
-msgid "Collapse group"
-msgstr "Свернуть группу"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2383
 msgid "Group"
 msgstr "Сгруппировать"
@@ -10765,3 +10757,12 @@ msgstr "Выберите три слота или больше, чтобы ра�
 
 msgid "Align and distribute"
 msgstr "Выровнять и распределить"
+
+msgid "Layer name"
+msgstr "Имя слоя"
+
+msgid "Hidden"
+msgstr "Скрыт"
+
+msgid "Locked"
+msgstr "Заблокирован"

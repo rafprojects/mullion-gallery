@@ -80,9 +80,10 @@ test.describe('the Layout Builder\'s scroll areas', () => {
     await page.mouse.wheel(0, 3000);
     await expect.poll(() => shown(last), { message: 'the wheel did not bring the last layer into view' }).toBe(true);
 
-    // The list's root is its tab stop and key handler, as on Mantine; an overflowing viewport must not add a second.
+    // [P81-B] The rows hold the list's one tab stop (part 3d); an overflowing viewport must not add a second.
     const viewport = last.locator('xpath=ancestor::*[contains(@class, "mullion-scroll-area-viewport")]');
-    expect(await viewport.locator('xpath=..').getAttribute('tabindex')).toBe('0');
+    expect(await viewport.locator('xpath=..').getAttribute('tabindex')).toBe('-1');
     expect(await viewport.getAttribute('tabindex')).toBe('-1');
+    await expect(page.getByRole('treegrid', { name: 'Layers' }).locator('[tabindex="0"]')).toHaveCount(1);
   });
 });

@@ -1,0 +1,142 @@
+/**
+ * The Layers rows by keyboard and their look (P81-B, the frame batch, part 3d; designer, 2026-11-04). The rows are a
+ * treegrid with one tab stop: the arrows move focus, Enter selects, and the selected rows are reported. A row's actions
+ * show on hover and focus, active states and the missing-file warning always show, the delete is neutral, and the
+ * selected row takes the rail and `primary-text` in place of Mantine's blue ground.
+ */
+
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import { openBuilder } from './helpers/layoutBuilder';
+
+test.describe.configure({ timeout: 180_000 });
+test.use({ viewport: { width: 1440, height: 900 } });
+
+const tree = (page: Page) => page.getByRole('treegrid', { name: 'Layers' });
+const row = (page: Page, name: string | RegExp) => tree(page).getByRole('row', { name });
+
+async function addSlots(page: Page, count: number) {
+  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  for (let i = 1; i < count; i++) await page.keyboard.press('n');
+  await expect(page.getByRole('img', { name: new RegExp(`^Slot ${count}:`) })).toBeAttached();
+  await page.locator('.dv-tab', { hasText: 'Layers' }).click();
+}
+
+/** The colour a token resolves to inside `el`. */
+async function tokenColor(el: Locator, token: string) {
+  return el.evaluate((node, tok) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${tok})`;
+    node.appendChild(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    return c;
+  }, token);
+}
+
+test('the rows are one tab stop; the arrows move focus without selecting or moving a slot', async ({ page }) => {
+  await openBuilder(page);
+  await addSlots(page, 3);
+  const third = row(page, 'Media Layer 3');
+  await expect(third, 'the last slot added is selected').toHaveAttribute('aria-selected', 'true');
+  const slotBox = async () => (await page.getByRole('img', { name: /^Slot 3:/ }).boundingBox())!;
+  const before = await slotBox();
+
+  await page.getByRole('textbox', { name: /Filter layers/ }).focus();
+  await page.keyboard.press('Tab');
+  await expect(third, 'Tab lands on the selected row').toBeFocused();
+
+  await page.keyboard.press('ArrowDown');
+  const second = row(page, 'Media Layer 2');
+  await expect(second).toBeFocused();
+  await expect(third, 'focus moved, the selection did not').toHaveAttribute('aria-selected', 'true');
+  await expect(second).toHaveAttribute('aria-selected', 'false');
+  expect(await slotBox(), 'the arrow did not nudge the selected slot').toEqual(before);
+
+  await page.keyboard.press('Enter');
+  await expect(second).toHaveAttribute('aria-selected', 'true');
+  await expect(third).toHaveAttribute('aria-selected', 'false');
+
+  await page.keyboard.press('Tab');
+  await expect(tree(page).locator(':focus'), 'one Tab leaves the list').toHaveCount(0);
+});
+
+test('the right arrow reaches the actions, F2 renames, and focus comes back to the row', async ({ page }) => {
+  await openBuilder(page);
+  await addSlots(page, 2);
+  const first = row(page, 'Media Layer 1');
+  await first.click();
+  await first.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(first.getByRole('button', { name: 'Hide layer' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(row(page, 'Media Layer 1, Locked'), 'the lock is pressed from the keyboard').toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(row(page, 'Media Layer 1, Locked')).toBeFocused();
+
+  await page.keyboard.press('F2');
+  const field = page.getByRole('textbox', { name: 'Layer name' });
+  await expect(field).toBeFocused();
+  await field.fill('Hero');
+  await page.keyboard.press('Enter');
+  await expect(row(page, 'Hero, Locked')).toBeFocused();
+});
+
+// [P81-B] Designer, 2026-11-04: the names were cut to "Media L…" because the four icons always took the row's width.
+test('actions show on hover and focus; active states always show; the delete is neutral', async ({ page }) => {
+  await openBuilder(page);
+  await addSlots(page, 2);
+  const first = row(page, 'Media Layer 1');
+  const second = row(page, 'Media Layer 2');
+  await first.hover();
+  await first.getByRole('button', { name: 'Lock layer' }).click();
+  await page.mouse.move(700, 450);
+  await page.getByRole('textbox', { name: /Filter layers/ }).focus();
+
+  const locked = row(page, 'Media Layer 1, Locked');
+  await expect(locked.getByRole('button', { name: 'Unlock layer' }), 'an active state always shows').toBeVisible();
+  await expect(locked.getByRole('button', { name: 'Hide layer' })).toBeHidden();
+  await expect(second.getByRole('button', { name: 'Delete layer' })).toBeHidden();
+
+  await second.hover();
+  const del = second.getByRole('button', { name: 'Delete layer' });
+  await expect(del).toBeVisible();
+  await page.mouse.move(700, 450);
+  await expect(del).toBeHidden();
+  await second.focus();
+  await expect(del, 'shown while the row has focus').toBeVisible();
+  const text = await tokenColor(second, '--mullion-color-text');
+  expect(await del.evaluate((el) => getComputedStyle(el).color), 'the delete is neutral').toBe(text);
+
+  // With the actions away, the name has the row's width.
+  await page.getByRole('textbox', { name: /Filter layers/ }).focus();
+  const name = second.getByText('Media Layer 2', { exact: true });
+  expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth), 'the name is not cut').toBe(true);
+});
+
+test('the selected row takes the rail and primary-text, on no ground of its own', async ({ page }) => {
+  await openBuilder(page);
+  await addSlots(page, 2);
+  const selected = row(page, 'Media Layer 2');
+  await expect(selected).toHaveAttribute('aria-selected', 'true');
+  await page.mouse.move(700, 450);
+  const [stroke, primaryText] = [
+    await tokenColor(selected, '--mullion-color-primary-stroke'),
+    await tokenColor(selected, '--mullion-primary-text'),
+  ];
+  const look = await selected.evaluate((el) => ({
+    rail: getComputedStyle(el, '::before').backgroundColor,
+    railWidth: getComputedStyle(el, '::before').width,
+    ground: getComputedStyle(el).backgroundColor,
+    ink: getComputedStyle(el.querySelector('[title]')!).color,
+  }));
+  expect(look.rail).toBe(stroke);
+  expect(look.railWidth).toBe('3px');
+  expect(look.ground, 'no filled ground').toBe('rgba(0, 0, 0, 0)');
+  expect(look.ink).toBe(primaryText);
+
+  // The rows fill the panel: they were held to 220px in a 320px panel.
+  const panel = (await tree(page).boundingBox())!;
+  expect((await selected.boundingBox())!.width).toBeGreaterThan(panel.width - 2);
+});

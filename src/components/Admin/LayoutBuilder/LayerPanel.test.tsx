@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@/test/test-utils';
+import { render, screen, fireEvent, waitFor, within } from '@/test/test-utils';
 import { LayerPanel, type LayerPanelProps } from './LayerPanel';
 import { MissingMediaContext } from './missingMedia';
 
@@ -55,7 +55,6 @@ function makeProps(overrides: Partial<LayerPanelProps> = {}): LayerPanelProps {
     onSelectSlot: vi.fn(),
     onSelectOverlay: vi.fn(),
     onSelectBackground: vi.fn(),
-    onClearSelection: vi.fn(),
     onRenameSlot: vi.fn(),
     onRenameOverlay: vi.fn(),
     onToggleSlotVisible: vi.fn(),
@@ -73,9 +72,16 @@ function makeProps(overrides: Partial<LayerPanelProps> = {}): LayerPanelProps {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-/** The ScrollArea.Autosize that owns onKeyDown has tabIndex=0. */
-function getKeyboardTarget() {
-  return document.querySelector<HTMLElement>('[tabindex="0"]')!;
+/** A layer's row in the treegrid, by its id. */
+function row(id: string) {
+  return document.querySelector<HTMLElement>(`[role="row"][data-layer-id="${id}"]`)!;
+}
+
+/** The row holding the list's one tab stop. */
+function tabStop() {
+  const stops = [...document.querySelectorAll<HTMLElement>('[role="treegrid"] [tabindex="0"]')];
+  expect(stops, 'one tab stop in the list').toHaveLength(1);
+  return stops[0]!;
 }
 
 // ── Rendering tests ───────────────────────────────────────────────────────────
@@ -109,189 +115,169 @@ describe('LayerPanel', () => {
     expect(screen.getByText('Media Layer 2')).toBeInTheDocument();
   });
 
-  it('allows keyboard activation of a group header row', () => {
+  // [P81-B] The layer rows are a treegrid with one tab stop: the arrow keys move focus, Enter selects, and the
+  // selected rows are reported (the frame batch, part 3d). The arrows used to select as they moved.
+  it('is one treegrid named Layers, its tab stop on the selected row', () => {
+    render(<LayerPanel {...makeProps({ selectedSlotIds: new Set(['slot-2']) })} />);
+    const tree = screen.getByRole('treegrid', { name: 'Layers' });
+    expect(tree).toHaveAttribute('aria-multiselectable', 'true');
+    expect(tabStop()).toBe(row('slot-2'));
+    expect(row('slot-2')).toHaveAttribute('aria-selected', 'true');
+    expect(row('slot-1')).toHaveAttribute('aria-selected', 'false');
+    for (const button of tree.querySelectorAll('button')) expect(button).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('puts the tab stop on the first row when nothing is selected', () => {
+    render(<LayerPanel {...makeProps()} />);
+    expect(tabStop()).toBe(row('overlay-1'));
+  });
+
+  it('moves focus with the arrows, Home and End, without selecting', () => {
+    const props = makeProps();
+    render(<LayerPanel {...props} />);
+    row('overlay-1').focus();
+    fireEvent.keyDown(row('overlay-1'), { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(row('slot-1'));
+    expect(tabStop()).toBe(row('slot-1'));
+    fireEvent.keyDown(row('slot-1'), { key: 'End' });
+    expect(document.activeElement).toBe(row('background'));
+    fireEvent.keyDown(row('background'), { key: 'ArrowDown' });
+    expect(document.activeElement, 'stays on the last row').toBe(row('background'));
+    fireEvent.keyDown(row('background'), { key: 'Home' });
+    expect(document.activeElement).toBe(row('overlay-1'));
+    fireEvent.keyDown(row('overlay-1'), { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(row('overlay-1'));
+    expect(props.onSelectSlot).not.toHaveBeenCalled();
+    expect(props.onSelectOverlay).not.toHaveBeenCalled();
+  });
+
+  it('selects the focused row with Enter, adds a slot with Control, and ranges with Shift', () => {
+    const props = makeProps({ onToggleSelectSlot: vi.fn(), onRangeSelectSlot: vi.fn() });
+    render(<LayerPanel {...props} />);
+    fireEvent.keyDown(row('slot-1'), { key: 'Enter' });
+    expect(props.onSelectSlot).toHaveBeenCalledWith('slot-1');
+    fireEvent.keyDown(row('slot-2'), { key: 'Enter', ctrlKey: true });
+    expect(props.onToggleSelectSlot).toHaveBeenCalledWith('slot-2');
+    fireEvent.keyDown(row('slot-2'), { key: 'Enter', shiftKey: true });
+    expect(props.onRangeSelectSlot).toHaveBeenCalledWith('slot-2');
+    fireEvent.keyDown(row('overlay-1'), { key: 'Enter' });
+    expect(props.onSelectOverlay).toHaveBeenCalledWith('overlay-1');
+    fireEvent.keyDown(row('background'), { key: 'Enter' });
+    expect(props.onSelectBackground).toHaveBeenCalled();
+  });
+
+  it('moves into a row’s actions with the right arrow and back with the left', () => {
+    render(<LayerPanel {...makeProps()} />);
+    row('slot-1').focus();
+    fireEvent.keyDown(row('slot-1'), { key: 'ArrowRight' });
+    const hide = within(row('slot-1')).getByRole('button', { name: 'Hide layer' });
+    expect(document.activeElement).toBe(hide);
+    fireEvent.keyDown(hide, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(within(row('slot-1')).getByRole('button', { name: 'Lock layer' }));
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(row('slot-1'));
+    fireEvent.keyDown(row('slot-1'), { key: 'ArrowRight' });
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement, 'down from an action goes to the next row').toBe(row('slot-2'));
+  });
+
+  it('keeps Space, L, F and B on the focused row', () => {
+    const props = makeProps();
+    render(<LayerPanel {...props} />);
+    fireEvent.keyDown(row('slot-1'), { key: ' ' });
+    expect(props.onToggleSlotVisible).toHaveBeenCalledWith('slot-1');
+    fireEvent.keyDown(row('overlay-1'), { key: 'l' });
+    expect(props.onToggleOverlayLocked).toHaveBeenCalledWith('overlay-1');
+    fireEvent.keyDown(row('slot-2'), { key: 'F' });
+    expect(props.onBringToFront).toHaveBeenCalledWith('slot-2');
+    fireEvent.keyDown(row('overlay-1'), { key: 'b' });
+    expect(props.onSendToBack).toHaveBeenCalledWith('overlay-1');
+    fireEvent.keyDown(row('background'), { key: ' ' });
+    fireEvent.keyDown(row('background'), { key: 'f' });
+    expect(props.onToggleSlotVisible).toHaveBeenCalledTimes(1);
+    expect(props.onBringToFront).toHaveBeenCalledTimes(1);
+  });
+
+  it('renames the focused row with F2, and returns focus to it', () => {
+    const props = makeProps();
+    render(<LayerPanel {...props} />);
+    row('slot-1').focus();
+    fireEvent.keyDown(row('slot-1'), { key: 'F2' });
+    const field = within(row('slot-1')).getByRole('textbox');
+    fireEvent.change(field, { target: { value: 'Hero' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(props.onRenameSlot).toHaveBeenCalledWith('slot-1', 'Hero');
+    expect(document.activeElement).toBe(row('slot-1'));
+    expect(props.onSelectSlot, 'Enter in the field is not the row’s').not.toHaveBeenCalled();
+  });
+
+  it('names each row with its states', () => {
+    const hiddenLocked = {
+      ...template,
+      slots: [{ ...template.slots[0]!, visible: false, locked: true }, template.slots[1]!],
+    } satisfies import('@/types').LayoutTemplate;
+    render(
+      <MissingMediaContext.Provider value={{ slots: new Set(['slot-1']), report: vi.fn() }}>
+        <LayerPanel {...makeProps({ template: hiddenLocked })} />
+      </MissingMediaContext.Provider>,
+    );
+    expect(screen.getByRole('row', { name: 'Media Layer 1, Hidden, Locked, File not found' })).toBe(row('slot-1'));
+    expect(screen.getByRole('row', { name: 'Media Layer 2' })).toBe(row('slot-2'));
+  });
+
+  // [P81-B] Designer, 2026-11-04: actions show on hover and focus, active states always, the delete is neutral.
+  it('marks the active states to stay shown, and draws the delete neutral', () => {
+    const hiddenLocked = {
+      ...template,
+      slots: [{ ...template.slots[0]!, visible: false, locked: true }, template.slots[1]!],
+    } satisfies import('@/types').LayoutTemplate;
+    render(<LayerPanel {...makeProps({ template: hiddenLocked, onDeleteLayer: vi.fn() })} />);
+    const cell = (r: HTMLElement, name: string) => within(r).getByRole('button', { name }).closest('[role="gridcell"]')!;
+    expect(cell(row('slot-1'), 'Show layer')).toHaveAttribute('data-active');
+    expect(cell(row('slot-1'), 'Unlock layer')).toHaveAttribute('data-active');
+    expect(cell(row('slot-2'), 'Hide layer')).not.toHaveAttribute('data-active');
+    expect(cell(row('slot-2'), 'Lock layer')).not.toHaveAttribute('data-active');
+    expect(within(row('slot-2')).getByRole('button', { name: 'Delete layer' })).toHaveAttribute('data-mullion-tone', 'default');
+    for (const name of ['Show layer', 'Unlock layer']) {
+      expect(within(row('slot-1')).getByRole('button', { name })).toHaveAttribute('data-mullion-tone', 'default');
+    }
+    for (const el of document.querySelectorAll<HTMLElement>('[role="treegrid"] [style]')) {
+      expect(el.getAttribute('style')).not.toMatch(/mantine/);
+    }
+  });
+
+  it('expands and collapses a group with the arrows, and goes to its parent from a child', async () => {
+    const onToggleGroupCollapsed = vi.fn();
+    const groupedTemplate = {
+      ...template,
+      groups: [{ id: 'group-1', name: 'Grouped', memberIds: ['slot-1'], collapsed: false }],
+    } satisfies import('@/types').LayoutTemplate;
+    render(<LayerPanel {...makeProps({ template: groupedTemplate, onToggleGroupCollapsed })} />);
+    const group = screen.getByRole('row', { name: 'Grouped' });
+    expect(group).toHaveAttribute('aria-expanded', 'true');
+    expect(row('slot-1')).toHaveAttribute('aria-level', '2');
+
+    row('slot-1').focus();
+    fireEvent.keyDown(row('slot-1'), { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(group);
+    fireEvent.keyDown(group, { key: 'ArrowLeft' });
+    await waitFor(() => expect(group).toHaveAttribute('aria-expanded', 'false'));
+    expect(onToggleGroupCollapsed).toHaveBeenCalledWith('group-1', true);
+    expect(screen.queryByText('Media Layer 1')).not.toBeInTheDocument();
+    fireEvent.keyDown(group, { key: 'ArrowRight' });
+    await waitFor(() => expect(group).toHaveAttribute('aria-expanded', 'true'));
+  });
+
+  it('selects a group with Enter', () => {
     const onSelectGroup = vi.fn();
     const groupedTemplate = {
       ...template,
       groups: [{ id: 'group-1', name: 'Grouped', memberIds: ['slot-1'], collapsed: false }],
     } satisfies import('@/types').LayoutTemplate;
-
     render(<LayerPanel {...makeProps({ template: groupedTemplate, onSelectGroup })} />);
-
-    const groupRow = screen.getByRole('button', { name: 'Select group Grouped' });
-
-    fireEvent.keyDown(groupRow, { key: 'Enter' });
-    fireEvent.keyDown(groupRow, { key: ' ' });
-
-    expect(onSelectGroup).toHaveBeenCalledTimes(2);
+    fireEvent.keyDown(screen.getByRole('row', { name: 'Grouped' }), { key: 'Enter' });
     expect(onSelectGroup).toHaveBeenCalledWith('group-1');
-  });
-
-  // ── Keyboard: ArrowDown / ArrowUp ─────────────────────────────────────────
-
-  it('ArrowDown moves selection to the next layer', () => {
-    const onSelectSlot = vi.fn();
-    // overlay-1 (z=3) is at index 0, slot-1 (z=2) at index 1
-    render(
-      <LayerPanel
-        {...makeProps({ selectedOverlayId: 'overlay-1', onSelectSlot })}
-      />,
-    );
-    const kbd = getKeyboardTarget();
-    fireEvent.keyDown(kbd, { key: 'ArrowDown' });
-    expect(onSelectSlot).toHaveBeenCalledWith('slot-1');
-  });
-
-  it('ArrowUp moves selection to the previous layer', () => {
-    const onSelectOverlay = vi.fn();
-    // slot-1 (z=2) is at index 1, moving up should reach overlay-1 (z=3) at index 0
-    render(
-      <LayerPanel
-        {...makeProps({ selectedSlotIds: new Set(['slot-1']), onSelectOverlay })}
-      />,
-    );
-    const kbd = getKeyboardTarget();
-    fireEvent.keyDown(kbd, { key: 'ArrowUp' });
-    expect(onSelectOverlay).toHaveBeenCalledWith('overlay-1');
-  });
-
-  it('ArrowDown does nothing when last layer is selected', () => {
-    const onSelectBackground = vi.fn();
-    // Background is the last item; ArrowDown should be a no-op
-    render(
-      <LayerPanel
-        {...makeProps({ isBackgroundSelected: true, onSelectBackground })}
-      />,
-    );
-    const kbd = getKeyboardTarget();
-    fireEvent.keyDown(kbd, { key: 'ArrowDown' });
-    // onSelectBackground is not called again (it was only used for initial selection)
-    expect(onSelectBackground).not.toHaveBeenCalled();
-  });
-
-  // ── Keyboard: Space (toggle visibility) ───────────────────────────────────
-
-  it('Space toggles slot visibility', () => {
-    const onToggleSlotVisible = vi.fn();
-    render(
-      <LayerPanel
-        {...makeProps({ selectedSlotIds: new Set(['slot-1']), onToggleSlotVisible })}
-      />,
-    );
-    fireEvent.keyDown(getKeyboardTarget(), { key: ' ' });
-    expect(onToggleSlotVisible).toHaveBeenCalledWith('slot-1');
-  });
-
-  it('Space toggles overlay visibility', () => {
-    const onToggleOverlayVisible = vi.fn();
-    render(
-      <LayerPanel
-        {...makeProps({ selectedOverlayId: 'overlay-1', onToggleOverlayVisible })}
-      />,
-    );
-    fireEvent.keyDown(getKeyboardTarget(), { key: ' ' });
-    expect(onToggleOverlayVisible).toHaveBeenCalledWith('overlay-1');
-  });
-
-  it('Space does nothing when background is selected', () => {
-    const onToggleSlotVisible = vi.fn();
-    const onToggleOverlayVisible = vi.fn();
-    render(
-      <LayerPanel
-        {...makeProps({
-          isBackgroundSelected: true,
-          onToggleSlotVisible,
-          onToggleOverlayVisible,
-        })}
-      />,
-    );
-    fireEvent.keyDown(getKeyboardTarget(), { key: ' ' });
-    expect(onToggleSlotVisible).not.toHaveBeenCalled();
-    expect(onToggleOverlayVisible).not.toHaveBeenCalled();
-  });
-
-  // ── Keyboard: L (toggle lock) ─────────────────────────────────────────────
-
-  it('L toggles slot lock', () => {
-    const onToggleSlotLocked = vi.fn();
-    render(
-      <LayerPanel
-        {...makeProps({ selectedSlotIds: new Set(['slot-1']), onToggleSlotLocked })}
-      />,
-    );
-    fireEvent.keyDown(getKeyboardTarget(), { key: 'l' });
-    expect(onToggleSlotLocked).toHaveBeenCalledWith('slot-1');
-  });
-
-  it('L toggles overlay lock', () => {
-    const onToggleOverlayLocked = vi.fn();
-    render(
-      <LayerPanel
-        {...makeProps({ selectedOverlayId: 'overlay-1', onToggleOverlayLocked })}
-      />,
-    );
-    fireEvent.keyDown(getKeyboardTarget(), { key: 'L' });
-    expect(onToggleOverlayLocked).toHaveBeenCalledWith('overlay-1');
-  });
-
-  // ── Keyboard: F / B (z-order) ─────────────────────────────────────────────
-
-  it('F calls onBringToFront for a slot', () => {
-    const onBringToFront = vi.fn();
-    render(
-      <LayerPanel
-        {...makeProps({ selectedSlotIds: new Set(['slot-1']), onBringToFront })}
-      />,
-    );
-    fireEvent.keyDown(getKeyboardTarget(), { key: 'f' });
-    expect(onBringToFront).toHaveBeenCalledWith('slot-1');
-  });
-
-  it('B calls onSendToBack for an overlay', () => {
-    const onSendToBack = vi.fn();
-    render(
-      <LayerPanel
-        {...makeProps({ selectedOverlayId: 'overlay-1', onSendToBack })}
-      />,
-    );
-    fireEvent.keyDown(getKeyboardTarget(), { key: 'b' });
-    expect(onSendToBack).toHaveBeenCalledWith('overlay-1');
-  });
-
-  it('F does nothing when background is selected', () => {
-    const onBringToFront = vi.fn();
-    render(
-      <LayerPanel
-        {...makeProps({ isBackgroundSelected: true, onBringToFront })}
-      />,
-    );
-    fireEvent.keyDown(getKeyboardTarget(), { key: 'F' });
-    expect(onBringToFront).not.toHaveBeenCalled();
-  });
-
-  it('B does nothing when background is selected', () => {
-    const onSendToBack = vi.fn();
-    render(
-      <LayerPanel
-        {...makeProps({ isBackgroundSelected: true, onSendToBack })}
-      />,
-    );
-    fireEvent.keyDown(getKeyboardTarget(), { key: 'B' });
-    expect(onSendToBack).not.toHaveBeenCalled();
-  });
-
-  // ── Keyboard: no selection → no-op ───────────────────────────────────────
-
-  it('keyboard shortcuts are no-ops when nothing is selected', () => {
-    const props = makeProps();
-    render(<LayerPanel {...props} />);
-    const kbd = getKeyboardTarget();
-    fireEvent.keyDown(kbd, { key: 'ArrowDown' });
-    fireEvent.keyDown(kbd, { key: ' ' });
-    fireEvent.keyDown(kbd, { key: 'f' });
-    expect(props.onSelectSlot).not.toHaveBeenCalled();
-    expect(props.onToggleSlotVisible).not.toHaveBeenCalled();
-    expect(props.onBringToFront).not.toHaveBeenCalled();
   });
 
   // ── Drop triggers onReorderLayers ────────────────────────────────────────
@@ -395,9 +381,8 @@ describe('LayerPanel', () => {
     expect(screen.getByText('Child Group')).toBeInTheDocument();
     expect(screen.getByText('Slot Three')).toBeInTheDocument();
 
-    // Click the collapse button on the parent group header (first collapse button = topmost group)
-    const collapseBtns = screen.getAllByRole('button', { name: 'Collapse group' });
-    fireEvent.click(collapseBtns[0]!);
+    // Click the chevron on the parent group's row: a pointer target, as the arrow keys expand and collapse.
+    fireEvent.click(screen.getByRole('row', { name: 'Parent Group' }).querySelector('[data-layer-chevron]')!);
 
     // Child group and its slot should now be hidden
     await waitFor(() => {
@@ -444,7 +429,7 @@ describe('LayerPanel', () => {
     render(<LayerPanel {...makeProps({ template: nestedTemplate })} />);
 
     // The Parent Group row should show "1" (one descendant slot), not "0"
-    const parentHeader = screen.getByRole('button', { name: /Select group Parent Group/ });
+    const parentHeader = screen.getByRole('row', { name: 'Parent Group' });
     expect(parentHeader).toBeInTheDocument();
     // The count badge should show "1"
     // Check the text content of the header includes "1"
@@ -479,7 +464,7 @@ describe('LayerPanel', () => {
     render(<LayerPanel {...makeProps({ template: twoGroupTemplate, onReparentGroup, onReorderLayers })} />);
 
     // Both group headers are draggable
-    const groupRows = document.querySelectorAll<HTMLElement>('[draggable="true"][role="button"]');
+    const groupRows = document.querySelectorAll<HTMLElement>('[draggable="true"][role="row"][aria-expanded]');
     expect(groupRows.length).toBeGreaterThanOrEqual(2);
 
     const dragSource = groupRows[0]; // gA or gB depending on z-order
@@ -495,7 +480,7 @@ describe('LayerPanel', () => {
 
   // ── P30-G: isGroupSelected uses descendant slots ──────────────────────────
 
-  it('group header shows selected style when all descendant slots are selected', () => {
+  it('group row is selected when all descendant slots are selected', () => {
     const nestedTemplate = {
       ...template,
       slots: [
@@ -537,10 +522,8 @@ describe('LayerPanel', () => {
       />,
     );
 
-    const parentHeader = container.querySelector('[aria-label="Select group Parent Group"]');
-    expect(parentHeader).toBeInTheDocument();
-    // Parent header should have blue-light background (selected)
-    expect(parentHeader).toHaveStyle('background: var(--mantine-color-blue-light)');
+    // [P81-B] Reported as selected, and drawn with the rail by its attribute rather than Mantine's blue ground.
+    expect(within(container).getByRole('row', { name: 'Parent Group' })).toHaveAttribute('aria-selected', 'true');
   });
 
   // ── P57-D: filterText ─────────────────────────────────────────────────────

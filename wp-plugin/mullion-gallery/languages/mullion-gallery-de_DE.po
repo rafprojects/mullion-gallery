@@ -7993,14 +7993,6 @@ msgstr "Maske hinzufügen"
 msgid "Delete layer"
 msgstr "Ebene löschen"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2381
-msgid "Expand group"
-msgstr "Gruppe erweitern"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2382
-msgid "Collapse group"
-msgstr "Gruppe reduzieren"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2383
 msgid "Group"
 msgstr "Gruppieren"
@@ -10765,3 +10757,12 @@ msgstr "Wählen Sie drei oder mehr Slots aus, um sie zu verteilen."
 
 msgid "Align and distribute"
 msgstr "Ausrichten und verteilen"
+
+msgid "Layer name"
+msgstr "Ebenenname"
+
+msgid "Hidden"
+msgstr "Ausgeblendet"
+
+msgid "Locked"
+msgstr "Gesperrt"

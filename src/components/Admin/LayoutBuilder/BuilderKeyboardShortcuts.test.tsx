@@ -314,6 +314,24 @@ describe('LayoutBuilderModal — keyboard shortcuts (P19-A)', () => {
     mockSelectedSlotIds.delete('slot-1');
   });
 
+  // [P81-B] The layer list is a treegrid whose arrows move between rows (part 3d).
+  it('an arrow on a layer row does not nudge the selection', () => {
+    mockSelectedSlotIds.add('slot-1');
+    renderModal();
+    const builderDiv = document.body.querySelector('[data-testid="builder-keyboard-handler"]') as HTMLElement;
+    const grid = document.createElement('div');
+    grid.setAttribute('role', 'treegrid');
+    const row = document.createElement('div');
+    row.setAttribute('role', 'row');
+    row.tabIndex = 0;
+    grid.appendChild(row);
+    builderDiv.appendChild(grid);
+    fireEvent.keyDown(row, { key: 'ArrowDown', bubbles: true, composed: true });
+    expect(mockBuilderReturn.nudgeSlots).not.toHaveBeenCalled();
+    grid.remove();
+    mockSelectedSlotIds.delete('slot-1');
+  });
+
   it('an arrow on a slider inside the builder does not nudge the selection', () => {
     mockSelectedSlotIds.add('slot-1');
     renderModal();
@@ -382,6 +400,23 @@ describe('LayoutBuilderModal — keyboard shortcuts (P19-A)', () => {
     expect(mockOnClose).not.toHaveBeenCalled();
     menu.remove();
     mockSelectedSlotIds.delete('slot-1');
+  });
+
+  // [P81-B] A click on a menu's button can leave focus on the button while the menu opens, so the key comes from there
+  // (5 times in 8 in a browser). An expanded accordion header is not a popup's, so it keeps the shortcuts.
+  it('a plain key from an open popup\'s button leaves the builder alone', () => {
+    renderModal();
+    const builderDiv = document.body.querySelector('[data-testid="builder-keyboard-handler"]') as HTMLElement;
+    const trigger = document.createElement('button');
+    trigger.setAttribute('aria-haspopup', 'menu');
+    trigger.setAttribute('aria-expanded', 'true');
+    builderDiv.appendChild(trigger);
+    fireEvent.keyDown(trigger, { key: 'n', bubbles: true, composed: true });
+    expect(mockBuilderReturn.addSlot).not.toHaveBeenCalled();
+    trigger.removeAttribute('aria-haspopup');
+    fireEvent.keyDown(trigger, { key: 'n', bubbles: true, composed: true });
+    expect(mockBuilderReturn.addSlot).toHaveBeenCalledOnce();
+    trigger.remove();
   });
 
   it('Escape calls onClose when nothing is selected', () => {

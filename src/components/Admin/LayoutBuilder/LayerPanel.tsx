@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconChevronDown, IconChevronRight, IconLayersLinked, IconLayersOff } from '@tabler/icons-react';
-import { buildLayerList, getLayerName, type GroupLayerItem } from '@/utils/layerList';
+import { buildLayerList, getLayerName, type GroupLayerItem, type LayerItem } from '@/utils/layerList';
 import { LayerRow } from './LayerRow';
 import type { LayoutTemplate } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { uiRem, Stack, Text, ActionIcon, Tooltip, ScrollArea } from '@/ui';
+import styles from './LayerRow.module.scss';
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -31,7 +32,6 @@ export interface LayerPanelProps {
   onSelectBackground?: () => void;
   /** Called when the user clicks a mask sublayer row. */
   onSelectMask?: (parentSlotId: string) => void;
-  onClearSelection: () => void;
   onRenameSlot: (id: string, name: string) => void;
   onRenameOverlay: (id: string, name: string) => void;
   onToggleSlotVisible: (id: string) => void;
@@ -88,7 +88,6 @@ export function LayerPanel({
   onSelectOverlay,
   onSelectBackground,
   onSelectMask,
-  onClearSelection,
   onRenameSlot,
   onRenameOverlay,
   onToggleSlotVisible,
@@ -185,83 +184,107 @@ export function LayerPanel({
     dragIdRef.current = null;
   }
 
-  function handleGroupHeaderKeyDown(event: KeyboardEvent<HTMLDivElement>, groupId: string) {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    onSelectGroup?.(groupId);
+  // ── Keyboard: a treegrid with one tab stop (P81-B, part 3d) ──
+  // The arrows move focus between rows and into a row's actions; Enter on a row selects it (LayerRow). The tab stop
+  // follows focus while the list holds it, and otherwise sits on the selected row, so Tab returns to the selection.
+  const headingId = useId();
+  const rowEls = useRef(new Map<string, HTMLDivElement>());
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [hasFocus, setHasFocus] = useState(false);
+
+  const visibleRows = displayedLayers.filter(
+    (item) => needle || !item.ancestorGroupIds.some((gid) => collapsedGroups.has(gid)),
+  );
+  const visibleIds = visibleRows.map((item) => item.id);
+
+  function rowSelected(item: LayerItem): boolean {
+    if (item.kind === 'group') {
+      return item.descendantSlotIds.length > 0 && item.descendantSlotIds.every((id) => selectedSlotIds?.has(id));
+    }
+    return (item.kind === 'slot' && (selectedSlotIds?.has(item.id) ?? false) && !selectedMaskSlotId) ||
+      (item.kind === 'graphic' && item.id === selectedOverlayId) ||
+      (item.kind === 'text' && item.id === selectedTextId) ||
+      (item.kind === 'background' && !!isBackgroundSelected) ||
+      (item.kind === 'mask' && item.parentSlotId === selectedMaskSlotId);
   }
 
-  // ── Keyboard navigation ───────────────────────────────────
-  // For keyboard nav use the first selected slot as the anchor.
-  const firstSelectedSlotId = selectedSlotIds && selectedSlotIds.size > 0 ? [...selectedSlotIds][0] : null;
-  const activeLayerId = selectedMaskSlotId ? `mask-${selectedMaskSlotId}` : firstSelectedSlotId ?? selectedOverlayId ?? selectedTextId ?? (isBackgroundSelected ? 'background' : null);
+  const selectedRowId = visibleRows.find((item) => item.kind !== 'group' && rowSelected(item))?.id;
+  const tabStopId = hasFocus && activeId && visibleIds.includes(activeId)
+    ? activeId
+    : selectedRowId ?? (activeId && visibleIds.includes(activeId) ? activeId : visibleIds[0]);
 
-  function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const selectedIndex = displayedLayers.findIndex((l) => l.id === activeLayerId);
-    if (selectedIndex < 0) return;
+  const rowRef = (id: string) => (el: HTMLDivElement | null) => {
+    if (el) rowEls.current.set(id, el);
+    else rowEls.current.delete(id);
+  };
 
-    function selectLayer(item: (typeof displayedLayers)[0]) {
-      if (item.kind === 'slot') onSelectSlot(item.id);
-      else if (item.kind === 'graphic') onSelectOverlay(item.id);
-      else if (item.kind === 'text') onSelectText?.(item.id);
-      else if (item.kind === 'mask') onSelectMask?.(item.parentSlotId);
-      else onSelectBackground?.();
-    }
+  function focusRow(id: string | undefined) {
+    if (!id) return;
+    setActiveId(id);
+    rowEls.current.get(id)?.focus();
+  }
+
+  function toggleGroup(groupId: string, collapse: boolean) {
+    setCollapsedGroups((prev) => {
+      const next = new Set(prev);
+      if (collapse) next.add(groupId);
+      else next.delete(groupId);
+      return next;
+    });
+    onToggleGroupCollapsed?.(groupId, collapse);
+  }
+
+  /** The row a row sits under: a mask's slot, or the innermost group around it. */
+  function parentRowId(item: LayerItem): string | undefined {
+    if (item.kind === 'mask') return item.parentSlotId;
+    return item.ancestorGroupIds[item.ancestorGroupIds.length - 1];
+  }
+
+  function handleGridKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const target = e.target as HTMLElement;
+    if (target.closest('input, textarea')) return;
+    const rowEl = target.closest<HTMLElement>('[role="row"]');
+    const id = rowEl?.dataset.layerId;
+    const index = id ? visibleIds.indexOf(id) : -1;
+    if (!rowEl || index < 0) return;
+    const item = visibleRows[index]!;
+    const onRow = target === rowEl;
+    const actions = [...rowEl.querySelectorAll<HTMLElement>('[role="gridcell"] button')];
+    const at = actions.indexOf(target);
 
     switch (e.key) {
-      case 'ArrowUp': {
-        e.preventDefault();
-        const prev = displayedLayers[selectedIndex - 1];
-        if (prev) selectLayer(prev);
+      case 'ArrowDown':
+        focusRow(visibleIds[index + 1] ?? (onRow ? undefined : id));
         break;
-      }
-      case 'ArrowDown': {
-        e.preventDefault();
-        const next = displayedLayers[selectedIndex + 1];
-        if (next) selectLayer(next);
+      case 'ArrowUp':
+        focusRow(visibleIds[index - 1] ?? (onRow ? undefined : id));
         break;
-      }
-      case ' ':
-      case 'Space': {
-        e.preventDefault();
-        const cur = displayedLayers[selectedIndex]!;
-        if (cur.kind === 'slot') onToggleSlotVisible(cur.id);
-        else if (cur.kind === 'graphic') onToggleOverlayVisible(cur.id);
-        else if (cur.kind === 'text') onToggleTextVisible?.(cur.id);
-        else if (cur.kind === 'mask') onToggleMaskVisible?.(cur.parentSlotId);
+      case 'Home':
+        if (!onRow) return;
+        focusRow(visibleIds[0]);
         break;
-      }
-      case 'l':
-      case 'L': {
-        e.preventDefault();
-        const cur = displayedLayers[selectedIndex]!;
-        if (cur.kind === 'slot') onToggleSlotLocked(cur.id);
-        else if (cur.kind === 'graphic') onToggleOverlayLocked(cur.id);
-        else if (cur.kind === 'text') onToggleTextLocked?.(cur.id);
+      case 'End':
+        if (!onRow) return;
+        focusRow(visibleIds[visibleIds.length - 1]);
         break;
-      }
-      case 'f':
-      case 'F': {
-        e.preventDefault();
-        const cur = displayedLayers[selectedIndex]!;
-        if (cur.kind === 'background') break;
-        onBringToFront(cur.id);
+      case 'ArrowRight':
+        if (onRow && item.kind === 'group' && collapsedGroups.has(item.id)) toggleGroup(item.id, false);
+        else (onRow ? actions[0] : actions[at + 1])?.focus();
         break;
-      }
-      case 'b':
-      case 'B': {
-        e.preventDefault();
-        const cur = displayedLayers[selectedIndex]!;
-        if (cur.kind === 'background') break;
-        onSendToBack(cur.id);
+      case 'ArrowLeft':
+        if (!onRow) {
+          if (at > 0) actions[at - 1]!.focus();
+          else focusRow(id);
+        } else if (item.kind === 'group' && !collapsedGroups.has(item.id)) {
+          toggleGroup(item.id, true);
+        } else {
+          focusRow(parentRowId(item));
+        }
         break;
-      }
-      case 'Delete':
-      case 'Backspace':
-        // Deletion handled by parent — just clear selection signal
-        onClearSelection();
-        break;
+      default:
+        return;
     }
+    e.preventDefault();
   }
 
   // ── Render ────────────────────────────────────────────────
@@ -270,14 +293,14 @@ export function LayerPanel({
     <Stack
       gap={0}
       style={{
-        width: 220,
-        minWidth: 220,
+        width: '100%',
         height: '100%',
         background: 'var(--mullion-builder-surface)',
         color: 'var(--mullion-builder-text)',
       }}
     >
       <Text
+        id={headingId}
         size="xs"
         weight={600}
         style={{ paddingInline: uiRem(0.375), paddingBlock: uiRem(0.25),
@@ -290,173 +313,151 @@ export function LayerPanel({
         {t('lb_lp_layers', 'Layers')}
       </Text>
 
-      <ScrollArea.Autosize
-        scrollbarSize={4}
-        onKeyDown={handleKeyDown}
-        tabIndex={0}
-        style={{ maxHeight: uiRem(28.75), outline: 'none' }}
-      >
-        <Stack gap={0} paddingBlock={4}>
-          {displayedLayers.map((item) => {
-            // ── Hide items whose ancestor group is collapsed ──────────
-            // (skip collapse-hide when a filter is active — matches should always show)
-            const isHiddenByCollapse =
-              !needle &&
-              item.ancestorGroupIds.some((gid) => collapsedGroups.has(gid));
-            if (isHiddenByCollapse) return null;
-
-            // ── Indentation based on depth ────────────────────────────
+      {/* The rows hold the list's one tab stop, so the scroller is not a second one. */}
+      <ScrollArea.Autosize scrollbarSize={4} tabIndex={-1} style={{ maxHeight: uiRem(28.75) }}>
+        <div
+          role="treegrid"
+          aria-labelledby={headingId}
+          aria-multiselectable="true"
+          onKeyDown={handleGridKeyDown}
+          onFocus={() => setHasFocus(true)}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHasFocus(false); }}
+          style={{ display: 'flex', flexDirection: 'column', paddingBlock: 4 }}
+        >
+          {visibleRows.map((item) => {
             const indentLeft = item.depth * INDENT_PX;
 
-            // ── Group header row ──────────────────────────────────────
+            // ── Group row ──────────────────────────────────────
             if (item.kind === 'group') {
               const groupItem = item as GroupLayerItem;
               const isCollapsed = collapsedGroups.has(groupItem.id);
-              // P30-G: use descendantSlotIds for selection check
-              const isGroupSelected =
-                groupItem.descendantSlotIds.length > 0 &&
-                groupItem.descendantSlotIds.every((id) => selectedSlotIds?.has(id));
-
+              const name = groupItem.name || t('lb_lp_group', 'Group');
               return (
                 <div
                   key={groupItem.id}
+                  ref={rowRef(groupItem.id)}
+                  role="row"
+                  aria-level={item.depth + 1}
+                  aria-expanded={!isCollapsed}
+                  aria-selected={rowSelected(groupItem)}
+                  aria-label={name}
+                  tabIndex={tabStopId === groupItem.id ? 0 : -1}
+                  data-mullion-focus="inset"
+                  data-layer-id={groupItem.id}
+                  className={styles.row}
+                  style={{ '--layer-indent': `${indentLeft}px` } as CSSProperties}
                   draggable
+                  onFocus={(e) => { if (e.target === e.currentTarget) setActiveId(groupItem.id); }}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget || e.key !== 'Enter') return;
+                    e.preventDefault();
+                    onSelectGroup?.(groupItem.id);
+                  }}
                   onDragStart={(e) => handleDragStart(e as DragEvent<HTMLDivElement>, groupItem.id)}
                   onDragOver={(e) => handleDragOver(e as DragEvent<HTMLDivElement>, groupItem.id)}
                   onDrop={(e) => handleDrop(e as DragEvent<HTMLDivElement>, groupItem.id)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    padding: '2px 6px 2px 4px',
-                    paddingLeft: 4 + indentLeft,
-                    background: isGroupSelected
-                      ? 'var(--mantine-color-blue-light)'
-                      : 'var(--mantine-color-default-hover)',
-                    borderLeft: '3px solid var(--mantine-color-blue-5)',
-                    cursor: 'grab',
-                    userSelect: 'none',
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Select group ${groupItem.name || 'Group'}`}
                   onClick={() => onSelectGroup?.(groupItem.id)}
-                  onKeyDown={(event) => handleGroupHeaderKeyDown(event, groupItem.id)}
                 >
-                  <ActionIcon
-                    size="xs"
-                    variant="transparent"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setCollapsedGroups((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(groupItem.id)) next.delete(groupItem.id);
-                        else next.add(groupItem.id);
-                        return next;
-                      });
-                      onToggleGroupCollapsed?.(groupItem.id, !isCollapsed);
-                    }}
-                    aria-label={isCollapsed ? t('lb_lp_expand_group', 'Expand group') : t('lb_lp_collapse_group', 'Collapse group')}
-                  >
-                    {isCollapsed ? <IconChevronRight size={12} /> : <IconChevronDown size={12} />}
-                  </ActionIcon>
-                  <IconLayersLinked size={13} style={{ flexShrink: 0, color: 'var(--mantine-color-blue-5)' }} />
-                  <Text size="xs" weight={500} style={{ flex: 1 }} truncate>
-                    {groupItem.name || t('lb_lp_group', 'Group')}
-                  </Text>
-                  {/* P30-G: show total descendant count (not just direct members) */}
-                  <Text size="xs" tone="muted">{groupItem.totalDescendantCount}</Text>
+                  <div role="gridcell" className={styles.nameCell}>
+                    {/* A pointer target only: the row's aria-expanded and the arrow keys carry it for everyone else. */}
+                    <span
+                      data-layer-chevron=""
+                      aria-hidden
+                      className={`${styles.glyph} ${styles.chevron}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleGroup(groupItem.id, !isCollapsed);
+                      }}
+                    >
+                      {isCollapsed ? <IconChevronRight size={12} /> : <IconChevronDown size={12} />}
+                    </span>
+                    <span className={styles.glyph} aria-hidden><IconLayersLinked size={13} /></span>
+                    <span className={styles.name}>{name}</span>
+                    {/* P30-G: show total descendant count (not just direct members) */}
+                    <span className={styles.glyph}>{groupItem.totalDescendantCount}</span>
+                  </div>
                   {onDissolveGroup && (
-                    <Tooltip label={t('lb_lp_ungroup', 'Ungroup')}>
-                      <ActionIcon
-                        size="xs"
-                        variant="transparent"
-                        tone="muted"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDissolveGroup(groupItem.id);
-                        }}
-                        aria-label={t('lb_lp_ungroup', 'Ungroup')}
-                      >
-                        <IconLayersOff size={12} />
-                      </ActionIcon>
-                    </Tooltip>
+                    <span role="gridcell" className={styles.action}>
+                      <Tooltip label={t('lb_lp_ungroup', 'Ungroup')}>
+                        <ActionIcon
+                          size="xs"
+                          variant="subtle"
+                          tone="default"
+                          tabIndex={-1}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDissolveGroup(groupItem.id);
+                          }}
+                          aria-label={t('lb_lp_ungroup', 'Ungroup')}
+                        >
+                          <IconLayersOff size={12} />
+                        </ActionIcon>
+                      </Tooltip>
+                    </span>
                   )}
                 </div>
               );
             }
 
-            // ── Normal layer rows ────────────────────────────
+            // ── Layer rows ────────────────────────────
             const isBackground = item.kind === 'background';
             const isMask = item.kind === 'mask';
 
-            const isSelected =
-              (item.kind === 'slot' && (selectedSlotIds?.has(item.id) ?? false) && !selectedMaskSlotId) ||
-              (item.kind === 'graphic' && item.id === selectedOverlayId) ||
-              (item.kind === 'text' && item.id === selectedTextId) ||
-              (item.kind === 'background' && !!isBackgroundSelected) ||
-              (item.kind === 'mask' && item.parentSlotId === selectedMaskSlotId);
-
             return (
-              <div
+              <LayerRow
                 key={item.id}
-                style={
-                  // Mask sublayers get an extra fixed indent on top of depth-based indent
-                  isMask
-                    ? { paddingLeft: indentLeft + INDENT_PX }
-                    : indentLeft > 0
-                      ? { paddingLeft: indentLeft }
-                      : undefined
-                }
-              >
-                <LayerRow
-                  item={item}
-                  template={template}
-                  isSelected={isSelected}
-                  onSelect={(_id) => {
-                    if (isBackground) onSelectBackground?.();
-                    else if (isMask) onSelectMask?.(item.parentSlotId);
-                    else if (item.kind === 'graphic') onSelectOverlay(item.id);
-                    else if (item.kind === 'text') onSelectText?.(item.id);
-                    else onSelectSlot(item.id);
-                  }}
-                  onToggleSelect={item.kind === 'slot' ? onToggleSelectSlot : undefined}
-                  onRangeSelect={item.kind === 'slot' ? onRangeSelectSlot : undefined}
-                  onRename={(id, name) => {
-                    if (item.kind === 'slot') onRenameSlot(id, name);
-                    else if (item.kind === 'graphic') onRenameOverlay(id, name);
-                    else if (item.kind === 'text') onRenameText?.(id, name);
-                  }}
-                  onToggleVisible={(id) => {
-                    if (item.kind === 'slot') onToggleSlotVisible(id);
-                    else if (item.kind === 'graphic') onToggleOverlayVisible(id);
-                    else if (item.kind === 'text') onToggleTextVisible?.(id);
-                    else if (item.kind === 'mask') onToggleMaskVisible?.(item.parentSlotId);
-                  }}
-                  onToggleLocked={(id) => {
-                    if (item.kind === 'slot') onToggleSlotLocked(id);
-                    else if (item.kind === 'graphic') onToggleOverlayLocked(id);
-                    else if (item.kind === 'text') onToggleTextLocked?.(id);
-                  }}
-                  onBringToFront={onBringToFront}
-                  onSendToBack={onSendToBack}
-                  onBringForward={onBringForward}
-                  onSendBackward={onSendBackward}
-                  onDelete={onDeleteLayer ? (id) => {
-                    if (item.kind === 'mask') onDeleteLayer(item.parentSlotId, 'mask');
-                    else if (item.kind === 'graphic') onDeleteLayer(id, 'graphic');
-                    else if (item.kind === 'text') onDeleteLayer(id, 'text');
-                    else onDeleteLayer(id, 'slot');
-                  } : undefined}
-                  onAddMask={onAddMask}
-                  onDragStart={handleDragStart}
-                  onDragOver={handleDragOver}
-                  onDrop={handleDrop}
-                />
-              </div>
+                item={item}
+                template={template}
+                isSelected={rowSelected(item)}
+                level={item.depth + 1}
+                // Mask sublayers sit one step further in than their depth, under their slot's grip.
+                indent={isMask ? indentLeft + INDENT_PX : indentLeft}
+                tabStop={tabStopId === item.id}
+                rowRef={rowRef(item.id)}
+                onFocusRow={setActiveId}
+                onSelect={(_id) => {
+                  if (isBackground) onSelectBackground?.();
+                  else if (isMask) onSelectMask?.(item.parentSlotId);
+                  else if (item.kind === 'graphic') onSelectOverlay(item.id);
+                  else if (item.kind === 'text') onSelectText?.(item.id);
+                  else onSelectSlot(item.id);
+                }}
+                onToggleSelect={item.kind === 'slot' ? onToggleSelectSlot : undefined}
+                onRangeSelect={item.kind === 'slot' ? onRangeSelectSlot : undefined}
+                onRename={(id, name) => {
+                  if (item.kind === 'slot') onRenameSlot(id, name);
+                  else if (item.kind === 'graphic') onRenameOverlay(id, name);
+                  else if (item.kind === 'text') onRenameText?.(id, name);
+                }}
+                onToggleVisible={(id) => {
+                  if (item.kind === 'slot') onToggleSlotVisible(id);
+                  else if (item.kind === 'graphic') onToggleOverlayVisible(id);
+                  else if (item.kind === 'text') onToggleTextVisible?.(id);
+                  else if (item.kind === 'mask') onToggleMaskVisible?.(item.parentSlotId);
+                }}
+                onToggleLocked={(id) => {
+                  if (item.kind === 'slot') onToggleSlotLocked(id);
+                  else if (item.kind === 'graphic') onToggleOverlayLocked(id);
+                  else if (item.kind === 'text') onToggleTextLocked?.(id);
+                }}
+                onBringToFront={onBringToFront}
+                onSendToBack={onSendToBack}
+                onBringForward={onBringForward}
+                onSendBackward={onSendBackward}
+                onDelete={onDeleteLayer ? (id) => {
+                  if (item.kind === 'mask') onDeleteLayer(item.parentSlotId, 'mask');
+                  else if (item.kind === 'graphic') onDeleteLayer(id, 'graphic');
+                  else if (item.kind === 'text') onDeleteLayer(id, 'text');
+                  else onDeleteLayer(id, 'slot');
+                } : undefined}
+                onAddMask={onAddMask}
+                onDragStart={handleDragStart}
+                onDragOver={handleDragOver}
+                onDrop={handleDrop}
+              />
             );
           })}
-        </Stack>
+        </div>
       </ScrollArea.Autosize>
     </Stack>
   );

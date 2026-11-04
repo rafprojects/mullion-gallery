@@ -115,7 +115,7 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
         color: 'var(--mullion-builder-text)',
       }}
     >
-      {/* Slot toolbar */}
+      {/* Slot toolbar. [P81-B] Neutral, as the header's controls are; Delete too, by rule 22, since Undo restores it. */}
       {!builder.isPreview && (
         <Group
           gap="3xs"
@@ -129,7 +129,8 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
           <Tooltip label={tr('lb_layers_add_slot', 'Add slot')}>
             <ActionIcon
               size="sm"
-              variant="light"
+              variant="subtle"
+              tone="default"
               onClick={() => builder.addSlot()}
               aria-label={tr('lb_layers_add_slot', 'Add slot')}
             >
@@ -143,7 +144,8 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
             <Tooltip label={tr('lb_layers_add_text', 'Add text')}>
               <ActionIcon
                 size="sm"
-                variant="light"
+                variant="subtle"
+                tone="default"
                 onClick={() => {
                   // P62-A: text layers are a Pro feature. Gate the entry point;
                   // the underlying data model/hook is untouched (existing text
@@ -173,7 +175,8 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
           <Tooltip label={tr('lb_layers_add_mask', 'Add mask to selected slot')}>
             <ActionIcon
               size="sm"
-              variant="light"
+              variant="subtle"
+              tone="default"
               onClick={handleAddMask}
               disabled={!canAddMask}
               aria-label={tr('lb_layers_add_mask', 'Add mask to selected slot')}
@@ -184,8 +187,8 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
           <Tooltip label={tr('lb_layers_delete_sel', 'Delete selected')}>
             <ActionIcon
               size="sm"
-              variant="light"
-              tone="danger"
+              variant="subtle"
+              tone="default"
               onClick={handleDeleteSelected}
               disabled={builder.selectedSlotIds.size === 0}
               aria-label={tr('lb_layers_delete_sel_aria', 'Delete selected slots')}
@@ -196,7 +199,8 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
           <Tooltip label={tr('lb_layers_dup_sel', 'Duplicate selected')}>
             <ActionIcon
               size="sm"
-              variant="light"
+              variant="subtle"
+              tone="default"
               onClick={handleDuplicateSelected}
               disabled={builder.selectedSlotIds.size === 0}
               aria-label={tr('lb_layers_dup_sel_aria', 'Duplicate selected slots')}
@@ -218,7 +222,7 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
           rightSection={
             filterQuery
               ? (
-                <ActionIcon size="xs" variant="transparent" onClick={() => setFilterQuery('')} aria-label={tr('lb_layers_clear_filter', 'Clear filter')}>
+                <ActionIcon size="xs" variant="transparent" tone="default" onClick={() => setFilterQuery('')} aria-label={tr('lb_layers_clear_filter', 'Clear filter')}>
                   <IconX size={12} />
                 </ActionIcon>
               )
@@ -299,13 +303,6 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
             requestAnimationFrame(() =>
               bgSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
             );
-          }}
-          onClearSelection={() => {
-            setSelectedOverlayId(null);
-            setIsBackgroundSelected(false);
-            setSelectedMaskSlotId(null);
-            setSelectedGuideId(null);
-            builder.clearSelection();
           }}
           onSelectMask={(parentSlotId) => {
             setSelectedOverlayId(null);

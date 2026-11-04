@@ -7993,14 +7993,6 @@ msgstr "Ajouter un masque"
 msgid "Delete layer"
 msgstr "Supprimer le calque"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2381
-msgid "Expand group"
-msgstr "Développer le groupe"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2382
-msgid "Collapse group"
-msgstr "Réduire le groupe"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2383
 msgid "Group"
 msgstr "Grouper"
@@ -10765,3 +10757,12 @@ msgstr "Sélectionnez trois emplacements ou plus pour les répartir."
 
 msgid "Align and distribute"
 msgstr "Aligner et répartir"
+
+msgid "Layer name"
+msgstr "Nom du calque"
+
+msgid "Hidden"
+msgstr "Masqué"
+
+msgid "Locked"
+msgstr "Verrouillé"

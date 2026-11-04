@@ -1,0 +1,99 @@
+// [P81-B] The layer rows (the frame batch, part 3d). A selected row takes the select list's treatment, a 3px rail in
+// `primary-stroke` and `primary-text`, as the history rows do; it was Mantine's blue ground. Hover is `surface2`.
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  inline-size: 100%;
+  min-block-size: 30px;
+  padding-block: 2px;
+  padding-inline: calc(6px + var(--layer-indent, 0px)) 6px;
+  color: var(--mullion-color-text);
+  user-select: none;
+  cursor: default;
+
+  &[draggable='true'] {
+    cursor: grab;
+  }
+
+  &:hover {
+    background-color: var(--mullion-color-surface2);
+  }
+
+  &[aria-selected='true'] {
+    color: var(--mullion-primary-text);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: 3px;
+      background-color: var(--mullion-color-primary-stroke);
+    }
+  }
+
+  // Where a dragged layer will land: a line, in the selection's stroke, along the row's top.
+  &[data-drop-target] {
+    box-shadow: inset 0 2px 0 var(--mullion-color-primary-stroke);
+  }
+}
+
+// The name takes whatever the row's actions leave; a hidden layer's name is muted, where the row was faded to 45%.
+.name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--mullion-font-size-xs);
+  line-height: 22px;
+}
+
+.row[data-layer-hidden]:not([aria-selected='true']) .name {
+  color: var(--mullion-color-text-muted);
+}
+
+// The grip, the type icon, a group's chevron and count: drawn in the muted ink, and none of them a control.
+.glyph {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--mullion-color-text-muted);
+}
+
+.chevron {
+  cursor: pointer;
+}
+
+.warning {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--mullion-warning-text);
+}
+
+.nameCell {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+// A row's actions show while the pointer is on the row or focus is in it; an active state (a hidden layer's eye, a
+// locked layer's lock) always shows (designer, 2026-11-04). Touch has no hover, so they always show there.
+.action {
+  display: none;
+  flex-shrink: 0;
+}
+
+.action[data-active],
+.row:is(:hover, :focus-within) .action {
+  display: inline-flex;
+}
+
+@media (hover: none) {
+  .action {
+    display: inline-flex;
+  }
+}

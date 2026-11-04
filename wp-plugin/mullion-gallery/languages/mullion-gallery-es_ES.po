@@ -7993,14 +7993,6 @@ msgstr "Añadir máscara"
 msgid "Delete layer"
 msgstr "Eliminar capa"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2381
-msgid "Expand group"
-msgstr "Expandir grupo"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2382
-msgid "Collapse group"
-msgstr "Contraer grupo"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2383
 msgid "Group"
 msgstr "Agrupar"
@@ -10765,3 +10757,12 @@ msgstr "Seleccione tres o más ranuras para distribuirlas."
 
 msgid "Align and distribute"
 msgstr "Alinear y distribuir"
+
+msgid "Layer name"
+msgstr "Nombre de la capa"
+
+msgid "Hidden"
+msgstr "Oculta"
+
+msgid "Locked"
+msgstr "Bloqueada"
