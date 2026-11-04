@@ -56,6 +56,7 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | AP6 | The four dialog headers and the row menu on a phone and with a screen reader | Admin panel follow-up | Open |
 | BC1 | The builder's chrome at every zoom, with a mouse and on a touch screen | Builder batch, part 1 | Open |
 | BC2 | Resizing and rotating a slot from its screen-sized handles | Builder batch, part 1 | Open |
+| BC3 | What the builder draws over the artboard, on light and dark layouts and over photos | Builder batch, part 2 | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -137,6 +138,18 @@ The four dialogs: the Admin panel's Media tab (Add Media), a campaign row's Add 
 **BC1. The chrome at every zoom.** Open a layout, add a slot and select it. Zoom from 25% to 400% with the zoom keys and the readout. Expected: the slot toolbar, the size chip above the artboard, the index badge, the rotate handle and the corner dots stay the same size on screen at every zoom; only the layout grows and shrinks. The chip is never cut off, including in a short window where the artboard fits by its height. Repeat on a touch screen: each toolbar button takes a tap at any zoom.
 
 **BC2. The handles still work.** At 25%, 100% and 200%, drag a corner dot to resize the slot, an edge to stretch it, and the rotate handle to turn it. Expected: each starts on the first press within about 12px of the dot's centre, and the live size readout under the slot stays legible. Hover an unselected slot with a mouse: it shows a thin outline and its corner dots, and a drag on a corner resizes it. Move away: the dots go, and a drag started near that corner selects or marquees rather than resizing. On a touch screen, press an unselected slot's corner: it selects the slot and resizes nothing; then drag a corner dot of the selected slot: it resizes (synthetic touch in the browser tests never resized, so this is the first real check).
+
+**BC3. Over the artboard.** On a layout with a white background, then a black one, then a photo filling the artboard, check that each of these stays visible against what is behind it:
+- a selected slot and a text layer;
+- an empty slot's dashed bounds;
+- a smart guide while dragging;
+- a guide and its two controls, with its delete neutral;
+- the marquee;
+- the tablet band and its label;
+- the measurements;
+- a drop target, while dragging media over a slot.
+
+Then delete a slot's file from the WordPress media library and reopen the layout. Expected: that slot shows the three-pane placeholder, its name reads in the tooltip, and a screen reader reads "Slot 1: (name), not found".
 
 ## Carried from P81-E
 
