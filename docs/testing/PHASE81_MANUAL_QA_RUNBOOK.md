@@ -149,7 +149,7 @@ The four dialogs: the Admin panel's Media tab (Add Media), a campaign row's Add 
 - the measurements;
 - a drop target, while dragging media over a slot.
 
-Then delete a slot's file from the WordPress media library and reopen the layout. Expected: that slot shows the three-pane placeholder, its name reads in the tooltip, and a screen reader reads "Slot 1: (name), not found".
+Then delete a slot's file from the WordPress media library and reopen the layout. Expected: that slot shows the three-pane placeholder with the warning glyph in its bottom-right corner, whose tooltip reads "File not found"; the slot's own tooltip is the file's name, and a screen reader reads "Slot 1: (name), not found". In the preview, the placeholder shows without the warning.
 
 ## Carried from P81-E
 

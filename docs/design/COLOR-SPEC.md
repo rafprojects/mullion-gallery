@@ -561,10 +561,31 @@ a scrim, a photo, or a fill whose ink is computed against it: the visitor lightb
 15), the card's company badge (ink computed against the brand colour) and its Access badge (the
 success role's pairing). There the override's family, size, weight, case and spacing still apply,
 and its colour, stroke and shadow do not, and the field's description under Color says so. The
-campaign viewer's cover gives its title and date a solid `surface` ground with the photo fading out
-above it, so the override applies there. *(Designer, 2026-11-03, in
-[`designer-answers-typography-followups-2026-11-03.md`](correspondences/designer-answers-typography-followups-2026-11-03.md);
-measured before the change, 20 to 31% of the cover photo showed under the title's line.)*
+campaign viewer's cover keeps its photo whole and sets the title and date below it on solid
+`surface`, the photo softened only along its last 3rem, so the override applies there. *(Designer,
+2026-11-03, in
+[`designer-answers-typography-followups-2026-11-03.md`](correspondences/designer-answers-typography-followups-2026-11-03.md),
+and the cover's layout in their next answer the same day; measured before the first change, 20 to
+31% of the cover photo showed under the title's line.)*
+
+**26. `borderStrong` is 3:1 on every ground it is painted on, whoever authored it.** The engine
+derives it to clear 3:1 against `surface`, `surface2` and `surfaceRaised` when a theme leaves it out.
+An authored value that falls under 3:1 against any of the three is stepped in lightness away from
+them, lighter on a dark theme and darker on a light one, holding hue and chroma, until it clears.
+Where no lightness clears all three, CI fails and names the theme. Rule 14's guard for `border`,
+given to the affordance border: the bounds on the builder's canvas, the disabled ink, the switch's
+off edge and the swatch edges all rely on it. *(Designer, 2026-11-04, in
+[`designer-answers-builder-canvas-part2-2026-11-04.md`](correspondences/designer-answers-builder-canvas-part2-2026-11-04.md).)*
+
+**27. What the builder draws over the artboard takes one pair of tones, at screen scale.**
+Selections, guides, drop targets, the marquee, the breakpoint band and the measurements are a
+`primaryStroke` core in a `focusHalo` edge, so one of the two always separates from what is behind.
+An object's bounds when it is not selected are `borderStrong`, dashed, in a `surface` halo (rule 26
+keeps that pair apart). A kind is carried by its dash, not by a hue: solid, long and short for the
+smart guides' edge, centre and spacing, dashed for a locked guide, the marquee and a drop. A shape
+takes its halo outside, as the selection ring does; a drop target takes it inside, because the slot
+clips anything outside. Labels sit on a `primaryFill` pill with `primaryOnFill` figures. *(Designer,
+2026-11-03 and 2026-11-04, in the same answer.)*
 
 ---
 

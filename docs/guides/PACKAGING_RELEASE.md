@@ -302,6 +302,7 @@ For manual releases, use this checklist:
 - [ ] CHANGELOG updated with release notes
 - [ ] `docs/guides/VERSIONING.md` updated with the release summary
 - [ ] Manual QA completed (see TESTING_QA.md)
+- [ ] Release device checks run on real devices and logged in [`docs/testing/RELEASE_DEVICE_CHECKS.md`](../testing/RELEASE_DEVICE_CHECKS.md), with the device, who checked and the date (D1: resize a builder slot by touch)
 
 ### Build
 
