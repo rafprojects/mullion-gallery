@@ -1171,6 +1171,10 @@ All four gear popovers' titles take `sm`: the gallery heading's, the cover's, th
 - **Ports.** Nothing was left listening on the test ports.
 - **Still to do.** TY7 and TY9 in the runbook.
 
+**Signed off, with one rule** (`designer-signoff-typography-fourth-followup-2026-11-04.md`): a count describes its section, so it sits beside the section's name at every level, and the right end of a row is for the section's Reset. Stroke, Shadow and Glow drew theirs at the right end. All three levels now draw the count with one helper, beside the name, in Settings and the popovers alike. A unit test, seen failing first, holds the count inside the effect's label with no right section. The builder's flat sections take the same rule. The sheet is `typography-count-before-after-2026-11-04.png`.
+
+The full run for this change was clean, but for one flaky test: the Typography panel's label drag, which failed once and passed on retry. It predates the change, failing 3 times in 30 on the code without it. A probe of one failure found the Font Size label 86px lower after the drag than when the test measured it, so the press landed above it; the content above the fields was still settling. The test now hovers the label first, which waits for it to stop moving, and then passed 30 of 30. Validation: typecheck, lint, the allow-list and both i18n checks clean (2,414 strings); Vitest 291 files and 4,740 tests; Playwright 313 of 314 with that one flaky; nothing left on the test ports.
+
 ### Acceptance criteria
 
 - **Every migrated dropdown is operable by keyboard on a shadow mount**, verified in a browser rather than jsdom: arrow keys move the highlight, Enter selects, and a screen reader announces the active option.
