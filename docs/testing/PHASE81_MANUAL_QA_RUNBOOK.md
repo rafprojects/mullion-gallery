@@ -59,6 +59,7 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | BC3 | What the builder draws over the artboard, on light and dark layouts and over photos | Builder batch, part 2 | Open |
 | BP1 | The properties panel's levels, names and focus grid, by keyboard and with a screen reader | Builder batch 2 | Open |
 | BP2 | Dragging the panel's number labels and letters, with a mouse and on a touch screen | Builder batch 2 | Open |
+| BF1 | The header's unsaved dot and the history list, with a screen reader | Builder batch 3a | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -156,6 +157,8 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **BP1. The properties panel.** Select a slot, then a text layer, then nothing. Expected: the panel's tab reads "Properties · Slot", "Properties · Text layer" and "Properties · Canvas". With a screen reader, Tab through the slot's panel: every field is announced by its label ("Name", "X position", "Fit", "Radius"), and each section's row is announced as a button with its expanded state. Tab to the focus grid: it is announced as a radio group, "Focus", with the centre checked; the arrow keys move the selection by column and by row, and Home and End go to the corners. Every slider is announced with its value, and the value is printed at the row's end.
 
 **BP2. Dragging labels and letters.** With a mouse, drag sideways on "X" inside the X position field, on the "Radius" label, on the "Z-Index" label and on a text layer's "Rotation" label: each changes its value about one step per 2px, and a plain click only focuses the field. On a touch screen, a vertical swipe that starts on one of them scrolls the panel, and a sideways drag changes the value.
+
+**BF1. The header and the history list.** Change something in a new layout. Expected: an amber dot appears before the layout's name, and hovering it shows "Unsaved changes"; a screen reader reads it as an image, "Unsaved changes". Make three changes, undo one, and open the history from its clock icon. Expected: the current entry is drawn in the primary ink with a rail at its start, and a screen reader announces it as the current step (NVDA: "current step"); the undone entry reads in the muted ink; "Initial state" has no bin and is read as "Jump to initial state". Tab into the list: each row shows the focus ring inside its edges.
 
 ## Carried from P81-E
 

@@ -1350,6 +1350,26 @@ Then the builder:
 
 **Validation (part 2d).** Typecheck, lint, the allow-list check (19 files) and both i18n checks pass, at 2,412 strings in each of the five locales. Vitest passes 4,785 tests in 291 files, and the full Playwright suite 335, none flaky. BP2 in the runbook gains the text layer's Rotation label. Letter: `builder-properties-followups-built-2026-11-04.md`, with `builder-properties-followups-2026-11-04.png`.
 
+### The builder batch, 3: the frame (2026-11-04)
+
+The brief's §4.8 and §4.9, the carried rows for the footer, Fit slots, History, and Layers and dock tabs, and the designer's answers of 2026-11-04 on the Media row and the Layers rows (`designer-answers-builder-properties-2026-11-04.md`, 3 and 4). In four parts: the header (3a), the media panel with the Media row (3b), the footer with Fit's names (3c), and the Layers and dock tab keyboard (3d).
+
+**Part 3a, the header: one primary.** Every control in the bar was teal, because a `subtle` button or icon takes the framework's default tone, primary.
+- **Neutral controls.** The File, Edit, View and Options triggers, Undo, Redo and the history trigger are `tone="default"`: `text`, with the subtle hover. Close is the `default` variant, the neutral default button the brief names. Save is the only filled control.
+- **Preview** is neutral at rest. In preview it was filled teal, a second filled primary beside Save; it now takes the primary wash (`light`), whose icon keeps the tone under the framework's icon exception. That is my reading of "teal for selection", and the letter asks the designer.
+- **Rule 16's revision** was already in the framework (`control.css`), so a disabled Redo shows only the disabled ink.
+- **The unsaved dot** paints the `warning` role's text rung and names itself: `role="img"`, "Unsaved changes", with the same words in a tooltip. Measured from the painted pixels, it is 7.83:1 on the dark header and 6.25:1 on the light one. Mantine's yellow measured 1.53:1 on the light header in the same test, close to the designer's 1.56:1.
+- **Delete and Clear guides** in the menus lose the danger tone by rule 22. Undo restores deleted slots (a hook test since part 2) and cleared guides, in one step (`useLayoutBuilderGuides.test.ts`).
+- **History's rows** are one `HistoryList`, shared by the header's dropdown and the history dock panel, which a saved dock layout can still show.
+  - The current row takes the select list's selected treatment, a 3px `primary-stroke` rail and `primary-text`, and reports itself with `aria-current="step"`. It had Mantine's `blue-light` ground.
+  - An undone entry's label is `textMuted`. The row was faded to 45% opacity, which took its text under 4.5:1.
+  - The initial state's bin is gone, as the designer ruled, and its name stays "Jump to initial state".
+  - The rows take the inset focus ring, and the two files' last Mantine colours went with the rows.
+
+**Tests.** `HistoryList.test.tsx` holds the rows: their order, one current step, no filled ground or fading, muted undone labels, no bin, and the jump. The menu bar, dropdown and panel tests check the neutral tones and the shared rows' wiring. `e2e/layout-builder-header.spec.ts` checks in a browser that Save is the only filled control and that every other live control has the text ink, while editing and in preview, and it measures the dot on a dark and a light header. It checks the ground's lightness first, so a run that lands on the wrong theme fails instead of measuring it; the first light run did exactly that. Both checks were proved by mutation: Undo in teal and the yellow dot each fail. The builder helper gains a `settings` option, which also injects the theme id as WordPress does, since the settings route alone left the builder dark.
+
+**Validation (part 3a).** Typecheck, lint, the allow-list check (19 files) and both i18n checks pass, at 2,412 strings in each of the five locales; the part adds and removes none. Vitest passes 4,798 tests in 292 files, and the full Playwright suite 338, none flaky. BF1 in the runbook covers the dot and the history list with a screen reader. Letter: `builder-header-built-2026-11-04.md`, with `builder-header-before-after-2026-11-04.png` and `builder-history-menu-before-after-2026-11-04.png`.
+
 ### Acceptance criteria
 
 - **Every migrated dropdown is operable by keyboard on a shadow mount**, verified in a browser rather than jsdom: arrow keys move the highlight, Enter selects, and a screen reader announces the active option.
