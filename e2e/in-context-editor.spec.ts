@@ -129,12 +129,13 @@ test('the heading gear popover: the typography folds under its title, Letter Spa
   const reset = popover.getByRole('button', { name: 'Reset Title Typography' });
   const [h, r] = [(await section.boundingBox())!, (await reset.boundingBox())!];
   expect(Math.abs((h.y + h.height / 2) - (r.y + r.height / 2)), 'Reset sits on the section\'s row').toBeLessThan(4);
-  // A child section never outweighs its parent (designer, 2026-11-03), here the popover's own heading; and it keeps
-  // the popover's one left edge, as the fields above it do.
-  const font = (el: Element) => ({ size: parseFloat(getComputedStyle(el).fontSize), weight: Number(getComputedStyle(el).fontWeight) });
-  const [own, parent] = [await section.evaluate(font), await popover.getByText('Gallery Header Settings').evaluate(font)];
-  expect(own.size, 'the section is no larger than the popover\'s heading').toBeLessThanOrEqual(parent.size);
-  expect(own.weight, 'the section is no heavier than the popover\'s heading').toBeLessThan(parent.weight);
+  // The levels inside a popover (designer, 2026-11-04): its title 14px/600, a flat section 14px/500, a nested section
+  // and a field label 12px/500. Nothing outweighs its parent, and the section sits above the labels it holds.
+  const font = (el: Element) => `${parseFloat(getComputedStyle(el).fontSize)}px/${getComputedStyle(el).fontWeight}`;
+  await expect.poll(() => popover.getByText('Gallery Header Settings').evaluate(font), 'the popover\'s title').toBe('14px/600');
+  expect(await section.evaluate(font), 'a flat section').toBe('14px/500');
+  expect(await popover.getByText('Title Text', { exact: true }).evaluate(font), 'a field label').toBe('12px/500');
+  // And the section keeps the popover's one left edge, as the fields above it do.
   // Measured together, since the popover moves by a fraction of a pixel when the section opens and it grows.
   const control = (name: RegExp) => popover.getByRole('textbox', { name }).locator('xpath=ancestor::*[contains(@class, "mullion-field-control")][1]');
   const left = async (locator: typeof section) => (await locator.boundingBox())!.x;
@@ -143,6 +144,7 @@ test('the heading gear popover: the typography folds under its title, Letter Spa
   expect(Math.abs((await right(reset)) - (await right(control(/^Title Text$/)))), 'Reset ends at the popover\'s edge').toBeLessThan(1);
   await section.click();
   await expect(popover.getByRole('textbox', { name: /^Letter Spacing/ })).toHaveAttribute('placeholder', '0 · theme');
+  expect(await popover.getByRole('button', { name: /^Stroke/ }).evaluate(font), 'a nested section').toBe('12px/500');
   expect(Math.abs((await left(control(/^Font Size/))) - (await left(control(/^Title Text$/)))), 'the section\'s fields keep the popover\'s edge').toBeLessThan(1);
 
   const bar = popover.locator('.mullion-scroll-area-scrollbar[data-orientation="vertical"]');

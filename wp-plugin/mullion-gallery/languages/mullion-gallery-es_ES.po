@@ -1178,8 +1178,8 @@ msgid "Select {{title}}"
 msgstr "Seleccionar {{title}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:270
-msgid "Custom gallery: {{summary}}"
-msgstr "Galería personalizada: {{summary}}"
+msgid "Custom gallery ({{summary}})"
+msgstr "Galería personalizada ({{summary}})"
 
 #: includes/i18n/class-mullion-frontend-strings.php:273
 msgid "Status for {{title}}"
@@ -1242,8 +1242,8 @@ msgid "{{count}} pending requests"
 msgstr "{{count}} solicitudes pendientes"
 
 #: includes/i18n/class-mullion-frontend-strings.php:288
-msgid "Nested overrides"
-msgstr "Anulaciones anidadas"
+msgid "nested overrides"
+msgstr "anulaciones anidadas"
 
 #: includes/i18n/class-mullion-frontend-strings.php:289
 #: includes/i18n/class-mullion-frontend-strings.php:357

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-03T23:33:30+00:00\n"
+"POT-Creation-Date: 2026-11-04T00:45:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mullion-gallery\n"
@@ -1267,7 +1267,7 @@ msgid "Select {{title}}"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:263
-msgid "Custom gallery: {{summary}}"
+msgid "Custom gallery ({{summary}})"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:264
@@ -1331,7 +1331,7 @@ msgid "{{count}} pending requests"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:279
-msgid "Nested overrides"
+msgid "nested overrides"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:280

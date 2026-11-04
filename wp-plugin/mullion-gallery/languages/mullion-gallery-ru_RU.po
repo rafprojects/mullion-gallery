@@ -1178,8 +1178,8 @@ msgid "Select {{title}}"
 msgstr "Выбрать {{title}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:270
-msgid "Custom gallery: {{summary}}"
-msgstr "Пользовательская галерея: {{summary}}"
+msgid "Custom gallery ({{summary}})"
+msgstr "Пользовательская галерея ({{summary}})"
 
 #: includes/i18n/class-mullion-frontend-strings.php:273
 msgid "Status for {{title}}"
@@ -1242,8 +1242,8 @@ msgid "{{count}} pending requests"
 msgstr "{{count}} ожидающих запросов"
 
 #: includes/i18n/class-mullion-frontend-strings.php:288
-msgid "Nested overrides"
-msgstr "Вложенные переопределения"
+msgid "nested overrides"
+msgstr "вложенные переопределения"
 
 #: includes/i18n/class-mullion-frontend-strings.php:289
 #: includes/i18n/class-mullion-frontend-strings.php:357

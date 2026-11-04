@@ -181,7 +181,7 @@ function CampaignViewerCoverHeader({
             position="inline"
           >
             <Stack gap="sm">
-              <Text weight={600} size="xs">{t('cv_hdr', 'Campaign Header')}</Text>
+              <Text weight={600} size="sm">{t('cv_hdr', 'Campaign Header')}</Text>
               <Switch label={t('cv_show_company', 'Show Company Name')} checked={settings.showCampaignCompanyName !== false} onChange={(checked) => inContextSave('showCampaignCompanyName', checked)} size="xs" />
               <Switch label={t('cv_show_date', 'Show Date')} checked={settings.showCampaignDate !== false} onChange={(checked) => inContextSave('showCampaignDate', checked)} size="xs" />
               {/* The title sits on the theme's own ground now, so its values are read as the other popovers' are. */}
@@ -321,7 +321,7 @@ function CampaignViewerStatsSection({
         position="top-right"
       >
         <Stack gap="sm">
-          <Text weight={600} size="xs">{t('cv_stats_section', 'Stats Section')}</Text>
+          <Text weight={600} size="sm">{t('cv_stats_section', 'Stats Section')}</Text>
           <Switch label={t('cv_show_stats', 'Show Stats')} checked={settings.showCampaignStats !== false} onChange={(checked) => inContextSave('showCampaignStats', checked)} size="xs" />
           <Switch label={t('cv_admin_only', 'Admin Only')} checked={!!settings.campaignStatsAdminOnly} onChange={(checked) => inContextSave('campaignStatsAdminOnly', checked)} size="xs" />
         </Stack>
@@ -614,7 +614,7 @@ export function CampaignViewer({
                 position="top-right"
               >
                 <Stack gap="sm">
-                  <Text weight={600} size="xs">{t('cv_about_section', 'About Section')}</Text>
+                  <Text weight={600} size="sm">{t('cv_about_section', 'About Section')}</Text>
                   <Switch label={t('cv_show_about', 'Show About')} checked={Boolean(s.showCampaignAbout)} onChange={(checked) => inContextSave('showCampaignAbout', checked)} size="xs" />
                   <Switch label={t('cv_show_description', 'Show Description')} checked={Boolean(s.showCampaignDescription)} onChange={(checked) => inContextSave('showCampaignDescription', checked)} size="xs" />
                   {/* [P81-B] The heading beside this popover, read where it is drawn, fills the empty fields. */}

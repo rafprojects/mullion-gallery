@@ -1178,8 +1178,8 @@ msgid "Select {{title}}"
 msgstr "选择 {{title}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:270
-msgid "Custom gallery: {{summary}}"
-msgstr "自定义图库：{{summary}}"
+msgid "Custom gallery ({{summary}})"
+msgstr "自定义图库（{{summary}}）"
 
 #: includes/i18n/class-mullion-frontend-strings.php:273
 msgid "Status for {{title}}"
@@ -1242,7 +1242,7 @@ msgid "{{count}} pending requests"
 msgstr "{{count}} 个待处理请求"
 
 #: includes/i18n/class-mullion-frontend-strings.php:288
-msgid "Nested overrides"
+msgid "nested overrides"
 msgstr "嵌套覆盖"
 
 #: includes/i18n/class-mullion-frontend-strings.php:289

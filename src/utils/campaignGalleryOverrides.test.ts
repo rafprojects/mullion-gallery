@@ -246,17 +246,17 @@ describe('campaignGalleryOverrides', () => {
   });
 });
 
-// [P81-B] Designer, 2026-11-03: the custom-gallery icon's name keeps the summary, after one colon, since a second
-// reads like a path: "Custom gallery: Unified, masonry". Each entry becomes "Label, value", and entries are
-// separated by semicolons, the commas being taken.
+// [P81-B] Designer, 2026-11-04: the custom-gallery icon's name puts its summary in parentheses, "Custom gallery
+// (Unified: masonry; Mode: unified)", so each entry keeps its colon as the campaign editor writes it, and one colon
+// no longer follows another. Entries are separated by semicolons.
 describe('formatGalleryOverrideSummary', () => {
-  it('writes each entry as a label and its value, with no colon', () => {
-    expect(formatGalleryOverrideSummary(['Unified: masonry'])).toBe('Unified, masonry');
+  it('keeps each entry as the campaign editor writes it', () => {
+    expect(formatGalleryOverrideSummary(['Unified: masonry'])).toBe('Unified: masonry');
   });
 
   it('separates several entries with semicolons', () => {
     expect(formatGalleryOverrideSummary(['Image: masonry', 'Video: classic', 'Mode: per-type']))
-      .toBe('Image, masonry; Video, classic; Mode, per-type');
+      .toBe('Image: masonry; Video: classic; Mode: per-type');
   });
 
   it('is empty for no entries, so the caller can say what it falls back to', () => {

@@ -185,7 +185,7 @@ describe('CampaignsMobileList — interactions', () => {
   // name, which the tooltip repeats, is how someone who wonders finds out.
   it('draws the custom-gallery icon in textMuted, named as its tooltip is', () => {
     render(<CampaignsMobileList {...defaultProps} campaigns={[makeCampaign({ galleryOverrides: { mode: 'unified' } } as Partial<AdminCampaign>)]} />);
-    const icon = screen.getByRole('img', { name: 'Custom gallery: Mode, unified' });
+    const icon = screen.getByRole('img', { name: 'Custom gallery (Mode: unified)' });
     expect(icon.querySelector('svg')?.getAttribute('stroke')).toBe('var(--mullion-color-text-muted)');
   });
 

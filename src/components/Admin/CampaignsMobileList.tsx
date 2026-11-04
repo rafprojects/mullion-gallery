@@ -66,8 +66,8 @@ export function CampaignsMobileList({
       const sched = scheduleLabel(c.publishAt, c.unpublishAt);
       const summary = grantSummary?.get(Number(c.id));
       // One string for the icon's tooltip and its name, as on the table (designer, 2026-11-03).
-      const customGalleryName = t('admin_custom_gallery', 'Custom gallery: {{summary}}', {
-        summary: formatGalleryOverrideSummary(describeCampaignGalleryOverrides(c)) || t('admin_nested_overrides', 'Nested overrides'),
+      const customGalleryName = t('admin_custom_gallery', 'Custom gallery ({{summary}})', {
+        summary: formatGalleryOverrideSummary(describeCampaignGalleryOverrides(c)) || t('admin_nested_overrides', 'nested overrides'),
       });
 
       return (

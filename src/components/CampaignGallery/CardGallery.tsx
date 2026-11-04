@@ -268,7 +268,7 @@ export function CardGallery({
   const headerEditor = (
     <InContextEditor visible={headerEditorVisible} position="inline">
       <Stack gap="sm">
-        <Text weight={600} size="xs">{t('cardgal_hdr_settings', 'Gallery Header Settings')}</Text>
+        <Text weight={600} size="sm">{t('cardgal_hdr_settings', 'Gallery Header Settings')}</Text>
         <Switch
           label={t('cardgal_show_title', 'Show Title')}
           checked={galleryBehaviorSettings.showGalleryTitle}

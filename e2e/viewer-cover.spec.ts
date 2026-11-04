@@ -128,6 +128,10 @@ test('the cover\'s gear popover shows the title\'s theme values, under a collaps
   const popover = page.getByRole('dialog', { name: 'Edit settings' }).first();
   const section = popover.getByRole('button', { name: /^Title Typography/ });
   await expect(section).toHaveAttribute('aria-expanded', 'false');
+  // The popover's title outranks its section (designer, 2026-11-04): 14px at 600 over 14px at 500.
+  const font = (el: Element) => `${parseFloat(getComputedStyle(el).fontSize)}px/${getComputedStyle(el).fontWeight}`;
+  expect(await popover.getByText('Campaign Header', { exact: true }).evaluate(font), 'the popover\'s title').toBe('14px/600');
+  expect(await section.evaluate(font), 'its flat section').toBe('14px/500');
   await section.click();
   const size = await title.evaluate((el) => Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10);
   await expect(popover.getByRole('textbox', { name: /^Font Size/ })).toHaveAttribute('placeholder', `${size} · theme`);

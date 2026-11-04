@@ -59,7 +59,7 @@ export function useCampaignsRows({ campaigns, campaignActions, grantSummary, api
       const cid = String(c.id);
       const isSelected = selectedCampaignIds.has(cid);
       const galleryOverrideSummary = describeCampaignGalleryOverrides(c);
-      const overrideText = formatGalleryOverrideSummary(galleryOverrideSummary) || t('admin_nested_overrides', 'Nested overrides');
+      const overrideText = formatGalleryOverrideSummary(galleryOverrideSummary) || t('admin_nested_overrides', 'nested overrides');
       const summary = grantSummary?.get(Number(c.id));
 
       // Wall-clock read for a display-only schedule badge (Scheduled/Expiring/Expired).
@@ -91,12 +91,12 @@ export function useCampaignsRows({ campaigns, campaignActions, grantSummary, api
               <Group gap="2xs">
                 <Text weight={600}>{c.title}</Text>
                 {hasCampaignGalleryOverrides(c) && (
-                  <Tooltip label={t('admin_custom_gallery', 'Custom gallery: {{summary}}', { summary: overrideText })}>
+                  <Tooltip label={t('admin_custom_gallery', 'Custom gallery ({{summary}})', { summary: overrideText })}>
                     {/* An annotation, so quiet; its name is its tooltip, as on the phone list (designer, 2026-11-03). */}
                     <Box
                       render={<span />}
                       role="img"
-                      aria-label={t('admin_custom_gallery', 'Custom gallery: {{summary}}', { summary: overrideText })}
+                      aria-label={t('admin_custom_gallery', 'Custom gallery ({{summary}})', { summary: overrideText })}
                       style={{ display: 'inline-flex' }}
                     >
                       <IconLayoutGrid size={14} color="var(--mullion-color-text-muted)" aria-hidden="true" />

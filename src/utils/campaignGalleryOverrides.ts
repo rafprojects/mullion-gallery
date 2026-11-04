@@ -266,9 +266,9 @@ export function describeCampaignGalleryOverrides(source: CampaignGalleryOverride
 }
 
 /**
- * The summary on one line, for the custom-gallery icon's name and tooltip (P81-B). One colon follows "Custom
- * gallery", so each entry reads "Label, value" and entries are separated by semicolons (designer, 2026-11-03).
+ * The summary on one line, for the custom-gallery icon's name and tooltip (P81-B). It goes in parentheses after
+ * "Custom gallery", so each entry keeps its colon, and entries are separated by semicolons (designer, 2026-11-04).
  */
 export function formatGalleryOverrideSummary(descriptions: string[]): string {
-  return descriptions.map((entry) => entry.replace(': ', ', ')).join('; ');
+  return descriptions.join('; ');
 }
