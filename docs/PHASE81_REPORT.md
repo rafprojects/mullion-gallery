@@ -714,6 +714,7 @@ The Settings batch carries one piece of design work with it: the **Typography pa
 |-------|------|--------|
 | Settings | ~~The panel is clipped about 20px on the right (above).~~ **Not reproduced on the framework drawer, and now held by a test (the Settings batch, 2026-11-03).** | User report, 2026-09-14 |
 | Settings | ~~`Show Title` and `Show Subtitle` in the Typography panel lose the focus ring's left edge. Same class as the menu row: a 6px outset ring inside a container that clips. Fix with the redesign the batch already carries.~~ **Done 2026-11-03 (the Settings batch):** they are in the header gear's in-context editor, whose scroll area cut 6px of the ring; it now has room for it. | P80 follow-on; held for this phase by user decision 2026-09-14 |
+| Builder batch | **Part 1 of the canvas done 2026-11-04 (the builder batch, part 1): the editor's chrome at screen scale and the selection in the ring's roles.** Next: the canvas's guides, drop targets, marquee, empty slot outline and broken media; then the properties panel, with `SlotPropertiesPanel` off Mantine; then the frame, with `LayoutBuilderMediaPanel` off Mantine. The brief is the table above. | `designer-builder-pass-2026-11-03.md`, `designer-answers-canvas-and-small-2026-11-03.md` |
 | Layout Builder | ~~`useLayoutBuilderKeyboardHandlers` handles ArrowUp and ArrowDown on `document` with no guard for an event from an `input`, `textarea` or `contenteditable`, so typing in any builder field moves the selected slots.~~ **Done 2026-10-26 (P81-A):** the guard reads the event's real origin and skips fields and arrow-owning widgets. | P80 follow-on |
 | Admin Panel | ~~Three filled controls sit flush with their container, which standing rule 8 calls a layout defect: `Add Media` and `Rescan Types` (0px clearance) and the Media sort mode (3px). Give each 6px of clearance for the outset ring.~~ **Done 2026-11-03 (the Admin panel batch):** measured at four widths, the designer's figures exactly, all to the Media tab's scroll box, which now leaves 6px of room. | Designer, live Admin Panel, 2026-09-14 |
 | Gallery | Forward Tab moves backwards on screen: Typography icon, then Access Mode to its left, then the campaign filters further left. A WCAG 2.4.3 focus-order failure; fix the DOM order on the migrated surface rather than patching it twice. | P80-A manual pass, 2026-09-14 |
@@ -1174,6 +1175,54 @@ All four gear popovers' titles take `sm`: the gallery heading's, the cover's, th
 **Signed off, with one rule** (`designer-signoff-typography-fourth-followup-2026-11-04.md`): a count describes its section, so it sits beside the section's name at every level, and the right end of a row is for the section's Reset. Stroke, Shadow and Glow drew theirs at the right end. All three levels now draw the count with one helper, beside the name, in Settings and the popovers alike. A unit test, seen failing first, holds the count inside the effect's label with no right section. The builder's flat sections take the same rule. The sheet is `typography-count-before-after-2026-11-04.png`.
 
 The full run for this change was clean, but for one flaky test: the Typography panel's label drag, which failed once and passed on retry. It predates the change, failing 3 times in 30 on the code without it. A probe of one failure found the Font Size label 86px lower after the drag than when the test measured it, so the press landed above it; the content above the fields was still settling. The test now hovers the label first, which waits for it to stop moving, and then passed 30 of 30. Validation: typecheck, lint, the allow-list and both i18n checks clean (2,414 strings); Vitest 291 files and 4,740 tests; Playwright 313 of 314 with that one flaky; nothing left on the test ports.
+
+### The builder batch, part 1: the canvas chrome (2026-11-04)
+
+The Layout Builder brief, filed above, is too large for one batch. It goes in three: the canvas, the properties panel (with `SlotPropertiesPanel` off Mantine), and the frame (the header, the media panel with `LayoutBuilderMediaPanel` off Mantine, the footer, the Fit names, the History list, and the layers' and tabs' keyboard). The canvas goes first, as the designer asked, in two parts. This first part covers the editor's chrome at screen scale and the selection's look. The second covers the guides, the drop targets, the marquee, the empty slot's outline and broken media.
+
+**Measured first.** The designer's figures from the fitted 63% (`designer-answers-canvas-and-small-2026-11-03.md`, 2.1) were right, a little generous:
+
+| Chrome | At 63% (fitted) | At 100% | At 165% |
+|---|---|---|---|
+| Slot toolbar button | 13.8px | 22px | 36.3px |
+| Its icon | 8.8px | 14px | 23.1px |
+| The chip's line | 11.7px | 18.6px | 30.7px |
+| A corner handle | 5px | 8px | 13.2px |
+| The rotate handle | 13.8px | 22px | 36.3px |
+
+Zoomed out to 50% or a little below, the walk found the toolbar's targets 9 to 10px across.
+
+**Counter-scaled, not moved out of the transform.** The designer's wording is "drawn outside the zoom transform", and the result they ask for is chrome the same size at every zoom. The handles belong to `react-rnd`, which resizes from them, so drawing them in a layer outside the transform would mean rebuilding its resizing. Instead the canvas sets `--lb-inv` to 1 / zoom, and each piece of chrome is either sized by it (`screenPx(n)`: the ring, the handles' bands and dots, the badges' offsets) or scaled by it about its anchor (`atScreenScale(origin)`: the toolbar, the chip, the badges, the rotate handle, the live size readout). On screen the result is the same, and the slot keeps its resizing. The toolbar's placement does its arithmetic in screen sizes over the zoom.
+
+**The chip left the flow.** Sized in the flow at screen scale, the chip's row changed the transformed content's size on every zoom step. Every zoom animation then stopped part way: Reset reached 65% rather than 100%, and each zoom step moved 2 or 3%. Taken out of the flow, so that it hangs above the artboard, the zoom steps cleanly again (100%, 165%, 272%, 400%). A fit by height now leaves it room above the artboard: in a 1440 by 640 window the fitted artboard had cut it off. The fit measures the chip and moves the artboard down only when centring would not leave that room, so the centred fit the designer approved at 1440 by 900 is unchanged.
+
+**The selection, in the ring's roles.**
+- **The ring** is the focus ring's construction: `focusHalo` out to 2px, the 2px `primaryStroke` core, then `focusHalo` out to 6px, all at screen scale. It was Mantine's blue at 2px of the canvas, 1.5px on screen when fitted, with a blue glow.
+- **The corner handles** are 8px dots of `surface` with a 1.5px `primaryStroke` edge, each centred in a 24px target (rule 21's band). They show on a selected slot and on one under the pointer; elsewhere they are hidden but still work. Before, every slot showed Mantine's dark-4 dots at 30%. Showing them on hover is my choice, put to the designer. The edges' resize strips are 8px on screen.
+- **The rotate handle** is a handle: a 22px `surface` disc with the 1.5px `primaryStroke` edge and its glyph in `text`, in a 24px target. It was a blue disc with a white edge.
+- **The selected slot's index badge** is `primaryFill` with `primaryOnFill` figures. The fill's property is `--mullion-color-primary`. A first attempt used `--mullion-color-primary-fill`, which the theme does not emit, and the badge drew transparent; the framework's own test already names it as a name that does not exist.
+- **An unselected slot under the pointer** shows a 1px `primaryStroke` outline and no halo.
+
+No Mantine blue is left in a slot; a browser test checks every element in the artboard.
+
+**Test helpers.** The zoom steps animate, so the readout trails a key. `settledZoom` waits until two reads 200ms apart agree. Its first version compared two reads taken back to back, which always agree, so it did not wait at all. `zoomUntil` steps the zoom with a key until a condition holds.
+
+**Before and after.** In the working folder, `research/p81b-builder-canvas/`: the canvas fitted, at 25% and at 165% with a selected slot, close-ups, and a hovered slot. The designer has the sheet, `builder-canvas-before-after-2026-11-04.png`. A photo dragged onto the slot in the capture showed as a broken image with its alt text, which is the broken-media case in part 2.
+
+**Manual checks.** BC1 and BC2 in the runbook.
+
+**Validation.**
+- **Checks.** Typecheck, lint, the allow-list check (unchanged, 20 files) and both i18n checks are clean, with 2,414 strings in each locale; no string was added.
+- **Unit tests.** Vitest ran 291 files and 4,740 tests, the builder's 389 among them, unchanged.
+- **Browser tests.** The full Playwright run passed 318 of 318, none flaky.
+- **New tests.** Every new test was seen failing first:
+  - **Sizes.** Fitted, a toolbar button measured 14px with a 9px icon, and the rotate handle 14px.
+  - **The 50% walk.** It found the four toolbar targets 9 or 10px across.
+  - **The ring.** It read Mantine's blue at 1.5px.
+  - **The short window.** The chip was outside the view.
+  - **The badge.** Its fill read transparent while it used a property the theme does not emit.
+- **Ports.** Nothing was left listening on the test ports.
+- **Still to do.** BC1 and BC2 in the runbook, and the designer's two answers: dots on hover, and the ring's weight.
 
 ### Acceptance criteria
 

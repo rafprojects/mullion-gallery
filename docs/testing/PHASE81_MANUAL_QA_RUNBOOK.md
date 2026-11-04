@@ -54,6 +54,8 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | AP4 | The campaign list on a phone | Admin panel batch | Open |
 | AP5 | The gallery config editor asks before discarding a change | Admin panel follow-up | Open |
 | AP6 | The four dialog headers and the row menu on a phone and with a screen reader | Admin panel follow-up | Open |
+| BC1 | The builder's chrome at every zoom, with a mouse and on a touch screen | Builder batch, part 1 | Open |
+| BC2 | Resizing and rotating a slot from its screen-sized handles | Builder batch, part 1 | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -129,6 +131,12 @@ The four dialogs: the Admin panel's Media tab (Add Media), a campaign row's Add 
 **AP5. The config editor's question.** Open a gallery config editor (a campaign viewer's More actions, Edit campaign gallery), and close it without changing anything: it closes at once. Change one field, then try each way out (Cancel, the close, Escape, a click outside): each asks "Discard changes?". Keep editing returns to the editor with the change; Discard closes it and the change is gone.
 
 **AP6. Headers and the row menu.** On a phone, open the campaign editor, Settings and Keyboard Shortcuts: the buttons and the close fit on the header's row, with the divider between them, and Save is not hard against the close. With a screen reader, the divider is not announced. Open a row's More actions: Delete is in a group of its own, after a separator, and the separators are not read as items.
+
+## The Layout Builder
+
+**BC1. The chrome at every zoom.** Open a layout, add a slot and select it. Zoom from 25% to 400% with the zoom keys and the readout. Expected: the slot toolbar, the size chip above the artboard, the index badge, the rotate handle and the corner dots stay the same size on screen at every zoom; only the layout grows and shrinks. The chip is never cut off, including in a short window where the artboard fits by its height. Repeat on a touch screen: each toolbar button takes a tap at any zoom.
+
+**BC2. The handles still work.** At 25%, 100% and 200%, drag a corner dot to resize the slot, an edge to stretch it, and the rotate handle to turn it. Expected: each starts on the first press within about 12px of the dot's centre, and the live size readout under the slot stays legible. Hover an unselected slot: it shows a thin outline and its corner dots, and a drag on a corner resizes it.
 
 ## Carried from P81-E
 
