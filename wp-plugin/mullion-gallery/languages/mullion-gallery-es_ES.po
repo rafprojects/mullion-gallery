@@ -10739,8 +10739,8 @@ msgstr "El acceso revocado no se recupera si restaura estas campañas."
 msgid "Not applied on the badge's own color."
 msgstr "No se aplica sobre el color propio de la insignia."
 
-msgid "{{name}}, not found"
-msgstr "{{name}}, no encontrado"
+msgid "Slot {{n}}: {{name}}, not found"
+msgstr "Ranura {{n}}: {{name}}, no encontrado"
 
 msgid "File not found"
 msgstr "Archivo no encontrado"
@@ -10795,3 +10795,21 @@ msgstr "Cerrar el panel de propiedades"
 
 msgid "Asset library"
 msgstr "Biblioteca de recursos"
+
+msgid "Choose"
+msgstr "Elegir"
+
+msgid "Automatic: next in order"
+msgstr "Automático: el siguiente en orden"
+
+msgid "Slot {{n}}: assigned"
+msgstr "Ranura {{n}}: asignada"
+
+msgid "Slot {{n}}: empty"
+msgstr "Ranura {{n}}: vacía"
+
+msgid "Choosing for Slot {{n}}"
+msgstr "Eligiendo para la ranura {{n}}"
+
+msgid "{{name}}: <warn>not found</warn>"
+msgstr "{{name}}: <warn>no encontrado</warn>"

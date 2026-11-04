@@ -10739,8 +10739,8 @@ msgstr "Entzogener Zugriff wird nicht wiederhergestellt, wenn Sie diese Kampagne
 msgid "Not applied on the badge's own color."
 msgstr "Gilt nicht auf der eigenen Farbe des Badges."
 
-msgid "{{name}}, not found"
-msgstr "{{name}}, nicht gefunden"
+msgid "Slot {{n}}: {{name}}, not found"
+msgstr "Slot {{n}}: {{name}}, nicht gefunden"
 
 msgid "File not found"
 msgstr "Datei nicht gefunden"
@@ -10795,3 +10795,21 @@ msgstr "Eigenschaften-Bereich schließen"
 
 msgid "Asset library"
 msgstr "Asset-Bibliothek"
+
+msgid "Choose"
+msgstr "Auswählen"
+
+msgid "Automatic: next in order"
+msgstr "Automatisch: nächstes in der Reihenfolge"
+
+msgid "Slot {{n}}: assigned"
+msgstr "Slot {{n}}: zugewiesen"
+
+msgid "Slot {{n}}: empty"
+msgstr "Slot {{n}}: leer"
+
+msgid "Choosing for Slot {{n}}"
+msgstr "Auswahl für Slot {{n}}"
+
+msgid "{{name}}: <warn>not found</warn>"
+msgstr "{{name}}: <warn>nicht gefunden</warn>"

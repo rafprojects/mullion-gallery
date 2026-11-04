@@ -10739,8 +10739,8 @@ msgstr "Отозванный доступ не восстанавливаетс�
 msgid "Not applied on the badge's own color."
 msgstr "Не применяется на собственном цвете значка."
 
-msgid "{{name}}, not found"
-msgstr "{{name}}, не найдено"
+msgid "Slot {{n}}: {{name}}, not found"
+msgstr "Слот {{n}}: {{name}}, не найдено"
 
 msgid "File not found"
 msgstr "Файл не найден"
@@ -10795,3 +10795,21 @@ msgstr "Закрыть панель свойств"
 
 msgid "Asset library"
 msgstr "Библиотека ресурсов"
+
+msgid "Choose"
+msgstr "Выбрать"
+
+msgid "Automatic: next in order"
+msgstr "Автоматически: следующий по порядку"
+
+msgid "Slot {{n}}: assigned"
+msgstr "Слот {{n}}: назначен"
+
+msgid "Slot {{n}}: empty"
+msgstr "Слот {{n}}: пуст"
+
+msgid "Choosing for Slot {{n}}"
+msgstr "Выбор для слота {{n}}"
+
+msgid "{{name}}: <warn>not found</warn>"
+msgstr "{{name}}: <warn>не найдено</warn>"

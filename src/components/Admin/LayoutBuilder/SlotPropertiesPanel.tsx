@@ -48,6 +48,8 @@ export interface SlotPropertiesPanelProps {
   onSendBackward?: () => void;
   /** P37-LB: When true, hide image-level controls and show listing-mode warning. */
   listingMode?: boolean;
+  /** [P81-B] The slot's Media row, first in its Image section (designer, 2026-11-04, §3). */
+  mediaRow?: React.ReactNode;
 }
 
 // ── Options ──────────────────────────────────────────────────
@@ -412,6 +414,7 @@ export function SlotPropertiesPanel({
   onBringForward,
   onSendBackward,
   listingMode = false,
+  mediaRow,
 }: SlotPropertiesPanelProps) {
   const { t } = useTranslation('mullion');
   const shapeOptions = SHAPE_OPTIONS.map((o) => ({ value: o.value, label: t(`lb_slot_shape_${o.value}`, o.label) }));
@@ -608,6 +611,7 @@ export function SlotPropertiesPanel({
         </Accordion.Control>
         <Accordion.Panel>
           <Stack gap="3xs">
+            {mediaRow && <PropRow label={t('lb_slot_media', 'Media')}>{mediaRow}</PropRow>}
             <PropRow label={t('lb_slot_fit', 'Fit')}>
               <Select
                 data={fitOptions}

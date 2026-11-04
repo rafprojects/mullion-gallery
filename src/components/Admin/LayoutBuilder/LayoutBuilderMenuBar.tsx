@@ -23,10 +23,8 @@ import {
 import type { DockviewApi } from 'dockview';
 import type { LayoutScope } from '@/hooks/useBuilderWorkspacePrefs';
 import { uiRem, Group, Button, Menu, Divider } from '@/ui';
+import { SIDE_PANELS, addSidePanel, type SidePanel } from './dockPanels';
 
-// The four panel ids used in the default layout.
-const SIDE_PANELS = ['layers', 'media', 'properties'] as const;
-type SidePanel = typeof SIDE_PANELS[number];
 
 const PANEL_LABELS: Record<SidePanel, string> = {
   layers: 'Layers',
@@ -40,12 +38,6 @@ const PANEL_ICONS: Record<SidePanel, React.ReactNode> = {
   properties: <IconLayoutSidebarRight size={14} />,
 };
 
-// Default positions to use when re-adding a closed panel.
-const PANEL_DEFAULTS: Record<SidePanel, { component: string; title: string }> = {
-  layers: { component: 'layers', title: 'Layers' },
-  media: { component: 'media', title: 'Media & Assets' },
-  properties: { component: 'properties', title: 'Properties' },
-};
 
 export interface LayoutBuilderMenuBarProps {
   // builder state
@@ -149,35 +141,7 @@ export function LayoutBuilderMenuBar({
       panel.api.close();
       setOpenPanels((prev) => { const next = new Set(prev); next.delete(id); return next; });
     } else {
-      // Re-add the panel. Place it in a sensible default position.
-      const def = PANEL_DEFAULTS[id];
-      try {
-        if (id === 'properties') {
-          // Properties belongs on the right — add relative to canvas if it exists.
-          const canvas = api.getPanel('canvas');
-          api.addPanel({
-            id,
-            component: def.component,
-            title: panelTitle(id),
-            ...(canvas ? { position: { direction: 'right', referencePanel: canvas } } : {}),
-          });
-        } else {
-          // Layers / Media go on the left — add to the left of canvas or create tab group.
-          const layers = api.getPanel('layers');
-          const media = api.getPanel('media');
-          const reference = layers ?? media ?? api.getPanel('canvas');
-          const direction = (id === 'media' && layers) ? 'within' : (reference ? 'left' : undefined);
-          api.addPanel({
-            id,
-            component: def.component,
-            title: panelTitle(id),
-            ...(reference && direction ? { position: { direction, referencePanel: reference } } : {}),
-          });
-        }
-      } catch {
-        // Fallback: add without position if placement fails.
-        api.addPanel({ id, component: def.component, title: def.title });
-      }
+      addSidePanel(api, id, panelTitle(id));
       setOpenPanels((prev) => new Set([...prev, id]));
     }
   }, [dockApiRef, panelTitle]);

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IconUpload } from '@tabler/icons-react';
 import type { IDockviewPanelProps } from 'dockview';
@@ -26,9 +26,27 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
     handleSetAssetUniversal,
     handleSetAssetTags,
     handleAutoAssign,
+    choosing,
+    endChoosing,
   } = useBuilderDock();
   const rootId = useRootId();
   const [uploadOpen, setUploadOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // [P81-B] Escape leaves choosing without changing anything (designer, 2026-11-04, §3). The builder's own key listener
+  // sits on its dialog and would deselect the slot, so this one is native, on the panel, which the key reaches first.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !choosing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      e.preventDefault();
+      endChoosing();
+    };
+    root.addEventListener('keydown', onKey);
+    return () => root.removeEventListener('keydown', onKey);
+  }, [choosing, endChoosing]);
 
   // [P81-B] A library asset leaves every campaign at once and Undo cannot bring it back, so by rule 22 this asks
   // first, in the words the admin's asset manager uses. It was one click on the tile's ×.
@@ -46,6 +64,8 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
 
   return (
     <div
+      ref={rootRef}
+      data-lb-media-panel=""
       style={{
         height: '100%',
         display: 'flex',
@@ -56,6 +76,16 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
         overflow: 'hidden',
       }}
     >
+      {choosing && (
+        // [P81-B] At the panel's top, what is being chosen for, as a status.
+        <Group justify="space-between" wrap="nowrap" gap="xs" style={{ marginBottom: 'var(--mullion-spacing-sm)' }}>
+          <Text role="status" size="sm" weight={600}>{t('lb_mp_choosing_for', 'Choosing for Slot {{n}}', { n: choosing.slotNumber })}</Text>
+          <Button size="xs" variant="subtle" tone="default" compact data-lb-choosing-cancel="" onClick={endChoosing}>
+            {t('lb_mp_choosing_cancel', 'Cancel')}
+          </Button>
+        </Group>
+      )}
+
       <Select
         size="xs"
         style={{ marginBottom: 'var(--mullion-spacing-sm)' }}
@@ -92,6 +122,8 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
           onAssignMedia={builder.assignMediaToSlot}
           onClearMedia={builder.clearSlotMedia}
           onAutoAssign={handleAutoAssign}
+          choosingSlotId={choosing?.slotId ?? null}
+          onChosen={endChoosing}
         />
       </Box>
 

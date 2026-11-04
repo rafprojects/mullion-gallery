@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { IconPlus } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { IDockviewPanelProps } from 'dockview';
@@ -11,6 +11,9 @@ import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { useMullionLicense } from '@/hooks/useMullionLicense';
 import { uiRem, Stack, Group, Text, Box, Button, SegmentedControl, NumberInput, Divider } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
+import { MediaRow, type MediaRowState } from './MediaRow';
+import { useMissingMedia } from './missingMedia';
+import { assignMediaToSlots } from '@/utils/layoutSlotAssignment';
 
 // P62-G: gate the Pro text editor behind the build flag so the free WP.org build
 // dead-code-eliminates TextPropertiesPanel (and its heavyweight TypographyEditor).
@@ -42,7 +45,26 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
     assetLibrary,
     isBackgroundSelected,
     listingMode,
+    media,
+    startChoosing,
   } = useBuilderDock();
+  const missingMedia = useMissingMedia();
+
+  // [P81-B] What the selected slot holds, as the canvas resolves it: its own file (or that file, missing), the next
+  // in automatic order, or nothing left to fill it (designer, 2026-11-04, §3).
+  const assignment = useMemo(
+    () => (selectedSlot ? assignMediaToSlots(builder.template, media) : null),
+    [selectedSlot, builder.template, media],
+  );
+  const mediaRowState = (slotId: string): MediaRowState => {
+    if (!assignment) return { kind: 'none' };
+    const index = builder.template.slots.findIndex((s) => s.id === slotId);
+    const item = assignment.assignments.get(slotId);
+    if (!item) return { kind: 'none' };
+    if (!assignment.summary.kept.some((k) => k.slotIndex === index + 1)) return { kind: 'auto' };
+    const name = item.caption || item.title || item.url.split('/').pop() || '';
+    return missingMedia.slots.has(slotId) ? { kind: 'missing', name } : { kind: 'file', name, thumbnail: item.thumbnail || item.url };
+  };
 
   // [P81-B] The selection is named in the panel's header, "Properties · Slot", in place of a heading inside it
   // (designer, 2026-11-03, the builder pass §4.2).
@@ -110,6 +132,7 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
           onBringForward={() => builder.bringForward([selectedSlot.id])}
           onSendBackward={() => builder.sendBackward([selectedSlot.id])}
           listingMode={listingMode}
+          mediaRow={<MediaRow state={mediaRowState(selectedSlot.id)} onChoose={(trigger) => startChoosing(selectedSlot.id, trigger)} />}
         />
       </Box>
     );

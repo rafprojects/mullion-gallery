@@ -28,6 +28,7 @@ import {
   type BuilderDockContextValue,
 } from './BuilderDockContext';
 import { MissingMediaContext } from './missingMedia';
+import { addSidePanel } from './dockPanels';
 import { LayoutBuilderLayersPanel } from './LayoutBuilderLayersPanel';
 import { LayoutBuilderMediaPanel } from './LayoutBuilderMediaPanel';
 import { LayoutBuilderCanvasPanel } from './LayoutBuilderCanvasPanel';
@@ -439,6 +440,50 @@ export function LayoutBuilderModal({
     initialTemplateId: initialTemplate?.id ?? '',
   });
 
+  // ── Choosing a slot's media from its Media row (P81-B; designer, 2026-11-04, §3) ──
+  const [choosingSlotId, setChoosingSlotId] = useState<string | null>(null);
+  const chooseTriggerRef = useRef<HTMLElement | null>(null);
+  const choosingIndex = choosingSlotId ? builder.template.slots.findIndex((s) => s.id === choosingSlotId) : -1;
+  const choosing = choosingSlotId && choosingIndex >= 0 ? { slotId: choosingSlotId, slotNumber: choosingIndex + 1 } : null;
+
+  const startChoosing = useCallback((slotId: string, trigger: HTMLElement) => {
+    chooseTriggerRef.current = trigger;
+    setChoosingSlotId(slotId);
+    const api = dockApiRef.current;
+    if (!api) return;
+    if (!api.getPanel('media')) addSidePanel(api, 'media', tr('lb_menu_panel_media', 'Media & Assets'));
+    api.getPanel('media')?.api.setActive();
+    // Into the list once the panel has drawn: its first file, or Cancel when it has none.
+    const root = trigger.getRootNode() as ParentNode;
+    let frames = 0;
+    const focusList = () => {
+      const target = root.querySelector<HTMLElement>('[data-lb-media-panel] [data-lb-media-item]')
+        ?? root.querySelector<HTMLElement>('[data-lb-media-panel] [data-lb-choosing-cancel]');
+      if (target) target.focus();
+      else if (frames++ < 10) requestAnimationFrame(focusList);
+    };
+    requestAnimationFrame(focusList);
+  }, [dockApiRef, tr]);
+
+  const endChoosing = useCallback(() => {
+    setChoosingSlotId(null);
+    const trigger = chooseTriggerRef.current;
+    chooseTriggerRef.current = null;
+    // A rearranged layout can put Properties behind Media in one group, so it comes back to the front.
+    dockApiRef.current?.getPanel('properties')?.api.setActive();
+    requestAnimationFrame(() => { if (trigger?.isConnected) trigger.focus(); });
+  }, [dockApiRef]);
+
+  // Choosing is for one slot: it ends when the selection leaves that slot, which takes the row's button with it.
+  useEffect(() => {
+    if (!choosingSlotId) return;
+    const ids = builder.selectedSlotIds;
+    if (ids.size !== 1 || !ids.has(choosingSlotId)) {
+      setChoosingSlotId(null);
+      chooseTriggerRef.current = null;
+    }
+  }, [builder.selectedSlotIds, choosingSlotId]);
+
   // ── Get selected slot for properties panel ──
   const selectedSlot =
     builder.selectedSlotIds.size === 1
@@ -473,6 +518,7 @@ export function LayoutBuilderModal({
     showGrid, setShowGrid, gridSizePx, setGridSizePx,
     showRulers, setShowRulers, showMeasurements, setShowMeasurements,
     designAssetsOpen, setDesignAssetsOpen, bgSectionRef, dockApiRef,
+    choosing, startChoosing, endChoosing,
     savedSwatches, addSwatch,
     guides: builder.template.guides ?? [],
     addGuide: builder.addGuide,

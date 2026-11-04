@@ -13,9 +13,10 @@ import { LayoutBuilderMediaPanel } from './LayoutBuilderMediaPanel';
 
 const asset = { id: 'a1', name: 'Circle Mask', url: 'https://example.com/circle.png', isUniversal: false, tags: [], uploadedAt: '2025-01-01' };
 
-function renderPanel(designAssetsOpen = true) {
+function renderPanel(designAssetsOpen = true, choosing: { slotId: string; slotNumber: number } | null = null) {
   const handleDeleteLibraryAsset = vi.fn().mockResolvedValue(undefined);
   const setDesignAssetsOpen = vi.fn();
+  const endChoosing = vi.fn();
   dock.value = {
     builder: {
       template: { id: 't', name: 'T', slots: [], overlays: [] },
@@ -35,9 +36,11 @@ function renderPanel(designAssetsOpen = true) {
     handleSetAssetUniversal: vi.fn(),
     handleSetAssetTags: vi.fn(),
     handleAutoAssign: vi.fn(),
+    choosing,
+    endChoosing,
   };
   render(<LayoutBuilderMediaPanel {...({} as IDockviewPanelProps)} />);
-  return { handleDeleteLibraryAsset, setDesignAssetsOpen };
+  return { handleDeleteLibraryAsset, setDesignAssetsOpen, endChoosing };
 }
 
 describe('LayoutBuilderMediaPanel (P81-B)', () => {
@@ -73,5 +76,43 @@ describe('LayoutBuilderMediaPanel (P81-B)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(handleDeleteLibraryAsset).not.toHaveBeenCalled();
+  });
+
+  // [P81-B] Choosing for a slot from its Media row (designer, 2026-11-04, §3).
+  it('says at its top which slot it is choosing for, and announces it', () => {
+    renderPanel(false, { slotId: 's2', slotNumber: 2 });
+    const line = screen.getByRole('status');
+    expect(line).toHaveTextContent('Choosing for Slot 2');
+    expect(line.compareDocumentPosition(screen.getByRole('button', { name: 'Add media' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('says nothing of choosing otherwise', () => {
+    renderPanel(false);
+    expect(screen.queryByText(/Choosing for/)).toBeNull();
+  });
+
+  it('leaves choosing on Escape, before the builder can take the key', () => {
+    const { endChoosing } = renderPanel(false, { slotId: 's2', slotNumber: 2 });
+    const outer = vi.fn();
+    const panel = screen.getByRole('status').closest('[data-lb-media-panel]')!;
+    panel.parentElement!.addEventListener('keydown', outer);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Add media' }), { key: 'Escape' });
+    expect(endChoosing).toHaveBeenCalledTimes(1);
+    expect(outer).not.toHaveBeenCalled();
+  });
+
+  it('leaves choosing from its own Cancel', () => {
+    const { endChoosing } = renderPanel(false, { slotId: 's2', slotNumber: 2 });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(endChoosing).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets Escape through when it is not choosing', () => {
+    renderPanel(false);
+    const outer = vi.fn();
+    const panel = document.querySelector('[data-lb-media-panel]')!;
+    panel.parentElement!.addEventListener('keydown', outer);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Add media' }), { key: 'Escape' });
+    expect(outer).toHaveBeenCalledTimes(1);
   });
 });

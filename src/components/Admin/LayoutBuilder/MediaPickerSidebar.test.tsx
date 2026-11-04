@@ -339,3 +339,35 @@ describe('MediaPickerSidebar — P81-B', () => {
     expect(styles).not.toContain('--mantine');
   });
 });
+
+// ── P81-B: choosing for a slot from its Media row (designer, 2026-11-04) ─────────
+
+describe('MediaPickerSidebar — choosing for a slot (P81-B)', () => {
+  it('assigns the chosen file to the slot being chosen for, and reports the choice', () => {
+    const onAssignMedia = vi.fn();
+    const onChosen = vi.fn();
+    render(
+      <MediaPickerSidebar
+        media={[makeMedia({ id: 'media-1', title: 'Pier at dusk' }), makeMedia({ id: 'media-2', title: 'Gull', url: 'https://example.com/gull.jpg' })]}
+        template={makeTemplate([{ ...baseSlot, id: 's1' }, { ...baseSlot, id: 's2' }])}
+        selectedSlotIds={new Set(['s2'])}
+        onAssignMedia={onAssignMedia}
+        onClearMedia={vi.fn()}
+        onAutoAssign={vi.fn()}
+        choosingSlotId="s2"
+        onChosen={onChosen}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Gull/ }));
+    expect(onAssignMedia).toHaveBeenCalledWith('s2', 'media-2', expect.objectContaining({ url: 'https://example.com/gull.jpg' }));
+    expect(onChosen).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports no choice when it is not choosing', () => {
+    const onChosen = vi.fn();
+    const { onAssignMedia } = renderSidebar({ selectedSlotIds: new Set(['s1']) });
+    fireEvent.click(screen.getByRole('button', { name: /^Test Photo/ }));
+    expect(onAssignMedia).toHaveBeenCalledWith('s1', 'media-1', expect.anything());
+    expect(onChosen).not.toHaveBeenCalled();
+  });
+});

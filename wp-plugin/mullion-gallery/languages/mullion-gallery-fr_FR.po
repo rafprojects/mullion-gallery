@@ -10739,8 +10739,8 @@ msgstr "L’accès révoqué n’est pas rétabli si vous restaurez ces campagne
 msgid "Not applied on the badge's own color."
 msgstr "Non appliquée sur la couleur propre du badge."
 
-msgid "{{name}}, not found"
-msgstr "{{name}}, introuvable"
+msgid "Slot {{n}}: {{name}}, not found"
+msgstr "Emplacement {{n}} : {{name}}, introuvable"
 
 msgid "File not found"
 msgstr "Fichier introuvable"
@@ -10795,3 +10795,21 @@ msgstr "Fermer le panneau des propriétés"
 
 msgid "Asset library"
 msgstr "Bibliothèque de ressources"
+
+msgid "Choose"
+msgstr "Choisir"
+
+msgid "Automatic: next in order"
+msgstr "Automatique : le suivant dans l'ordre"
+
+msgid "Slot {{n}}: assigned"
+msgstr "Emplacement {{n}} : attribué"
+
+msgid "Slot {{n}}: empty"
+msgstr "Emplacement {{n}} : vide"
+
+msgid "Choosing for Slot {{n}}"
+msgstr "Choix pour l'emplacement {{n}}"
+
+msgid "{{name}}: <warn>not found</warn>"
+msgstr "{{name}} : <warn>introuvable</warn>"

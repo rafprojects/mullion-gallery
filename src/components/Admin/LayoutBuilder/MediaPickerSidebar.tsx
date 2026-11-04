@@ -24,8 +24,8 @@ import {
 } from '@tabler/icons-react';
 import type { LayoutSlot, LayoutTemplate, MediaItem } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Badge, Button, UnstyledButton, TextInput, Menu, Tooltip, Image, ScrollArea, SegmentedControl, Box } from '@/ui';
-import { BrandPlaceholder } from './CanvasChrome';
+import { uiRem, Stack, Group, Text, Badge, Button, UnstyledButton, TextInput, Menu, Tooltip, ScrollArea, SegmentedControl } from '@/ui';
+import { MediaThumb } from './MediaThumb';
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -39,6 +39,9 @@ export interface MediaPickerSidebarProps {
   onClearMedia: (slotId: string) => void;
   /** Called to auto-assign all media in order. */
   onAutoAssign: () => void;
+  /** [P81-B] The slot its Media row is choosing for: an item chosen goes to it, and the choice is reported. */
+  choosingSlotId?: string | null | undefined;
+  onChosen?: (() => void) | undefined;
 }
 
 // ── Helpers ──────────────────────────────────────────────────
@@ -59,25 +62,6 @@ function buildMediaSlotMap(
   return map;
 }
 
-/**
- * A media thumbnail. One whose file fails, or that has none, shows the brand placeholder rather than the browser's
- * broken image (P81-B; designer, 2026-11-03, the builder pass §4.9).
- */
-function MediaThumb({ src, width, height, radius }: { src: string; width: number | string; height: number; radius?: number }) {
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  if (!src || failedSrc === src) {
-    return (
-      <Box style={{ width, height, flexShrink: 0, borderRadius: radius ?? 0, overflow: 'hidden' }}>
-        <BrandPlaceholder size="thumb" />
-      </Box>
-    );
-  }
-  return (
-    <Image src={src} alt="" width={width} height={height} radius={radius ?? 0} fit="cover" style={{ flexShrink: 0 }}
-      onError={() => setFailedSrc(src)} />
-  );
-}
-
 // ── Component ────────────────────────────────────────────────
 
 export function MediaPickerSidebar({
@@ -87,6 +71,8 @@ export function MediaPickerSidebar({
   onAssignMedia,
   onClearMedia,
   onAutoAssign,
+  choosingSlotId,
+  onChosen,
 }: MediaPickerSidebarProps) {
   const { t } = useTranslation('mullion');
   const [searchQuery, setSearchQuery] = useState('');
@@ -154,16 +140,18 @@ export function MediaPickerSidebar({
     });
   }, [template.slots, onClearMedia]);
 
-  // Handle click on a media item: assign to selected slot
+  // Handle click on a media item: assign to the slot being chosen for, or else the selected slot
   const handleMediaClick = useCallback(
     (mediaItem: MediaItem) => {
-      if (!singleSelectedSlotId) return;
-      onAssignMedia(singleSelectedSlotId, mediaItem.id, {
+      const slotId = choosingSlotId ?? singleSelectedSlotId;
+      if (!slotId) return;
+      onAssignMedia(slotId, mediaItem.id, {
         ...(mediaItem.attachmentId !== undefined ? { attachmentId: mediaItem.attachmentId } : {}),
         url: mediaItem.url,
       });
+      if (choosingSlotId) onChosen?.();
     },
-    [singleSelectedSlotId, onAssignMedia],
+    [choosingSlotId, singleSelectedSlotId, onAssignMedia, onChosen],
   );
 
   // [P81-B] One translated sentence: it was English template text around the name.
@@ -315,6 +303,7 @@ export function MediaPickerSidebar({
               return (
                 <UnstyledButton
                   key={item.id}
+                  data-lb-media-item=""
                   draggable
                   onDragStart={(e) => handleDragStart(e, item)}
                   onClick={() => handleMediaClick(item)}
@@ -368,6 +357,7 @@ export function MediaPickerSidebar({
               return (
                 <UnstyledButton
                   key={item.id}
+                  data-lb-media-item=""
                   draggable
                   onDragStart={(e) => handleDragStart(e, item)}
                   onClick={() => handleMediaClick(item)}

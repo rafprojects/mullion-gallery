@@ -10739,8 +10739,8 @@ msgstr "恢复这些活动不会恢复已撤销的访问权限。"
 msgid "Not applied on the badge's own color."
 msgstr "不应用于徽章自身的底色。"
 
-msgid "{{name}}, not found"
-msgstr "{{name}}，未找到"
+msgid "Slot {{n}}: {{name}}, not found"
+msgstr "插槽 {{n}}：{{name}}，未找到"
 
 msgid "File not found"
 msgstr "未找到文件"
@@ -10795,3 +10795,21 @@ msgstr "关闭属性面板"
 
 msgid "Asset library"
 msgstr "素材库"
+
+msgid "Choose"
+msgstr "选择"
+
+msgid "Automatic: next in order"
+msgstr "自动：按顺序取下一个"
+
+msgid "Slot {{n}}: assigned"
+msgstr "插槽 {{n}}：已分配"
+
+msgid "Slot {{n}}: empty"
+msgstr "插槽 {{n}}：空"
+
+msgid "Choosing for Slot {{n}}"
+msgstr "正在为插槽 {{n}} 选择"
+
+msgid "{{name}}: <warn>not found</warn>"
+msgstr "{{name}}：<warn>未找到</warn>"

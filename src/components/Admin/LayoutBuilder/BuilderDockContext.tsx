@@ -80,6 +80,11 @@ export interface BuilderDockContextValue {
   // Dockview API reference (set in onReady)
   dockApiRef: { current: DockviewApi | null };
 
+  // [P81-B] Choosing a slot's media from its Media row: the Media panel says for which slot, and focus comes back.
+  choosing: { slotId: string; slotNumber: number } | null;
+  startChoosing: (slotId: string, trigger: HTMLElement) => void;
+  endChoosing: () => void;
+
   // A11y
   announce: (msg: string) => void;
 

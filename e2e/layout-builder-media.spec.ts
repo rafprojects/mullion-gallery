@@ -4,12 +4,15 @@
  * panel. A thumbnail whose file fails shows the brand placeholder, not the browser's broken image.
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { openBuilder } from './helpers/layoutBuilder';
 
 test.describe.configure({ timeout: 180_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
 
+// A file that loads, for the row's thumbnail; the helper answers every example.com file with a 404.
+const LOADS = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='30'><rect width='40' height='30' fill='%23557799'/></svg>";
+const GULL = { id: 'm2', type: 'image', url: LOADS, thumbnail: LOADS, caption: 'Gull', title: 'Gull', order: 2, attachmentId: 2 };
 const PIER = { id: 'm1', type: 'image', url: 'https://example.com/pier.jpg', thumbnail: 'https://example.com/pier-t.jpg', caption: 'Pier at dusk', title: 'Pier at dusk', order: 1, attachmentId: 1 };
 
 test('each dock group closes from its own button at the end of the tab row, not from inside a tab', async ({ page }) => {
@@ -61,4 +64,91 @@ test('the asset library\'s section row starts with the panel\'s content', async 
   const text = row.getByText('Asset library', { exact: true });
   const searchField = search.locator('xpath=ancestor::*[contains(@class, "mullion-field-control")][1]');
   expect((await text.boundingBox())!.x).toBeCloseTo((await searchField.boundingBox())!.x, 0);
+});
+
+// ── The slot's Media row and choosing from it (designer, 2026-11-04, `designer-answers-builder-properties-2026-11-04.md`, 3)
+
+const mediaRow = (page: Page) => page.getByRole('group', { name: 'Media' });
+
+/** A new slot, selected, with the Layers tab in front so the Media panel has to come forward. */
+async function addSlot(page: Page) {
+  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  await page.locator('.dv-tab', { hasText: 'Layers' }).click();
+  await expect(mediaRow(page)).toBeVisible();
+}
+
+test('the Media row says what a slot holds', async ({ page }) => {
+  await openBuilder(page, { media: [GULL] });
+  await addSlot(page);
+  await expect(mediaRow(page)).toContainText('Automatic: next in order');
+  await expect(mediaRow(page).getByRole('button', { name: 'Choose' })).toBeVisible();
+
+  await mediaRow(page).getByRole('button', { name: 'Choose' }).click();
+  await page.getByRole('button', { name: /^Gull/ }).click();
+  await expect(mediaRow(page)).toContainText('Gull');
+  await expect(mediaRow(page).locator('img')).toBeVisible();
+  await expect(mediaRow(page).getByRole('button', { name: 'Replace' })).toBeVisible();
+});
+
+test('a slot whose file is gone reads "not found" in its row', async ({ page }) => {
+  await openBuilder(page, { media: [PIER] });
+  await addSlot(page);
+  await mediaRow(page).getByRole('button', { name: 'Choose' }).click();
+  await page.getByRole('button', { name: /^Pier at dusk/ }).click();
+  await expect(mediaRow(page)).toContainText('Pier at dusk: not found');
+  // The words that matter are never cut: the line wraps rather than ending in an ellipsis in a 320px panel.
+  const warn = mediaRow(page).getByText('not found', { exact: true });
+  const line = warn.locator('xpath=..');
+  const [w, l] = [(await warn.boundingBox())!, (await line.boundingBox())!];
+  expect(w.x + w.width, '"not found" ends inside its line').toBeLessThanOrEqual(l.x + l.width + 0.5);
+  await expect(mediaRow(page).getByRole('img', { name: 'File not found' })).toBeVisible();
+  await expect(mediaRow(page).getByRole('button', { name: 'Replace' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Slot 1: Pier at dusk, not found' })).toBeVisible();
+});
+
+test('a slot with nothing left to fill it reads None', async ({ page }) => {
+  await openBuilder(page);
+  await addSlot(page);
+  await expect(mediaRow(page)).toContainText('None');
+  await expect(mediaRow(page).getByRole('button', { name: 'Choose' })).toBeVisible();
+});
+
+test('Choose brings the Media panel forward for the slot, and choosing returns focus to the row', async ({ page }) => {
+  await openBuilder(page, { media: [GULL] });
+  await addSlot(page);
+  await mediaRow(page).getByRole('button', { name: 'Choose' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Choosing for Slot 1' })).toBeVisible();
+  const gull = page.getByRole('button', { name: /^Gull/ });
+  await expect(gull, 'focus goes to the first file').toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Choosing for Slot 1')).toHaveCount(0);
+  await expect(mediaRow(page)).toContainText('Gull');
+  await expect(mediaRow(page).getByRole('button', { name: 'Replace' }), 'focus comes back to the row').toBeFocused();
+  await expect(page.getByRole('img', { name: 'Slot 1: assigned' })).toBeVisible();
+});
+
+test('Escape leaves choosing with nothing changed and the slot still selected', async ({ page }) => {
+  await openBuilder(page, { media: [GULL] });
+  await addSlot(page);
+  const choose = mediaRow(page).getByRole('button', { name: 'Choose' });
+  await choose.click();
+  await expect(page.getByRole('button', { name: /^Gull/ })).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByText('Choosing for Slot 1')).toHaveCount(0);
+  await expect(choose).toBeFocused();
+  await expect(mediaRow(page)).toContainText('Automatic: next in order');
+  await expect(page.locator('.dv-tab').filter({ hasText: /^Properties/ })).toHaveText('Properties · Slot');
+});
+
+test('Choose reopens a closed Media panel', async ({ page }) => {
+  await openBuilder(page, { media: [GULL] });
+  await page.locator('.dv-tab', { hasText: 'Media' }).click();
+  await page.getByRole('button', { name: 'Close media panel' }).click();
+  await expect(page.locator('.dv-tab', { hasText: 'Media' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  await mediaRow(page).getByRole('button', { name: 'Choose' }).click();
+  await expect(page.locator('.dv-tab', { hasText: 'Media' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Gull/ })).toBeFocused();
 });
