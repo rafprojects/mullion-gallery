@@ -10774,3 +10774,24 @@ msgstr "Largeur du masque %"
 
 msgid "Mask height %"
 msgstr "Hauteur du masque %"
+
+msgid "Media #{{n}}"
+msgstr "Média #{{n}}"
+
+msgid "{{name}}, assigned to {{slots}}"
+msgstr "{{name}}, attribué à {{slots}}"
+
+msgid "{{name}}, unassigned"
+msgstr "{{name}}, non attribué"
+
+msgid "Close layers panel"
+msgstr "Fermer le panneau des calques"
+
+msgid "Close media panel"
+msgstr "Fermer le panneau des médias"
+
+msgid "Close properties panel"
+msgstr "Fermer le panneau des propriétés"
+
+msgid "Asset library"
+msgstr "Bibliothèque de ressources"

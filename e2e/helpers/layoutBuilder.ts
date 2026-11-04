@@ -21,11 +21,17 @@ const campaign = {
 
 /**
  * Opens the builder; `media` gives the campaign media whose files answer 404, as a file deleted from the library would.
- * `settings` overrides the stored settings, such as `{ theme: 'default-light', applyThemeEverywhere: true }`.
+ * `settings` overrides the stored settings, such as `{ theme: 'default-light', applyThemeEverywhere: true }`, and
+ * `assets` fills the asset library.
  */
 export async function openBuilder(
   page: Page,
-  { media = [] as Record<string, unknown>[], pro = false, settings = {} as Record<string, unknown> } = {},
+  {
+    media = [] as Record<string, unknown>[],
+    pro = false,
+    settings = {} as Record<string, unknown>,
+    assets = [] as Record<string, unknown>[],
+  } = {},
 ) {
   const theme = typeof settings.theme === 'string' ? settings.theme : undefined;
   await page.addInitScript(([isPro, themeId]) => {
@@ -50,6 +56,7 @@ export async function openBuilder(
   await page.route('https://example.com/**', (route) => route.fulfill({ status: 404, body: '' }));
   await page.route('**/wp-json/mullion-gallery/v1/**layout-templates**', json([]));
   await page.route('**/wp-json/mullion-gallery/v1/**assets**', json([]));
+  await page.route('**/wp-json/mullion-gallery/v1/admin/asset-library**', json(assets));
   await page.goto('/');
   await page.getByRole('button', { name: 'Admin menu' }).click();
   await page.getByRole('menuitem', { name: 'Admin Panel' }).click();

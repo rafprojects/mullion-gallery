@@ -138,9 +138,7 @@ export function namedImports(source) {
  * the batch that moves each. Every other file takes those names from `@/ui`,
  * which the boundary test enforces; this list only shrinks.
  */
-export const HELD_ON_MANTINE = {
-  'src/components/Admin/LayoutBuilder/LayoutBuilderMediaPanel.tsx': "P81-B's builder batch, with the flat accordion",
-};
+export const HELD_ON_MANTINE = {};
 
 function* walk(dir) {
   let entries;

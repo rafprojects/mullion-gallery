@@ -1,8 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Accordion,
-} from '@mantine/core';
 import { IconUpload } from '@tabler/icons-react';
 import type { IDockviewPanelProps } from 'dockview';
 import { useBuilderDock } from './BuilderDockContext';
@@ -11,7 +8,7 @@ import { DesignAssetsGrid } from './DesignAssetsGrid';
 import { MediaUploadController, GENERAL_LIBRARY_TARGET } from '../MediaUploadController';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { useRootId } from '@mullion/shared-utils';
-import { uiRem, Group, Text, Box, Button, Select } from '@/ui';
+import { uiRem, Accordion, Group, Text, Box, Button, Select, confirm } from '@/ui';
 
 export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
   const { t } = useTranslation('mullion');
@@ -33,13 +30,27 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
   const rootId = useRootId();
   const [uploadOpen, setUploadOpen] = useState(false);
 
+  // [P81-B] A library asset leaves every campaign at once and Undo cannot bring it back, so by rule 22 this asks
+  // first, in the words the admin's asset manager uses. It was one click on the tile's ×.
+  const handleDeleteAsset = useCallback((id: string) => {
+    const item = assetLibrary?.find((a) => a.id === id);
+    if (!item) return;
+    void confirm({
+      title: t('admin_asset_delete_title', 'Delete asset?'),
+      children: t('admin_asset_delete_confirm', 'Delete "{{name}}"? This cannot be undone.', { name: item.name }),
+      labels: { confirm: t('admin_asset_delete', 'Delete'), cancel: t('admin_asset_cancel', 'Cancel') },
+      confirmProps: { tone: 'danger' },
+      onConfirm: () => { void handleDeleteLibraryAsset(id); },
+    });
+  }, [assetLibrary, handleDeleteLibraryAsset, t]);
+
   return (
     <div
       style={{
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        padding: 'var(--mantine-spacing-sm)',
+        padding: 'var(--mullion-spacing-sm)',
         background: 'var(--mullion-builder-surface)',
         color: 'var(--mullion-builder-text)',
         overflow: 'hidden',
@@ -47,7 +58,7 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
     >
       <Select
         size="xs"
-        style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}
+        style={{ marginBottom: 'var(--mullion-spacing-sm)' }}
         placeholder={t('lb_mp_choose_campaign', 'Choose a campaign…')}
         value={selectedCampaignId}
         onChange={setSelectedCampaignId}
@@ -67,7 +78,7 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
         leftSection={<IconUpload size={14} />}
         onClick={() => setUploadOpen(true)}
         fullWidth
-        style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}
+        style={{ marginBottom: 'var(--mullion-spacing-sm)' }}
       >
         {t('lb_mp_add_media', 'Add media')}
       </Button>
@@ -84,20 +95,29 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
         />
       </Box>
 
-      {/* ── Asset Library Accordion — pinned below the media list, always visible ── */}
+      {/* ── Asset library, pinned below the media list ──
+          [P81-B] The flat section row (designer, 2026-11-03, the builder pass), with a rule above it since it follows
+          the list. Pulled out by its own padding, so its text starts with the panel's. */}
       <Accordion
-        value={designAssetsOpen ? 'asset-library' : null}
-        onChange={(val) => {
-          const next = val === 'asset-library';
+        variant="flat"
+        chevronPosition="right"
+        value={designAssetsOpen ? ['asset-library'] : []}
+        onChange={(values) => {
+          const next = values.includes('asset-library');
           setDesignAssetsOpen(next);
           try {
             localStorage.setItem(`mullion_builder_${rootId}_design_assets_open`, String(next));
           } catch { /* ignore */ }
         }}
-        style={{ marginTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))', flexShrink: 0 }}
+        style={{
+          marginTop: 'var(--mullion-spacing-sm)',
+          marginInline: 'calc(-1 * var(--mullion-spacing-xs))',
+          flexShrink: 0,
+          borderBlockStart: '1px solid var(--mullion-color-border)',
+        }}
       >
         <Accordion.Item value="asset-library">
-          <Accordion.Control>{t('lb_mp_asset_library', 'Asset Library')}</Accordion.Control>
+          <Accordion.Control>{t('lb_mp_asset_library', 'Asset library')}</Accordion.Control>
           <Accordion.Panel>
             <Group justify="space-between" align="center" style={{ marginBottom: uiRem(0.375) }}>
               <Text size="xs" tone="muted">
@@ -106,7 +126,7 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
             </Group>
             <DesignAssetsGrid
               items={assetLibrary ?? []}
-              onDelete={handleDeleteLibraryAsset}
+              onDelete={handleDeleteAsset}
               onSetUniversal={handleSetAssetUniversal}
               onSetTags={handleSetAssetTags}
               maxHeight={200}

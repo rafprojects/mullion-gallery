@@ -78,12 +78,25 @@ export function CanvasLabel({ x, y, text, fontSize = 10, monospace = false }: La
 /**
  * The brand's "no image" placeholder (`mullion-brand-assets/placeholder`, 2026-10-02): the three panes, at the
  * theme's `border` on `surface` (designer, 2026-11-03). Decoration, so hidden; the slot names what is missing.
+ * A `thumb` crops to the panes, which would be a few pixels across at a slot's proportions, and takes a `border`
+ * edge, since a thumbnail stands on a `surface` panel.
  */
-export function BrandPlaceholder() {
+export function BrandPlaceholder({ size = 'slot' }: { size?: 'slot' | 'thumb' }) {
+  const thumb = size === 'thumb';
   return (
-    <div data-lb-placeholder="" style={{ width: '100%', height: '100%', background: 'var(--mullion-color-surface)', color: 'var(--mullion-color-border)' }}>
-      <svg viewBox="0 0 400 300" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-        <g transform="translate(152,102) scale(0.375)" fill="currentColor">
+    <div
+      data-lb-placeholder=""
+      style={{
+        width: '100%',
+        height: '100%',
+        boxSizing: 'border-box',
+        background: 'var(--mullion-color-surface)',
+        color: 'var(--mullion-color-border)',
+        ...(thumb ? { border: '1px solid var(--mullion-color-border)', borderRadius: 'inherit' } : {}),
+      }}
+    >
+      <svg viewBox={thumb ? '-22 -25 300 300' : '0 0 400 300'} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+        <g transform={thumb ? undefined : 'translate(152,102) scale(0.375)'} fill="currentColor">
           <rect x="46" y="52" width="70" height="152" rx="12" />
           <rect x="130" y="140" width="80" height="64" rx="12" />
           <rect x="130" y="52" width="80" height="64" rx="12" transform="rotate(-10 170 84)" />

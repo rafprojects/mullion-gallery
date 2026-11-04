@@ -60,9 +60,10 @@ export function DesignAssetsGrid({
               key={item.id}
               style={{
                 position: 'relative',
+                // [P81-B] The active tile takes the checked edge, the rest the theme's border; both were Mantine's.
                 border: isActive
-                  ? '2px solid var(--mantine-color-violet-5)'
-                  : '1px solid var(--mantine-color-default-border)',
+                  ? '2px solid var(--mullion-color-primary-stroke)'
+                  : '1px solid var(--mullion-color-border)',
                 borderRadius: 4,
                 overflow: 'hidden',
                 cursor: onSelect ? 'pointer' : 'grab',

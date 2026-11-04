@@ -6,6 +6,7 @@ import {
   IconArrowForwardUp,
   IconEye,
   IconEyeOff,
+  IconX,
 } from '@tabler/icons-react';
 import type { LayoutTemplate } from '@/types';
 import type { ApiClient } from '@/services/apiClient';
@@ -20,7 +21,7 @@ import { AdminChromeProvider } from '@/components/Admin/AdminChromeProvider';
 import { adminChromeAttributes, adminChromeClassNames, adminChromeStyles, resolveChromeThemeId } from '@/themes/chromeTheme';
 import { getThemeEntry, Group, Text, Box, Button, ActionIcon, TextInput, MullionProvider, confirm, notify, Tooltip, Modal, Divider, UI_HOOKS } from '@/ui';
 import { useLatestRef } from '@mullion/shared-utils';
-import { DockviewReact, DockviewDefaultTab } from 'dockview';
+import { DockviewReact, DockviewDefaultTab, type IDockviewHeaderActionsProps } from 'dockview';
 import { debugGroup, debugLog, debugGroupEnd } from '@/utils/debug';
 import {
   BuilderDockContext,
@@ -59,12 +60,31 @@ const dockComponents = {
   history: BuilderHistoryPanel,
 };
 
-// Canvas must always be visible — the builder is non-functional without it.
-function CanvasTabNoClose(props: React.ComponentProps<typeof DockviewDefaultTab>) {
+// [P81-B] A tab's × could close the tab or the panel, so no tab has one; each group closes from its own button at the
+// end of its tab row, named for the panel it closes (designer, 2026-11-03, the builder pass §4.9).
+function DockTab(props: React.ComponentProps<typeof DockviewDefaultTab>) {
   return <DockviewDefaultTab {...props} hideClose />;
 }
 
-const dockTabComponents = { canvas: CanvasTabNoClose };
+const dockTabComponents = { canvas: DockTab };
+
+function DockGroupClose({ activePanel }: IDockviewHeaderActionsProps) {
+  const { t } = useTranslation('mullion');
+  const id = activePanel?.id;
+  const name = id === 'layers' ? t('lb_dock_close_layers', 'Close layers panel')
+    : id === 'media' ? t('lb_dock_close_media', 'Close media panel')
+      : id === 'properties' ? t('lb_dock_close_properties', 'Close properties panel')
+        : undefined;
+  // The canvas has none: the builder does nothing without it.
+  if (!activePanel || !name) return null;
+  return (
+    <Tooltip label={name}>
+      <ActionIcon size="sm" variant="subtle" tone="default" aria-label={name} onClick={() => activePanel.api.close()}>
+        <IconX size={14} />
+      </ActionIcon>
+    </Tooltip>
+  );
+}
 
 
 // ── Props ────────────────────────────────────────────────────
@@ -676,6 +696,8 @@ export function LayoutBuilderModal({
               <DockviewReact
                 components={dockComponents}
                 tabComponents={dockTabComponents}
+                defaultTabComponent={DockTab}
+                rightHeaderActionsComponent={DockGroupClose}
                 onReady={handleDockReady}
                 theme={dockTheme}
               />

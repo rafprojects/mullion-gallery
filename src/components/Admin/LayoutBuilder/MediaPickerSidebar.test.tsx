@@ -3,7 +3,7 @@
  * for assigning campaign images to slots via click or drag.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@/test/test-utils';
+import { render, screen, fireEvent, within } from '@/test/test-utils';
 import '@testing-library/jest-dom/vitest';
 import { MediaPickerSidebar } from './MediaPickerSidebar';
 import type { MediaItem, LayoutTemplate, LayoutSlot } from '@/types';
@@ -280,5 +280,62 @@ describe('MediaPickerSidebar — drag behavior', () => {
 
     const meta = JSON.parse(dataMap['application/x-mullion-media-meta']);
     expect(meta.url).toBe('https://example.com/photo.jpg');
+  });
+});
+
+// ── P81-B: the media panel (designer, 2026-11-03, the builder pass §4.9) ─────────
+
+describe('MediaPickerSidebar — P81-B', () => {
+  it('switches list and grid with a two-segment control that reports its state', () => {
+    renderSidebar();
+    const view = screen.getByRole('radiogroup', { name: 'View' });
+    const list = within(view).getByRole('radio', { name: 'List view' });
+    const grid = within(view).getByRole('radio', { name: 'Grid view' });
+    expect(list).toHaveAttribute('aria-checked', 'true');
+    expect(grid).toHaveAttribute('aria-checked', 'false');
+    expect(screen.queryByRole('button', { name: 'List view' })).toBeNull();
+  });
+
+  it('names each item in one translated sentence', () => {
+    const slots: LayoutSlot[] = [{ ...baseSlot, id: 's1', mediaId: 'media-1' }, { ...baseSlot, id: 's2', mediaId: 'media-1' }];
+    renderSidebar({
+      media: [makeMedia({ id: 'media-1', title: 'Pier at dusk' }), makeMedia({ id: 'media-2', title: '', order: 4 })],
+      template: makeTemplate(slots),
+    });
+    expect(screen.getByRole('button', { name: 'Pier at dusk, assigned to Slot 1, Slot 2' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Media #5, unassigned' })).toBeInTheDocument();
+  });
+
+  it('does not fade its items while no slot is selected', () => {
+    renderSidebar();
+    expect(screen.getByRole('button', { name: /Test Photo/ }).style.opacity).toBe('');
+  });
+
+  it('shows the brand placeholder for a thumbnail that fails to load', () => {
+    renderSidebar();
+    const item = screen.getByRole('button', { name: /Test Photo/ });
+    const img = item.querySelector('img')!;
+    fireEvent.error(img);
+    expect(item.querySelector('img')).toBeNull();
+    expect(item.querySelector('[data-lb-placeholder]')).not.toBeNull();
+  });
+
+  it('draws Clear all assigns neutral, since Undo restores the slots', async () => {
+    renderSidebar({ template: makeTemplate([{ ...baseSlot, mediaId: 'media-1' }]) });
+    fireEvent.click(screen.getByRole('button', { name: /Auto/ }));
+    const item = (await screen.findByText('Clear all assigns')).closest('[role="menuitem"]');
+    expect(item).not.toHaveAttribute('data-mullion-tone', 'danger');
+  });
+
+  it('uses no Mantine colour', () => {
+    const { container } = render(
+      <MediaPickerSidebar media={[makeMedia()]} template={makeTemplate([{ ...baseSlot, mediaId: 'media-1' }])}
+        selectedSlotIds={new Set()} onAssignMedia={vi.fn()} onClearMedia={vi.fn()} onAutoAssign={vi.fn()} />,
+    );
+    fireEvent.click(within(container).getByRole('radio', { name: 'Grid view' }));
+    // The elements' own styles: the test wrapper's Mantine provider writes a <style> of its own.
+    const styles = [...container.querySelectorAll('[style]')].map((el) => el.getAttribute('style')).join(';');
+    expect(styles).toContain('--mullion-color-primary-stroke');
+    expect(styles).not.toContain('--mantine');
   });
 });

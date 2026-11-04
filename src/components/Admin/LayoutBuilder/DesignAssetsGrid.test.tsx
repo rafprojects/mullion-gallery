@@ -91,4 +91,13 @@ describe('getAssetFileType', () => {
         expect(getAssetFileType('https://x.com/noext')).toBe('IMG');
         expect(getAssetFileType('https://x.com/a.heic')).toBe('HEIC');
     });
+
+    // [P81-B] The builder's frame batch: the tiles' edges take our roles, not Mantine's.
+    it('uses no Mantine colour, active or not', () => {
+        const { container } = render(<DesignAssetsGrid items={mockItems} activeUrl={mockItems[0].url} />);
+        // The elements' own styles: the test wrapper's Mantine provider writes a <style> of its own.
+        const styles = [...container.querySelectorAll('[style]')].map((el) => el.getAttribute('style')).join(';');
+        expect(styles).toContain('--mullion-color-primary-stroke');
+        expect(styles).not.toContain('--mantine');
+    });
 });

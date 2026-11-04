@@ -10774,3 +10774,24 @@ msgstr "蒙版宽度 %"
 
 msgid "Mask height %"
 msgstr "蒙版高度 %"
+
+msgid "Media #{{n}}"
+msgstr "媒体 #{{n}}"
+
+msgid "{{name}}, assigned to {{slots}}"
+msgstr "{{name}}，已分配到{{slots}}"
+
+msgid "{{name}}, unassigned"
+msgstr "{{name}}，未分配"
+
+msgid "Close layers panel"
+msgstr "关闭图层面板"
+
+msgid "Close media panel"
+msgstr "关闭媒体面板"
+
+msgid "Close properties panel"
+msgstr "关闭属性面板"
+
+msgid "Asset library"
+msgstr "素材库"

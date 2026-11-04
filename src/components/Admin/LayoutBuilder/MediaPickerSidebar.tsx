@@ -24,7 +24,8 @@ import {
 } from '@tabler/icons-react';
 import type { LayoutSlot, LayoutTemplate, MediaItem } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Badge, Button, UnstyledButton, ActionIcon, TextInput, Menu, Tooltip, Image, ScrollArea } from '@/ui';
+import { uiRem, Stack, Group, Text, Badge, Button, UnstyledButton, TextInput, Menu, Tooltip, Image, ScrollArea, SegmentedControl, Box } from '@/ui';
+import { BrandPlaceholder } from './CanvasChrome';
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -56,6 +57,25 @@ function buildMediaSlotMap(
     }
   });
   return map;
+}
+
+/**
+ * A media thumbnail. One whose file fails, or that has none, shows the brand placeholder rather than the browser's
+ * broken image (P81-B; designer, 2026-11-03, the builder pass §4.9).
+ */
+function MediaThumb({ src, width, height, radius }: { src: string; width: number | string; height: number; radius?: number }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  if (!src || failedSrc === src) {
+    return (
+      <Box style={{ width, height, flexShrink: 0, borderRadius: radius ?? 0, overflow: 'hidden' }}>
+        <BrandPlaceholder size="thumb" />
+      </Box>
+    );
+  }
+  return (
+    <Image src={src} alt="" width={width} height={height} radius={radius ?? 0} fit="cover" style={{ flexShrink: 0 }}
+      onError={() => setFailedSrc(src)} />
+  );
 }
 
 // ── Component ────────────────────────────────────────────────
@@ -146,6 +166,20 @@ export function MediaPickerSidebar({
     [singleSelectedSlotId, onAssignMedia],
   );
 
+  // [P81-B] One translated sentence: it was English template text around the name.
+  const itemName = useCallback(
+    (item: MediaItem, slots: number[] | undefined) => {
+      const name = item.title || t('lb_mps_media_n', 'Media #{{n}}', { n: item.order + 1 });
+      return slots && slots.length > 0
+        ? t('lb_mps_item_assigned', '{{name}}, assigned to {{slots}}', {
+          name,
+          slots: slots.map((n) => t('lb_mps_slot_n', 'Slot {{n}}', { n })).join(', '),
+        })
+        : t('lb_mps_item_unassigned', '{{name}}, unassigned', { name });
+    },
+    [t],
+  );
+
   // Handle drag start: store mediaId + metadata in dataTransfer
   const handleDragStart = useCallback(
     (e: React.DragEvent<HTMLButtonElement>, mediaItem: MediaItem) => {
@@ -192,9 +226,9 @@ export function MediaPickerSidebar({
               {t('lb_mps_shuffle', 'Shuffle & fill')}
             </Menu.Item>
             <Menu.Divider />
+            {/* [P81-B] Neutral by rule 22: Undo restores the assignments. */}
             <Menu.Item
               leftSection={<IconTrash size={13} />}
-              tone="danger"
               onClick={handleClearAll}
               disabled={!template.slots.some((s) => s.mediaId)}
             >
@@ -215,28 +249,17 @@ export function MediaPickerSidebar({
           style={{ flex: 1 }}
           aria-label={t('lb_mps_search_aria', 'Search media')}
         />
-        <Tooltip label={t('lb_mps_list_view', 'List view')}>
-          <ActionIcon
-            size="sm"
-            variant={viewMode === 'list' ? 'filled' : 'subtle'}
-            onClick={() => setViewMode('list')}
-            aria-label={t('lb_mps_list_view', 'List view')}
-            aria-pressed={viewMode === 'list'}
-          >
-            <IconLayoutList size={14} />
-          </ActionIcon>
-        </Tooltip>
-        <Tooltip label={t('lb_mps_grid_view', 'Grid view')}>
-          <ActionIcon
-            size="sm"
-            variant={viewMode === 'grid' ? 'filled' : 'subtle'}
-            onClick={() => setViewMode('grid')}
-            aria-label={t('lb_mps_grid_view', 'Grid view')}
-            aria-pressed={viewMode === 'grid'}
-          >
-            <IconLayoutGrid size={14} />
-          </ActionIcon>
-        </Tooltip>
+        {/* [P81-B] A two-way choice is a segmented control, at icon size (designer, 2026-11-03, the builder pass §4.9). */}
+        <SegmentedControl
+          size="xs"
+          aria-label={t('lb_mps_view', 'View')}
+          value={viewMode}
+          onChange={(v) => setViewMode(v === 'grid' ? 'grid' : 'list')}
+          data={[
+            { value: 'list', label: <IconLayoutList size={14} />, 'aria-label': t('lb_mps_list_view', 'List view') },
+            { value: 'grid', label: <IconLayoutGrid size={14} />, 'aria-label': t('lb_mps_grid_view', 'Grid view') },
+          ]}
+        />
       </Group>
 
       {singleSelectedSlotId ? (
@@ -252,7 +275,7 @@ export function MediaPickerSidebar({
       {/* Assigned media per slot — quick overview */}
       {template.slots.some((s) => s.mediaId) && (
         <>
-          <Text size="xs" weight={500} style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+          <Text size="xs" weight={500} style={{ marginTop: 'var(--mullion-spacing-xs)' }}>
             {t('lb_mps_assignments', 'Assignments')}
           </Text>
           <Stack gap="4xs">
@@ -304,25 +327,13 @@ export function MediaPickerSidebar({
                     cursor: singleSelectedSlotId ? 'pointer' : 'grab',
                     border: '1px solid transparent',
                     transition: 'background 0.1s',
-                    opacity: singleSelectedSlotId ? 1 : 0.7,
                   }}
-                  aria-label={`${item.title || 'Media item'} — ${assignedToSlots && assignedToSlots.length > 0
-                    ? `assigned to slot${assignedToSlots.length > 1 ? 's' : ''} ${assignedToSlots.join(', ')}`
-                    : 'unassigned'
-                  }`}
+                  aria-label={itemName(item, assignedToSlots)}
                 >
-                  <Image
-                    src={item.thumbnail || item.url}
-                    alt=""
-                    width={40}
-                    height={40}
-                    radius={4}
-                    fit="cover"
-                    style={{ flexShrink: 0 }}
-                  />
+                  <MediaThumb src={item.thumbnail || item.url} width={40} height={40} radius={4} />
                   <Stack gap={0} style={{ flex: 1, overflow: 'hidden' }}>
                     <Text size="xs" truncate>
-                      {item.title || `Media #${item.order + 1}`}
+                      {item.title || t('lb_mps_media_n', 'Media #{{n}}', { n: item.order + 1 })}
                     </Text>
                     <Text size="xs" tone="muted" truncate>
                       {item.type}
@@ -339,7 +350,7 @@ export function MediaPickerSidebar({
             })}
 
             {filteredMedia.length === 0 && (
-              <Text size="xs" tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-lg, var(--mantine-spacing-lg))' }}>
+              <Text size="xs" tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-lg)' }}>
                 {searchQuery ? t('lb_mps_no_results', 'No results.') : t('lb_mps_no_media', 'No media items available.')}
               </Text>
             )}
@@ -365,23 +376,14 @@ export function MediaPickerSidebar({
                     borderRadius: 4,
                     overflow: 'hidden',
                     cursor: singleSelectedSlotId ? 'pointer' : 'grab',
-                    opacity: singleSelectedSlotId ? 1 : 0.7,
+                    // [P81-B] An assigned tile takes the checked edge; it was Mantine's blue.
                     border: assignedToSlots?.length
-                      ? '2px solid var(--mantine-color-blue-5)'
+                      ? '2px solid var(--mullion-color-primary-stroke)'
                       : '2px solid transparent',
                   }}
-                  aria-label={`${item.title || 'Media item'} — ${assignedToSlots && assignedToSlots.length > 0
-                    ? `assigned to slot${assignedToSlots.length > 1 ? 's' : ''} ${assignedToSlots.join(', ')}`
-                    : 'unassigned'
-                  }`}
+                  aria-label={itemName(item, assignedToSlots)}
                 >
-                  <Image
-                    src={item.thumbnail || item.url}
-                    alt=""
-                    width="100%"
-                    height={80}
-                    fit="cover"
-                  />
+                  <MediaThumb src={item.thumbnail || item.url} width="100%" height={80} />
                   <div
                     style={{
                       position: 'absolute',
@@ -412,7 +414,7 @@ export function MediaPickerSidebar({
             })}
 
             {filteredMedia.length === 0 && (
-              <Text size="xs" tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-lg, var(--mantine-spacing-lg))', gridColumn: '1 / -1' }}>
+              <Text size="xs" tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-lg)', gridColumn: '1 / -1' }}>
                 {searchQuery ? t('lb_mps_no_results', 'No results.') : t('lb_mps_no_media', 'No media items available.')}
               </Text>
             )}
