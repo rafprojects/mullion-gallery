@@ -19,22 +19,31 @@ const campaign = {
   updatedAt: '2026-01-02T00:00:00.000Z',
 };
 
-/** Opens the builder; `media` gives the campaign media whose files answer 404, as a file deleted from the library would. */
-export async function openBuilder(page: Page, { media = [] as Record<string, unknown>[], pro = false } = {}) {
-  await page.addInitScript((isPro) => {
-    const g = window as Window & { __MULLION_AUTH_PROVIDER__?: string; __MULLION_API_BASE__?: string; __MULLION_CONFIG__?: Record<string, unknown> };
+/**
+ * Opens the builder; `media` gives the campaign media whose files answer 404, as a file deleted from the library would.
+ * `settings` overrides the stored settings, such as `{ theme: 'default-light', applyThemeEverywhere: true }`.
+ */
+export async function openBuilder(
+  page: Page,
+  { media = [] as Record<string, unknown>[], pro = false, settings = {} as Record<string, unknown> } = {},
+) {
+  const theme = typeof settings.theme === 'string' ? settings.theme : undefined;
+  await page.addInitScript(([isPro, themeId]) => {
+    const g = window as Window & { __MULLION_AUTH_PROVIDER__?: string; __MULLION_API_BASE__?: string; __MULLION_CONFIG__?: Record<string, unknown>; __mullionThemeId?: string };
     g.__MULLION_AUTH_PROVIDER__ = 'wp-jwt';
     g.__MULLION_API_BASE__ = 'http://127.0.0.1:5173';
     // A Pro licence opens the Pro-only parts, such as text layers.
     g.__MULLION_CONFIG__ = { enableJwt: true, restNonce: 'n', ...(isPro ? { license: { isPro: true } } : {}) };
     localStorage.setItem('mullion_access_token', 'fake-token');
     localStorage.setItem('mullion_user', JSON.stringify({ id: '1', email: 'admin@example.com', role: 'admin' }));
-  }, pro);
+    // The page starts on the theme WordPress injects, as the plugin does.
+    if (themeId) g.__mullionThemeId = themeId;
+  }, [pro, theme] as const);
   const json = (body: unknown) => (route: { fulfill: (r: { status: number; contentType: string; body: string }) => Promise<void> }) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   await page.route('**/wp-json/jwt-auth/v1/token/validate', json({}));
   await page.route('**/wp-json/mullion-gallery/v1/permissions', json({ campaignIds: ['101'], isAdmin: true }));
-  await page.route('**/wp-json/mullion-gallery/v1/settings', json({ theme: 'default-dark', authBarDisplayMode: 'floating' }));
+  await page.route('**/wp-json/mullion-gallery/v1/settings', json({ theme: 'default-dark', authBarDisplayMode: 'floating', ...settings }));
   await page.route('**/wp-json/mullion-gallery/v1/campaigns**', json({ items: [campaign], mediaByCampaign: { '101': media } }));
   // After the list's route, so it wins: the media panel asks for a campaign's media on its own.
   await page.route('**/wp-json/mullion-gallery/v1/campaigns/101/media', json(media));

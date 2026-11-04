@@ -7,9 +7,10 @@
  */
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconClockHour4, IconTrash } from '@tabler/icons-react';
+import { IconClockHour4 } from '@tabler/icons-react';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Text, Box, ActionIcon, UnstyledButton, Popover, Tooltip, ScrollArea } from '@/ui';
+import { uiRem, Text, Box, ActionIcon, Popover, Tooltip, ScrollArea } from '@/ui';
+import { HistoryList } from './HistoryList';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -65,14 +66,14 @@ export function BuilderHistoryDropdown({
     <Popover opened={opened} onChange={setOpened} keepMounted>
       {/* The trigger toggles the popover and reports its state itself (P81-A). */}
       <Tooltip label={t('lb_hist_title', 'History ({{count}})', { count })}>
-        <Popover.Trigger render={<ActionIcon variant="subtle" aria-label={t('lb_histd_open', 'Open history')} />}>
+        <Popover.Trigger render={<ActionIcon variant="subtle" tone="default" aria-label={t('lb_histd_open', 'Open history')} />}>
           <IconClockHour4 size={18} />
         </Popover.Trigger>
       </Tooltip>
 
       <Popover.Content side="bottom" align="start" width={280} style={{ padding: '0' }}>
         {/* Header */}
-        <Box paddingInline="sm" style={{ paddingTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))', paddingBottom: uiRem(0.25), borderBottom: '1px solid var(--mantine-color-default-border)' }}>
+        <Box paddingInline="sm" style={{ paddingTop: 'var(--mullion-spacing-xs)', paddingBottom: uiRem(0.25), borderBottom: '1px solid var(--mullion-color-border)' }}>
           <Text size="xs" weight={600} tone="muted" transform="uppercase">
             {t('lb_hist_title', 'History ({{count}})', { count })}
           </Text>
@@ -90,72 +91,16 @@ export function BuilderHistoryDropdown({
           </Box>
         ) : (
           <ScrollArea style={{ maxHeight: 300 }} type="auto" offsetScrollbars>
-            <Stack gap={0} paddingBlock={4}>
-              {/* The bar takes a gutter: over the list it covered the end of each timestamp (P81-A). */}
-              {/* Entries in reverse order (newest first) */}
-              {[...historyEntries].reverse().map((entry, reversedIdx) => {
-                const entryIdx = historyEntries.length - 1 - reversedIdx;
-                const isCurrent = entryIdx === historyCurrentIndex;
-                const isFuture = entryIdx > historyCurrentIndex;
-
-                return (
-                  <UnstyledButton
-                    key={entry.id}
-                    data-testid={`history-dropdown-entry-${entryIdx}`}
-                    onClick={() => handleJump(entryIdx)}
-                    aria-label={t('lb_hist_jump_to', 'Jump to: {{label}}', { label: entry.label })}
-                    style={{
-                      borderRadius: 4,
-                      padding: '4px 10px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      background: isCurrent
-                        ? 'var(--mantine-color-blue-light)'
-                        : 'transparent',
-                      opacity: isFuture ? 0.45 : 1,
-                    }}
-                  >
-                    <Text
-                      size="xs"
-                      weight={isCurrent ? 600 : 400}
-                      {...(isCurrent ? { c: 'blue' as const } : {})}
-                      truncate
-                      style={{ flex: 1 }}
-                    >
-                      {entry.label}
-                    </Text>
-                    <Text size="xs" tone="muted" style={{ flexShrink: 0 }}>
-                      {new Date(entry.timestamp).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit',
-                      })}
-                    </Text>
-                  </UnstyledButton>
-                );
-              })}
-
-              {/* Initial / oldest state sentinel */}
-              <UnstyledButton
-                data-testid="history-dropdown-entry-initial"
-                onClick={() => handleJump(-1)}
-                aria-label={t('lb_hist_jump_initial', 'Jump to initial state')}
-                style={{
-                  borderRadius: 4,
-                  padding: '4px 10px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  opacity: historyCurrentIndex === -1 ? 1 : 0.45,
-                }}
-              >
-                <Text size="xs" tone="muted" italic style={{ flex: 1 }}>
-                  {isHistoryTrimmed ? t('lb_hist_oldest', 'Oldest state') : t('lb_hist_initial', 'Initial state')}
-                </Text>
-                <IconTrash size={12} style={{ opacity: 0.5 }} />
-              </UnstyledButton>
-            </Stack>
+            {/* The bar takes a gutter: over the list it covered the end of each timestamp (P81-A). */}
+            <Box paddingBlock={4}>
+              <HistoryList
+                entries={historyEntries}
+                currentIndex={historyCurrentIndex}
+                isTrimmed={isHistoryTrimmed}
+                onJump={handleJump}
+                testIdPrefix="history-dropdown-entry"
+              />
+            </Box>
           </ScrollArea>
         )}
       </Popover.Content>

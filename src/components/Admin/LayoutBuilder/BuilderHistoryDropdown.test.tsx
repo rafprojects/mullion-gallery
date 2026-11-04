@@ -143,3 +143,16 @@ describe('BuilderHistoryDropdown (P30-E)', () => {
     expect(document.querySelector('[data-testid="history-dropdown-entry-0"]')).toBeDefined();
   });
 });
+
+describe('BuilderHistoryDropdown — the header\'s rules (P81-B)', () => {
+  it('draws its trigger neutral, since Save is the header\'s one primary', () => {
+    renderDropdown();
+    expect(screen.getByRole('button', { name: /open history/i })).toHaveAttribute('data-mullion-tone', 'default');
+  });
+
+  it('reports the current entry with the shared rows', () => {
+    renderDropdown({ historyCurrentIndex: 1 });
+    expect(document.querySelector('[data-testid="history-dropdown-entry-1"]')).toHaveAttribute('aria-current', 'step');
+    expect(document.querySelector('[data-testid="history-dropdown-entry-initial"] svg')).toBeNull();
+  });
+});

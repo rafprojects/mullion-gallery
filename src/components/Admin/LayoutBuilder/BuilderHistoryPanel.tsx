@@ -1,10 +1,11 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Stack, Group, Text, Box, ActionIcon, UnstyledButton, Tooltip, ScrollArea } from '@/ui';
-import { IconClockHour4, IconTrash } from '@tabler/icons-react';
+import { Group, Text, Box, ActionIcon, Tooltip, ScrollArea } from '@/ui';
+import { IconClockHour4 } from '@tabler/icons-react';
 import type { IDockviewPanelProps } from 'dockview';
 import { useBuilderDock } from './BuilderDockContext';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
+import { HistoryList } from './HistoryList';
 
 // ── Component ────────────────────────────────────────────────
 
@@ -50,7 +51,7 @@ export function BuilderHistoryPanel(_props: IDockviewPanelProps) {
   return (
     <Box style={{ height: '100%', display: 'flex', flexDirection: 'column' }} padding="xs">
       {/* Header */}
-      <Group justify="space-between" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }} paddingInline={4}>
+      <Group justify="space-between" style={{ marginBottom: 'var(--mullion-spacing-xs)' }} paddingInline={4}>
         <Text size="xs" weight={600} tone="muted" transform="uppercase">
           {t('lb_hist_title', 'History ({{count}})', { count: historyEntries.length })}
         </Text>
@@ -59,6 +60,7 @@ export function BuilderHistoryPanel(_props: IDockviewPanelProps) {
             <ActionIcon aria-keyshortcuts="Control+Z Meta+Z"
               size="sm"
               variant="subtle"
+              tone="default"
               disabled={!canUndo}
               onClick={undo}
               aria-label={t('lb_hist_undo', 'Undo')}
@@ -70,6 +72,7 @@ export function BuilderHistoryPanel(_props: IDockviewPanelProps) {
             <ActionIcon aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
               size="sm"
               variant="subtle"
+              tone="default"
               disabled={!canRedo}
               onClick={redo}
               aria-label={t('lb_hist_redo', 'Redo')}
@@ -82,73 +85,13 @@ export function BuilderHistoryPanel(_props: IDockviewPanelProps) {
 
       {/* Entry list */}
       <ScrollArea style={{ flex: 1 }} type="auto">
-        <Stack gap={0}>
-          {/* Show entries in reverse (most recent first) */}
-          {[...historyEntries].reverse().map((entry, reversedIdx) => {
-            const entryIdx = historyEntries.length - 1 - reversedIdx;
-            const isCurrent = entryIdx === historyCurrentIndex;
-            const isFuture = entryIdx > historyCurrentIndex;
-
-            return (
-              <UnstyledButton
-                key={entry.id}
-                data-testid={`history-entry-${entryIdx}`}
-                onClick={() => handleJump(entryIdx)}
-                style={{
-                  borderRadius: 4,
-                  padding: '4px 8px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  width: '100%',
-                  background: isCurrent
-                    ? 'var(--mantine-color-blue-light)'
-                    : 'transparent',
-                  opacity: isFuture ? 0.45 : 1,
-                }}
-                aria-label={t('lb_hist_jump_to', 'Jump to: {{label}}', { label: entry.label })}
-              >
-                <Text
-                  size="xs"
-                  weight={isCurrent ? 600 : 400}
-                  {...(isCurrent ? { c: 'blue' as const } : {})}
-                  truncate
-                  style={{ flex: 1 }}
-                >
-                  {entry.label}
-                </Text>
-                <Text size="xs" tone="muted" style={{ flexShrink: 0 }}>
-                  {new Date(entry.timestamp).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit',
-                  })}
-                </Text>
-              </UnstyledButton>
-            );
-          })}
-
-          {/* "Initial state" marker at the bottom */}
-          <UnstyledButton
-            data-testid="history-entry-initial"
-            onClick={() => jumpToHistoryIndex(-1)}
-            style={{
-              borderRadius: 4,
-              padding: '4px 8px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              width: '100%',
-              opacity: historyCurrentIndex === -1 ? 1 : 0.45,
-            }}
-            aria-label={t('lb_hist_jump_initial', 'Jump to initial state')}
-          >
-            <Text size="xs" tone="muted" italic style={{ flex: 1 }}>
-              {isHistoryTrimmed ? t('lb_hist_oldest', 'Oldest state') : t('lb_hist_initial', 'Initial state')}
-            </Text>
-            <IconTrash size={12} style={{ opacity: 0.5 }} />
-          </UnstyledButton>
-        </Stack>
+        <HistoryList
+          entries={historyEntries}
+          currentIndex={historyCurrentIndex}
+          isTrimmed={isHistoryTrimmed}
+          onJump={handleJump}
+          testIdPrefix="history-entry"
+        />
       </ScrollArea>
     </Box>
   );

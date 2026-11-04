@@ -82,10 +82,11 @@ export interface LayoutBuilderMenuBarProps {
   onClearGuides: () => void;
 }
 
+// [P81-B] Neutral triggers: Save is the header's one primary (designer, 2026-11-03, the builder pass §4.8).
 function MenuButton({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Menu>
-      <Menu.Trigger render={<Button variant="subtle"
+      <Menu.Trigger render={<Button variant="subtle" tone="default"
           size="xs" compact
           rightSection={<IconChevronDown size={10} />}
           style={{ fontWeight: 500, fontSize: 12, letterSpacing: 0 }} />}>
@@ -233,7 +234,8 @@ export function LayoutBuilderMenuBar({
         <Menu.Item leftSection={<IconCopy size={14} />} onClick={onDuplicate} disabled={!hasSelection}>
           {t('lb_menu_duplicate', 'Duplicate')}
         </Menu.Item>
-        <Menu.Item leftSection={<IconTrash size={14} />} onClick={onDelete} disabled={!hasSelection} tone="danger">
+        {/* [P81-B] Neutral by rule 22: Undo restores the slots, and the guides below. */}
+        <Menu.Item leftSection={<IconTrash size={14} />} onClick={onDelete} disabled={!hasSelection}>
           {t('lb_menu_delete', 'Delete')}
         </Menu.Item>
         <Menu.Divider />
@@ -248,7 +250,7 @@ export function LayoutBuilderMenuBar({
 
       {/* ── View ── */}
       <Menu onChange={(opened) => { if (opened) (refreshPanelState)(); }}>
-        <Menu.Trigger render={<Button variant="subtle"
+        <Menu.Trigger render={<Button variant="subtle" tone="default"
             size="xs" compact
             rightSection={<IconChevronDown size={10} />}
             style={{ fontWeight: 500, fontSize: 12, letterSpacing: 0 }} />}>
@@ -274,7 +276,6 @@ export function LayoutBuilderMenuBar({
             leftSection={<IconTrash size={14} />}
             onClick={onClearGuides}
             disabled={guideCount === 0}
-            tone="danger"
           >
             {t('lb_menu_clear_guides', 'Clear guides')}
           </Menu.Item>

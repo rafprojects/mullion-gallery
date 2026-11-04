@@ -1,0 +1,112 @@
+/**
+ * The builder's header (P81-B; designer, 2026-11-03, the builder pass §4.8). Save is its one primary and everything
+ * else is neutral, in preview too. The unsaved dot has words, and its painted colour clears 3:1 on the painted
+ * header in a dark and a light theme: as Mantine's yellow it measured 1.56:1 on light.
+ */
+
+import { test, expect, type Page } from '@playwright/test';
+import { openBuilder } from './helpers/layoutBuilder';
+
+test.describe.configure({ timeout: 180_000 });
+test.use({ viewport: { width: 1440, height: 900 } });
+
+/** Reads painted pixels by decoding a screenshot in the page. */
+async function pixels(page: Page, points: [number, number][]): Promise<number[][]> {
+  const png = (await page.screenshot()).toString('base64');
+  return page.evaluate(async ({ png, points }) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${png}`;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(img, 0, 0);
+    return points.map(([x, y]) => Array.from(ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data.slice(0, 3)));
+  }, { png, points });
+}
+
+const luminance = (rgb: number[]) => {
+  const [r, g, b] = rgb.map((v) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+};
+const ratio = (a: number[], b: number[]) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (hi! + 0.05) / (lo! + 0.05);
+};
+
+/** Every live button in the header, with its ink and variant, and the theme's text colour there. */
+async function headerButtons(page: Page) {
+  // A control fades its colours, so one that just turned live reads between its two inks.
+  await page.locator('[data-lb-header]').evaluate((header) =>
+    Promise.all(header.getAnimations({ subtree: true }).map((a) => a.finished)));
+  return page.locator('[data-lb-header]').evaluate((header) => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--mullion-color-text)';
+    header.appendChild(probe);
+    const text = getComputedStyle(probe).color;
+    probe.remove();
+    const buttons = [...header.querySelectorAll('button')].filter((b) => !b.disabled).map((b) => ({
+      name: b.getAttribute('aria-label') ?? b.textContent!.trim(),
+      ink: getComputedStyle(b).color,
+      variant: b.getAttribute('data-variant'),
+    }));
+    return { text, buttons };
+  });
+}
+
+test('Save is the header\'s one primary, and the rest of it is neutral, in preview too', async ({ page }) => {
+  await openBuilder(page);
+  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  await page.mouse.move(700, 600);
+
+  for (const state of ['editing', 'preview']) {
+    if (state === 'preview') {
+      await page.locator('[data-lb-header]').getByRole('button', { name: 'Preview' }).click();
+      await page.mouse.move(700, 600);
+    }
+    const { text, buttons } = await headerButtons(page);
+    expect(buttons.find((b) => b.name === 'Save')?.variant, state).toBe('filled');
+    const others = buttons.filter((b) => b.name !== 'Save');
+    const expected = ['Undo', 'Open history', 'File', 'Edit', 'View', 'Options', 'Close', state === 'preview' ? 'Exit preview' : 'Preview'];
+    expect(others.map((b) => b.name), state).toEqual(expect.arrayContaining(expected));
+    for (const b of others) {
+      expect(b.variant, `${state}: ${b.name}`).not.toBe('filled');
+      // Preview's on state is the selection's primary wash, whose icon keeps the tone (control.css, the icon exception).
+      if (b.name === 'Exit preview') expect(b.variant).toBe('light');
+      else expect(b.ink, `${state}: ${b.name}`).toBe(text);
+    }
+  }
+});
+
+for (const [scheme, settings] of [
+  ['dark', {}],
+  ['light', { theme: 'default-light', applyThemeEverywhere: true }],
+] as const) {
+  test(`the unsaved dot has words and clears 3:1 on the ${scheme} header`, async ({ page }) => {
+    await openBuilder(page, { settings });
+    const header = page.locator('[data-lb-header]');
+    const dot = header.getByRole('img', { name: 'Unsaved changes' });
+    await expect(dot).toHaveCount(0);
+    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await expect(dot).toBeVisible();
+
+    await dot.hover();
+    await expect(page.locator('.mullion-tooltip', { hasText: 'Unsaved changes' })).toBeVisible();
+    await page.mouse.move(700, 600);
+    await expect(page.locator('.mullion-tooltip', { hasText: 'Unsaved changes' })).toHaveCount(0);
+
+    const box = (await dot.boundingBox())!;
+    const [ink, ground] = await pixels(page, [
+      [box.x + box.width / 2, box.y + box.height / 2],
+      [box.x + box.width / 2, box.y - 4],
+    ]);
+    // The theme under test, so a light run cannot pass by measuring the dark header.
+    if (scheme === 'light') expect(luminance(ground!), 'the header is light').toBeGreaterThan(0.6);
+    else expect(luminance(ground!), 'the header is dark').toBeLessThan(0.1);
+    expect(ratio(ink!, ground!), `dot ${ink} on ${ground}`).toBeGreaterThanOrEqual(3);
+  });
+}

@@ -386,4 +386,17 @@ describe('BuilderHistoryPanel (P19-B)', () => {
     fireEvent.click(initialEntry);
     expect(jumpSpy).toHaveBeenCalledWith(-1);
   });
+
+  it('draws Undo and Redo neutral and reports the current entry (P81-B)', () => {
+    mockBuilderHistoryReturn.historyEntries = [
+      { id: 'h1', label: 'Add slot', timestamp: Date.now() },
+      { id: 'h2', label: 'Rename template', timestamp: Date.now() },
+    ];
+    mockBuilderHistoryReturn.historyCurrentIndex = 0;
+    renderPanel();
+    expect(screen.getByLabelText('Undo')).toHaveAttribute('data-mullion-tone', 'default');
+    expect(screen.getByLabelText('Redo')).toHaveAttribute('data-mullion-tone', 'default');
+    expect(screen.getByTestId('history-entry-0')).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByTestId('history-entry-initial').querySelector('svg')).toBeNull();
+  });
 });

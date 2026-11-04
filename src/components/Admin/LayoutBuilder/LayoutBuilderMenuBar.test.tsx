@@ -54,3 +54,27 @@ describe('LayoutBuilderMenuBar — Clear guides (P59-F)', () => {
     expect(onClearGuides).toHaveBeenCalledTimes(1);
   });
 });
+
+// [P81-B] Save is the header's one primary (designer, 2026-11-03, the builder pass §4.8).
+describe('LayoutBuilderMenuBar — neutral (P81-B)', () => {
+  it('draws its menu triggers neutral', () => {
+    render(<LayoutBuilderMenuBar {...makeProps()} />);
+    for (const name of ['File', 'Edit', 'View', 'Options']) {
+      expect(screen.getByRole('button', { name }), name).toHaveAttribute('data-mullion-tone', 'default');
+    }
+  });
+
+  it('draws Delete neutral, since Undo restores the slots', () => {
+    render(<LayoutBuilderMenuBar {...makeProps({ hasSelection: true })} />);
+    fireEvent.click(screen.getByText('Edit'));
+    const item = screen.getByText('Delete').closest('[role="menuitem"]');
+    expect(item).not.toHaveAttribute('data-mullion-tone', 'danger');
+  });
+
+  it('draws Clear guides neutral, since Undo restores the guides', () => {
+    render(<LayoutBuilderMenuBar {...makeProps({ guideCount: 2 })} />);
+    fireEvent.click(screen.getByText('View'));
+    const item = screen.getByText('Clear guides').closest('[role="menuitem"]');
+    expect(item).not.toHaveAttribute('data-mullion-tone', 'danger');
+  });
+});

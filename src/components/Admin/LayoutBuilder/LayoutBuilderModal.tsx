@@ -529,6 +529,7 @@ export function LayoutBuilderModal({
       >
         {/* ── Header Bar ── */}
         <Box
+          data-lb-header=""
           paddingInline="md"
           paddingBlock="xs"
           style={{
@@ -542,16 +543,22 @@ export function LayoutBuilderModal({
             <Group gap="sm" wrap="nowrap">
               <Group gap="3xs" wrap="nowrap" align="center">
                 {builder.isDirty && (
-                  <Box
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      background: 'var(--mantine-color-yellow-5)',
-                      flexShrink: 0,
-                    }}
-                    aria-label={tr('lb_mod_unsaved', 'Unsaved changes')}
-                  />
+                  // [P81-B] The `warning` text rung, which clears the surfaces where yellow measured 1.56:1 on light,
+                  // and words as well as colour (designer, 2026-11-03, the builder pass §4.8).
+                  <Tooltip label={tr('lb_mod_unsaved', 'Unsaved changes')}>
+                    <Box
+                      role="img"
+                      aria-label={tr('lb_mod_unsaved', 'Unsaved changes')}
+                      data-lb-unsaved=""
+                      style={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: '50%',
+                        background: 'var(--mullion-warning-text)',
+                        flexShrink: 0,
+                      }}
+                    />
+                  </Tooltip>
                 )}
                 <TextInput
                   value={builder.template.name}
@@ -566,6 +573,7 @@ export function LayoutBuilderModal({
               <Tooltip label={tr('lb_mod_undo_tt', 'Undo (Ctrl+Z)')}>
                 <ActionIcon aria-keyshortcuts="Control+Z Meta+Z"
                   variant="subtle"
+                  tone="default"
                   disabled={!builder.canUndo}
                   onClick={builder.undo}
                   aria-label={tr('lb_mod_undo', 'Undo')}
@@ -576,6 +584,7 @@ export function LayoutBuilderModal({
               <Tooltip label={tr('lb_mod_redo_tt', 'Redo (Ctrl+Shift+Z)')}>
                 <ActionIcon aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
                   variant="subtle"
+                  tone="default"
                   disabled={!builder.canRedo}
                   onClick={builder.redo}
                   aria-label={tr('lb_mod_redo', 'Redo')}
@@ -627,8 +636,10 @@ export function LayoutBuilderModal({
             {/* Right: preview + save + close */}
             <Group gap="sm" wrap="nowrap">
               <Tooltip label={builder.isPreview ? tr('lb_mod_edit_mode', 'Edit mode') : tr('lb_mod_preview_mode', 'Preview mode')}>
+                {/* [P81-B] Neutral at rest; in preview a primary wash, so Save stays the only filled control. */}
                 <ActionIcon
-                  variant={builder.isPreview ? 'filled' : 'subtle'}
+                  variant={builder.isPreview ? 'light' : 'subtle'}
+                  tone={builder.isPreview ? 'primary' : 'default'}
                   onClick={builder.togglePreview}
                   aria-label={builder.isPreview ? tr('lb_mod_exit_preview', 'Exit preview') : tr('lb_mod_preview', 'Preview')}
                 >
@@ -648,7 +659,7 @@ export function LayoutBuilderModal({
               >
                 {tr('lb_mod_save', 'Save')}
               </Button>
-              <Button variant="subtle" onClick={handleClose} size="sm">
+              <Button variant="default" onClick={handleClose} size="sm">
                 {tr('lb_mod_close', 'Close')}
               </Button>
             </Group>
