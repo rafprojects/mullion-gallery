@@ -1,0 +1,46 @@
+// [P81-B] An asset tile (designer, 2026-11-05, §4): its actions in one More actions control at the top-right, shown
+// on hover and keyboard focus with a mouse and always on touch, so the picture stays clear the rest of the time.
+.tile {
+  position: relative;
+}
+
+.more {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .more {
+    opacity: 0;
+  }
+
+  .tile:hover .more,
+  .tile:focus-within .more,
+  .more[aria-expanded='true'] {
+    opacity: 1;
+  }
+}
+
+// The type badge and, when the asset is shared, its state, at the bottom-left; a state is not a control.
+.badges {
+  position: absolute;
+  inset-block-end: 2px;
+  inset-inline-start: 2px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  color: white;
+  background-color: rgb(0 0 0 / 0.6);
+}

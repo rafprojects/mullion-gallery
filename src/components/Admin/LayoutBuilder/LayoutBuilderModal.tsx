@@ -79,11 +79,14 @@ function DockGroupClose({ activePanel }: IDockviewHeaderActionsProps) {
   // The canvas has none: the builder does nothing without it.
   if (!activePanel || !name) return null;
   return (
-    <Tooltip label={name}>
-      <ActionIcon size="sm" variant="subtle" tone="default" aria-label={name} onClick={() => activePanel.api.close()}>
-        <IconX size={14} />
-      </ActionIcon>
-    </Tooltip>
+    // Centred on the tab row, at rule 21's 24px (designer, 2026-11-05): dockview's actions box sat it high.
+    <div style={{ height: '100%', display: 'flex', alignItems: 'center', paddingInline: 4 }}>
+      <Tooltip label={name}>
+        <ActionIcon size={24} variant="subtle" tone="default" aria-label={name} onClick={() => activePanel.api.close()}>
+          <IconX size={14} />
+        </ActionIcon>
+      </Tooltip>
+    </div>
   );
 }
 

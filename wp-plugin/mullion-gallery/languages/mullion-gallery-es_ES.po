@@ -8665,18 +8665,6 @@ msgstr "Aún no hay recursos de diseño en la biblioteca."
 msgid "File type: {{type}}"
 msgstr "Tipo de archivo: {{type}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2574
-msgid "Tags: {{tags}}"
-msgstr "Etiquetas: {{tags}}"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2575
-msgid "Add tags"
-msgstr "Añadir etiquetas"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2576
-msgid "Edit tags for {{name}}"
-msgstr "Editar las etiquetas de {{name}}"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2578
 msgid "Add a tag…"
 msgstr "Añadir una etiqueta…"
@@ -10607,9 +10595,6 @@ msgstr "Eliminar {{title}} permanentemente"
 msgid "Exclusive only: show only media exclusive to this campaign"
 msgstr "Solo exclusivos: mostrar solo los medios exclusivos de esta campaña"
 
-msgid "Edit tags for {{name}}. Tags: {{tags}}"
-msgstr "Editar las etiquetas de {{name}}. Etiquetas: {{tags}}"
-
 msgid "Clear"
 msgstr "Borrar"
 
@@ -10813,3 +10798,21 @@ msgstr "Eligiendo para la ranura {{n}}"
 
 msgid "{{name}}: <warn>not found</warn>"
 msgstr "{{name}}: <warn>no encontrado</warn>"
+
+msgid "Edit tags"
+msgstr "Editar etiquetas"
+
+msgid "Available in all spaces"
+msgstr "Disponible en todos los espacios"
+
+msgid "Delete…"
+msgstr "Eliminar…"
+
+msgid "More actions for {{name}}"
+msgstr "Más acciones para {{name}}"
+
+msgid "Tags for {{name}}"
+msgstr "Etiquetas de {{name}}"
+
+msgid "{{name}}: not found"
+msgstr "{{name}}: no encontrado"

@@ -672,6 +672,30 @@ describe('the menu', () => {
     expect(onChange).toHaveBeenCalledWith('b');
     expect(screen.getByRole('menu'), 'a radio item keeps the menu open, so the check is seen to move').toBeTruthy();
   });
+
+  // [P81-B] A setting that is on or off (designer, 2026-11-05: "a checkable item, so it shows its current state").
+  it('a checkbox item reports whether it is checked, marks it with a check and toggles', async () => {
+    const onCheckedChange = vi.fn();
+    mount(
+      <Menu defaultOpened>
+        <Menu.Trigger>t</Menu.Trigger>
+        <Menu.Content>
+          <Menu.CheckboxItem checked onCheckedChange={onCheckedChange}>Available in all spaces</Menu.CheckboxItem>
+          <Menu.CheckboxItem checked={false} onCheckedChange={vi.fn()}>Show grid</Menu.CheckboxItem>
+        </Menu.Content>
+      </Menu>,
+    );
+    const on = screen.getByRole('menuitemcheckbox', { name: 'Available in all spaces' });
+    const off = screen.getByRole('menuitemcheckbox', { name: 'Show grid' });
+    expect(on.getAttribute('aria-checked')).toBe('true');
+    expect(off.getAttribute('aria-checked')).toBe('false');
+    expect(on.getAttribute(FOCUS_ATTR)).toBe('inset');
+    expect(on.querySelector('svg')).not.toBeNull();
+    expect(off.querySelector('svg')).toBeNull();
+
+    await userEvent.click(on);
+    expect(onCheckedChange).toHaveBeenCalledWith(false);
+  });
 });
 
 describe('the tooltip', () => {

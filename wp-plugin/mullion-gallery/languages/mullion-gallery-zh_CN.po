@@ -8665,18 +8665,6 @@ msgstr "库中尚无设计素材。"
 msgid "File type: {{type}}"
 msgstr "文件类型：{{type}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2574
-msgid "Tags: {{tags}}"
-msgstr "标签：{{tags}}"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2575
-msgid "Add tags"
-msgstr "添加标签"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2576
-msgid "Edit tags for {{name}}"
-msgstr "编辑 {{name}} 的标签"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2578
 msgid "Add a tag…"
 msgstr "添加标签…"
@@ -10607,9 +10595,6 @@ msgstr "永久删除 {{title}}"
 msgid "Exclusive only: show only media exclusive to this campaign"
 msgstr "仅限专属：仅显示此活动专属的媒体"
 
-msgid "Edit tags for {{name}}. Tags: {{tags}}"
-msgstr "编辑 {{name}} 的标签。标签：{{tags}}"
-
 msgid "Clear"
 msgstr "清除"
 
@@ -10813,3 +10798,21 @@ msgstr "正在为插槽 {{n}} 选择"
 
 msgid "{{name}}: <warn>not found</warn>"
 msgstr "{{name}}：<warn>未找到</warn>"
+
+msgid "Edit tags"
+msgstr "编辑标签"
+
+msgid "Available in all spaces"
+msgstr "在所有空间中可用"
+
+msgid "Delete…"
+msgstr "删除…"
+
+msgid "More actions for {{name}}"
+msgstr "{{name}} 的更多操作"
+
+msgid "Tags for {{name}}"
+msgstr "{{name}} 的标签"
+
+msgid "{{name}}: not found"
+msgstr "{{name}}：未找到"

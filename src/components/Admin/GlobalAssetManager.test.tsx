@@ -48,8 +48,9 @@ describe('GlobalAssetManager', () => {
     render(<GlobalAssetManager apiClient={apiClient} onNotify={onNotify} />);
     await screen.findByAltText('My Asset');
 
-    // Click the delete (×) button on the asset card.
-    fireEvent.click(screen.getByRole('button', { name: /delete My Asset/i }));
+    // [P81-B] Delete… is in the tile's More actions menu (designer, 2026-11-05).
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for My Asset' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete…' }));
 
     // A confirm modal appears.
     const confirmBtn = await screen.findByRole('button', { name: 'Delete' });
@@ -78,7 +79,8 @@ describe('GlobalAssetManager', () => {
     render(<GlobalAssetManager apiClient={apiClient} onNotify={onNotify} />);
     await screen.findByAltText('My Asset');
 
-    fireEvent.click(screen.getByRole('button', { name: /delete My Asset/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for My Asset' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete…' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
 
     // First delete fires (no force flag)…

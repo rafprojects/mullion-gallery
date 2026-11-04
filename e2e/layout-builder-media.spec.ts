@@ -30,28 +30,41 @@ test('each dock group closes from its own button at the end of the tab row, not 
   await expect(closeLayers).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Close properties panel' })).toBeVisible();
 
-  // At the end of its own tab row: level with the tabs, and right of the last one.
+  // At the end of its own tab row, right of the last tab, centred on the row and 24px at least (designer,
+  // 2026-11-05: it sat above the labels' centre line).
   const tab = (await page.locator('.dv-tab', { hasText: 'Media' }).boundingBox())!;
   const close = (await closeMedia.boundingBox())!;
   expect(close.x, 'right of the tabs').toBeGreaterThan(tab.x + tab.width);
-  expect(close.y + close.height / 2, 'on the tab row').toBeGreaterThan(tab.y);
-  expect(close.y + close.height / 2, 'on the tab row').toBeLessThan(tab.y + tab.height);
+  expect(close.y + close.height / 2, 'centred on the tab row').toBeCloseTo(tab.y + tab.height / 2, 0);
+  expect(Math.min(close.width, close.height), 'the 24px band').toBeGreaterThanOrEqual(24);
 
   await closeMedia.click();
   await expect(page.locator('.dv-tab', { hasText: 'Media' })).toHaveCount(0);
   await expect(page.locator('.dv-tab', { hasText: 'Layers' })).toBeVisible();
 });
 
+// [P81-B] Designer, 2026-11-05: choosing it again would put the problem straight back, so it says so, and stays choosable.
+test('a file that is gone says "not found" in the list you choose from', async ({ page }) => {
+  await openBuilder(page, { media: [PIER, GULL] });
+  await page.locator('.dv-tab', { hasText: 'Media' }).click();
+  const pier = page.getByRole('button', { name: 'Pier at dusk: not found, unassigned' });
+  await expect(pier).toBeVisible();
+  await expect(pier.getByRole('img', { name: 'File not found' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Gull, unassigned' }).getByRole('img', { name: 'File not found' })).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Grid view' }).click();
+  await expect(page.getByRole('button', { name: 'Pier at dusk: not found, unassigned' }).getByRole('img', { name: 'File not found' })).toBeVisible();
+});
+
 test('a thumbnail whose file fails shows the brand placeholder', async ({ page }) => {
   await openBuilder(page, { media: [PIER] });
   await page.locator('.dv-tab', { hasText: 'Media' }).click();
-  const item = page.getByRole('button', { name: 'Pier at dusk, unassigned' });
+  const item = page.getByRole('button', { name: /^Pier at dusk/ });
   await expect(item).toBeVisible();
   await expect(item.locator('[data-lb-placeholder]')).toBeVisible();
   await expect(item.locator('img')).toHaveCount(0);
 
   await page.getByRole('radio', { name: 'Grid view' }).click();
-  const tile = page.getByRole('button', { name: 'Pier at dusk, unassigned' });
+  const tile = page.getByRole('button', { name: /^Pier at dusk/ });
   await expect(tile.locator('[data-lb-placeholder]')).toBeVisible();
 });
 
@@ -151,4 +164,26 @@ test('Choose reopens a closed Media panel', async ({ page }) => {
   await mediaRow(page).getByRole('button', { name: 'Choose' }).click();
   await expect(page.locator('.dv-tab', { hasText: 'Media' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Gull/ })).toBeFocused();
+});
+
+// [P81-B] Designer, 2026-11-05, §4: a tile's actions in one More actions photo control, out of sight with a mouse
+// until reached for, and the shared state always shown as a badge.
+test('an asset tile keeps its picture clear until its More actions control is reached for', async ({ page }) => {
+  const sun = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='3.5' fill='%23e0a030'/></svg>";
+  await openBuilder(page, { assets: [{ id: 'a1', name: 'Sun disc', url: sun, isUniversal: true, tags: [], uploadedAt: '2026-01-01' }] });
+  await page.locator('.dv-tab', { hasText: 'Media' }).click();
+  const tile = page.locator('[data-lb-media-panel] [data-asset-id="a1"]');
+  const more = page.getByRole('button', { name: 'More actions for Sun disc' });
+  await expect(more).toBeAttached();
+  await page.mouse.move(5, 5);
+  expect(await more.evaluate((el) => getComputedStyle(el).opacity), 'out of sight at rest').toBe('0');
+  await tile.hover();
+  expect(await more.evaluate((el) => getComputedStyle(el).opacity), 'shown on hover').toBe('1');
+  const box = (await more.boundingBox())!;
+  expect(Math.min(box.width, box.height), 'the 24px band').toBeGreaterThanOrEqual(24);
+
+  await more.click();
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Available in all spaces' })).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  await expect(tile.getByRole('img', { name: 'Available in all spaces' })).toBeVisible();
 });

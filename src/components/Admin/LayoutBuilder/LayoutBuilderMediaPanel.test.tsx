@@ -61,7 +61,8 @@ describe('LayoutBuilderMediaPanel (P81-B)', () => {
 
   it('asks before deleting a library asset, and deletes only when confirmed', async () => {
     const { handleDeleteLibraryAsset } = renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Circle Mask' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for Circle Mask' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete…' }));
     const dialog = await screen.findByRole('dialog', { name: 'Delete asset?' });
     expect(dialog).toHaveTextContent('Delete "Circle Mask"? This cannot be undone.');
     expect(handleDeleteLibraryAsset).not.toHaveBeenCalled();
@@ -71,7 +72,8 @@ describe('LayoutBuilderMediaPanel (P81-B)', () => {
 
   it('leaves the asset when the question is cancelled', async () => {
     const { handleDeleteLibraryAsset } = renderPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Circle Mask' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for Circle Mask' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete…' }));
     await screen.findByRole('dialog', { name: 'Delete asset?' });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

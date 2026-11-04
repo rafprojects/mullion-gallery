@@ -4,7 +4,7 @@
  * z-index stacking for the selected slot.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, within } from '@/test/test-utils';
+import { render, screen, fireEvent, within, pickOption } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 import { SlotPropertiesPanel } from './SlotPropertiesPanel';
@@ -233,17 +233,9 @@ describe('SlotPropertiesPanel — shape selector', () => {
   });
 
   it('calls onUpdate with new shape when selection changes', async () => {
-    const user = userEvent.setup();
     const { onUpdate } = renderPanel({ shape: 'rectangle' });
-
-    // Open the shape select dropdown — find the displayed value and click
-    const displayed = screen.getByText(/Rectangle/i);
-    await user.click(displayed);
-
-    // Click the Diamond option
-    const option = await screen.findByText(/Diamond/i);
-    await user.click(option);
-
+    // [P81-B] Through the listbox, so the click cannot land before the options do (it raced under load).
+    await pickOption('Preset', /Diamond/);
     expect(onUpdate).toHaveBeenCalledWith({ shape: 'diamond' });
   });
 });
@@ -317,12 +309,8 @@ describe('SlotPropertiesPanel — position and size inputs', () => {
   });
 
   it('calls onUpdate when object-fit changes', async () => {
-    const user = userEvent.setup();
     const { onUpdate } = renderPanel({ objectFit: 'cover' });
-    const select = screen.getByText('Cover');
-    await user.click(select);
-    const containOption = await screen.findByText('Contain');
-    await user.click(containOption);
+    await pickOption('Fit', 'Contain');
     expect(onUpdate).toHaveBeenCalledWith({ objectFit: 'contain' });
   });
 
@@ -419,12 +407,8 @@ describe('SlotPropertiesPanel — glow hover effect', () => {
 
 describe('SlotPropertiesPanel — blend mode', () => {
   it('calls onUpdate when blend mode changes to multiply', async () => {
-    const user = userEvent.setup();
     const { onUpdate } = renderPanel({ blendMode: 'normal' });
-    const select = screen.getByText('Normal');
-    await user.click(select);
-    const option = await screen.findByText('Multiply');
-    await user.click(option);
+    await pickOption('Mode', 'Multiply');
     expect(onUpdate).toHaveBeenCalledWith({ blendMode: 'multiply' });
   });
 });

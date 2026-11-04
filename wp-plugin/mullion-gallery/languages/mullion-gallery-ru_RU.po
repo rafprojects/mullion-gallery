@@ -8665,18 +8665,6 @@ msgstr "Пока нет дизайн-ресурсов в библиотеке."
 msgid "File type: {{type}}"
 msgstr "Тип файла: {{type}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2574
-msgid "Tags: {{tags}}"
-msgstr "Метки: {{tags}}"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2575
-msgid "Add tags"
-msgstr "Добавить метки"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2576
-msgid "Edit tags for {{name}}"
-msgstr "Редактировать метки для {{name}}"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2578
 msgid "Add a tag…"
 msgstr "Добавить метку…"
@@ -10607,9 +10595,6 @@ msgstr "Удалить {{title}} навсегда"
 msgid "Exclusive only: show only media exclusive to this campaign"
 msgstr "Только эксклюзивные: показывать только медиа, эксклюзивные для этой кампании"
 
-msgid "Edit tags for {{name}}. Tags: {{tags}}"
-msgstr "Редактировать метки для {{name}}. Метки: {{tags}}"
-
 msgid "Clear"
 msgstr "Очистить"
 
@@ -10813,3 +10798,21 @@ msgstr "Выбор для слота {{n}}"
 
 msgid "{{name}}: <warn>not found</warn>"
 msgstr "{{name}}: <warn>не найдено</warn>"
+
+msgid "Edit tags"
+msgstr "Изменить метки"
+
+msgid "Available in all spaces"
+msgstr "Доступно во всех пространствах"
+
+msgid "Delete…"
+msgstr "Удалить…"
+
+msgid "More actions for {{name}}"
+msgstr "Другие действия для {{name}}"
+
+msgid "Tags for {{name}}"
+msgstr "Метки для {{name}}"
+
+msgid "{{name}}: not found"
+msgstr "{{name}}: не найдено"

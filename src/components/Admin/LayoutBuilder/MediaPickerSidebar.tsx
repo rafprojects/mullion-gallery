@@ -26,6 +26,7 @@ import type { LayoutSlot, LayoutTemplate, MediaItem } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { uiRem, Stack, Group, Text, Badge, Button, UnstyledButton, TextInput, Menu, Tooltip, ScrollArea, SegmentedControl } from '@/ui';
 import { MediaThumb } from './MediaThumb';
+import { MissingGlyph, NotFound } from './MediaRow';
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -155,9 +156,31 @@ export function MediaPickerSidebar({
   );
 
   // [P81-B] One translated sentence: it was English template text around the name.
+  // [P81-B] A file that is gone says so here as in the Media row, so nobody chooses it again by accident; it stays
+  // choosable, since it may come back (designer, 2026-11-05). A thumbnail can fail alone, so an image's file is
+  // probed before it is called missing; a video cannot be probed that way and is never marked.
+  const [missingIds, setMissingIds] = useState<ReadonlySet<string>>(() => new Set());
+  const markMissing = useCallback((id: string) => {
+    setMissingIds((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
+  }, []);
+  const handleThumbFail = useCallback((item: MediaItem) => {
+    if ((item.thumbnail || item.url) === item.url) { markMissing(item.id); return; }
+    if (item.type !== 'image') return;
+    const probe = new window.Image();
+    probe.onerror = () => markMissing(item.id);
+    probe.src = item.url;
+  }, [markMissing]);
+
+  const displayName = useCallback(
+    (item: MediaItem) => item.title || t('lb_mps_media_n', 'Media #{{n}}', { n: item.order + 1 }),
+    [t],
+  );
+
   const itemName = useCallback(
     (item: MediaItem, slots: number[] | undefined) => {
-      const name = item.title || t('lb_mps_media_n', 'Media #{{n}}', { n: item.order + 1 });
+      const name = missingIds.has(item.id)
+        ? t('lb_mps_name_missing', '{{name}}: not found', { name: displayName(item) })
+        : displayName(item);
       return slots && slots.length > 0
         ? t('lb_mps_item_assigned', '{{name}}, assigned to {{slots}}', {
           name,
@@ -165,7 +188,7 @@ export function MediaPickerSidebar({
         })
         : t('lb_mps_item_unassigned', '{{name}}, unassigned', { name });
     },
-    [t],
+    [t, missingIds, displayName],
   );
 
   // Handle drag start: store mediaId + metadata in dataTransfer
@@ -319,11 +342,16 @@ export function MediaPickerSidebar({
                   }}
                   aria-label={itemName(item, assignedToSlots)}
                 >
-                  <MediaThumb src={item.thumbnail || item.url} width={40} height={40} radius={4} />
+                  <MediaThumb src={item.thumbnail || item.url} width={40} height={40} radius={4} onFail={() => handleThumbFail(item)} />
                   <Stack gap={0} style={{ flex: 1, overflow: 'hidden' }}>
-                    <Text size="xs" truncate>
-                      {item.title || t('lb_mps_media_n', 'Media #{{n}}', { n: item.order + 1 })}
-                    </Text>
+                    {missingIds.has(item.id) ? (
+                      <Group gap="3xs" wrap="nowrap" align="flex-start">
+                        <MissingGlyph />
+                        <Text size="xs"><NotFound name={displayName(item)} /></Text>
+                      </Group>
+                    ) : (
+                      <Text size="xs" truncate>{displayName(item)}</Text>
+                    )}
                     <Text size="xs" tone="muted" truncate>
                       {item.type}
                       {item.width && item.height ? ` · ${item.width}×${item.height}` : ''}
@@ -373,7 +401,12 @@ export function MediaPickerSidebar({
                   }}
                   aria-label={itemName(item, assignedToSlots)}
                 >
-                  <MediaThumb src={item.thumbnail || item.url} width="100%" height={80} />
+                  <MediaThumb src={item.thumbnail || item.url} width="100%" height={80} onFail={() => handleThumbFail(item)} />
+                  {missingIds.has(item.id) && (
+                    // Over the placeholder's `surface`, which the warning ink is chosen against; the caption's
+                    // scrim is not, so the caption says it in white.
+                    <span style={{ position: 'absolute', top: 4, left: 4 }}><MissingGlyph /></span>
+                  )}
                   <div
                     style={{
                       position: 'absolute',
@@ -387,7 +420,9 @@ export function MediaPickerSidebar({
                     }}
                   >
                     <Text size="xs" truncate style={{ color: '#fff' }}>
-                      {item.title || `#${item.order + 1}`}
+                      {missingIds.has(item.id)
+                        ? t('lb_mps_name_missing', '{{name}}: not found', { name: item.title || `#${item.order + 1}` })
+                        : item.title || `#${item.order + 1}`}
                     </Text>
                   </div>
                   {assignedToSlots && assignedToSlots.length > 0 && (

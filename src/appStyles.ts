@@ -45,6 +45,7 @@ import typographySpecimenStyles from './components/Settings/TypographySpecimen.m
 import typographyEditorStyles from './components/Common/TypographyEditor.module.scss?inline';
 import focusGridStyles from './components/Admin/LayoutBuilder/FocusGrid.module.scss?inline';
 import historyListStyles from './components/Admin/LayoutBuilder/HistoryList.module.scss?inline';
+import designAssetsGridStyles from './components/Admin/LayoutBuilder/DesignAssetsGrid.module.scss?inline';
 import { registerUiStyles } from './ui';
 
 const VENDOR = { layer: 'mullion.vendor' };
@@ -77,3 +78,4 @@ registerUiStyles('app/typography-specimen', typographySpecimenStyles);
 registerUiStyles('app/typography-editor', typographyEditorStyles);
 registerUiStyles('app/builder-focus-grid', focusGridStyles);
 registerUiStyles('app/builder-history-list', historyListStyles);
+registerUiStyles('app/builder-assets-grid', designAssetsGridStyles);

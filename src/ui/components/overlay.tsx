@@ -987,6 +987,41 @@ function MenuRadioItem({ value, children, disabled, closeOnClick, className, sty
   );
 }
 
+export interface MenuCheckboxItemProps extends OverlayStyleProps {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  children?: ReactNode;
+  disabled?: boolean | undefined;
+  /** Close the menu once toggled. Base UI's default is to stay open, so the check is seen to change. */
+  closeOnClick?: boolean | undefined;
+}
+
+/**
+ * A setting that is on or off, reported to assistive tech as checked (P81-B). The mark and its slot are the radio
+ * item's, so a menu mixing the two keeps its labels aligned.
+ */
+function MenuCheckboxItem({ checked, onCheckedChange, children, disabled, closeOnClick, className, style, ...rest }: MenuCheckboxItemProps) {
+  return (
+    <BaseMenu.CheckboxItem
+      checked={checked}
+      onCheckedChange={(next) => onCheckedChange(next)}
+      className={cx('mullion-menu-item', className)}
+      {...(style ? { style } : {})}
+      {...(disabled ? { disabled: true } : {})}
+      {...(closeOnClick !== undefined ? { closeOnClick } : {})}
+      {...focusableInset}
+      {...rest}
+    >
+      <span className="mullion-menu-item-section mullion-menu-radio-mark">
+        <BaseMenu.CheckboxItemIndicator>
+          <MenuCheckIcon />
+        </BaseMenu.CheckboxItemIndicator>
+      </span>
+      <span className="mullion-menu-item-label">{children}</span>
+    </BaseMenu.CheckboxItem>
+  );
+}
+
 Menu.Trigger = MenuTrigger;
 Menu.Content = MenuContent;
 Menu.Item = MenuItem;
@@ -995,3 +1030,4 @@ Menu.Divider = MenuDivider;
 Menu.Group = MenuGroup;
 Menu.RadioGroup = MenuRadioGroup;
 Menu.RadioItem = MenuRadioItem;
+Menu.CheckboxItem = MenuCheckboxItem;

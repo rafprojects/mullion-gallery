@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-04T11:47:41+00:00\n"
+"POT-Creation-Date: 2026-11-04T12:22:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mullion-gallery\n"
@@ -926,7 +926,6 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:1844
 #: includes/i18n/class-mullion-frontend-strings.php:1970
 #: includes/i18n/class-mullion-frontend-strings.php:2485
-#: includes/i18n/class-mullion-frontend-strings.php:2599
 msgid "Delete"
 msgstr ""
 
@@ -937,7 +936,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:1894
 #: includes/i18n/class-mullion-frontend-strings.php:2402
 #: includes/i18n/class-mullion-frontend-strings.php:2469
-#: includes/i18n/class-mullion-frontend-strings.php:2588
+#: includes/i18n/class-mullion-frontend-strings.php:2589
 #: includes/i18n/class-mullion-frontend-strings.php:2663
 #: includes/i18n/class-mullion-frontend-strings.php:2675
 msgid "Cancel"
@@ -1185,7 +1184,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:244
 #: includes/i18n/class-mullion-frontend-strings.php:317
 #: includes/i18n/class-mullion-frontend-strings.php:1960
-#: includes/i18n/class-mullion-frontend-strings.php:2597
+#: includes/i18n/class-mullion-frontend-strings.php:2594
 #: includes/i18n/class-mullion-frontend-strings.php:2809
 msgid "Tags"
 msgstr ""
@@ -6951,7 +6950,6 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:1896
 #: includes/i18n/class-mullion-frontend-strings.php:1971
 #: includes/i18n/class-mullion-frontend-strings.php:2013
-#: includes/i18n/class-mullion-frontend-strings.php:2600
 msgid "Delete {{name}}"
 msgstr ""
 
@@ -8925,7 +8923,7 @@ msgid "History…"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2488
-#: includes/i18n/class-mullion-frontend-strings.php:2578
+#: includes/i18n/class-mullion-frontend-strings.php:2579
 msgid "View"
 msgstr ""
 
@@ -9217,83 +9215,91 @@ msgid "Media #{{n}}"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2576
-msgid "{{name}}, assigned to {{slots}}"
+msgid "{{name}}: not found"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2577
+msgid "{{name}}, assigned to {{slots}}"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2578
 msgid "{{name}}, unassigned"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2579
+#: includes/i18n/class-mullion-frontend-strings.php:2580
 msgid "Unassign"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2580
+#: includes/i18n/class-mullion-frontend-strings.php:2581
 msgid "Unassign media from slot {{n}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2581
+#: includes/i18n/class-mullion-frontend-strings.php:2582
 msgid "No results."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2582
+#: includes/i18n/class-mullion-frontend-strings.php:2583
 msgid "No media items available."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2583
+#: includes/i18n/class-mullion-frontend-strings.php:2584
 msgid "Choose a campaign…"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2584
+#: includes/i18n/class-mullion-frontend-strings.php:2585
 msgid "Select campaign for media"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2585
+#: includes/i18n/class-mullion-frontend-strings.php:2586
 msgid "Add media"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2586
+#: includes/i18n/class-mullion-frontend-strings.php:2587
 msgid "Asset library"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2587
+#: includes/i18n/class-mullion-frontend-strings.php:2588
 msgid "Choosing for Slot {{n}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2589
+#: includes/i18n/class-mullion-frontend-strings.php:2590
 msgid "Decorative assets, shared across campaigns. Drag onto the canvas to place."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2590
+#: includes/i18n/class-mullion-frontend-strings.php:2591
 msgid "Upload to library"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2591
+#: includes/i18n/class-mullion-frontend-strings.php:2592
 msgid "No design assets in library yet."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2592
+#: includes/i18n/class-mullion-frontend-strings.php:2593
 msgid "File type: {{type}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2593
-msgid "Tags: {{tags}}"
-msgstr ""
-
-#: includes/i18n/class-mullion-frontend-strings.php:2594
-msgid "Add tags"
-msgstr ""
-
 #: includes/i18n/class-mullion-frontend-strings.php:2595
-msgid "Edit tags for {{name}}"
+msgid "Add a tag…"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2596
-msgid "Edit tags for {{name}}. Tags: {{tags}}"
+msgid "More actions for {{name}}"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2597
+msgid "Edit tags"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2598
-msgid "Add a tag…"
+msgid "Available in all spaces"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2599
+msgid "Delete…"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2600
+msgid "Tags for {{name}}"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2602

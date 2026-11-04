@@ -8665,18 +8665,6 @@ msgstr "Aucune ressource de conception dans la bibliothèque pour le moment."
 msgid "File type: {{type}}"
 msgstr "Type de fichier : {{type}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2574
-msgid "Tags: {{tags}}"
-msgstr "Étiquettes : {{tags}}"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2575
-msgid "Add tags"
-msgstr "Ajouter des étiquettes"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2576
-msgid "Edit tags for {{name}}"
-msgstr "Modifier les étiquettes de {{name}}"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2578
 msgid "Add a tag…"
 msgstr "Ajouter une étiquette…"
@@ -10607,9 +10595,6 @@ msgstr "Supprimer définitivement {{title}}"
 msgid "Exclusive only: show only media exclusive to this campaign"
 msgstr "Exclusifs uniquement : afficher uniquement les médias exclusifs à cette campagne"
 
-msgid "Edit tags for {{name}}. Tags: {{tags}}"
-msgstr "Modifier les étiquettes de {{name}}. Étiquettes : {{tags}}"
-
 msgid "Clear"
 msgstr "Effacer"
 
@@ -10813,3 +10798,21 @@ msgstr "Choix pour l'emplacement {{n}}"
 
 msgid "{{name}}: <warn>not found</warn>"
 msgstr "{{name}} : <warn>introuvable</warn>"
+
+msgid "Edit tags"
+msgstr "Modifier les étiquettes"
+
+msgid "Available in all spaces"
+msgstr "Disponible dans tous les espaces"
+
+msgid "Delete…"
+msgstr "Supprimer…"
+
+msgid "More actions for {{name}}"
+msgstr "Autres actions pour {{name}}"
+
+msgid "Tags for {{name}}"
+msgstr "Étiquettes de {{name}}"
+
+msgid "{{name}}: not found"
+msgstr "{{name}} : introuvable"

@@ -371,3 +371,44 @@ describe('MediaPickerSidebar — choosing for a slot (P81-B)', () => {
     expect(onChosen).not.toHaveBeenCalled();
   });
 });
+
+// ── P81-B: a missing file in the list (designer, 2026-11-05, `designer-answers-builder-media-2026-11-05.md` §3) ──
+
+describe('MediaPickerSidebar — a missing file (P81-B)', () => {
+  // With no thumbnail of its own, the thumbnail is the file, so its failure is the file's.
+  const pier = makeMedia({ id: 'media-1', title: 'Pier at dusk', thumbnail: undefined, url: 'https://example.com/pier.jpg' });
+
+  it('marks it with the warning glyph and "not found", as the Media row does', () => {
+    renderSidebar({ media: [pier] });
+    const item = screen.getByRole('button', { name: /^Pier at dusk/ });
+    fireEvent.error(item.querySelector('img')!);
+    expect(within(item).getByRole('img', { name: 'File not found' })).toBeInTheDocument();
+    expect(item).toHaveTextContent('Pier at dusk: not found');
+    expect(item).toHaveAccessibleName('Pier at dusk: not found, unassigned');
+  });
+
+  it('keeps it choosable', () => {
+    const { onAssignMedia } = renderSidebar({ media: [pier], selectedSlotIds: new Set(['s1']) });
+    const item = screen.getByRole('button', { name: /^Pier at dusk/ });
+    fireEvent.error(item.querySelector('img')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Pier at dusk: not found, unassigned' }));
+    expect(onAssignMedia).toHaveBeenCalledWith('s1', 'media-1', expect.anything());
+  });
+
+  it('does not call a file missing when only its own thumbnail fails', () => {
+    renderSidebar({ media: [makeMedia({ id: 'media-1', title: 'Pier at dusk' })] });
+    const item = screen.getByRole('button', { name: /^Pier at dusk/ });
+    fireEvent.error(item.querySelector('img')!);
+    expect(within(item).queryByRole('img', { name: 'File not found' })).toBeNull();
+    expect(item).toHaveAccessibleName('Pier at dusk, unassigned');
+  });
+
+  it('marks it in the grid too', () => {
+    renderSidebar({ media: [pier] });
+    fireEvent.click(screen.getByRole('radio', { name: 'Grid view' }));
+    const tile = screen.getByRole('button', { name: /^Pier at dusk/ });
+    fireEvent.error(tile.querySelector('img')!);
+    expect(within(tile).getByRole('img', { name: 'File not found' })).toBeInTheDocument();
+    expect(tile).toHaveTextContent('Pier at dusk: not found');
+  });
+});

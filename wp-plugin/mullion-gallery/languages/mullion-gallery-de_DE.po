@@ -8665,18 +8665,6 @@ msgstr "Noch keine Design-Assets in der Bibliothek."
 msgid "File type: {{type}}"
 msgstr "Dateityp: {{type}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2574
-msgid "Tags: {{tags}}"
-msgstr "Schlagwörter: {{tags}}"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2575
-msgid "Add tags"
-msgstr "Schlagwörter hinzufügen"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2576
-msgid "Edit tags for {{name}}"
-msgstr "Schlagwörter für {{name}} bearbeiten"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2578
 msgid "Add a tag…"
 msgstr "Ein Schlagwort hinzufügen …"
@@ -10607,9 +10595,6 @@ msgstr "{{title}} dauerhaft löschen"
 msgid "Exclusive only: show only media exclusive to this campaign"
 msgstr "Nur exklusive: nur Medien anzeigen, die exklusiv zu dieser Kampagne gehören"
 
-msgid "Edit tags for {{name}}. Tags: {{tags}}"
-msgstr "Schlagwörter für {{name}} bearbeiten. Schlagwörter: {{tags}}"
-
 msgid "Clear"
 msgstr "Leeren"
 
@@ -10813,3 +10798,21 @@ msgstr "Auswahl für Slot {{n}}"
 
 msgid "{{name}}: <warn>not found</warn>"
 msgstr "{{name}}: <warn>nicht gefunden</warn>"
+
+msgid "Edit tags"
+msgstr "Schlagwörter bearbeiten"
+
+msgid "Available in all spaces"
+msgstr "In allen Bereichen verfügbar"
+
+msgid "Delete…"
+msgstr "Löschen…"
+
+msgid "More actions for {{name}}"
+msgstr "Weitere Aktionen für {{name}}"
+
+msgid "Tags for {{name}}"
+msgstr "Schlagwörter für {{name}}"
+
+msgid "{{name}}: not found"
+msgstr "{{name}}: nicht gefunden"
