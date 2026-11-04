@@ -4,7 +4,7 @@
  * z-index stacking for the selected slot.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@/test/test-utils';
+import { render, screen, fireEvent, within } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 import { SlotPropertiesPanel } from './SlotPropertiesPanel';
@@ -56,12 +56,13 @@ function renderPanel(overrides: Partial<LayoutSlot> = {}, callbacks: Record<stri
 // ── Structure ─────────────────────────────────────────────────────────────────
 
 describe('SlotPropertiesPanel — structure', () => {
-  it('renders position section with X % and Y % labels', () => {
+  // [P81-B] Designer, 2026-11-03 (the builder pass §4.4): a pair carries its letter inside, `X 0 %`, and the field is
+  // named for what it is; "X %" was text beside an unnamed field.
+  it('renders the position pair as named fields with their letters inside', () => {
     renderPanel();
-    // Position section uses PropRow — labels rendered as Text, not HTML labels.
-    // NumberInputs don't have explicit aria-labels, so we check for the text.
-    expect(screen.getByText('X %')).toBeInTheDocument();
-    expect(screen.getByText('Y %')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'X position' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Y position' })).toBeInTheDocument();
+    expect(screen.queryByText('X %')).toBeNull();
   });
 
   it('renders Width % and Height % inputs with aria-labels', () => {
@@ -136,24 +137,33 @@ describe('SlotPropertiesPanel — structure', () => {
 // ── Focal point grid ──────────────────────────────────────────────────────────
 
 describe('SlotPropertiesPanel — focal point grid', () => {
-  it('renders exactly 9 focal preset buttons', () => {
+  // [P81-B] Designer, 2026-11-03 (the builder pass §4.5): the grid is a 3 × 3 radio group, with one tab stop.
+  it('renders nine radios in one group named Focus', () => {
     renderPanel();
-    const buttons = screen.getAllByRole('button').filter(
-      (btn) => btn.getAttribute('aria-pressed') !== null,
-    );
-    expect(buttons).toHaveLength(9);
+    const group = screen.getByRole('radiogroup', { name: 'Focus' });
+    expect(within(group).getAllByRole('radio')).toHaveLength(9);
   });
 
-  it('active preset button has aria-pressed="true"', () => {
+  it('checks the current position, with the tab stop on it', () => {
     renderPanel({ objectPosition: '50% 50%' });
-    const centerBtn = screen.getByTitle('Center');
-    expect(centerBtn).toHaveAttribute('aria-pressed', 'true');
+    const centre = screen.getByTitle('Center');
+    expect(centre).toHaveAttribute('aria-checked', 'true');
+    expect(centre).toHaveAttribute('tabindex', '0');
   });
 
-  it('inactive preset buttons have aria-pressed="false"', () => {
+  it('leaves the others unchecked and out of the tab order', () => {
     renderPanel({ objectPosition: '50% 50%' });
-    const topLeftBtn = screen.getByTitle('Top left');
-    expect(topLeftBtn).toHaveAttribute('aria-pressed', 'false');
+    const topLeft = screen.getByTitle('Top left');
+    expect(topLeft).toHaveAttribute('aria-checked', 'false');
+    expect(topLeft).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('moves by column and by row with the arrow keys', () => {
+    const { onUpdate } = renderPanel({ objectPosition: '50% 50%' });
+    fireEvent.keyDown(screen.getByTitle('Center'), { key: 'ArrowRight' });
+    expect(onUpdate).toHaveBeenLastCalledWith({ objectPosition: '100% 50%' });
+    fireEvent.keyDown(screen.getByTitle('Center'), { key: 'ArrowUp' });
+    expect(onUpdate).toHaveBeenLastCalledWith({ objectPosition: '50% 0%' });
   });
 
   it('calls onUpdate with correct objectPosition on preset click', () => {
@@ -327,17 +337,16 @@ describe('SlotPropertiesPanel — position and size inputs', () => {
 // ── Effects section ───────────────────────────────────────────────────────────
 
 describe('SlotPropertiesPanel — shadow effect', () => {
-  it('enables shadow when On segment clicked', () => {
+  // [P81-B] Designer, 2026-11-03 (the builder pass §4.7): a yes or no is a switch, labelled for what it turns on.
+  it('turns the shadow on with its switch', () => {
     const { onUpdate } = renderPanel({ shadow: undefined });
-    // "On" appears in both shadow and tilt sections; first occurrence = shadow
-    fireEvent.click(screen.getAllByText('On')[0]!);
+    fireEvent.click(screen.getByRole('switch', { name: 'Shadow' }));
     expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ shadow: expect.any(Object) }));
   });
 
-  it('disables shadow when Off segment clicked while shadow is active', () => {
+  it('turns an active shadow off with its switch', () => {
     const { onUpdate } = renderPanel({ shadow: { offsetX: 2, offsetY: 4, blur: 8, color: 'rgba(0,0,0,0.5)' } });
-    // first "Off" belongs to shadow section
-    fireEvent.click(screen.getAllByText('Off')[0]!);
+    fireEvent.click(screen.getByRole('switch', { name: 'Shadow' }));
     expect(onUpdate).toHaveBeenCalledWith({ shadow: undefined });
   });
 });
@@ -383,11 +392,9 @@ describe('SlotPropertiesPanel — overlay effect', () => {
 });
 
 describe('SlotPropertiesPanel — tilt effect', () => {
-  it('enables tilt when On segment in tilt section clicked', () => {
+  it('turns tilt on with its switch', () => {
     const { onUpdate } = renderPanel({ tilt: { enabled: false, maxAngle: 15, perspective: 1000, resetSpeed: 300 } });
-    // last "On" segment belongs to tilt (shadow On is first)
-    const onSegments = screen.getAllByText('On');
-    fireEvent.click(onSegments[onSegments.length - 1]!);
+    fireEvent.click(screen.getByRole('switch', { name: '3D tilt' }));
     expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({
       tilt: expect.objectContaining({ enabled: true }),
     }));

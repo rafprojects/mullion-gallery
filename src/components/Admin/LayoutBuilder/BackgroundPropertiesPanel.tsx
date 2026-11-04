@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { cloneElement, isValidElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BuilderColorInput as ColorInput } from './BuilderColorInput';
 import { IconTrash } from '@tabler/icons-react';
@@ -15,19 +15,29 @@ import { useBuilderDock } from './BuilderDockContext';
 import { AssetUploader } from './AssetUploader';
 import { DesignAssetsGrid } from './DesignAssetsGrid';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Box, Button, ActionIcon, Slider, SegmentedControl, NumberInput, Tooltip, Select } from '@/ui';
+import { uiRem, Stack, Group, Text, Box, Button, ActionIcon, Slider, SegmentedControl, NumberInput, Tooltip, Select, UI_HOOKS } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 
 // ── Helpers ──────────────────────────────────────────────────
 
 function GRow({ label, children }: { label: string; children: React.ReactNode }) {
+  // [P81-B] The label names its field, which had no name of its own.
+  const field = isValidElement<{ 'aria-label'?: string }>(children) && children.props['aria-label'] === undefined
+    ? cloneElement(children, { 'aria-label': label })
+    : children;
   return (
     <Group gap="2xs" align="center" wrap="nowrap">
       <Text size="xs" weight={500} style={{ width: 40, flexShrink: 0 }}>{label}</Text>
-      {children}
+      {field}
     </Group>
   );
 }
+
+// An angle's label at the start of its row, as GRow's, and dragging, as every number label in the panel does.
+const ANGLE_FIELD = {
+  size: 'xs', labelPosition: 'start', scrubbable: true,
+  style: { [UI_HOOKS.fieldLabelInlineSize]: '40px' } as React.CSSProperties,
+} as const;
 setMullionDebugDisplayName(GRow, 'LayoutBuilder:GRow');
 
 function SectionHeader({ label }: { label: string }) {
@@ -215,14 +225,13 @@ function BackgroundModeControls({
                 ))}
               </Group>
             </GRow>
-            <GRow label={t('lb_bg_angle', 'Angle')}>
-              <NumberInput
-                size="xs"
-                value={builder.template.backgroundGradientAngle ?? null}
-                onChange={(val) => { builder.setTemplateField('backgroundGradientAngle', val ?? undefined); }}
-                placeholder={t('lb_bg_auto', 'auto')} min={0} max={360} step={5} unit="°" style={{ flex: 1 }}
-              />
-            </GRow>
+            <NumberInput
+              {...ANGLE_FIELD}
+              label={t('lb_bg_angle', 'Angle')}
+              value={builder.template.backgroundGradientAngle ?? null}
+              onChange={(val) => { builder.setTemplateField('backgroundGradientAngle', val ?? undefined); }}
+              placeholder={t('lb_bg_auto', 'auto')} min={0} max={360} step={5} unit="°"
+            />
           </>
         )}
 
@@ -247,24 +256,22 @@ function BackgroundModeControls({
               />
             </GRow>
             <GRow label={t('lb_bg_ctr_x', 'Ctr X')}>
-              <Slider size="xs" value={builder.template.backgroundGradientCenterX ?? 50} onChange={(v) => builder.setTemplateField('backgroundGradientCenterX', v)} min={0} max={100} step={1} label={(v) => `${v}%`} style={{ flex: 1 }} />
+              <Slider readout size="xs" value={builder.template.backgroundGradientCenterX ?? 50} onChange={(v) => builder.setTemplateField('backgroundGradientCenterX', v)} min={0} max={100} step={1} label={(v) => `${v}%`} style={{ flex: 1 }} />
             </GRow>
             <GRow label={t('lb_bg_ctr_y', 'Ctr Y')}>
-              <Slider size="xs" value={builder.template.backgroundGradientCenterY ?? 50} onChange={(v) => builder.setTemplateField('backgroundGradientCenterY', v)} min={0} max={100} step={1} label={(v) => `${v}%`} style={{ flex: 1 }} />
+              <Slider readout size="xs" value={builder.template.backgroundGradientCenterY ?? 50} onChange={(v) => builder.setTemplateField('backgroundGradientCenterY', v)} min={0} max={100} step={1} label={(v) => `${v}%`} style={{ flex: 1 }} />
             </GRow>
           </>
         )}
 
         {gradType === 'conic' && (
           <>
-            <GRow label={t('lb_bg_angle', 'Angle')}>
-              <NumberInput size="xs" value={builder.template.backgroundGradientAngle ?? 0} onChange={(val) => builder.setTemplateField('backgroundGradientAngle', val ?? 0)} min={0} max={360} step={5} unit="°" style={{ flex: 1 }} />
-            </GRow>
+            <NumberInput {...ANGLE_FIELD} label={t('lb_bg_angle', 'Angle')} value={builder.template.backgroundGradientAngle ?? 0} onChange={(val) => builder.setTemplateField('backgroundGradientAngle', val ?? 0)} min={0} max={360} step={5} unit="°" />
             <GRow label={t('lb_bg_ctr_x', 'Ctr X')}>
-              <Slider size="xs" value={builder.template.backgroundGradientCenterX ?? 50} onChange={(v) => builder.setTemplateField('backgroundGradientCenterX', v)} min={0} max={100} step={1} label={(v) => `${v}%`} style={{ flex: 1 }} />
+              <Slider readout size="xs" value={builder.template.backgroundGradientCenterX ?? 50} onChange={(v) => builder.setTemplateField('backgroundGradientCenterX', v)} min={0} max={100} step={1} label={(v) => `${v}%`} style={{ flex: 1 }} />
             </GRow>
             <GRow label={t('lb_bg_ctr_y', 'Ctr Y')}>
-              <Slider size="xs" value={builder.template.backgroundGradientCenterY ?? 50} onChange={(v) => builder.setTemplateField('backgroundGradientCenterY', v)} min={0} max={100} step={1} label={(v) => `${v}%`} style={{ flex: 1 }} />
+              <Slider readout size="xs" value={builder.template.backgroundGradientCenterY ?? 50} onChange={(v) => builder.setTemplateField('backgroundGradientCenterY', v)} min={0} max={100} step={1} label={(v) => `${v}%`} style={{ flex: 1 }} />
             </GRow>
           </>
         )}
@@ -281,7 +288,7 @@ function BackgroundModeControls({
                 <ColorInput size="xs" value={stop.color} onChange={(val) => updateStop(i, { color: val })} format="rgba" style={{ flex: 1 }} />
               </GRow>
               <GRow label={t('lb_bg_pos', 'Pos')}>
-                <Slider size="xs" value={stop.position ?? (i === 0 ? 0 : i === stops.length - 1 ? 100 : 50)} onChange={(val) => updateStop(i, { position: val })} min={0} max={100} step={1} label={(v) => `${v}%`} style={{ flex: 1 }} />
+                <Slider readout size="xs" value={stop.position ?? (i === 0 ? 0 : i === stops.length - 1 ? 100 : 50)} onChange={(val) => updateStop(i, { position: val })} min={0} max={100} step={1} label={(v) => `${v}%`} style={{ flex: 1 }} />
               </GRow>
             </Stack>
           );
@@ -329,7 +336,7 @@ function BackgroundModeControls({
           <Group gap="2xs" align="center" wrap="nowrap">
             <Text size="xs" weight={500} style={{ width: 40, flexShrink: 0 }}>{t('lb_bg_alpha', 'Alpha')}</Text>
             <Box style={{ flex: 1 }}>
-              <Slider value={builder.template.backgroundImageOpacity ?? 1} onChange={(val) => builder.setTemplateField('backgroundImageOpacity', val)} min={0} max={1} step={0.05} size="xs" label={(v) => `${Math.round(v * 100)}%`} />
+              <Slider readout value={builder.template.backgroundImageOpacity ?? 1} onChange={(val) => builder.setTemplateField('backgroundImageOpacity', val)} min={0} max={1} step={0.05} size="xs" label={(v) => `${Math.round(v * 100)}%`} />
             </Box>
           </Group>
         </>

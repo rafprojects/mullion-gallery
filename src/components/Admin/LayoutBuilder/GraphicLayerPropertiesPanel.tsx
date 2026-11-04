@@ -30,6 +30,7 @@ import {
   useDisclosure,
 } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
+import { PairField } from './PairField';
 import {
   IconArrowBigDownLine,
   IconArrowBigUpLine,
@@ -113,22 +114,22 @@ function FilterEffectsControls({
   return (
     <Stack gap="3xs">
       <Text size="xs" weight={500}>{t('lb_gl_brightness', 'Brightness')}</Text>
-      <Slider value={effects.brightness ?? 100} onChange={(v) => set({ brightness: v })}
+      <Slider readout value={effects.brightness ?? 100} onChange={(v) => set({ brightness: v })}
         min={0} max={200} step={1} size="xs" label={(v) => `${v}%`} aria-label={t('lb_gl_brightness', 'Brightness')} />
       <Text size="xs" weight={500}>{t('lb_gl_contrast', 'Contrast')}</Text>
-      <Slider value={effects.contrast ?? 100} onChange={(v) => set({ contrast: v })}
+      <Slider readout value={effects.contrast ?? 100} onChange={(v) => set({ contrast: v })}
         min={0} max={200} step={1} size="xs" label={(v) => `${v}%`} aria-label={t('lb_gl_contrast', 'Contrast')} />
       <Text size="xs" weight={500}>{t('lb_gl_saturate', 'Saturate')}</Text>
-      <Slider value={effects.saturate ?? 100} onChange={(v) => set({ saturate: v })}
+      <Slider readout value={effects.saturate ?? 100} onChange={(v) => set({ saturate: v })}
         min={0} max={200} step={1} size="xs" label={(v) => `${v}%`} aria-label={t('lb_gl_saturate', 'Saturate')} />
       <Text size="xs" weight={500}>{t('lb_gl_blur', 'Blur')}</Text>
-      <Slider value={effects.blur ?? 0} onChange={(v) => set({ blur: v })}
+      <Slider readout value={effects.blur ?? 0} onChange={(v) => set({ blur: v })}
         min={0} max={20} step={0.5} size="xs" label={(v) => `${v}px`} aria-label={t('lb_gl_blur', 'Blur')} />
       <Text size="xs" weight={500}>{t('lb_gl_grayscale', 'Grayscale')}</Text>
-      <Slider value={effects.grayscale ?? 0} onChange={(v) => set({ grayscale: v })}
+      <Slider readout value={effects.grayscale ?? 0} onChange={(v) => set({ grayscale: v })}
         min={0} max={100} step={1} size="xs" label={(v) => `${v}%`} aria-label={t('lb_gl_grayscale', 'Grayscale')} />
       <Text size="xs" weight={500}>{t('lb_gl_hue_rotate', 'Hue rotate')}</Text>
-      <Slider value={effects.hueRotate ?? 0} onChange={(v) => set({ hueRotate: v })}
+      <Slider readout value={effects.hueRotate ?? 0} onChange={(v) => set({ hueRotate: v })}
         min={0} max={360} step={1} size="xs" label={(v) => `${v}°`} aria-label={t('lb_gl_hue_rotate', 'Hue rotate')} />
     </Stack>
   );
@@ -148,23 +149,24 @@ function ShadowControls({
   const enabled = Boolean(shadow);
   return (
     <Stack gap="3xs">
-      <SegmentedControl
-        size="xs" fullWidth
-        data={[{ label: t('lb_slot_off', 'Off'), value: 'off' }, { label: t('lb_slot_on', 'On'), value: 'on' }]}
-        value={enabled ? 'on' : 'off'}
-        onChange={(v) => onToggle(v === 'on')}
-        aria-label={t('lb_gl_drop_shadow', 'Drop shadow')}
+      {/* [P81-B] A yes or no is a switch, heading its group; its fields show under it when on (designer, 2026-11-03). */}
+      <Switch
+        size="xs"
+        label={t('lb_gl_drop_shadow', 'Drop shadow')}
+        checked={enabled}
+        onChange={(on) => onToggle(on)}
+        style={{ marginTop: 'calc(var(--mullion-spacing-md) - var(--mullion-gap, var(--mullion-spacing-md)))' }}
       />
       {enabled && (
         <>
           <Group grow gap="2xs">
-            <NumberInput label={t('lb_slot_offx', 'Off X')} value={sh.offsetX} onChange={(v) => set({ offsetX: Number(v) || 0 })}
-              min={-50} max={50} size="xs" unit="px" />
-            <NumberInput label={t('lb_slot_offy', 'Off Y')} value={sh.offsetY} onChange={(v) => set({ offsetY: Number(v) || 0 })}
-              min={-50} max={50} size="xs" unit="px" />
+            <PairField letter="X" name={t('lb_slot_offx_name', 'X offset')} unit="px" value={sh.offsetX}
+              onChange={(v) => set({ offsetX: Number(v) || 0 })} min={-50} max={50} />
+            <PairField letter="Y" name={t('lb_slot_offy_name', 'Y offset')} unit="px" value={sh.offsetY}
+              onChange={(v) => set({ offsetY: Number(v) || 0 })} min={-50} max={50} />
           </Group>
           <Text size="xs" weight={500}>{t('lb_gl_blur', 'Blur')}</Text>
-          <Slider value={sh.blur} onChange={(v) => set({ blur: v })}
+          <Slider readout value={sh.blur} onChange={(v) => set({ blur: v })}
             min={0} max={50} step={1} size="xs" label={(v) => `${v}px`} aria-label={t('lb_gl_shadow_blur', 'Shadow blur')} />
           <ColorInput label={t('lb_slot_color', 'Color')} value={sh.color} onChange={(v) => set({ color: v })}
             size="xs" format="rgba" />
@@ -248,47 +250,19 @@ export function GraphicLayerPropertiesPanel({
       {/* ── Position ── */}
       <PropertiesGroupLabel>{t('lb_gl_position', 'Position')}</PropertiesGroupLabel>
       <Group grow gap="xs">
-        <NumberInput
-          label={t('lb_slot_x', 'X %')}
-          value={overlay.x}
-          onChange={(val) => set({ x: Number(val) || 0 })}
-          min={0}
-          max={100}
-          step={0.5}
-          size="xs"
-        />
-        <NumberInput
-          label={t('lb_slot_y', 'Y %')}
-          value={overlay.y}
-          onChange={(val) => set({ y: Number(val) || 0 })}
-          min={0}
-          max={100}
-          step={0.5}
-          size="xs"
-        />
+        <PairField letter="X" name={t('lb_slot_x_name', 'X position')} value={overlay.x}
+          onChange={(val) => set({ x: Number(val) || 0 })} min={0} max={100} step={0.5} />
+        <PairField letter="Y" name={t('lb_slot_y_name', 'Y position')} value={overlay.y}
+          onChange={(val) => set({ y: Number(val) || 0 })} min={0} max={100} step={0.5} />
       </Group>
 
       {/* ── Size ── */}
       <PropertiesGroupLabel>{t('lb_gl_size', 'Size')}</PropertiesGroupLabel>
       <Group grow gap="xs">
-        <NumberInput
-          label={t('lb_gl_w', 'W %')}
-          value={overlay.width}
-          onChange={(val) => set({ width: Math.max(1, Number(val) || 1) })}
-          min={1}
-          max={100}
-          step={0.5}
-          size="xs"
-        />
-        <NumberInput
-          label={t('lb_gl_h', 'H %')}
-          value={overlay.height}
-          onChange={(val) => set({ height: Math.max(1, Number(val) || 1) })}
-          min={1}
-          max={100}
-          step={0.5}
-          size="xs"
-        />
+        <PairField letter="W" name={t('lb_slot_width_aria', 'Width %')} value={overlay.width}
+          onChange={(val) => set({ width: Math.max(1, Number(val) || 1) })} min={1} max={100} step={0.5} />
+        <PairField letter="H" name={t('lb_slot_height_aria', 'Height %')} value={overlay.height}
+          onChange={(val) => set({ height: Math.max(1, Number(val) || 1) })} min={1} max={100} step={0.5} />
       </Group>
 
       <Button
@@ -303,7 +277,7 @@ export function GraphicLayerPropertiesPanel({
       {/* ── Transform ── */}
       <PropertiesGroupLabel>{t('lb_gl_transform', 'Transform')}</PropertiesGroupLabel>
       <Text size="xs" weight={500}>{t('lb_gl_rotation', 'Rotation')}</Text>
-      <Slider
+      <Slider readout
         value={overlay.rotation ?? 0}
         onChange={(val) => set({ rotation: val })}
         min={-180}
@@ -337,7 +311,7 @@ export function GraphicLayerPropertiesPanel({
       {/* ── Opacity ── */}
       <PropertiesGroupLabel>{t('lb_gl_appearance', 'Appearance')}</PropertiesGroupLabel>
       <Text size="xs" weight={500}>{t('lb_gl_opacity', 'Opacity')}</Text>
-      <Slider
+      <Slider readout
         value={overlay.opacity}
         onChange={(val) => set({ opacity: val })}
         min={0}
@@ -385,6 +359,7 @@ export function GraphicLayerPropertiesPanel({
                 {shape === 'rectangle' && (
                   <NumberInput
                     label={t('lb_gl_radius', 'Radius')}
+                    scrubbable
                     size="xs"
                     value={overlay.borderRadius ?? 0}
                     onChange={(v) => set({ borderRadius: Number(v) || 0 })}
@@ -395,6 +370,7 @@ export function GraphicLayerPropertiesPanel({
                 )}
                 <NumberInput
                   label={t('lb_gl_border', 'Border')}
+                  scrubbable
                   size="xs"
                   value={overlay.borderWidth ?? 0}
                   onChange={(v) => set({ borderWidth: Math.max(0, Number(v) || 0) })}
@@ -452,19 +428,19 @@ export function GraphicLayerPropertiesPanel({
                     aria-label={t('lb_gl_mask_mode', 'Mask mode')}
                   />
                   <Group grow gap="xs">
-                    <NumberInput label={t('lb_slot_x', 'X %')} size="xs" value={mask.x}
+                    <PairField letter="X" name={t('lb_gl_mask_x_name', 'Mask X position')} value={mask.x}
                       onChange={(v) => set({ maskLayer: { ...mask, x: Number(v) || 0 } })} />
-                    <NumberInput label={t('lb_slot_y', 'Y %')} size="xs" value={mask.y}
+                    <PairField letter="Y" name={t('lb_gl_mask_y_name', 'Mask Y position')} value={mask.y}
                       onChange={(v) => set({ maskLayer: { ...mask, y: Number(v) || 0 } })} />
                   </Group>
                   <Group grow gap="xs">
-                    <NumberInput label={t('lb_gl_w', 'W %')} size="xs" value={mask.width} min={1}
+                    <PairField letter="W" name={t('lb_gl_mask_w_name', 'Mask width %')} value={mask.width} min={1}
                       onChange={(v) => set({ maskLayer: { ...mask, width: Math.max(1, Number(v) || 1) } })} />
-                    <NumberInput label={t('lb_gl_h', 'H %')} size="xs" value={mask.height} min={1}
+                    <PairField letter="H" name={t('lb_gl_mask_h_name', 'Mask height %')} value={mask.height} min={1}
                       onChange={(v) => set({ maskLayer: { ...mask, height: Math.max(1, Number(v) || 1) } })} />
                   </Group>
                   <Text size="xs" weight={500}>{t('lb_gl_feather', 'Feather')}</Text>
-                  <Slider value={mask.feather} onChange={(v) => set({ maskLayer: { ...mask, feather: v } })}
+                  <Slider readout value={mask.feather} onChange={(v) => set({ maskLayer: { ...mask, feather: v } })}
                     min={0} max={50} step={1} size="xs" label={(v) => `${v}px`} aria-label={t('lb_gl_mask_feather', 'Mask feather')} />
                   <Button size="xs" variant="subtle" tone="danger" onClick={() => set({ maskLayer: undefined })}>
                     {t('lb_gl_clear_mask', 'Clear mask')}
@@ -493,7 +469,6 @@ export function GraphicLayerPropertiesPanel({
                 effects={overlay.filterEffects ?? {}}
                 set={(patch) => set({ filterEffects: { ...(overlay.filterEffects ?? {}), ...patch } })}
               />
-              <PropertiesGroupLabel>{t('lb_gl_drop_shadow', 'Drop shadow')}</PropertiesGroupLabel>
               <ShadowControls
                 shadow={overlay.shadow}
                 onToggle={(on) =>

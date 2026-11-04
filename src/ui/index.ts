@@ -109,6 +109,9 @@ export {
   type TitleProps,
 } from './components';
 
+// [P81-B] The custom properties a surface may set to fit a component to its ground or density.
+export { UI_HOOKS } from './styles/hooks';
+
 // ── Hooks and shortcuts (P81-A) ────────────────────────────────────────────
 // Written for the framework, replacing the seven the app took from
 // `@mantine/hooks`; shortcuts are in ARIA's `aria-keyshortcuts` syntax. `useForm`

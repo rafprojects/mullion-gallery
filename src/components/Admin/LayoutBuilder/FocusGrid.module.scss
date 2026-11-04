@@ -1,0 +1,43 @@
+// [P81-B] The focus grid as the 3 × 3 radio group it is (designer, 2026-11-03, the builder pass §4.5). Selection is a
+// wash and an edge and, without colour, a dot that grows from 2px to 6px, as a chip's check does.
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  gap: 2px;
+}
+
+.cell {
+  position: relative;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border: 1px solid var(--mullion-color-border);
+  border-radius: 3px;
+  background: var(--mullion-color-surface);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--mullion-color-border-strong);
+  }
+
+  &[aria-checked='true'] {
+    border-color: var(--mullion-color-primary-stroke);
+    background: var(--mullion-tone-wash);
+  }
+}
+
+.dot {
+  position: absolute;
+  inline-size: 2px;
+  block-size: 2px;
+  border-radius: 50%;
+  background: var(--mullion-color-text-muted);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+
+  .cell[aria-checked='true'] & {
+    inline-size: 6px;
+    block-size: 6px;
+    background: var(--mullion-color-text);
+  }
+}

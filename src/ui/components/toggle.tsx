@@ -249,6 +249,11 @@ export interface SliderProps extends FieldStyleProps {
   label?: ((value: number) => ReactNode) | undefined;
   /** Keeps the value visible rather than showing it only while in use. */
   labelAlwaysOn?: boolean | undefined;
+  /**
+   * Ends the row in the value, formatted by `label`, in place of the bubble over the thumb (P81-B; designer,
+   * 2026-11-03): a value nobody can read cannot be repeated on the next slot.
+   */
+  readout?: boolean | undefined;
   marks?: readonly UiSliderMark[] | undefined;
   size?: UiScaleStep | undefined;
   disabled?: boolean | undefined;
@@ -286,6 +291,7 @@ export function Slider({
   largeStep,
   label,
   labelAlwaysOn,
+  readout,
   marks,
   size = 'sm',
   disabled,
@@ -304,6 +310,7 @@ export function Slider({
       className={cx('mullion-slider', className)}
       data-size={size}
       {...(labelAlwaysOn ? { 'data-label-always': '' } : {})}
+      {...(readout ? { 'data-readout': '' } : {})}
       {...(value !== undefined ? { value } : {})}
       {...(defaultValue !== undefined ? { defaultValue } : {})}
       {...(onChange ? { onValueChange: (next: number) => onChange(next) } : {})}
@@ -326,7 +333,7 @@ export function Slider({
             {...(ariaLabelledBy !== undefined ? { 'aria-labelledby': ariaLabelledBy } : {})}
             {...focusableWithin}
           >
-            {label && (
+            {label && !readout && (
               <span className="mullion-slider-value" aria-hidden>
                 {label(current)}
               </span>
@@ -334,6 +341,12 @@ export function Slider({
           </BaseSlider.Thumb>
         </BaseSlider.Track>
       </BaseSlider.Control>
+      {readout && (
+        // The thumb's `aria-valuenow` already carries the value, so this is for the eye only.
+        <span className="mullion-slider-readout" aria-hidden>
+          {label ? label(current) : current}
+        </span>
+      )}
       {marks && marks.length > 0 && (
         <div className="mullion-slider-marks" aria-hidden>
           {marks.map((mark) => (

@@ -100,12 +100,28 @@
    * The scrubbable label: `useLabelScrub` moves the value; this says what it
    * looks like and that it is a horizontal affordance.
    */
-  .mullion-field-label-scrub {
+  .mullion-field-label-scrub,
+  .mullion-field-section-scrub {
     cursor: ew-resize;
     user-select: none;
     inline-size: fit-content;
     /* A sideways drag moves the value; a vertical swipe that starts here still scrolls the panel. */
     touch-action: pan-y;
+  }
+
+  /*
+   * A label at the start of the row (P81-B), for a dense panel: the label in a column of its own, everything else
+   * beside it. The column's width is the panel's to set; 4.375rem holds the builder's longest label.
+   */
+  .mullion-field[data-label-position='start'] {
+    display: grid;
+    grid-template-columns: var(--mullion-field-label-inline-size, 4.375rem) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--mullion-spacing-2xs);
+  }
+
+  .mullion-field[data-label-position='start'] > :not(.mullion-field-label) {
+    grid-column: 2;
   }
 
   /* ── The control row ─────────────────────────────────────────────────── */

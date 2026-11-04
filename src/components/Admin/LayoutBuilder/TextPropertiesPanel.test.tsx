@@ -68,16 +68,16 @@ describe('TextPropertiesPanel', () => {
 
   it('renders X%, Y%, W%, H% with correct values', () => {
     render(<TextPropertiesPanel {...makeProps()} />);
-    expect(screen.getByLabelText('X %')).toHaveValue('10');
-    expect(screen.getByLabelText('Y %')).toHaveValue('20');
-    expect(screen.getByLabelText('W %')).toHaveValue('50');
-    expect(screen.getByLabelText('H %')).toHaveValue('15');
+    expect(screen.getByLabelText('X position')).toHaveValue('10');
+    expect(screen.getByLabelText('Y position')).toHaveValue('20');
+    expect(screen.getByLabelText('Width %')).toHaveValue('50');
+    expect(screen.getByLabelText('Height %')).toHaveValue('15');
   });
 
   it('calls onUpdate with new x when X input changes', () => {
     const onUpdate = vi.fn();
     render(<TextPropertiesPanel {...makeProps({ onUpdate })} />);
-    fireEvent.change(screen.getByLabelText('X %'), { target: { value: '25' } });
+    fireEvent.change(screen.getByLabelText('X position'), { target: { value: '25' } });
     expect(onUpdate).toHaveBeenCalledWith('t1', expect.objectContaining({ x: 25 }));
   });
 

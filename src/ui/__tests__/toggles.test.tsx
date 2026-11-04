@@ -135,6 +135,24 @@ describe('Slider', () => {
     expect(value?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  // [P81-B] Designer, 2026-11-03 (the builder pass §4.6): a value nobody can read cannot be repeated on the next
+  // slot, so a slider with a readout ends its row in its value, formatted as the thumb's label is, and draws no
+  // bubble over the thumb as well. The thumb's `aria-valuenow` already announces it.
+  it('ends its row in its value when it has a readout', () => {
+    const { container, rerender } = mount(<Slider aria-label="Blur" value={4} label={(v) => `${v}px`} readout />);
+    const readout = container.querySelector<HTMLElement>('.mullion-slider-readout');
+    expect(readout?.textContent).toBe('4px');
+    expect(readout?.getAttribute('aria-hidden')).toBe('true');
+    expect(container.querySelector('.mullion-slider-value'), 'a bubble over the thumb as well').toBeNull();
+    rerender(<MullionProvider><Slider aria-label="Blur" value={6} label={(v) => `${v}px`} readout /></MullionProvider>);
+    expect(container.querySelector('.mullion-slider-readout')?.textContent).toBe('6px');
+  });
+
+  it('reads out the bare number when it has no formatter', () => {
+    const { container } = mount(<Slider aria-label="Columns" value={3} readout />);
+    expect(container.querySelector('.mullion-slider-readout')?.textContent).toBe('3');
+  });
+
   it('places each mark by its position in the range', () => {
     const { container } = mount(
       <Slider aria-label="Opacity" value={0.5} min={0} max={1} step={0.05} marks={[{ value: 0, label: '0' }, { value: 0.5, label: '0.5' }, { value: 1, label: '1' }]} />,

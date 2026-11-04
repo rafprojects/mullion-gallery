@@ -49,10 +49,10 @@ describe('GraphicLayerPropertiesPanel', () => {
 
   it('renders X%, Y%, W%, H% inputs with correct values', () => {
     render(<GraphicLayerPropertiesPanel {...makeProps()} />);
-    expect(screen.getByLabelText('X %')).toHaveValue('10');
-    expect(screen.getByLabelText('Y %')).toHaveValue('20');
-    expect(screen.getByLabelText('W %')).toHaveValue('50');
-    expect(screen.getByLabelText('H %')).toHaveValue('40');
+    expect(screen.getByLabelText('X position')).toHaveValue('10');
+    expect(screen.getByLabelText('Y position')).toHaveValue('20');
+    expect(screen.getByLabelText('Width %')).toHaveValue('50');
+    expect(screen.getByLabelText('Height %')).toHaveValue('40');
   });
 
   it('fill canvas button calls onUpdate with 0/0/100/100', () => {
@@ -257,7 +257,7 @@ describe('GraphicLayerPropertiesPanel — position/size inputs', () => {
   it('calls onUpdate with new x when X input changes', () => {
     const onUpdate = vi.fn();
     render(<GraphicLayerPropertiesPanel {...makeProps({ onUpdate })} />);
-    const xInput = screen.getByLabelText('X %');
+    const xInput = screen.getByLabelText('X position');
     fireEvent.change(xInput, { target: { value: '25' } });
     expect(onUpdate).toHaveBeenCalledWith('g1', expect.objectContaining({ x: 25 }));
   });
@@ -265,7 +265,7 @@ describe('GraphicLayerPropertiesPanel — position/size inputs', () => {
   it('calls onUpdate with new y when Y input changes', () => {
     const onUpdate = vi.fn();
     render(<GraphicLayerPropertiesPanel {...makeProps({ onUpdate })} />);
-    const yInput = screen.getByLabelText('Y %');
+    const yInput = screen.getByLabelText('Y position');
     fireEvent.change(yInput, { target: { value: '30' } });
     expect(onUpdate).toHaveBeenCalledWith('g1', expect.objectContaining({ y: 30 }));
   });
@@ -273,7 +273,7 @@ describe('GraphicLayerPropertiesPanel — position/size inputs', () => {
   it('calls onUpdate with new width when W input changes', () => {
     const onUpdate = vi.fn();
     render(<GraphicLayerPropertiesPanel {...makeProps({ onUpdate })} />);
-    const wInput = screen.getByLabelText('W %');
+    const wInput = screen.getByLabelText('Width %');
     fireEvent.change(wInput, { target: { value: '60' } });
     expect(onUpdate).toHaveBeenCalledWith('g1', expect.objectContaining({ width: 60 }));
   });
@@ -281,7 +281,7 @@ describe('GraphicLayerPropertiesPanel — position/size inputs', () => {
   it('calls onUpdate with new height when H input changes', () => {
     const onUpdate = vi.fn();
     render(<GraphicLayerPropertiesPanel {...makeProps({ onUpdate })} />);
-    const hInput = screen.getByLabelText('H %');
+    const hInput = screen.getByLabelText('Height %');
     fireEvent.change(hInput, { target: { value: '45' } });
     expect(onUpdate).toHaveBeenCalledWith('g1', expect.objectContaining({ height: 45 }));
   });

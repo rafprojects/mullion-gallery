@@ -291,6 +291,33 @@ describe('dragging a number field\'s label', () => {
     drag(screen.getByText('Gap'), [10]);
     expect(screen.getByRole('textbox', { name: 'Gap' })).toHaveValue('9');
   });
+
+  // [P81-B] Designer, 2026-11-03 (the builder pass §4.4): a pair's field carries its letter inside, `X 0 %`, and in
+  // a panel whose number labels drag, that letter is the label, so it drags.
+  it('drags on the letter inside a field that has no label outside it', () => {
+    const onChange = vi.fn();
+    mount(<NumberInput aria-label="X position" leftSection="X" value={4} onChange={onChange} step={1} scrubbable />);
+    const letter = screen.getByText('X');
+    expect(letter.closest('.mullion-field-section-scrub'), 'the letter is the drag handle').not.toBeNull();
+    drag(letter, [4, 10]);
+    expect(onChange).toHaveBeenLastCalledWith(9);
+  });
+
+  // A dense panel sets its labels at the start of each row (the builder's properties); the label stays the field's
+  // own, so it still names the field and drags it.
+  it('puts its label at the start of the row, still naming and dragging the field', () => {
+    const onChange = vi.fn();
+    const { container } = mount(<NumberInput label="Radius" labelPosition="start" value={4} onChange={onChange} step={1} scrubbable />);
+    expect(container.querySelector('.mullion-field')?.getAttribute('data-label-position')).toBe('start');
+    expect(screen.getByRole('textbox', { name: 'Radius' })).toBeInTheDocument();
+    drag(screen.getByText('Radius'), [4, 10]);
+    expect(onChange).toHaveBeenLastCalledWith(9);
+  });
+
+  it('leaves a labelled field\'s section alone, the label being its handle', () => {
+    mount(<NumberInput label="Gap" leftSection="G" defaultValue={4} scrubbable />);
+    expect(screen.getByText('G').closest('.mullion-field-section-scrub')).toBeNull();
+  });
 });
 
 // [P81-B] A scrubbing label drops nothing a plain one shows: the required mark lived only in the plain branch.

@@ -337,9 +337,15 @@ export interface NumberInputProps extends FieldShellProps, FieldStyleProps, Numb
    * Drag the label horizontally to change the value: past 3px of held
    * movement, with the pointer captured and never locked (`useLabelScrub`).
    * Opt-in, panel by panel: within a panel every number label drags or none
-   * does (designer, 2026-11-03).
+   * does (designer, 2026-11-03). A field with no label drags on its
+   * `leftSection` instead, the letter of a pair such as `X 0 %`.
    */
   scrubbable?: boolean | undefined;
+  /**
+   * Where the label sits: above the field, or at the start of its row for a dense panel such as the builder's
+   * properties (P81-B). Either way it is the field's own label, naming it and, if `scrubbable`, dragging it.
+   */
+  labelPosition?: 'top' | 'start' | undefined;
 }
 
 /** A stepper's chevron, drawn in the stepper's ink. */
@@ -466,6 +472,7 @@ export function NumberInput({
   incrementLabel,
   decrementLabel,
   scrubbable,
+  labelPosition = 'top',
   ...attributes
 }: NumberInputProps) {
   const labels = useUiLabels();
@@ -501,6 +508,7 @@ export function NumberInput({
       className={cx('mullion-field', className)}
       id={inputId}
       data-size={size ?? 'sm'}
+      {...(labelPosition === 'start' ? { 'data-label-position': 'start' } : {})}
       value={current}
       onValueChange={(next: number | null) => commit(next)}
       {...(min !== undefined ? { min } : {})}
@@ -541,7 +549,12 @@ export function NumberInput({
       <NumberField.Group
         className={cx('mullion-field-control', invalid && 'mullion-field-control-invalid')}
       >
-        {leftSection !== undefined && <span className="mullion-field-section">{leftSection}</span>}
+        {/* With no label outside, a letter inside is the field's label (`X 0 %`), so it is what drags (P81-B). */}
+        {leftSection !== undefined && (scrubbable && label === undefined ? (
+          <span className="mullion-field-section mullion-field-section-scrub" {...scrub}>{leftSection}</span>
+        ) : (
+          <span className="mullion-field-section">{leftSection}</span>
+        ))}
         {flank && (
           <NumberField.Decrement
             className="mullion-field-step"

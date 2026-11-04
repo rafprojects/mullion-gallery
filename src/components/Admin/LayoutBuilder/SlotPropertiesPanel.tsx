@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { cloneElement, isValidElement, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BuilderColorInput as ColorInput } from './BuilderColorInput';
 import {
@@ -26,8 +26,15 @@ import type {
 } from '@/types';
 import { buildSlotEntranceCss, REVEAL_CLASS } from '@/utils/slotEntrance';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Accordion, Alert, Stack, Group, Text, Box, ActionIcon, Button, SegmentedControl, Slider, NumberInput, TextInput, Popover, Tooltip, Select } from '@/ui';
+import { uiRem, Accordion, Alert, Stack, Group, Text, Box, ActionIcon, Button, SegmentedControl, Slider, NumberInput, TextInput, Popover, Tooltip, Select, Switch, UI_HOOKS } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
+import { PairField } from './PairField';
+import { FocusGrid } from './FocusGrid';
+
+// A switch that heads a group sits where a group's label would, 16px above whatever gap its stack keeps.
+const GROUP_TOP = 'calc(var(--mullion-spacing-md) - var(--mullion-gap, var(--mullion-spacing-md)))';
+// A single number field's label at the start of its row, as PropRow's is, and dragging (designer, 2026-11-03).
+const startLabel = { labelPosition: 'start', scrubbable: true, size: 'xs' } as const;
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -131,12 +138,20 @@ function PropRow({ label, children, tooltip }: { label: string; children: React.
           </Popover>
         )}
       </Group>
-      <Box style={{ flex: 1, minWidth: 0 }}>{children}</Box>
+      {/* [P81-B] The label names its field: it was text beside it and nothing more, so the slot's Name field was unnamed. */}
+      <Box style={{ flex: 1, minWidth: 0 }}>{named(children, label)}</Box>
     </Group>
   );
 }
 
 setMullionDebugDisplayName(PropRow, 'LayoutBuilder:SlotPropertiesPanel:PropRow');
+
+/** The field with the row's label as its name, unless it already has one. */
+function named(child: React.ReactNode, label: string): React.ReactNode {
+  if (!isValidElement<{ 'aria-label'?: string; 'aria-labelledby'?: string }>(child)) return child;
+  if (child.props['aria-label'] !== undefined || child.props['aria-labelledby'] !== undefined) return child;
+  return cloneElement(child, { 'aria-label': label });
+}
 
 function SectionHeader({ label }: { label: string }) {
   return <PropertiesGroupLabel>{label}</PropertiesGroupLabel>;
@@ -154,35 +169,35 @@ function FilterEffectsSection({ slot, onUpdate }: EffectSectionProps) {
   return (
     <Stack gap="3xs">
       <PropRow label={t('lb_slot_bright', 'Bright')}>
-        <Slider value={fe.brightness ?? 100} onChange={(v) => setFe({ brightness: v })}
+        <Slider readout value={fe.brightness ?? 100} onChange={(v) => setFe({ brightness: v })}
           min={0} max={200} step={1} size="xs" label={(v) => `${v}%`} />
       </PropRow>
       <PropRow label={t('lb_slot_contrast', 'Contrast')}>
-        <Slider value={fe.contrast ?? 100} onChange={(v) => setFe({ contrast: v })}
+        <Slider readout value={fe.contrast ?? 100} onChange={(v) => setFe({ contrast: v })}
           min={0} max={200} step={1} size="xs" label={(v) => `${v}%`} />
       </PropRow>
       <PropRow label={t('lb_slot_saturate', 'Saturate')}>
-        <Slider value={fe.saturate ?? 100} onChange={(v) => setFe({ saturate: v })}
+        <Slider readout value={fe.saturate ?? 100} onChange={(v) => setFe({ saturate: v })}
           min={0} max={200} step={1} size="xs" label={(v) => `${v}%`} />
       </PropRow>
       <PropRow label={t('lb_slot_blur', 'Blur')}>
-        <Slider value={fe.blur ?? 0} onChange={(v) => setFe({ blur: v })}
+        <Slider readout value={fe.blur ?? 0} onChange={(v) => setFe({ blur: v })}
           min={0} max={20} step={0.5} size="xs" label={(v) => `${v}px`} />
       </PropRow>
       <PropRow label={t('lb_slot_gray', 'Gray')}>
-        <Slider value={fe.grayscale ?? 0} onChange={(v) => setFe({ grayscale: v })}
+        <Slider readout value={fe.grayscale ?? 0} onChange={(v) => setFe({ grayscale: v })}
           min={0} max={100} step={1} size="xs" label={(v) => `${v}%`} />
       </PropRow>
       <PropRow label={t('lb_slot_sepia', 'Sepia')}>
-        <Slider value={fe.sepia ?? 0} onChange={(v) => setFe({ sepia: v })}
+        <Slider readout value={fe.sepia ?? 0} onChange={(v) => setFe({ sepia: v })}
           min={0} max={100} step={1} size="xs" label={(v) => `${v}%`} />
       </PropRow>
       <PropRow label={t('lb_slot_hue', 'Hue')}>
-        <Slider value={fe.hueRotate ?? 0} onChange={(v) => setFe({ hueRotate: v })}
+        <Slider readout value={fe.hueRotate ?? 0} onChange={(v) => setFe({ hueRotate: v })}
           min={0} max={360} step={1} size="xs" label={(v) => `${v}°`} />
       </PropRow>
       <PropRow label={t('lb_slot_invert', 'Invert')}>
-        <Slider value={fe.invert ?? 0} onChange={(v) => setFe({ invert: v })}
+        <Slider readout value={fe.invert ?? 0} onChange={(v) => setFe({ invert: v })}
           min={0} max={100} step={1} size="xs" label={(v) => `${v}%`} />
       </PropRow>
     </Stack>
@@ -197,30 +212,24 @@ function ShadowSection({ slot, onUpdate }: EffectSectionProps) {
     onUpdate({ shadow: { ...sh, ...patch } });
   return (
     <Stack gap="3xs">
-      <PropRow label={t('lb_slot_enable', 'Enable')}>
-        <SegmentedControl
-          size="xs" fullWidth
-          data={[{ label: t('lb_slot_off', 'Off'), value: 'off' }, { label: t('lb_slot_on', 'On'), value: 'on' }]}
-          value={hasShadow ? 'on' : 'off'}
-          onChange={(v) =>
-            v === 'on' ? onUpdate({ shadow: sh }) : onUpdate({ shadow: undefined })
-          }
-        />
-      </PropRow>
+      {/* [P81-B] A yes or no is a switch, which heads its group; its fields show under it when on (designer, 2026-11-03). */}
+      <Switch
+        size="xs"
+        label={t('lb_slot_sh_shadow', 'Shadow')}
+        checked={hasShadow}
+        onChange={(on) => (on ? onUpdate({ shadow: sh }) : onUpdate({ shadow: undefined }))}
+        style={{ marginTop: GROUP_TOP }}
+      />
       {hasShadow && (
         <>
           <Group grow gap="2xs">
-            <PropRow label={t('lb_slot_offx', 'Off X')}>
-              <NumberInput value={sh.offsetX} onChange={(v) => setSh({ offsetX: Number(v) || 0 })}
-                min={-50} max={50} size="xs" unit="px" />
-            </PropRow>
-            <PropRow label={t('lb_slot_offy', 'Off Y')}>
-              <NumberInput value={sh.offsetY} onChange={(v) => setSh({ offsetY: Number(v) || 0 })}
-                min={-50} max={50} size="xs" unit="px" />
-            </PropRow>
+            <PairField letter="X" name={t('lb_slot_offx_name', 'X offset')} unit="px" value={sh.offsetX}
+              onChange={(v) => setSh({ offsetX: Number(v) || 0 })} min={-50} max={50} />
+            <PairField letter="Y" name={t('lb_slot_offy_name', 'Y offset')} unit="px" value={sh.offsetY}
+              onChange={(v) => setSh({ offsetY: Number(v) || 0 })} min={-50} max={50} />
           </Group>
           <PropRow label={t('lb_slot_blur', 'Blur')}>
-            <Slider value={sh.blur} onChange={(v) => setSh({ blur: v })}
+            <Slider readout value={sh.blur} onChange={(v) => setSh({ blur: v })}
               min={0} max={50} step={1} size="xs" label={(v) => `${v}px`} />
           </PropRow>
           <PropRow label={t('lb_slot_color', 'Color')}>
@@ -255,7 +264,7 @@ function OverlayEffectSection({ slot, onUpdate }: EffectSectionProps) {
       {ov.mode !== 'none' && (
         <>
           <PropRow label={t('lb_slot_intensity', 'Intensity')}>
-            <Slider value={ov.intensity} onChange={(v) => setOv({ intensity: v })}
+            <Slider readout value={ov.intensity} onChange={(v) => setOv({ intensity: v })}
               min={0} max={100} step={1} size="xs" label={(v) => `${v}%`} />
           </PropRow>
           <PropRow label={t('lb_slot_hover_only', 'Hover only')}>
@@ -279,28 +288,18 @@ function TiltEffectSection({ slot, onUpdate }: EffectSectionProps) {
     onUpdate({ tilt: { ...tilt, ...patch } });
   return (
     <Stack gap="3xs">
-      <PropRow label={t('lb_slot_enable', 'Enable')}>
-        <SegmentedControl
-          size="xs" fullWidth
-          data={[{ label: t('lb_slot_off', 'Off'), value: 'off' }, { label: t('lb_slot_on', 'On'), value: 'on' }]}
-          value={tilt.enabled ? 'on' : 'off'}
-          onChange={(v) => setTilt({ enabled: v === 'on' })}
-        />
-      </PropRow>
+      <Switch size="xs" label={t('lb_slot_sh_tilt', '3D tilt')} checked={tilt.enabled}
+        onChange={(on) => setTilt({ enabled: on })} style={{ marginTop: GROUP_TOP }} />
       {tilt.enabled && (
         <>
           <PropRow label={t('lb_slot_max_angle', 'Max °')}>
-            <Slider value={tilt.maxAngle} onChange={(v) => setTilt({ maxAngle: v })}
+            <Slider readout value={tilt.maxAngle} onChange={(v) => setTilt({ maxAngle: v })}
               min={1} max={45} step={1} size="xs" label={(v) => `${v}°`} />
           </PropRow>
-          <PropRow label={t('lb_slot_persp', 'Persp.')}>
-            <NumberInput value={tilt.perspective} onChange={(v) => setTilt({ perspective: Number(v) || 1000 })}
-              min={200} max={5000} step={50} size="xs" unit="px" />
-          </PropRow>
-          <PropRow label={t('lb_slot_reset', 'Reset')}>
-            <NumberInput value={tilt.resetSpeed} onChange={(v) => setTilt({ resetSpeed: Number(v) || 300 })}
-              min={50} max={2000} step={50} size="xs" unit="ms" />
-          </PropRow>
+          <NumberInput {...startLabel} label={t('lb_slot_persp', 'Persp.')} value={tilt.perspective}
+            onChange={(v) => setTilt({ perspective: Number(v) || 1000 })} min={200} max={5000} step={50} unit="px" />
+          <NumberInput {...startLabel} label={t('lb_slot_reset', 'Reset')} value={tilt.resetSpeed}
+            onChange={(v) => setTilt({ resetSpeed: Number(v) || 300 })} min={50} max={2000} step={50} unit="ms" />
         </>
       )}
     </Stack>
@@ -366,22 +365,12 @@ function EntranceSection({ slot, onUpdate }: EffectSectionProps) {
               />
             </PropRow>
           )}
-          <PropRow label={t('lb_slot_duration', 'Duration')}>
-            <NumberInput
-              value={anim.durationMs ?? 600}
-              onChange={(v) => setAnim({ durationMs: typeof v === 'number' ? v : 600 })}
-              min={50} max={5000} step={50} size="xs" unit="ms"
-              aria-label={t('lb_slot_ent_dur_aria', 'Entrance duration')}
-            />
-          </PropRow>
-          <PropRow label={t('lb_slot_delay', 'Delay')}>
-            <NumberInput
-              value={anim.delayMs ?? 0}
-              onChange={(v) => setAnim({ delayMs: typeof v === 'number' ? v : 0 })}
-              min={0} max={5000} step={50} size="xs" unit="ms"
-              aria-label={t('lb_slot_ent_delay_aria', 'Entrance delay')}
-            />
-          </PropRow>
+          <NumberInput {...startLabel} label={t('lb_slot_duration', 'Duration')}
+            value={anim.durationMs ?? 600} onChange={(v) => setAnim({ durationMs: typeof v === 'number' ? v : 600 })}
+            min={50} max={5000} step={50} unit="ms" aria-label={t('lb_slot_ent_dur_aria', 'Entrance duration')} />
+          <NumberInput {...startLabel} label={t('lb_slot_delay', 'Delay')}
+            value={anim.delayMs ?? 0} onChange={(v) => setAnim({ delayMs: typeof v === 'number' ? v : 0 })}
+            min={0} max={5000} step={50} unit="ms" aria-label={t('lb_slot_ent_delay_aria', 'Entrance delay')} />
           <Group gap="xs" align="center" style={{ marginTop: uiRem(0.125) }}>
             <Box
               style={{
@@ -470,27 +459,20 @@ export function SlotPropertiesPanel({
             </PropRow>
 
             <SectionHeader label={t('lb_slot_sh_position', 'Position')} />
+            {/* [P81-B] Every pair in one form: the letter inside, then value, unit and steppers (designer, 2026-11-03). */}
             <Group grow gap="2xs">
-              <PropRow label={t('lb_slot_x', 'X %')}>
-                <NumberInput
-                  value={slot.x}
-                  onChange={(val) => onUpdate({ x: Number(val) || 0 })}
-                  min={0} max={100} step={0.5} size="xs" decimalScale={2}
-                />
-              </PropRow>
-              <PropRow label={t('lb_slot_y', 'Y %')}>
-                <NumberInput
-                  value={slot.y}
-                  onChange={(val) => onUpdate({ y: Number(val) || 0 })}
-                  min={0} max={100} step={0.5} size="xs" decimalScale={2}
-                />
-              </PropRow>
+              <PairField letter="X" name={t('lb_slot_x_name', 'X position')} value={slot.x}
+                onChange={(val) => onUpdate({ x: Number(val) || 0 })} min={0} max={100} step={0.5} decimalScale={2} />
+              <PairField letter="Y" name={t('lb_slot_y_name', 'Y position')} value={slot.y}
+                onChange={(val) => onUpdate({ y: Number(val) || 0 })} min={0} max={100} step={0.5} decimalScale={2} />
             </Group>
 
             <SectionHeader label={t('lb_slot_sh_size', 'Size')} />
             <Group gap="3xs" align="center" wrap="nowrap">
               <Box style={{ flex: 1, minWidth: 0 }}>
-                <NumberInput
+                <PairField
+                  letter="W"
+                  name={t('lb_slot_width_aria', 'Width %')}
                   value={slot.width}
                   onChange={(val) => {
                     const width = clampPct(Number(val) || 1);
@@ -498,9 +480,7 @@ export function SlotPropertiesPanel({
                     const height = clampPct(Number((width * aspectRatio).toFixed(2)));
                     onUpdate({ width, height });
                   }}
-                  min={1} max={100} step={0.5} size="xs" decimalScale={2}
-                  aria-label={t('lb_slot_width_aria', 'Width %')}
-                  leftSection={<Text size="xs" tone="muted">W</Text>}
+                  min={1} max={100} step={0.5} decimalScale={2}
                 />
               </Box>
               <Tooltip label={lockSizeRatio ? t('lb_slot_unlock', 'Unlock aspect ratio') : t('lb_slot_lock', 'Lock aspect ratio')} side="top">
@@ -516,7 +496,9 @@ export function SlotPropertiesPanel({
                 </ActionIcon>
               </Tooltip>
               <Box style={{ flex: 1, minWidth: 0 }}>
-                <NumberInput
+                <PairField
+                  letter="H"
+                  name={t('lb_slot_height_aria', 'Height %')}
                   value={slot.height}
                   onChange={(val) => {
                     const height = clampPct(Number(val) || 1);
@@ -524,9 +506,7 @@ export function SlotPropertiesPanel({
                     const width = clampPct(Number((height / aspectRatio).toFixed(2)));
                     onUpdate({ width, height });
                   }}
-                  min={1} max={100} step={0.5} size="xs" decimalScale={2}
-                  aria-label={t('lb_slot_height_aria', 'Height %')}
-                  leftSection={<Text size="xs" tone="muted">H</Text>}
+                  min={1} max={100} step={0.5} decimalScale={2}
                 />
               </Box>
             </Group>
@@ -557,9 +537,8 @@ export function SlotPropertiesPanel({
                   const deg = ((Math.round(Number(val)) % 360) + 360) % 360;
                   onUpdate({ rotation: deg === 0 ? undefined : deg });
                 }}
-                min={0} max={359} step={1} size="xs"
+                min={0} max={359} step={1} size="xs" unit="°"
                 aria-label={t('lb_slot_rot_aria', 'Rotation degrees')}
-                rightSection={<Text size="xs" tone="muted">°</Text>}
                 style={{ flex: 1 }}
               />
               {(slot.rotation ?? 0) !== 0 && (
@@ -572,7 +551,7 @@ export function SlotPropertiesPanel({
             </Group>
 
             <SectionHeader label={t('lb_slot_sh_opacity', 'Opacity')} />
-            <Slider
+            <Slider readout
               value={slot.opacity ?? 1}
               onChange={(v) => onUpdate({ opacity: v >= 1 ? undefined : v })}
               min={0}
@@ -641,60 +620,14 @@ export function SlotPropertiesPanel({
             </PropRow>
 
             <PropRow label={t('lb_slot_focus', 'Focus')}>
-              <div
-                title={t('lb_slot_focus_title', 'Click a position to set which part of the image stays in frame.')}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(3, 1fr)',
-                  gap: 2,
-                  width: 78,
-                }}
-              >
-                {FOCAL_PRESETS.map(({ pos, label, dotX, dotY }) => {
-                  const isActive = slot.objectPosition === pos;
-                  return (
-                    <button
-                      key={pos}
-                      type="button"
-                      title={t(`lb_slot_focal_${pos.replace(/[^0-9]+/g, '_').replace(/^_|_$/g, '')}`, label)}
-                      onClick={() => onUpdate({ objectPosition: pos })}
-                      style={{
-                        width: 24,
-                        height: 24,
-                        border: isActive
-                          ? '2px solid var(--mantine-color-blue-5)'
-                          : '1px solid var(--mantine-color-default-border)',
-                        borderRadius: 3,
-                        background: isActive
-                          ? 'var(--mantine-color-blue-7)'
-                          : 'var(--mantine-color-default)',
-                        cursor: 'pointer',
-                        padding: 0,
-                        position: 'relative',
-                        overflow: 'hidden',
-                      }}
-                      aria-label={t(`lb_slot_focal_${pos.replace(/[^0-9]+/g, '_').replace(/^_|_$/g, '')}`, label)}
-                      aria-pressed={isActive}
-                    >
-                      <span
-                        style={{
-                          position: 'absolute',
-                          width: 4,
-                          height: 4,
-                          borderRadius: '50%',
-                          background: isActive
-                            ? '#fff'
-                            : 'var(--mantine-color-text)',
-                          left: dotX,
-                          top: dotY,
-                          transform: 'translate(-50%, -50%)',
-                          pointerEvents: 'none',
-                        }}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+              <FocusGrid
+                label={t('lb_slot_focus', 'Focus')}
+                value={slot.objectPosition}
+                onChange={(pos) => onUpdate({ objectPosition: pos })}
+                cells={FOCAL_PRESETS.map(({ pos, label, dotX, dotY }) => ({
+                  pos, dotX, dotY, name: t(`lb_slot_focal_${pos.replace(/[^0-9]+/g, '_').replace(/^_|_$/g, '')}`, label),
+                }))}
+              />
             </PropRow>
             <PropRow label={t('lb_slot_custom', 'Custom')}>
               <TextInput
@@ -706,33 +639,23 @@ export function SlotPropertiesPanel({
             </PropRow>
 
             <SectionHeader label={t('lb_slot_sh_border', 'Border')} />
-            {slot.shape === 'rectangle' && (
-              <PropRow label={t('lb_slot_radius', 'Radius')}>
-                <NumberInput
-                  value={slot.borderRadius}
-                  onChange={(val) => onUpdate({ borderRadius: Number(val) || 0 })}
-                  min={0} max={200} size="xs"
-                  unit="px"
-                />
-              </PropRow>
-            )}
-            <Group grow gap="2xs">
-              <PropRow label={t('lb_slot_bwidth', 'Width')}>
-                <NumberInput
-                  value={slot.borderWidth}
-                  onChange={(val) => onUpdate({ borderWidth: Number(val) || 0 })}
-                  min={0} max={20} size="xs"
-                  unit="px"
-                />
-              </PropRow>
-              <PropRow label={t('lb_slot_color', 'Color')}>
-                <ColorInput
-                  value={slot.borderColor}
-                  onChange={(val) => onUpdate({ borderColor: val })}
-                  size="xs" format="hex"
-                />
-              </PropRow>
+            {/* [P81-B] At most two fields a row: Radius and Width as numbers, Color on its own (designer, 2026-11-03). */}
+            <Group grow gap="2xs" style={{ [UI_HOOKS.fieldLabelInlineSize]: 'auto' } as React.CSSProperties}>
+              {slot.shape === 'rectangle' && (
+                <NumberInput {...startLabel} label={t('lb_slot_radius', 'Radius')} value={slot.borderRadius}
+                  onChange={(val) => onUpdate({ borderRadius: Number(val) || 0 })} min={0} max={200} unit="px" />
+              )}
+              <NumberInput {...startLabel} label={t('lb_slot_bwidth', 'Width')} aria-label={t('lb_slot_bwidth_name', 'Border width')}
+                value={slot.borderWidth} onChange={(val) => onUpdate({ borderWidth: Number(val) || 0 })} min={0} max={20} unit="px" />
             </Group>
+            <PropRow label={t('lb_slot_color', 'Color')}>
+              <ColorInput
+                aria-label={t('lb_slot_bcolor_name', 'Border color')}
+                value={slot.borderColor}
+                onChange={(val) => onUpdate({ borderColor: val })}
+                size="xs" format="hex"
+              />
+            </PropRow>
           </Stack>
         </Accordion.Panel>
       </Accordion.Item>
@@ -748,7 +671,6 @@ export function SlotPropertiesPanel({
             <SectionHeader label={t('lb_slot_sh_filters', 'Filters')} />
             <FilterEffectsSection slot={slot} onUpdate={onUpdate} />
 
-            <SectionHeader label={t('lb_slot_sh_shadow', 'Shadow')} />
             <ShadowSection slot={slot} onUpdate={onUpdate} />
 
             <SectionHeader label={t('lb_slot_sh_blend', 'Blend')} />
@@ -764,7 +686,6 @@ export function SlotPropertiesPanel({
             <SectionHeader label={t('lb_slot_sh_overlay', 'Overlay')} />
             <OverlayEffectSection slot={slot} onUpdate={onUpdate} />
 
-            <SectionHeader label={t('lb_slot_sh_tilt', '3D Tilt')} />
             <TiltEffectSection slot={slot} onUpdate={onUpdate} />
 
             <SectionHeader label={t('lb_slot_sh_entrance', 'Entrance')} />
@@ -782,13 +703,8 @@ export function SlotPropertiesPanel({
           <Stack gap="3xs">
             <SectionHeader label={t('lb_slot_sh_stacking', 'Stacking')} />
             <Group gap="2xs" align="center" wrap="nowrap">
-              <PropRow label={t('lb_slot_zindex', 'Z-Index')}>
-                <NumberInput
-                  value={slot.zIndex}
-                  onChange={(val) => onUpdate({ zIndex: Number(val) || 0 })}
-                  min={0} max={100} size="xs"
-                />
-              </PropRow>
+              <NumberInput {...startLabel} label={t('lb_slot_zindex', 'Z-Index')} value={slot.zIndex}
+                onChange={(val) => onUpdate({ zIndex: Number(val) || 0 })} min={0} max={100} style={{ flex: 1, minWidth: 0 }} />
               <Group gap="4xs" style={{ flexShrink: 0 }}>
                 <Tooltip label={t('lb_slot_send_back_tt', 'Send to Back (Shift+[)')}>
                   <ActionIcon aria-keyshortcuts="Shift+[" size="xs" variant="subtle" onClick={onSendToBack} aria-label={t('lb_slot_send_back_aria', 'Send to back')}>
@@ -862,7 +778,7 @@ export function SlotPropertiesPanel({
                   />
                 </PropRow>
                 <PropRow label={t('lb_slot_spread', 'Spread')}>
-                  <Slider
+                  <Slider readout
                     value={slot.glowSpread ?? 12}
                     onChange={(v) => onUpdate({ glowSpread: v })}
                     min={2} max={60} step={1} size="xs" label={(v) => `${v}px`}

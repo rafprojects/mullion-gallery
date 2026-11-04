@@ -11,8 +11,9 @@ import { DEFAULT_MASK_LAYER } from '@/types';
 import type { AssetLibraryItem } from './BuilderDockContext';
 import { DesignAssetsGrid } from './DesignAssetsGrid';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Box, FileButton, Button, ActionIcon, SegmentedControl, Slider, NumberInput, Popover, Loader } from '@/ui';
+import { uiRem, Stack, Group, Text, Box, FileButton, Button, ActionIcon, SegmentedControl, Slider, Popover, Loader } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
+import { PairField } from './PairField';
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -167,47 +168,15 @@ export function MaskPropertiesPanel({
           {/* ── Position ── */}
           <SectionHeader label={t('lb_gl_position', 'Position')} />
           <Group grow gap="2xs">
-            <PropRow label={t('lb_slot_x', 'X %')}>
-              <NumberInput
-                value={ml.x}
-                onChange={(v) => setMask({ x: Number(v) || 0 })}
-                step={1}
-                size="xs"
-              />
-            </PropRow>
-            <PropRow label={t('lb_slot_y', 'Y %')}>
-              <NumberInput
-                value={ml.y}
-                onChange={(v) => setMask({ y: Number(v) || 0 })}
-                step={1}
-                size="xs"
-              />
-            </PropRow>
+            <PairField letter="X" name={t('lb_slot_x_name', 'X position')} value={ml.x} onChange={(v) => setMask({ x: Number(v) || 0 })} step={1} />
+            <PairField letter="Y" name={t('lb_slot_y_name', 'Y position')} value={ml.y} onChange={(v) => setMask({ y: Number(v) || 0 })} step={1} />
           </Group>
 
           {/* ── Scale ── */}
           <SectionHeader label={t('lb_mask_scale', 'Scale')} />
           <Group grow gap="2xs">
-            <PropRow label={t('lb_gl_w', 'W %')}>
-              <NumberInput
-                value={ml.width}
-                onChange={(v) => setMask({ width: Number(v) || 100 })}
-                min={1}
-                max={500}
-                step={1}
-                size="xs"
-              />
-            </PropRow>
-            <PropRow label={t('lb_gl_h', 'H %')}>
-              <NumberInput
-                value={ml.height}
-                onChange={(v) => setMask({ height: Number(v) || 100 })}
-                min={1}
-                max={500}
-                step={1}
-                size="xs"
-              />
-            </PropRow>
+            <PairField letter="W" name={t('lb_slot_width_aria', 'Width %')} value={ml.width} onChange={(v) => setMask({ width: Number(v) || 100 })} min={1} max={500} step={1} />
+            <PairField letter="H" name={t('lb_slot_height_aria', 'Height %')} value={ml.height} onChange={(v) => setMask({ height: Number(v) || 100 })} min={1} max={500} step={1} />
           </Group>
 
           {/* Auto-fit */}
@@ -224,7 +193,7 @@ export function MaskPropertiesPanel({
           {/* ── Feather ── */}
           <SectionHeader label={t('lb_gl_feather', 'Feather')} />
           <PropRow label={t('lb_gl_radius', 'Radius')} tooltip={t('lb_mask_feather_tt', 'Soften the mask edges. Higher values create a more gradual fade.')}>
-            <Slider
+            <Slider readout
               value={ml.feather}
               onChange={(v) => setMask({ feather: v })}
               min={0}

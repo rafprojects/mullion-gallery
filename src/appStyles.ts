@@ -43,6 +43,7 @@ import keyboardHintStyles from './components/Galleries/Shared/KeyboardHintOverla
 import authBarFloatingStyles from './components/Auth/AuthBarFloating.module.scss?inline';
 import typographySpecimenStyles from './components/Settings/TypographySpecimen.module.scss?inline';
 import typographyEditorStyles from './components/Common/TypographyEditor.module.scss?inline';
+import focusGridStyles from './components/Admin/LayoutBuilder/FocusGrid.module.scss?inline';
 import { registerUiStyles } from './ui';
 
 const VENDOR = { layer: 'mullion.vendor' };
@@ -73,3 +74,4 @@ registerUiStyles('app/keyboard-hint', keyboardHintStyles);
 registerUiStyles('app/authbar-floating', authBarFloatingStyles);
 registerUiStyles('app/typography-specimen', typographySpecimenStyles);
 registerUiStyles('app/typography-editor', typographyEditorStyles);
+registerUiStyles('app/builder-focus-grid', focusGridStyles);

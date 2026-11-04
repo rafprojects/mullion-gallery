@@ -7,8 +7,9 @@ import {
 import type { LayoutTextLayer, LayoutTextSemanticTag, LayoutTextAlign, TypographyOverride } from '@/types';
 import { TypographyEditor } from '@/components/Common/TypographyEditor';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Button, ActionIcon, SegmentedControl, Slider, TextInput, Textarea, NumberInput, Tooltip, Select, useDisclosure } from '@/ui';
+import { uiRem, Stack, Group, Text, Button, ActionIcon, SegmentedControl, Slider, TextInput, Textarea, Tooltip, Select, useDisclosure } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
+import { PairField } from './PairField';
 
 export interface TextPropertiesPanelProps {
   text: LayoutTextLayer;
@@ -117,23 +118,23 @@ export function TextPropertiesPanel({
       {/* ── Position ── */}
       <PropertiesGroupLabel>{t('lb_gl_position', 'Position')}</PropertiesGroupLabel>
       <Group grow gap="xs">
-        <NumberInput label={t('lb_slot_x', 'X %')} value={text.x} onChange={(v) => set({ x: Number(v) || 0 })} min={0} max={100} step={0.5} size="xs" />
-        <NumberInput label={t('lb_slot_y', 'Y %')} value={text.y} onChange={(v) => set({ y: Number(v) || 0 })} min={0} max={100} step={0.5} size="xs" />
+        <PairField letter="X" name={t('lb_slot_x_name', 'X position')} value={text.x} onChange={(v) => set({ x: Number(v) || 0 })} min={0} max={100} step={0.5} />
+        <PairField letter="Y" name={t('lb_slot_y_name', 'Y position')} value={text.y} onChange={(v) => set({ y: Number(v) || 0 })} min={0} max={100} step={0.5} />
       </Group>
 
       {/* ── Size ── */}
       <PropertiesGroupLabel>{t('lb_gl_size', 'Size')}</PropertiesGroupLabel>
       <Group grow gap="xs">
-        <NumberInput label={t('lb_gl_w', 'W %')} value={text.width} onChange={(v) => set({ width: Math.max(1, Number(v) || 1) })} min={1} max={100} step={0.5} size="xs" />
-        <NumberInput label={t('lb_gl_h', 'H %')} value={text.height} onChange={(v) => set({ height: Math.max(1, Number(v) || 1) })} min={1} max={100} step={0.5} size="xs" />
+        <PairField letter="W" name={t('lb_slot_width_aria', 'Width %')} value={text.width} onChange={(v) => set({ width: Math.max(1, Number(v) || 1) })} min={1} max={100} step={0.5} />
+        <PairField letter="H" name={t('lb_slot_height_aria', 'Height %')} value={text.height} onChange={(v) => set({ height: Math.max(1, Number(v) || 1) })} min={1} max={100} step={0.5} />
       </Group>
 
       {/* ── Transform & appearance ── */}
       <PropertiesGroupLabel>{t('lb_gl_transform', 'Transform')}</PropertiesGroupLabel>
       <Text size="xs" weight={500}>{t('lb_gl_rotation', 'Rotation')}</Text>
-      <Slider value={text.rotation ?? 0} onChange={(v) => set({ rotation: v })} min={-180} max={180} step={1} size="xs" label={(v) => `${v}°`} aria-label={t('lb_gl_rotation', 'Rotation')} />
+      <Slider readout value={text.rotation ?? 0} onChange={(v) => set({ rotation: v })} min={-180} max={180} step={1} size="xs" label={(v) => `${v}°`} aria-label={t('lb_gl_rotation', 'Rotation')} />
       <Text size="xs" weight={500}>{t('lb_gl_opacity', 'Opacity')}</Text>
-      <Slider value={text.opacity} onChange={(v) => set({ opacity: v })} min={0} max={1} step={0.05} size="xs" label={(v) => `${Math.round(v * 100)}%`} aria-label={t('lb_gl_opacity', 'Opacity')} />
+      <Slider readout value={text.opacity} onChange={(v) => set({ opacity: v })} min={0} max={1} step={0.05} size="xs" label={(v) => `${Math.round(v * 100)}%`} aria-label={t('lb_gl_opacity', 'Opacity')} />
 
       {/* ── Stacking ── */}
       <PropertiesGroupLabel>{t('lb_gl_stacking', 'Stacking')}</PropertiesGroupLabel>

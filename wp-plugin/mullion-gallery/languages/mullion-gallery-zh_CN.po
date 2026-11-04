@@ -7107,18 +7107,6 @@ msgstr "棕褐色"
 msgid "Invert"
 msgstr "反相"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2067
-msgid "Enable"
-msgstr "启用"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2068
-msgid "Off X"
-msgstr "偏移 X"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2069
-msgid "Off Y"
-msgstr "偏移 Y"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2075
 msgid "Intensity"
 msgstr "强度"
@@ -7204,14 +7192,6 @@ msgstr "插槽"
 #: includes/i18n/class-mullion-frontend-strings.php:2166
 msgid "Position"
 msgstr "位置"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2104
-msgid "X %"
-msgstr "X %"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2105
-msgid "Y %"
-msgstr "Y %"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2106
 #: includes/i18n/class-mullion-frontend-strings.php:2167
@@ -7324,7 +7304,7 @@ msgid "Blend"
 msgstr "混合"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2135
-msgid "3D Tilt"
+msgid "3D tilt"
 msgstr "3D 倾斜"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2136
@@ -7425,14 +7405,6 @@ msgstr "图形图层名称"
 #: includes/i18n/class-mullion-frontend-strings.php:2165
 msgid "Graphic layer preview"
 msgstr "图形图层预览"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2168
-msgid "W %"
-msgstr "宽 %"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2169
-msgid "H %"
-msgstr "高 %"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2170
 msgid "Fill canvas"
@@ -10795,3 +10767,30 @@ msgstr "未找到文件"
 
 msgid "Properties · {{selection}}"
 msgstr "属性 · {{selection}}"
+
+msgid "X position"
+msgstr "X 位置"
+
+msgid "Y position"
+msgstr "Y 位置"
+
+msgid "X offset"
+msgstr "X 偏移"
+
+msgid "Y offset"
+msgstr "Y 偏移"
+
+msgid "Border width"
+msgstr "边框宽度"
+
+msgid "Mask X position"
+msgstr "蒙版 X 位置"
+
+msgid "Mask Y position"
+msgstr "蒙版 Y 位置"
+
+msgid "Mask width %"
+msgstr "蒙版宽度 %"
+
+msgid "Mask height %"
+msgstr "蒙版高度 %"

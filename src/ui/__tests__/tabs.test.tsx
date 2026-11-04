@@ -531,7 +531,8 @@ describe('the sheet', () => {
     expect(indicator).toMatch(/border:\s*1px solid var\(--mullion-raised-bd\)/);
     expect(indicator).toMatch(/background-color:\s*var\(--mullion-color-surface-raised\)/);
     const track = blocks().find((b) => /\.mullion-segmented\s*\{/.test(b));
-    expect(track).toMatch(/background-color:\s*var\(--mullion-color-surface\)/);
+    // [P81-B] On `surface` unless the surface sets the hook, as the builder's panels do: their own ground is `surface`.
+    expect(track).toMatch(/background-color:\s*var\(--mullion-segmented-track, var\(--mullion-color-surface\)\)/);
   });
 
   it('sets the settings accordion to Mantine\'s metrics, with a 16px/500 label (designer, 2026-10-26)', () => {

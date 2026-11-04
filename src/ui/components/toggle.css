@@ -354,6 +354,29 @@
     opacity: 1;
   }
 
+  /*
+   * A slider with a readout ends its row in its value (P81-B; designer, 2026-11-03): a 40px column of 12px tabular
+   * figures in `text`. The marks stay under the track, in the first column.
+   */
+  .mullion-slider[data-readout] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    align-items: center;
+    column-gap: var(--mullion-spacing-xs);
+  }
+
+  .mullion-slider[data-readout] > .mullion-slider-marks {
+    grid-column: 1;
+  }
+
+  .mullion-slider-readout {
+    font-size: var(--mullion-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--mullion-color-text);
+    text-align: end;
+    white-space: nowrap;
+  }
+
   .mullion-slider-marks {
     position: relative;
     block-size: 1rem;

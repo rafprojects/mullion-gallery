@@ -56,7 +56,8 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     // At 320px the Size row's H field and the Border row's colour field ran past the panel's edge.
     await openBuilder(page);
     await page.getByRole('button', { name: 'Add Slot' }).last().click();
-    const name = page.getByRole('textbox', { name: 'Name' });
+    // The slot's own Name field, named since P81-B; before, this matched only the layout's "Template name".
+    const name = page.getByRole('textbox', { name: 'Name', exact: true });
     await expect(name).toBeVisible();
     const over = await name.evaluate((el) => {
       // The Properties panel is the rightmost, so its edge is the screen's.

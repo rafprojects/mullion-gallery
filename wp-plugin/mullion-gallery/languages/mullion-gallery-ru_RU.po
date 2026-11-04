@@ -7107,18 +7107,6 @@ msgstr "Сепия"
 msgid "Invert"
 msgstr "Инверсия"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2067
-msgid "Enable"
-msgstr "Включить"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2068
-msgid "Off X"
-msgstr "Смещ. X"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2069
-msgid "Off Y"
-msgstr "Смещ. Y"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2075
 msgid "Intensity"
 msgstr "Интенсивность"
@@ -7204,14 +7192,6 @@ msgstr "Слот"
 #: includes/i18n/class-mullion-frontend-strings.php:2166
 msgid "Position"
 msgstr "Положение"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2104
-msgid "X %"
-msgstr "X %"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2105
-msgid "Y %"
-msgstr "Y %"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2106
 #: includes/i18n/class-mullion-frontend-strings.php:2167
@@ -7324,7 +7304,7 @@ msgid "Blend"
 msgstr "Смешивание"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2135
-msgid "3D Tilt"
+msgid "3D tilt"
 msgstr "3D-наклон"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2136
@@ -7425,14 +7405,6 @@ msgstr "Имя графического слоя"
 #: includes/i18n/class-mullion-frontend-strings.php:2165
 msgid "Graphic layer preview"
 msgstr "Предпросмотр графического слоя"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2168
-msgid "W %"
-msgstr "Ш %"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2169
-msgid "H %"
-msgstr "В %"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2170
 msgid "Fill canvas"
@@ -10795,3 +10767,30 @@ msgstr "Файл не найден"
 
 msgid "Properties · {{selection}}"
 msgstr "Свойства · {{selection}}"
+
+msgid "X position"
+msgstr "Позиция X"
+
+msgid "Y position"
+msgstr "Позиция Y"
+
+msgid "X offset"
+msgstr "Смещение по X"
+
+msgid "Y offset"
+msgstr "Смещение по Y"
+
+msgid "Border width"
+msgstr "Ширина границы"
+
+msgid "Mask X position"
+msgstr "Позиция X маски"
+
+msgid "Mask Y position"
+msgstr "Позиция Y маски"
+
+msgid "Mask width %"
+msgstr "Ширина маски %"
+
+msgid "Mask height %"
+msgstr "Высота маски %"

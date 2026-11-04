@@ -7107,18 +7107,6 @@ msgstr "Sepia"
 msgid "Invert"
 msgstr "Umkehren"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2067
-msgid "Enable"
-msgstr "Aktivieren"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2068
-msgid "Off X"
-msgstr "Versatz X"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2069
-msgid "Off Y"
-msgstr "Versatz Y"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2075
 msgid "Intensity"
 msgstr "Intensität"
@@ -7204,14 +7192,6 @@ msgstr "Slot"
 #: includes/i18n/class-mullion-frontend-strings.php:2166
 msgid "Position"
 msgstr "Position"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2104
-msgid "X %"
-msgstr "X %"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2105
-msgid "Y %"
-msgstr "Y %"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2106
 #: includes/i18n/class-mullion-frontend-strings.php:2167
@@ -7324,7 +7304,7 @@ msgid "Blend"
 msgstr "Füllmethode"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2135
-msgid "3D Tilt"
+msgid "3D tilt"
 msgstr "3D-Neigung"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2136
@@ -7425,14 +7405,6 @@ msgstr "Name der Grafikebene"
 #: includes/i18n/class-mullion-frontend-strings.php:2165
 msgid "Graphic layer preview"
 msgstr "Vorschau der Grafikebene"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2168
-msgid "W %"
-msgstr "B %"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2169
-msgid "H %"
-msgstr "H %"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2170
 msgid "Fill canvas"
@@ -10795,3 +10767,30 @@ msgstr "Datei nicht gefunden"
 
 msgid "Properties · {{selection}}"
 msgstr "Eigenschaften · {{selection}}"
+
+msgid "X position"
+msgstr "X-Position"
+
+msgid "Y position"
+msgstr "Y-Position"
+
+msgid "X offset"
+msgstr "X-Versatz"
+
+msgid "Y offset"
+msgstr "Y-Versatz"
+
+msgid "Border width"
+msgstr "Rahmenbreite"
+
+msgid "Mask X position"
+msgstr "Masken-X-Position"
+
+msgid "Mask Y position"
+msgstr "Masken-Y-Position"
+
+msgid "Mask width %"
+msgstr "Maskenbreite %"
+
+msgid "Mask height %"
+msgstr "Maskenhöhe %"

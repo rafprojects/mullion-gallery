@@ -175,7 +175,8 @@
     /* Mantine's geometry (P81-A): 4px of track around the items, an 8px radius and items 4px less. */
     padding: 4px;
     border-radius: var(--mullion-radius, var(--mullion-radius-md));
-    background-color: var(--mullion-color-surface);
+    /* A surface whose own ground is `surface` (the builder's panels) sets the track a step off it (P81-B). */
+    background-color: var(--mullion-segmented-track, var(--mullion-color-surface));
     block-size: var(--mullion-control-height-sm);
   }
 

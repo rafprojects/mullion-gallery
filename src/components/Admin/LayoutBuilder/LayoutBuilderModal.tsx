@@ -18,7 +18,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useGetSettings } from '@/services/settingsQuery';
 import { AdminChromeProvider } from '@/components/Admin/AdminChromeProvider';
 import { adminChromeAttributes, adminChromeClassNames, adminChromeStyles, resolveChromeThemeId } from '@/themes/chromeTheme';
-import { getThemeEntry, Group, Text, Box, Button, ActionIcon, TextInput, MullionProvider, confirm, notify, Tooltip, Modal, Divider } from '@/ui';
+import { getThemeEntry, Group, Text, Box, Button, ActionIcon, TextInput, MullionProvider, confirm, notify, Tooltip, Modal, Divider, UI_HOOKS } from '@/ui';
 import { useLatestRef } from '@mullion/shared-utils';
 import { DockviewReact, DockviewDefaultTab } from 'dockview';
 import { debugGroup, debugLog, debugGroupEnd } from '@/utils/debug';
@@ -111,6 +111,9 @@ export function LayoutBuilderModal({
     () => ({
       '--mullion-builder-surface': shellColors.surface,
       '--mullion-builder-surface-2': shellColors.surface2,
+      // [P81-B] The builder's panels stand on `surface`, the segmented control's own track, so its options read as
+      // loose words; the track takes a step off it here (designer, 2026-11-03, the builder pass §4.7).
+      [UI_HOOKS.segmentedTrack]: shellColors.surface2,
       '--mullion-builder-surface-3': shellColors.surface3,
       '--mullion-builder-background': shellColors.background,
       '--mullion-builder-border': shellColors.border,
