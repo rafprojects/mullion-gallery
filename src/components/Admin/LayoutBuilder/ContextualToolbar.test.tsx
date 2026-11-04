@@ -173,7 +173,7 @@ describe('ContextualToolbar — multi-slot selection', () => {
 describe('ContextualToolbar — Align and distribute (P81-B)', () => {
   const arrange = (units: number, run = vi.fn()): ArrangeSlots => ({
     align: [{ key: 'left', label: 'Align left edges', icon: null, run: () => run('left') }],
-    distribute: [{ key: 'h-gap', label: 'Distribute horizontally by gap', icon: null, run: () => run('h-gap') }],
+    distribute: [{ key: 'h', label: 'Distribute horizontally', icon: null, run: () => run('h') }],
     canAlign: units >= 2,
     canDistribute: units >= 3,
   });
@@ -194,14 +194,14 @@ describe('ContextualToolbar — Align and distribute (P81-B)', () => {
     const align = await screen.findByRole('group', { name: 'Align' });
     expect(within(align).getByRole('menuitem', { name: 'Align left edges' })).toBeInTheDocument();
     const distribute = screen.getByRole('group', { name: 'Distribute' });
-    fireEvent.click(within(distribute).getByRole('menuitem', { name: 'Distribute horizontally by gap' }));
-    expect(run).toHaveBeenCalledWith('h-gap');
+    fireEvent.click(within(distribute).getByRole('menuitem', { name: 'Distribute horizontally' }));
+    expect(run).toHaveBeenCalledWith('h');
   });
 
   it('with two, the distributes are disabled and say why', async () => {
     renderToolbar({ selectedSlotIds: new Set(['s1', 's2']), callbacks: makeCallbacks({ arrange: arrange(2), fitSelection }) });
     fireEvent.click(screen.getByRole('button', { name: 'Align and distribute' }));
-    const item = await screen.findByRole('menuitem', { name: 'Distribute horizontally by gap' });
+    const item = await screen.findByRole('menuitem', { name: 'Distribute horizontally' });
     expect(item).toHaveAttribute('data-disabled');
     expect(item).toHaveAccessibleDescription('Select three or more slots to distribute.');
   });

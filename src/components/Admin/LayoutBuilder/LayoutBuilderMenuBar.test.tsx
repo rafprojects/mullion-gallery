@@ -10,7 +10,7 @@ function makeArrange(units: number, run = vi.fn()): ArrangeSlots {
   const action = (key: string, label: string) => ({ key, label, icon: null, run: () => run(key) });
   return {
     align: [action('left', 'Align left edges'), action('center-v', 'Center vertically')],
-    distribute: [action('h-center', 'Distribute horizontally by center'), action('v-gap', 'Distribute vertically by gap')],
+    distribute: [action('h', 'Distribute horizontally'), action('v', 'Distribute vertically')],
     canAlign: units >= 2,
     canDistribute: units >= 3,
   };
@@ -195,7 +195,7 @@ describe('LayoutBuilderMenuBar — Align and Distribute (P81-B)', () => {
     render(<LayoutBuilderMenuBar {...makeProps({ arrange: makeArrange(2) })} />);
     fireEvent.click(screen.getByText('Edit'));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Distribute' }));
-    const item = await screen.findByRole('menuitem', { name: 'Distribute vertically by gap' });
+    const item = await screen.findByRole('menuitem', { name: 'Distribute vertically' });
     expect(item).toHaveAttribute('data-disabled');
     expect(item).toHaveAccessibleDescription('Select three or more slots to distribute.');
   });

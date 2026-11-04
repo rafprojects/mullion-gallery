@@ -6,7 +6,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { openBuilder } from './helpers/layoutBuilder';
+import { openBuilder, addSlots } from './helpers/layoutBuilder';
 
 test.describe.configure({ timeout: 180_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -90,10 +90,7 @@ test('Fit … to canvas is in Edit and on the selection toolbar, named for what 
   await expect(arrange.getByRole('menuitem', { name: 'Fit all slots to canvas' })).toHaveAttribute('data-disabled');
   await page.keyboard.press('Escape');
 
-  // Two slots: Add Slot shows only while nothing is selected, and N adds one at any time.
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
-  await page.keyboard.press('n');
-  await expect(page.getByRole('img', { name: /^Slot 2:/ })).toBeAttached();
+  await addSlots(page, 2);
   await edit.click();
   await expect(arrange.getByRole('menuitem', { name: 'Fit selection to canvas' })).toBeVisible();
   await page.keyboard.press('Escape');

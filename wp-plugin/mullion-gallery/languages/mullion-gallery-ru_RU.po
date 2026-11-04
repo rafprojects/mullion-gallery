@@ -7929,14 +7929,6 @@ msgstr "Центрировать по горизонтали"
 msgid "Align right edges"
 msgstr "Выровнять правые края"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2358
-msgid "Distribute horizontally by center"
-msgstr "Распределить горизонтально по центру"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2360
-msgid "Distribute horizontally by gap"
-msgstr "Распределить горизонтально по промежутку"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2361
 msgid "Align top edges"
 msgstr "Выровнять верхние края"
@@ -7948,14 +7940,6 @@ msgstr "Центрировать по вертикали"
 #: includes/i18n/class-mullion-frontend-strings.php:2363
 msgid "Align bottom edges"
 msgstr "Выровнять нижние края"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2365
-msgid "Distribute vertically by center"
-msgstr "Распределить вертикально по центру"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2367
-msgid "Distribute vertically by gap"
-msgstr "Распределить вертикально по промежутку"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2368
 msgid "Filter layers…"
@@ -10766,3 +10750,9 @@ msgstr "Скрыт"
 
 msgid "Locked"
 msgstr "Заблокирован"
+
+msgid "Distribute horizontally"
+msgstr "Распределить горизонтально"
+
+msgid "Distribute vertically"
+msgstr "Распределить вертикально"

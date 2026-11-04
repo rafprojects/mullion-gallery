@@ -4,12 +4,10 @@ import {
   IconAlignBoxLeftMiddle, IconAlignBoxCenterMiddle, IconAlignBoxRightMiddle,
   IconAlignBoxTopCenter, IconAlignBoxCenterTop, IconAlignBoxBottomCenter,
   IconLayoutDistributeHorizontal, IconLayoutDistributeVertical,
-  IconLayoutDistributeHorizontalFilled, IconLayoutDistributeVerticalFilled,
 } from '@tabler/icons-react';
 import {
   alignSlotsLeft, alignSlotsRight, alignSlotsTop, alignSlotsBottom,
   centerSlotsHorizontally, centerSlotsVertically,
-  distributeSlotsHorizontally, distributeSlotsVertically,
   distributeSlotsHorizontallyByGap, distributeSlotsVerticallyByGap,
 } from '@mullion/shared-utils';
 import type { LayoutGroup, LayoutSlot } from '@/types';
@@ -119,11 +117,11 @@ export function useArrangeSlots(builder: UseLayoutBuilderReturn): ArrangeSlots {
         action('center-v', t('lb_layers_center_v', 'Center vertically'), <IconAlignBoxCenterTop size={14} />, centerSlotsVertically),
         action('bottom', t('lb_layers_align_bottom', 'Align bottom edges'), <IconAlignBoxBottomCenter size={14} />, alignSlotsBottom),
       ],
+      // By gap only (designer, 2026-11-05): it is what even spacing means, and by centre leaves unequal slots
+      // unevenly spaced.
       distribute: [
-        action('h-center', t('lb_layers_dist_hc_aria', 'Distribute horizontally by center'), <IconLayoutDistributeHorizontal size={14} />, distributeSlotsHorizontally),
-        action('h-gap', t('lb_layers_dist_hg_aria', 'Distribute horizontally by gap'), <IconLayoutDistributeHorizontalFilled size={14} />, distributeSlotsHorizontallyByGap),
-        action('v-center', t('lb_layers_dist_vc_aria', 'Distribute vertically by center'), <IconLayoutDistributeVertical size={14} />, distributeSlotsVertically),
-        action('v-gap', t('lb_layers_dist_vg_aria', 'Distribute vertically by gap'), <IconLayoutDistributeVerticalFilled size={14} />, distributeSlotsVerticallyByGap),
+        action('h', t('lb_arrange_dist_h', 'Distribute horizontally'), <IconLayoutDistributeHorizontal size={14} />, distributeSlotsHorizontallyByGap),
+        action('v', t('lb_arrange_dist_v', 'Distribute vertically'), <IconLayoutDistributeVertical size={14} />, distributeSlotsVerticallyByGap),
       ],
       canAlign: units >= 2,
       canDistribute: units >= 3,

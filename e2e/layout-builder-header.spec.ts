@@ -173,7 +173,9 @@ test('Escape asks "Discard changes?" only when something has changed', async ({ 
   const canvas = await openBuilder(page);
   await page.getByRole('button', { name: 'Add Slot' }).last().click();
   await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeAttached();
-  // The new slot is selected, so the first Escape deselects it.
+  // Add Slot leaves focus in the slot's Name, whose Escape is its own, so this starts from the Undo button. The new
+  // slot is selected, so the first Escape deselects it.
+  await page.locator('[data-lb-header]').getByRole('button', { name: 'Undo' }).focus();
   const toolbar = page.getByRole('toolbar', { name: 'Selection actions' });
   await expect(toolbar).toBeVisible();
   await page.keyboard.press('Escape');

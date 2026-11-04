@@ -7,8 +7,8 @@
  * two lists with the wheel, the way a user would.
  */
 
-import { test, expect, type Locator, type Page } from '@playwright/test';
-import { openBuilder } from './helpers/layoutBuilder';
+import { test, expect, type Locator } from '@playwright/test';
+import { openBuilder, addSlots } from './helpers/layoutBuilder';
 
 /** Whether the element lies wholly inside every box that clips it, across shadow boundaries. */
 const shown = (target: Locator) =>
@@ -24,15 +24,6 @@ const shown = (target: Locator) =>
       if (r.top < c.top - 1 || r.bottom > c.bottom + 1 || r.left < c.left - 1 || r.right > c.right + 1) return false;
     }
   });
-
-async function addSlots(page: Page, count: number) {
-  // The Add Slot button shows only while nothing is selected; N adds one at any time.
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
-  for (let i = 1; i < count; i++) {
-    await page.keyboard.press('n');
-    await expect(page.getByRole('img', { name: new RegExp(`^Slot ${i + 1}:`) })).toBeAttached();
-  }
-}
 
 test.describe('the Layout Builder\'s scroll areas', () => {
   test.setTimeout(180_000);

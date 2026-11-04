@@ -298,11 +298,13 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
           variant="light"
           leftSection={<IconPlus size={12} />}
           onClick={(e) => {
-            // The panel turns to the new slot, taking this button with it, so focus moves to the panel first (P81-B):
-            // a focused control that disappears leaves focus on the builder's dialog.
-            e.currentTarget.closest<HTMLElement>('[role="tabpanel"]')?.focus();
+            // The panel turns to the new slot, taking this button with it, and focus goes to the slot's Name (P81-B;
+            // designer, 2026-11-05). It holds the panel meanwhile: a focused control that vanishes sends it to the dialog.
+            const panel = e.currentTarget.closest<HTMLElement>('[role="tabpanel"]');
+            panel?.focus();
             const id = builder.addSlot();
             builder.selectSlot(id);
+            requestAnimationFrame(() => panel?.querySelector<HTMLElement>('[data-slot-name]')?.focus());
           }}
           fullWidth
         >

@@ -6,7 +6,7 @@
  */
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { openBuilder } from './helpers/layoutBuilder';
+import { openBuilder, addSlots as addSlotsFromHelper } from './helpers/layoutBuilder';
 
 test.describe.configure({ timeout: 180_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -15,9 +15,7 @@ const tree = (page: Page) => page.getByRole('treegrid', { name: 'Layers' });
 const row = (page: Page, name: string | RegExp) => tree(page).getByRole('row', { name });
 
 async function addSlots(page: Page, count: number) {
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
-  for (let i = 1; i < count; i++) await page.keyboard.press('n');
-  await expect(page.getByRole('img', { name: new RegExp(`^Slot ${count}:`) })).toBeAttached();
+  await addSlotsFromHelper(page, count);
   await page.locator('.dv-tab', { hasText: 'Layers' }).click();
 }
 

@@ -7929,14 +7929,6 @@ msgstr "Centrer horizontalement"
 msgid "Align right edges"
 msgstr "Aligner les bords droits"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2358
-msgid "Distribute horizontally by center"
-msgstr "Répartir horizontalement par centre"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2360
-msgid "Distribute horizontally by gap"
-msgstr "Répartir horizontalement par espacement"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2361
 msgid "Align top edges"
 msgstr "Aligner les bords supérieurs"
@@ -7948,14 +7940,6 @@ msgstr "Centrer verticalement"
 #: includes/i18n/class-mullion-frontend-strings.php:2363
 msgid "Align bottom edges"
 msgstr "Aligner les bords inférieurs"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2365
-msgid "Distribute vertically by center"
-msgstr "Répartir verticalement par centre"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2367
-msgid "Distribute vertically by gap"
-msgstr "Répartir verticalement par espacement"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2368
 msgid "Filter layers…"
@@ -10766,3 +10750,9 @@ msgstr "Masqué"
 
 msgid "Locked"
 msgstr "Verrouillé"
+
+msgid "Distribute horizontally"
+msgstr "Répartir horizontalement"
+
+msgid "Distribute vertically"
+msgstr "Répartir verticalement"

@@ -114,7 +114,9 @@ test('a unit is chosen from the keyboard, from a list in the drawer\'s own root'
   const sameRoot = await picker.evaluate((el, listEl) => el.getRootNode() === (listEl as Element).getRootNode(), await list.elementHandle());
   expect(sameRoot, 'the list mounts in its trigger\'s root, so its ARIA references resolve').toBe(true);
 
+  // Under a full run's load, End once came before the list was ready and Enter kept px; wait for the highlight to move.
   await page.keyboard.press('End');
+  await expect(list.getByRole('option').last()).toHaveAttribute('data-highlighted', '');
   await page.keyboard.press('Enter');
   await expect(list).toBeHidden();
   await expect(picker).not.toHaveText('px');

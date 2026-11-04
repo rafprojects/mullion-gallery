@@ -458,6 +458,8 @@ export function SlotPropertiesPanel({
                 onChange={(e) => onUpdate({ name: e.currentTarget.value || undefined })}
                 placeholder={t('lb_slot_name_ph', 'Slot')}
                 size="xs"
+                // Where Add Slot sends focus (P81-B).
+                data-slot-name=""
               />
             </PropRow>
 

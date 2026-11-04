@@ -5,19 +5,12 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { openBuilder } from './helpers/layoutBuilder';
+import { openBuilder, addSlots } from './helpers/layoutBuilder';
 
 test.describe.configure({ timeout: 180_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
 
 const slotImg = (page: Page, n: number) => page.getByRole('img', { name: new RegExp(`^Slot ${n}:`) });
-
-/** Adds slots: Add Slot, then N, which selects each new one. New slots land 5% apart. */
-async function addSlots(page: Page, count: number) {
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
-  for (let i = 1; i < count; i++) await page.keyboard.press('n');
-  await expect(slotImg(page, count)).toBeAttached();
-}
 
 /** Selects every slot from Layers: a Control-click adds a row to the selection. */
 async function selectAll(page: Page, count: number) {
@@ -61,7 +54,7 @@ test('the toolbar aligns from one menu beside Fit', async ({ page }) => {
   await toolbar.getByRole('button', { name: 'Align and distribute' }).click();
   const box = (await page.getByRole('menu').boundingBox())!;
   expect(box.y + box.height, 'the menu ends inside the window').toBeLessThanOrEqual(900);
-  const distribute = page.getByRole('menuitem', { name: 'Distribute horizontally by gap' });
+  const distribute = page.getByRole('menuitem', { name: 'Distribute horizontally' });
   await expect(distribute).toHaveAttribute('aria-disabled', 'true');
   await expect(distribute).toHaveAccessibleDescription('Select three or more slots to distribute.');
 });
@@ -88,7 +81,7 @@ test('Edit opens Align as a submenu by keyboard, and Distribute with three', asy
 
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await arrange.getByRole('menuitem', { name: 'Distribute' }).click();
-  await page.getByRole('menuitem', { name: 'Distribute horizontally by center' }).click();
+  await page.getByRole('menuitem', { name: 'Distribute horizontally' }).click();
   await expect(page.getByRole('menu')).toHaveCount(0);
   await expect.poll(() => lefts(page, 3), { message: 'the middle slot moves' }).not.toEqual(before);
   const sorted = (await lefts(page, 3)).sort((a, b) => a - b);

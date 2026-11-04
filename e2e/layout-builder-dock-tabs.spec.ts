@@ -69,16 +69,21 @@ test('one Tab leaves the tab row', async ({ page }) => {
 });
 
 // [P81-B] Found with the footer answers: "Add Slot" in the Canvas view goes as it adds the slot, since the panel turns to
-// the new slot, and focus fell to the builder's dialog itself. It now lands on the panel, which says what it shows.
-test('after Add Slot, focus lands on the Properties panel, and Escape and Keep editing keep it in the builder', async ({ page }) => {
+// the new slot, and focus fell to the builder's dialog itself. It now lands in the new slot's Name field (designer,
+// 2026-11-05), and "Keep editing" hands focus back where it was.
+test('after Add Slot, focus is in the new slot\'s Name, and Keep editing hands focus back', async ({ page }) => {
   await openBuilder(page);
   const add = page.getByRole('tabpanel', { name: /^Properties/ }).getByRole('button', { name: 'Add Slot' });
   await add.focus();
   await page.keyboard.press('Enter');
-  const panel = page.getByRole('tabpanel', { name: 'Properties · Slot' });
-  await expect(panel).toBeFocused();
+  const name = page.getByRole('tabpanel', { name: 'Properties · Slot' }).getByRole('textbox', { name: 'Name', exact: true });
+  await expect(name).toBeFocused();
+  await page.keyboard.type('Hero');
+  await expect(name).toHaveValue('Hero');
 
-  // Escape deselects, then asks, and Keep editing hands focus back where it was, so Escape still works.
+  // From the Undo button, Escape deselects, then asks; Keep editing returns focus to Undo, so Escape asks again.
+  const undo = page.locator('[data-lb-header]').getByRole('button', { name: 'Undo' });
+  await undo.focus();
   const toolbar = page.getByRole('toolbar', { name: 'Selection actions' });
   await page.keyboard.press('Escape');
   await expect(toolbar).toHaveCount(0);
@@ -86,6 +91,7 @@ test('after Add Slot, focus lands on the Properties panel, and Escape and Keep e
   const ask = page.getByRole('dialog', { name: 'Discard changes?' });
   await ask.getByRole('button', { name: 'Keep editing' }).click();
   await expect(ask).toHaveCount(0);
+  await expect(undo).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(ask, 'Escape reaches the builder again').toBeVisible();
 });

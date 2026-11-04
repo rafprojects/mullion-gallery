@@ -7929,14 +7929,6 @@ msgstr "水平居中"
 msgid "Align right edges"
 msgstr "对齐右边缘"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2358
-msgid "Distribute horizontally by center"
-msgstr "按中心水平分布"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2360
-msgid "Distribute horizontally by gap"
-msgstr "按间距水平分布"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2361
 msgid "Align top edges"
 msgstr "对齐上边缘"
@@ -7948,14 +7940,6 @@ msgstr "垂直居中"
 #: includes/i18n/class-mullion-frontend-strings.php:2363
 msgid "Align bottom edges"
 msgstr "对齐下边缘"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2365
-msgid "Distribute vertically by center"
-msgstr "按中心垂直分布"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2367
-msgid "Distribute vertically by gap"
-msgstr "按间距垂直分布"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2368
 msgid "Filter layers…"
@@ -10766,3 +10750,9 @@ msgstr "已隐藏"
 
 msgid "Locked"
 msgstr "已锁定"
+
+msgid "Distribute horizontally"
+msgstr "水平分布"
+
+msgid "Distribute vertically"
+msgstr "垂直分布"
