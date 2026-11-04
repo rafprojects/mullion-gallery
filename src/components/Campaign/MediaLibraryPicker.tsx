@@ -3,7 +3,7 @@ import { Group, Stack, Text, Center, SimpleGrid, Badge, Card, Button, TextInput,
 import { IconPhoto } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { MediaItem } from '@/types';
-import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
+import { useFallbackImageSrc } from '@/utils/fallback';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
 interface MediaLibraryPickerProps {
@@ -26,6 +26,7 @@ export function MediaLibraryPicker({
   isAlreadyAdded,
 }: MediaLibraryPickerProps) {
   const { t } = useTranslation('mullion');
+  const fallbackSrc = useFallbackImageSrc();
   return (
     <Card raised elevated>
       <Stack gap="sm">
@@ -92,7 +93,7 @@ export function MediaLibraryPicker({
                     src={item.thumbnail || item.url}
                     height={60}
                     alt={item.caption || t('admin_camp_media_alt', 'Media')}
-                    fallbackSrc={FALLBACK_IMAGE_SRC}
+                    fallbackSrc={fallbackSrc}
                   />
                   <Stack gap="4xs" padding={4}>
                     <Badge tone="default" size="xs" variant="light">

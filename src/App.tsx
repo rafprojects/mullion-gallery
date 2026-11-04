@@ -20,7 +20,7 @@ import type { AuthProvider as AuthProviderInterface } from './services/auth/Auth
 import { permissionsDigest } from './services/auth/AuthProvider';
 import type { Campaign, Company, MediaItem, GalleryBehaviorSettings } from './types';
 import { getCompanyById } from './data/mockData';
-import { FALLBACK_IMAGE_SRC } from './utils/fallback';
+import { useFallbackImageSrc, withFallbackImages } from './utils/fallback';
 import { buildCampaignGalleryOverrideEditorValue } from './utils/campaignGalleryOverrides';
 import { sortByOrder } from '@mullion/shared-utils';
 import { useBuilderDeepLink } from '@mullion/shared-utils';
@@ -267,8 +267,9 @@ function AppContent({
       const sortedMedia = sortByOrder(mediaItems);
       const rep = sortedMedia.find((m) => m.thumbnail || m.url);
       const repThumb = rep?.thumbnail || rep?.url;
-      const thumbnail = item.coverImage || repThumb || item.thumbnail || FALLBACK_IMAGE_SRC;
-      const coverImage = item.coverImage || repThumb || item.thumbnail || FALLBACK_IMAGE_SRC;
+      // [P81-B] No image is an empty string here: the placeholder is drawn in the theme's colours, below.
+      const thumbnail = item.coverImage || repThumb || item.thumbnail || '';
+      const coverImage = item.coverImage || repThumb || item.thumbnail || '';
       const galleryOverrides = buildCampaignGalleryOverrideEditorValue(item);
       const orderedMedia = sortedMedia.map((m) => ({
         ...m, thumbnail: m.thumbnail || (m.type === 'image' ? m.url : thumbnail), caption: m.caption || 'Campaign media',
@@ -307,6 +308,12 @@ function AppContent({
     refetchOnReconnect: true,
   });
   const error = campaignsError ? (campaignsError instanceof Error ? campaignsError.message : 'Failed to load campaigns') : null;
+  // [P81-B] A campaign without an image shows the brand placeholder in the gallery's theme, redrawn when it changes.
+  const fallbackSrc = useFallbackImageSrc();
+  const shownCampaigns = useMemo(
+    () => (campaigns ?? []).map((campaign) => withFallbackImages(campaign, fallbackSrc)),
+    [campaigns, fallbackSrc],
+  );
 
   const { data: settingsResponse } = useGetSettings(apiClient, spaceId);
 
@@ -495,7 +502,7 @@ function AppContent({
           </Center>
         ) : (
           <CardGallery
-            campaigns={campaigns || []}
+            campaigns={shownCampaigns}
             userPermissions={permissions}
             accessMode={localAccessMode}
             galleryBehaviorSettings={resolvedSettings}

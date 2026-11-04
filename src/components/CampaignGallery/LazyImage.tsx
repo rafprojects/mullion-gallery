@@ -4,7 +4,7 @@
  * P13-B: Provides a smooth loading experience for gallery thumbnails:
  *  1. Shows a neutral CSS skeleton placeholder while the image loads
  *  2. Fades the image in on `onLoad` with a fast opacity transition
- *  3. Falls back to FALLBACK_IMAGE_SRC on error
+ *  3. Falls back to the brand placeholder, in the gallery's theme, on error (P81-B)
  *  4. Uses native `loading="lazy"` for browser-deferred loading
  *
  * Drop-in replacement for `<img>` — accepts the same style/className props.
@@ -12,7 +12,7 @@
  * and react-photo-album's render.image override (justified, masonry).
  */
 import { useState, useCallback, type CSSProperties, type ImgHTMLAttributes } from 'react';
-import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
+import { useFallbackImageSrc } from '@/utils/fallback';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
 interface LazyImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'onLoad' | 'onError'> {
@@ -37,6 +37,7 @@ export function LazyImage({
 }: LazyImageProps) {
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
+  const fallbackSrc = useFallbackImageSrc();
 
   const handleLoad = useCallback(() => {
     setLoaded(true);
@@ -51,7 +52,7 @@ export function LazyImage({
   return (
     <img
       {...rest}
-      src={errored ? FALLBACK_IMAGE_SRC : src}
+      src={errored ? fallbackSrc : src}
       alt={alt}
       loading={loading}
       onLoad={handleLoad}

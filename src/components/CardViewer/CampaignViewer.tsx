@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFallbackImageSrc } from '@/utils/fallback';
 import { IconAdjustments, IconArchive, IconCalendar, IconDots, IconPencil, IconPhoto, IconTag } from '@tabler/icons-react';
 import type { Campaign, GalleryBehaviorSettings, GalleryConfig } from '@/types';
 import type { ApiClient } from '@/services/apiClient';
@@ -137,6 +138,7 @@ function CampaignViewerCoverHeader({
   adminActions,
 }: CampaignViewerCoverHeaderProps) {
   const { t } = useTranslation('mullion');
+  const fallbackSrc = useFallbackImageSrc();
   const [titleInherited, onTitleInherited] = useInheritedTypography();
   return (
     // [P81-B] The photo keeps its full height and the title and date follow it on `surface`, moving the content down
@@ -154,6 +156,8 @@ function CampaignViewerCoverHeader({
       >
         <Image
           src={displayedCampaign.coverImage}
+          // [P81-B] A cover whose file fails shows the brand placeholder in the gallery's theme.
+          fallbackSrc={fallbackSrc}
           alt={displayedCampaign.title}
           // `.cover` sets the responsive height from the three properties above; the image fills it.
           height="100%"

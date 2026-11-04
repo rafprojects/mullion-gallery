@@ -11,7 +11,7 @@ import { StrictMode, useEffect } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ThemeExtension } from '@mullion/theme-engine';
-import { MullionProvider, useMullionPortal, useMullionScope, useMullionTheme } from '@/ui';
+import { MullionProvider, useMullionColors, useMullionPortal, useMullionScope, useMullionTheme } from '@/ui';
 import { BRAND_THEME_ID, getThemeEntry } from '../provider/registry';
 import { TOKEN_SHEET_ATTR } from '../provider/tokenSheet';
 import { SCOPE_ATTR } from '../provider/scope';
@@ -607,6 +607,29 @@ describe('MullionProvider hooks and teardown', () => {
       return null;
     }
     expect(() => render(<Naked />)).toThrow(/useMullionTheme\(\) was called outside/);
+    silence.mockRestore();
+  });
+
+  // [P81-B] For what is drawn in the theme's colours but cannot read its custom properties: an image's data URI, such
+  // as the gallery's "no image" placeholder.
+  it('useMullionColors gives the resolved colours of the theme the nearest provider paints with', () => {
+    function Colours() {
+      const { surface, border } = useMullionColors();
+      return <span data-testid="colours" data-surface={surface} data-border={border} />;
+    }
+    render(
+      <MullionProvider theme="github-light" scope="document">
+        <MullionProvider mode="lock" theme="cyberpunk">
+          <Colours />
+        </MullionProvider>
+      </MullionProvider>,
+    );
+    const { surface, border } = getThemeEntry('cyberpunk').resolved;
+    expect(screen.getByTestId('colours').dataset.surface).toBe(surface);
+    expect(screen.getByTestId('colours').dataset.border).toBe(border);
+
+    const silence = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(() => render(<Colours />)).toThrow(/useMullionColors\(\) was called outside/);
     silence.mockRestore();
   });
 

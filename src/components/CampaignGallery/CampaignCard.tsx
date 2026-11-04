@@ -1,6 +1,7 @@
 import { forwardRef } from 'react';
 import { IconLock, IconEye } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
+import { useFallbackImageSrc } from '@/utils/fallback';
 import type { Campaign, GalleryBehaviorSettings } from '@/types';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS } from '@/types';
 import type { ApiClient } from '@/services/apiClient';
@@ -29,6 +30,7 @@ interface CampaignCardProps {
 export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
   ({ campaign, hasAccess, onClick, settings, apiClient, maxWidth, maxWidthUnit = 'px' }, ref) => {
     const { t } = useTranslation('mullion');
+    const fallbackSrc = useFallbackImageSrc();
     const borderRadius = settings?.cardBorderRadius ?? 8;
     const borderRadiusUnit = settings?.cardBorderRadiusUnit ?? 'px';
     const borderWidth = settings?.cardBorderWidth ?? 4;
@@ -123,6 +125,8 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
           >
             <Image
               src={campaign.thumbnail}
+              // [P81-B] A thumbnail whose file fails shows the brand placeholder in the gallery's theme.
+              fallbackSrc={fallbackSrc}
               alt={campaign.title}
               // The section sets the responsive height (`.thumbSection`); the image fills it (P81-A).
               height="100%"

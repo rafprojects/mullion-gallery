@@ -2,7 +2,7 @@ import { forwardRef, useState, type CSSProperties, type HTMLAttributes, type Rea
 import { IconPhoto, IconTrash, IconGripVertical } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { MediaItem } from '@/types';
-import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
+import { useFallbackImageSrc } from '@/utils/fallback';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import styles from './MediaCard.module.scss';
 import { uiRem, Group, Text, Box, Badge, Card, ActionIcon, Image } from '@/ui';
@@ -36,6 +36,7 @@ export const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
     dragHandleProps,
   }, ref) => {
     const { t } = useTranslation('mullion');
+    const fallbackSrc = useFallbackImageSrc();
     const [badgeHovered, setBadgeHovered] = useState(false);
     const isClickableImage = item.type === 'image' && onImageClick;
     const mediaTypeLabel = item.type === 'video' ? t('admin_media_type_video', 'Video') : t('admin_media_type_image', 'Image');
@@ -79,7 +80,7 @@ export const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
                 height={height}
                 fit="cover"
                 loading="lazy"
-                fallbackSrc={FALLBACK_IMAGE_SRC}
+                fallbackSrc={fallbackSrc}
               />
               <Box
                 data-testid="media-card-overlay-stack"

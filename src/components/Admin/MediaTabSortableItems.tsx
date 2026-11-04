@@ -5,7 +5,7 @@ import { IconGripVertical, IconPhoto, IconTrash } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { MediaCard } from './MediaCard';
 import { MediaUsageBadge } from './MediaUsageBadge';
-import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
+import { useFallbackImageSrc } from '@/utils/fallback';
 import type { ApiClient } from '@/services/apiClient';
 import type { MediaItem } from '@/types';
 import { uiRem, Group, Text, Grid, Box, Badge, ActionIcon, Image, Table, Skeleton } from '@/ui';
@@ -29,6 +29,7 @@ export function SortableListRow({
   usageSummaryLoading, usageSummary, apiClient, dragDisabled,
 }: SharedSortableProps) {
   const { t } = useTranslation('mullion');
+  const fallbackSrc = useFallbackImageSrc();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   const onHandleKeyDown: KeyboardEventHandler<HTMLButtonElement> = (event) => {
     listeners?.onKeyDown?.(event);
@@ -77,7 +78,7 @@ export function SortableListRow({
               openLightbox(item);
             }
           }}
-          fallbackSrc={FALLBACK_IMAGE_SRC}
+          fallbackSrc={fallbackSrc}
         />
       </Table.Td>
       <Table.Td>

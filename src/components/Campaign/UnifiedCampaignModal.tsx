@@ -6,7 +6,7 @@ import { CompanyCombobox } from '@/components/Common/CompanyCombobox';
 import { useTranslation } from 'react-i18next';
 import { IconLink, IconTrash, IconUpload } from '@tabler/icons-react';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS, type GalleryBehaviorSettings, type LayoutTemplate, type MediaItem } from '@/types';
-import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
+import { useFallbackImageSrc } from '@/utils/fallback';
 import { useDirtyGuard, useLatestRef } from '@mullion/shared-utils';
 import { ConfirmModal } from '@/components/Common/ConfirmModal';
 import { GalleryConfigEditorLoader } from '@/components/Common/GalleryConfigEditorLoader';
@@ -169,6 +169,7 @@ const UnifiedCampaignDetailsPanel: NamedComponent<UnifiedCampaignDetailsPanelPro
   companiesLoading,
 }) => {
   const { t } = useTranslation('mullion');
+  const fallbackSrc = useFallbackImageSrc();
   return (
   <Tabs.Panel keepMounted value="details" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
     <Stack gap="md">
@@ -199,11 +200,11 @@ const UnifiedCampaignDetailsPanel: NamedComponent<UnifiedCampaignDetailsPanelPro
         <Stack gap="sm">
           <Text weight={500}>{t('admin_camp_thumbnail', 'Campaign Thumbnail (Card Image)')}</Text>
           <Image
-            src={formState.coverImage || FALLBACK_IMAGE_SRC}
+            src={formState.coverImage || fallbackSrc}
             alt={t('admin_camp_thumbnail_alt', 'Campaign thumbnail preview')}
             height={140}
             fit="cover"
-            fallbackSrc={FALLBACK_IMAGE_SRC}
+            fallbackSrc={fallbackSrc}
           />
           {isEdit && mediaItems.length > 0 && (
             <Select
@@ -822,6 +823,7 @@ function MediaTabContent({
   onAddExternalMedia,
 }: MediaTabContentProps) {
   const { t } = useTranslation('mullion');
+  const fallbackSrc = useFallbackImageSrc();
   // Each file's progress bar is named by the file name beside it.
   const fileNameId = useId();
   return (
@@ -834,7 +836,7 @@ function MediaTabContent({
           {mediaItems.map((media) => (
             <Card key={media.id} shadow="sm" padding="xs" radius="md" raised elevated role="group" aria-label={t('admin_camp_media_item_aria', 'Media item {{label}}', { label: media.caption || media.url })}>
               <Card.Section>
-                <Image src={media.thumbnail || media.url} height={100} alt={media.caption || t('admin_camp_media_alt', 'Media')} fallbackSrc={FALLBACK_IMAGE_SRC} />
+                <Image src={media.thumbnail || media.url} height={100} alt={media.caption || t('admin_camp_media_alt', 'Media')} fallbackSrc={fallbackSrc} />
               </Card.Section>
               <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
                 <Badge tone="default" size="xs" variant="light">{media.type}</Badge>

@@ -14,6 +14,8 @@ import {
   type MullionThemeManager,
 } from './mullionContexts';
 import type { UiLabels } from './labels';
+import type { ResolvedColors } from '@mullion/theme-engine';
+import { getThemeEntry } from './registry';
 
 function missing(hook: string): never {
   throw new Error(`[Mullion UI] ${hook}() was called outside <MullionProvider>`);
@@ -27,6 +29,15 @@ export function useMullionTheme(): MullionThemeManager {
 /** What the nearest provider paints with: scope id, selector, theme and mode. */
 export function useMullionScope(): MullionScopeValue {
   return useContext(MullionScopeContext) ?? missing('useMullionScope');
+}
+
+/**
+ * The resolved colours of the theme the nearest provider paints with (P81-B), for what is drawn in the theme's colours
+ * but cannot read its custom properties, such as an image's data URI.
+ */
+export function useMullionColors(): ResolvedColors {
+  const scope = useContext(MullionScopeContext) ?? missing('useMullionColors');
+  return getThemeEntry(scope.themeId).resolved;
 }
 
 /** The container overlays should portal into. It carries the nearest provider's tokens. */

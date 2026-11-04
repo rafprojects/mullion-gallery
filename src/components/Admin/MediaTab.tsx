@@ -27,7 +27,7 @@ import type { ApiClient } from '@/services/apiClient';
 import { useMediaItems } from '@/services/adminQuery';
 import { useGetSettings } from '@/services/settingsQuery';
 import type { MediaItem, OEmbedResponse } from '@/types';
-import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
+import { useFallbackImageSrc } from '@/utils/fallback';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { useLatestRef, useRootId } from '@mullion/shared-utils';
@@ -81,6 +81,7 @@ type Props = {
 
 export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, onSelectCampaign }: Props) {
   const { t } = useTranslation('mullion');
+  const fallbackSrc = useFallbackImageSrc();
   const rootId = useRootId();
   // P13-C: Query-cached media fetch — instant render on campaign revisit.
   // Local state holds the working copy for optimistic mutations (upload, delete,
@@ -437,7 +438,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
                 background: 'var(--mantine-color-body)',
               }}>
                 <img
-                  src={activeMediaItem.thumbnail ?? activeMediaItem.url ?? FALLBACK_IMAGE_SRC}
+                  src={activeMediaItem.thumbnail ?? activeMediaItem.url ?? fallbackSrc}
                   alt={activeMediaItem.caption || t('admin_media_drag_alt', 'media item')}
                   style={{ display: 'block', width: '100%', height: 96, objectFit: 'cover' }}
                 />

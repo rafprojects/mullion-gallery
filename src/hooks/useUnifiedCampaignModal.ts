@@ -21,7 +21,7 @@ import type {
 } from '@/types';
 import { getErrorMessage } from '@mullion/shared-utils';
 import { sortByOrder } from '@mullion/shared-utils';
-import { FALLBACK_IMAGE_SRC } from '@/utils/fallback';
+import { isFallbackImageSrc } from '@/utils/fallback';
 import { cloneGalleryConfig } from '@/utils/galleryConfig';
 import {
   buildCampaignGalleryOverrideEditorValue,
@@ -160,7 +160,7 @@ export function useUnifiedCampaignModal({
       description: c.description ?? '',
       company: c.companyId ?? (c as Campaign).company?.id ?? '',
       coverImage:
-        (c as Campaign).coverImage && (c as Campaign).coverImage !== FALLBACK_IMAGE_SRC
+        (c as Campaign).coverImage && !isFallbackImageSrc((c as Campaign).coverImage)
           ? (c as Campaign).coverImage
           : '',
       status: c.status ?? 'draft',

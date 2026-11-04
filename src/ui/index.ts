@@ -149,7 +149,7 @@ export {
   type MullionMode,
   type MullionPersistence,
 } from './provider/MullionProvider';
-export { useMullionTheme, useMullionScope, useMullionPortal, useUiLabels } from './provider/hooks';
+export { useMullionTheme, useMullionScope, useMullionPortal, useUiLabels, useMullionColors } from './provider/hooks';
 // [P81-A] The framework's own control names; a root provider takes them translated.
 export { UI_LABELS_EN, type UiLabels } from './provider/labels';
 export { usePageHost } from './components/pageHost';
