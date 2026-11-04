@@ -454,5 +454,22 @@ describe('LayoutSlotComponent, over the artboard', () => {
     expect(slot).toHaveAccessibleName('Slot 1: Pier at dusk, not found');
     expect(slot).toHaveAttribute('title', 'Pier at dusk');
   });
+
+  // [P81-B] Designer, 2026-11-04 (`designer-answers-builder-canvas-part2-2026-11-04.md`): the placeholder alone looks like
+  // a tile left empty on purpose, so in the editor a missing file says so; a visitor never sees the editor's problem.
+  it('marks a missing file in the editor with the warning glyph, and not in the preview', () => {
+    const missing = { ...mediaItem, caption: 'Pier at dusk' };
+    const { container, unmount } = render(<LayoutSlotComponent slot={baseSlot} {...defaultProps} isPreview={false} mediaItem={missing} />);
+    fireEvent.error(container.querySelector('img')!);
+    const mark = container.querySelector<HTMLElement>('[data-lb-missing]');
+    expect(mark).toHaveAttribute('title', 'File not found');
+    expect(mark!.querySelector('svg')).toBeInTheDocument();
+    expect(mark!.style.color).toBe('var(--mullion-warning-text)');
+    unmount();
+    const preview = render(<LayoutSlotComponent slot={baseSlot} {...defaultProps} isPreview mediaItem={missing} />);
+    fireEvent.error(preview.container.querySelector('img')!);
+    expect(preview.container.querySelector('[data-lb-placeholder]')).toBeInTheDocument();
+    expect(preview.container.querySelector('[data-lb-missing]')).toBeNull();
+  });
 });
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Rnd } from 'react-rnd';
-import { Text } from '@/ui';
+import { Text, resolveRoleGlyph } from '@/ui';
 import { IconLock } from '@tabler/icons-react';
 import type { LayoutSlot, MaskLayer, MediaItem } from '@/types';
 import { getClipPath } from '@/utils/clipPath';
@@ -229,6 +229,38 @@ function SlotIndexBadge({ index, isSelected, badgeBg }: { index: number; isSelec
     >
       {index + 1}
     </div>
+  );
+}
+
+// ── SlotMissingMark ───────────────────────────────────────────
+
+// [P81-B] In the editor a missing file says so: the warning glyph in the corner opposite the index badge, at screen
+// scale, named in its tooltip (designer, 2026-11-04). The slot's own name already tells a screen reader.
+function SlotMissingMark() {
+  const { t } = useTranslation('mullion');
+  return (
+    <span
+      data-lb-missing=""
+      title={t('lb_slot_file_missing', 'File not found')}
+      aria-hidden="true"
+      style={{
+        ...atScreenScale('bottom right'),
+        position: 'absolute',
+        bottom: screenPx(4),
+        right: screenPx(4),
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 20,
+        height: 20,
+        borderRadius: '50%',
+        background: 'var(--mullion-color-surface)',
+        color: 'var(--mullion-warning-text)',
+        zIndex: 3,
+      }}
+    >
+      {resolveRoleGlyph('warning', undefined)}
+    </span>
   );
 }
 
@@ -928,6 +960,7 @@ export function LayoutSlotComponent({
 
           {/* Lock badge */}
           {(slot.locked ?? false) && <SlotLockBadge lockBg={overlayColors.slotLockBg} />}
+          {broken && <SlotMissingMark />}
         </div>
       ) : (
         /* ── Rectangle: CSS border + overflow ────────────────────────────── */
@@ -1009,6 +1042,7 @@ export function LayoutSlotComponent({
 
           {/* Lock badge */}
           {(slot.locked ?? false) && <SlotLockBadge lockBg={overlayColors.slotLockBg} />}
+          {broken && <SlotMissingMark />}
 
           {/* Live dimensions overlay during drag / resize */}
           {liveInfo && <SlotLiveInfoOverlay liveInfo={liveInfo} bg={overlayColors.slotLiveInfoBg} />}

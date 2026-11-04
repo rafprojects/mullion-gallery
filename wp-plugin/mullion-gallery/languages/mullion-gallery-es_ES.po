@@ -10801,3 +10801,6 @@ msgstr "No se aplica sobre el color propio de la insignia."
 
 msgid "{{name}}, not found"
 msgstr "{{name}}, no encontrado"
+
+msgid "File not found"
+msgstr "Archivo no encontrado"

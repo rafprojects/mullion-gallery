@@ -10801,3 +10801,6 @@ msgstr "Не применяется на собственном цвете зн�
 
 msgid "{{name}}, not found"
 msgstr "{{name}}, не найдено"
+
+msgid "File not found"
+msgstr "Файл не найден"

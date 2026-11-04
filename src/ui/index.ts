@@ -92,6 +92,8 @@ export {
   type UiNotifyOptions,
   type UiDialogTransition,
   type AlertProps,
+  // The role glyph for a tone, for a status shown outside an Alert or a notification (P81-B).
+  resolveRoleGlyph,
   type BadgeProps,
   type BoxProps,
   type ButtonProps,

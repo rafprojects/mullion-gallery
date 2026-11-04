@@ -1992,6 +1992,7 @@
   "lb_slot_shape_hexagon": "⬢ Hexagon",
   "lb_slot_shape_diamond": "◆ Diamond",
   "lb_slot_media_missing": "{{name}}, not found",
+  "lb_slot_file_missing": "File not found",
   "lb_slot_shape_parallelogram-left": "▱ Parallelogram ←",
   "lb_slot_shape_parallelogram-right": "▱ Parallelogram →",
   "lb_slot_shape_chevron": "❯ Chevron",

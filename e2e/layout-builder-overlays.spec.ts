@@ -209,4 +209,15 @@ test('a slot whose file is gone shows the brand placeholder, named for its media
   expect(look.broken, 'the browser\'s broken image and its alt').toBe(0);
   expect(look.placeholder).toBe(true);
   expect(look.title, 'the media\'s name, in the tooltip').toBeTruthy();
+  // In the editor it says so (designer, 2026-11-04): the warning glyph opposite the index badge, at screen size.
+  const mark = await page.locator('[data-slot-id]').first().evaluate((el) => {
+    const m = el.querySelector<HTMLElement>('[data-lb-missing]');
+    const slotBox = el.getBoundingClientRect();
+    const box = m?.getBoundingClientRect();
+    return m && box ? {
+      title: m.getAttribute('title'), size: Math.round(box.width),
+      corner: box.right <= slotBox.right + 1 && box.bottom <= slotBox.bottom + 1 && box.left > slotBox.left + slotBox.width / 2,
+    } : null;
+  });
+  expect(mark, 'the missing-file mark').toEqual({ title: 'File not found', size: 20, corner: true });
 });

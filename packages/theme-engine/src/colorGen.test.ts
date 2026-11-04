@@ -22,6 +22,7 @@ import {
   UI_CONTRAST_MIN,
   resolveElevation,
   deriveBorderFloor,
+  guardBorderStrong,
   borderGrounds,
   RAISED_STEP_MIN,
   BORDER_FLOOR_MIN,
@@ -239,7 +240,8 @@ describe('resolveColors', () => {
     };
     const resolved = resolveColors(rig, 'dark');
     expect(resolved.surfaceRaised).toBe('#1a3542');
-    expect(resolved.borderStrong).toBe('#577577');
+    // An authored borderStrong is kept when it clears 3:1 on the grounds it is drawn on, and stepped when not.
+    expect(resolved.borderStrong).toBe(guardBorderStrong('#577577', [rig.surface, resolved.surface2, resolved.surfaceRaised], 'dark'));
     expect(resolved.surface2).toMatch(/^#/);
     expect(resolved.surface3).toMatch(/^#/);
     expect(resolved.textMuted2).toMatch(/^#/);
@@ -315,6 +317,46 @@ describe('resolveColors', () => {
     });
   });
 
+  // [P81-B] Designer, 2026-11-04 (`designer-answers-builder-canvas-part2-2026-11-04.md`): rule 14's guard, for
+  // borderStrong. An authored value under 3:1 on surface, surface2 or surfaceRaised is stepped away from the grounds,
+  // holding its hue; where no lightness clears them all it is left, and the sweep below fails the theme by name.
+  describe('an authored borderStrong under 3:1 (guardBorderStrong)', () => {
+    const dark = ['#102530', '#132b37', '#1a3542'];
+    const clears = (hex: string, grounds: string[]) => grounds.every((g) => chroma.contrast(hex, g) >= UI_CONTRAST_MIN);
+
+    it('leaves a value that clears every ground', () => {
+      expect(clears('#7f9ea1', dark)).toBe(true);
+      expect(guardBorderStrong('#7f9ea1', dark, 'dark')).toBe('#7f9ea1');
+    });
+
+    it('steps a value under 3:1 lighter on a dark theme, holding its hue, until it clears', () => {
+      expect(clears('#3d5a66', dark)).toBe(false);
+      const moved = guardBorderStrong('#3d5a66', dark, 'dark');
+      expect(clears(moved, dark)).toBe(true);
+      // Held exactly in LCH; at this low chroma (12.6) rounding to 8-bit hex moves the hue about 2 degrees.
+      expect(Math.abs(chroma(moved).get('lch.h') - chroma('#3d5a66').get('lch.h'))).toBeLessThan(3);
+      expect(chroma(moved).get('lab.l')).toBeGreaterThan(chroma('#3d5a66').get('lab.l'));
+    });
+
+    it('steps darker on a light theme', () => {
+      const light = ['#ffffff', '#f4f6f8', '#fbfcfd'];
+      expect(clears('#b4c0c8', light)).toBe(false);
+      const moved = guardBorderStrong('#b4c0c8', light, 'light');
+      expect(clears(moved, light)).toBe(true);
+      expect(chroma(moved).get('lab.l')).toBeLessThan(chroma('#b4c0c8').get('lab.l'));
+    });
+
+    it('returns the authored value when no lightness clears every ground', () => {
+      expect(guardBorderStrong('#555555', ['#000000', '#777777', '#ffffff'], 'dark')).toBe('#555555');
+    });
+
+    it('is applied when a theme authors one', () => {
+      const resolved = resolveColors({ ...baseColors, borderStrong: '#3d5a66' }, 'dark');
+      expect(resolved.borderStrong).not.toBe('#3d5a66');
+      expect(clears(resolved.borderStrong, [resolved.surface, resolved.surface2, resolved.surfaceRaised])).toBe(true);
+    });
+  });
+
   // The CI form of both rules: a bundled theme that breaks either fails here, by name.
   describe.each(bundledThemeDefinitions.map((d) => [d.id, d] as const))('%s', (_id, def) => {
     const rc = resolveColors(def.colors as ThemeColors, def.colorScheme);
@@ -338,6 +380,12 @@ describe('resolveColors', () => {
         );
       }
       expect(chroma.deltaE(rc.border, rc.borderStrong)).toBeGreaterThanOrEqual(BORDER_FLOOR_MIN);
+    });
+
+    it('draws borderStrong at 3:1 on surface, surface2 and surfaceRaised', () => {
+      for (const g of [rc.surface, rc.surface2, rc.surfaceRaised]) {
+        expect(chroma.contrast(rc.borderStrong, g), `${def.id}: borderStrong ${rc.borderStrong} on ${g}`).toBeGreaterThanOrEqual(UI_CONTRAST_MIN);
+      }
     });
   });
 

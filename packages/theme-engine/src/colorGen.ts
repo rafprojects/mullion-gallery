@@ -320,6 +320,34 @@ export function deriveBorderFloor(
   return border;
 }
 
+/**
+ * Keep an authored `borderStrong` at 3:1 on the grounds it is painted on (designer, 2026-11-04).
+ *
+ * Rule 14's guard for `border`, given to the affordance border: `deriveBorderStrong` only reaches a
+ * theme that leaves the field out, and an authored value overrides it. One under 3:1 against
+ * `surface`, `surface2` or `surfaceRaised` is stepped in lightness away from the grounds, lighter on
+ * a dark theme and darker on a light one, holding hue and chroma, until it clears them all. If no
+ * lightness does, the authored value is returned unchanged and the bundled-theme sweep fails the
+ * theme by name.
+ */
+export function guardBorderStrong(
+  borderStrong: string,
+  grounds: readonly string[],
+  colorScheme: 'light' | 'dark',
+): string {
+  const clearsAll = (hex: string) => grounds.every((g) => chroma.contrast(hex, g) >= UI_CONTRAST_MIN);
+  if (clearsAll(borderStrong)) return borderStrong;
+  const [l, c, h] = chroma(borderStrong).lch();
+  const direction = colorScheme === 'dark' ? 1 : -1;
+  for (let i = 1; i <= 400; i++) {
+    const L = l + direction * i * 0.25;
+    if (L < 0 || L > 100) break;
+    const candidate = chroma.lch(L, c, h).hex();
+    if (clearsAll(candidate)) return candidate;
+  }
+  return borderStrong;
+}
+
 /** The grounds a decorative `border` is drawn on: page, panel, striped row, and menu or tooltip. */
 export function borderGrounds(rc: Pick<ResolvedColors, 'background' | 'surface' | 'surface2' | 'surfaceRaised'>): string[] {
   return [rc.background, rc.surface, rc.surface2, rc.surfaceRaised];
@@ -561,7 +589,8 @@ export function resolveColors(
   // passed here, or a theme that authors an out-of-bracket `surface2` could
   // fail the 23-theme 1.4.11 audit on a value the engine itself derived.
   const borderStrong = colors.borderStrong
-    ?? deriveBorderStrong(colors.surface, [surface2, surfaceRaised]);
+    ? guardBorderStrong(colors.borderStrong, [colors.surface, surface2, surfaceRaised], colorScheme)
+    : deriveBorderStrong(colors.surface, [surface2, surfaceRaised]);
 
   const primaryShade = colors.primaryShade ?? derivePrimaryShade(colors);
   const fillIndex = Math.min(

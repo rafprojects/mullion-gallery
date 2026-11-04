@@ -10801,3 +10801,6 @@ msgstr "Gilt nicht auf der eigenen Farbe des Badges."
 
 msgid "{{name}}, not found"
 msgstr "{{name}}, nicht gefunden"
+
+msgid "File not found"
+msgstr "Datei nicht gefunden"

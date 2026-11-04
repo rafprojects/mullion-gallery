@@ -10801,3 +10801,6 @@ msgstr "不应用于徽章自身的底色。"
 
 msgid "{{name}}, not found"
 msgstr "{{name}}，未找到"
+
+msgid "File not found"
+msgstr "未找到文件"

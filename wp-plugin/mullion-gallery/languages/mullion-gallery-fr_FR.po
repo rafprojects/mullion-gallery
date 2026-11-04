@@ -10801,3 +10801,6 @@ msgstr "Non appliquée sur la couleur propre du badge."
 
 msgid "{{name}}, not found"
 msgstr "{{name}}, introuvable"
+
+msgid "File not found"
+msgstr "Fichier introuvable"
