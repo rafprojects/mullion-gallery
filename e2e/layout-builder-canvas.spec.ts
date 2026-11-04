@@ -156,7 +156,8 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     });
     const { tokens } = look;
     expect(tokens.stroke, 'the builder resolves the framework\'s roles').toMatch(/^rgb/);
-    expect(look.ring, 'the selection ring').toEqual([`${tokens.halo} 2`, `${tokens.stroke} 4`, `${tokens.halo} 6`]);
+    // The core's inner edge on the slot's edge and the halo outside only (designer, 2026-11-04): the frame is the bound.
+    expect(look.ring, 'the selection ring').toEqual([`${tokens.stroke} 2`, `${tokens.halo} 4`]);
     expect(look.dot, 'a corner handle').toEqual({ background: tokens.surface, edge: tokens.stroke, width: 1.5 });
     expect(look.badge, 'the selected slot\'s index badge').toEqual({ background: tokens.fill, color: tokens.on });
     expect(look.rotate, 'the rotate handle').toEqual({ background: tokens.surface, edge: tokens.stroke, glyph: tokens.text });
@@ -166,8 +167,16 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     const board = (await artboard.boundingBox())!;
     await page.mouse.click(board.x + board.width * 0.8, board.y + board.height * 0.5);
     await expect(page.getByRole('toolbar', { name: 'Selection actions' })).toHaveCount(0);
+    // A corner resizes only where its dot shows (designer, 2026-11-04): neither before the pointer reaches the slot.
+    const handles = (state: string) => page.locator('[data-slot-id]').first().evaluate((slot, label) => ({
+      label,
+      dots: slot.querySelectorAll('[data-lb-handle-dot]').length,
+      corners: [...slot.querySelectorAll('div')].filter((d) => /^(nw|ne|sw|se)-resize$/.test(getComputedStyle(d).cursor)).length,
+    }), state);
+    expect(await handles('unselected, away')).toEqual({ label: 'unselected, away', dots: 0, corners: 0 });
     const first = page.getByRole('img', { name: /^Slot 1:/ });
     await first.hover();
+    expect(await handles('unselected, hovered')).toEqual({ label: 'unselected, hovered', dots: 4, corners: 4 });
     const hover = await first.evaluate((el) => {
       const slot = el.closest<HTMLElement>('[data-slot-id]')!;
       const scale = slot.getBoundingClientRect().width / slot.offsetWidth;
@@ -191,6 +200,35 @@ test.describe('the Layout Builder canvas in a short window', () => {
     const chip = artboard.locator('xpath=..').getByText(/\d+ slot/);
     expect(inside((await chip.boundingBox())!, view), 'the chip is outside the canvas view').toBe(true);
     expect(inside((await artboard.boundingBox())!, view), 'the artboard is outside the canvas view').toBe(true);
+  });
+});
+
+// [P81-B] Designer, 2026-11-04: with no hover on a touch screen, a press on an unselected slot's corner selects the
+// slot, as a press anywhere on it would; resizing starts once its dots show. A corner with no dot never resizes.
+test.describe('the Layout Builder canvas on a touch screen', () => {
+  test.setTimeout(180_000);
+  test.use({ viewport: { width: 1440, height: 900 }, hasTouch: true });
+
+  test('a press on an unselected slot\'s corner selects it, and only then does the corner resize', async ({ page }) => {
+    const artboard = await openBuilder(page);
+    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    const slot = page.locator('[data-slot-id]').first();
+    await expect(slot).toBeVisible();
+    await settledZoom(page);
+    const board = (await artboard.boundingBox())!;
+    await page.touchscreen.tap(board.x + board.width * 0.8, board.y + board.height * 0.5);
+    await expect(page.getByRole('toolbar', { name: 'Selection actions' })).toHaveCount(0);
+    // Synthetic touch drags resized nothing even on a selected slot, which a mouse drag does resize, so this checks
+    // the handles a press can reach rather than a resize; a real touch screen is BC2 in the runbook.
+    const corners = () => slot.evaluate((el) => [...el.querySelectorAll('div')]
+      .filter((d) => /^(nw|ne|sw|se)-resize$/.test(getComputedStyle(d).cursor)).length);
+    expect(await corners(), 'an unselected slot\'s corners can resize on touch').toBe(0);
+    const box = (await slot.boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width - 3, box.y + box.height - 3);
+    await expect(page.getByRole('toolbar', { name: 'Selection actions' }), 'the press on the corner selected the slot').toBeVisible();
+    const after = (await slot.boundingBox())!;
+    expect([Math.round(after.width), Math.round(after.height)], 'the press resized the slot').toEqual([Math.round(box.width), Math.round(box.height)]);
+    expect(await corners(), 'the selected slot\'s corners').toBe(4);
   });
 });
 

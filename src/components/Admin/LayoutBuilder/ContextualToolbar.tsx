@@ -276,11 +276,12 @@ export function ContextualToolbar({
             </ActionIcon>
           </Tooltip>
           <ToolbarDivider />
+          {/* [P81-B] Neutral by rule 22: Undo restores a deleted slot with everything it had (designer, 2026-11-04). */}
           <Tooltip label={t('lb_ctb_del_tt', 'Delete (Del)')} openDelay={400}>
             <ActionIcon aria-keyshortcuts="Delete"
               size="sm"
               variant="subtle"
-              tone="danger"
+              tone="default"
               onClick={callbacks.onDelete}
               aria-label={t('lb_ctb_del_selected', 'Delete selected')}
             >
@@ -326,11 +327,12 @@ export function ContextualToolbar({
             </ActionIcon>
           </Tooltip>
           <ToolbarDivider />
+          {/* [P81-B] Neutral by rule 22: Undo restores a deleted slot with everything it had (designer, 2026-11-04). */}
           <Tooltip label={t('lb_ctb_del_tt', 'Delete (Del)')} openDelay={400}>
             <ActionIcon aria-keyshortcuts="Delete"
               size="sm"
               variant="subtle"
-              tone="danger"
+              tone="default"
               onClick={callbacks.onDelete}
               aria-label={t('lb_ctb_del_slot', 'Delete slot')}
             >

@@ -200,15 +200,16 @@ setMullionDebugDisplayName(MaskDragOverlay, 'LayoutBuilder:MaskDragOverlay');
 
 // ── Selection, at screen scale (P81-B; designer, 2026-11-03) ─────
 
+// The core's inner edge is the slot's edge and the halo is outside only, so the frame is the bound and covers none of
+// what the slot holds (designer, 2026-11-04). One halo keeps a tone that separates from whatever is behind.
 const SELECTION_RING = [
-  `0 0 0 ${screenPx(2)} var(--mullion-color-focus-halo)`,
-  `0 0 0 ${screenPx(4)} var(--mullion-color-primary-stroke)`,
-  `0 0 0 ${screenPx(6)} var(--mullion-color-focus-halo)`,
+  `0 0 0 ${screenPx(2)} var(--mullion-color-primary-stroke)`,
+  `0 0 0 ${screenPx(4)} var(--mullion-color-focus-halo)`,
 ].join(', ');
 const HOVER_OUTLINE = `0 0 0 ${screenPx(1)} var(--mullion-color-primary-stroke)`;
 
-/** A corner handle's drawn dot: 8px of `surface` with a 1.5px `primaryStroke` edge, shown on a selected or hovered slot. */
-function SlotHandleDot({ shown }: { shown: boolean }) {
+/** A corner handle's drawn dot: 8px of `surface` with a 1.5px `primaryStroke` edge. */
+function SlotHandleDot() {
   return (
     <span
       data-lb-handle-dot=""
@@ -220,8 +221,6 @@ function SlotHandleDot({ shown }: { shown: boolean }) {
         borderRadius: '50%',
         background: 'var(--mullion-color-surface)',
         border: `${screenPx(1.5)} solid var(--mullion-color-primary-stroke)`,
-        opacity: shown ? 1 : 0,
-        transition: 'opacity 0.15s',
         pointerEvents: 'none',
       }}
     />
@@ -424,7 +423,8 @@ export function LayoutSlotComponent({
 
   // ── Live info overlay during drag / resize ──
   const [liveInfo, setLiveInfo] = useState<SlotLiveInfo | null>(null);
-  // An unselected slot under the pointer shows its outline and its handles.
+  // An unselected slot under a mouse shows its outline and its handles. Touch has no hover, so a press there selects
+  // first; a corner resizes only where its dot shows (designer, 2026-11-04).
   const [hovered, setHovered] = useState(false);
 
   // ── Rotation drag (P57-F) ──
@@ -603,7 +603,7 @@ export function LayoutSlotComponent({
   });
   const barHandleH: React.CSSProperties = { height: screenPx(8), cursor: 'ns-resize' };
   const barHandleV: React.CSSProperties = { width: screenPx(8), cursor: 'ew-resize' };
-  const handleDot = <SlotHandleDot shown={isSelected || hovered} />;
+  const handleDot = <SlotHandleDot />;
 
   // ── Preview mode: no chrome ──
   if (isPreview) {
@@ -780,11 +780,11 @@ export function LayoutSlotComponent({
         );
       }}
       onMouseDown={handleMouseDown}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onPointerEnter={(e: React.PointerEvent) => setHovered(e.pointerType === 'mouse')}
+      onPointerLeave={() => setHovered(false)}
       scale={scale}
       lockAspectRatio={slot.lockAspectRatio ?? false}
-      enableResizing={!isPreview && !(slot.locked ?? false) && !isHandTool}
+      enableResizing={!isPreview && !(slot.locked ?? false) && !isHandTool && (isSelected || hovered)}
       disableDragging={isPreview || (slot.locked ?? false) || isHandTool}
       style={{
         zIndex: slot.zIndex,

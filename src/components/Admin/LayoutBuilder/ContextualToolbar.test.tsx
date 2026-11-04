@@ -277,3 +277,16 @@ describe('ContextualToolbar — placement', () => {
     expect(parseInt(toolbar.style.left, 10)).toBeLessThanOrEqual(CANVAS_W - 180);
   });
 });
+
+// [P81-B] Designer, 2026-11-04 (`designer-answers-builder-canvas-2026-11-04.md`): Undo restores a deleted slot with
+// everything it had, so by rule 22 the toolbar's Delete is neutral, for one slot and for several.
+describe('ContextualToolbar, Delete', () => {
+  it('is neutral for one slot and for several', () => {
+    const { unmount } = renderToolbar({ selectedSlotIds: new Set(['s1']) });
+    expect(screen.getByRole('button', { name: 'Delete slot' })).not.toHaveAttribute('data-mullion-tone', 'danger');
+    unmount();
+    renderToolbar({ selectedSlotIds: new Set(['s1', 's2']) });
+    expect(screen.getByRole('button', { name: 'Delete selected' })).not.toHaveAttribute('data-mullion-tone', 'danger');
+  });
+});
+
