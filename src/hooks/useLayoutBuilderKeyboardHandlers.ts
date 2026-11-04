@@ -63,6 +63,8 @@ export function useLayoutBuilderKeyboardHandlers({
       // [P81-B] A plain key in an open menu is the menu's (its typeahead, or Delete or Escape meant for it): N in Edit
       // added a slot. So is one on an open popup's button, where a click can leave focus. Control and Command still reach.
       if (!e.ctrlKey && !e.metaKey && origin?.closest('[role="menu"], [aria-haspopup][aria-expanded="true"]')) return;
+      // [P81-B] Delete on a focused guide removes the guide, not the selected slots (designer, 2026-11-05).
+      if ((e.key === 'Delete' || e.key === 'Backspace') && origin?.closest('[data-lb-guide]')) return;
 
       if (e.key === 'Delete' || e.key === 'Backspace') {
         handleDeleteSelected();

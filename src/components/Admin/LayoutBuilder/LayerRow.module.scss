@@ -51,6 +51,19 @@
   line-height: 22px;
 }
 
+// A group's name and its count, "Group 2": the name gives way first, and the count follows it rather than the row's end.
+.nameWithCount {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+
+  > .name {
+    flex: 0 1 auto;
+  }
+}
+
 .row[data-layer-hidden]:not([aria-selected='true']) .name {
   color: var(--mullion-color-text-muted);
 }

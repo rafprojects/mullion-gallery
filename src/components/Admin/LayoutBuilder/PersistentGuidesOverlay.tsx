@@ -1,4 +1,4 @@
-import { type RefObject } from 'react';
+import { useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PersistentGuide } from '@/types';
 import { useCanvasTransform } from '@mullion/shared-utils';
@@ -26,6 +26,15 @@ const CONTROL_PITCH = 24;
 // Pointer must move past this before a mousedown is treated as a drag rather
 // than a click-to-select (mirrors the marquee click threshold in LayoutCanvas).
 const GUIDE_DRAG_THRESHOLD_PX = 3;
+// The focus ring's geometry (the framework tier): a 2px core 2px off the edge, inside a 6px halo.
+const RING_CORE = 2;
+const RING_OFFSET = 2;
+const RING_HALO = 6;
+
+/** Vertical guides, then horizontal, each set in position order: the tab order the designer gave (2026-11-05). */
+function inTabOrder(guides: PersistentGuide[]) {
+  return [...guides].sort((a, b) => (a.axis === b.axis ? a.position - b.position : a.axis === 'x' ? -1 : 1));
+}
 
 export function PersistentGuidesOverlay({
   guides,
@@ -41,8 +50,41 @@ export function PersistentGuidesOverlay({
   const { t } = useTranslation('mullion');
   const { scale } = useCanvasTransform();
   const k = 1 / scale;
+  // The guide with keyboard focus: it shows the ring and its controls, and stays unselected (rule 4).
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const pointerDown = useRef(false);
+
+  /**
+   * A guide's keys, as a slider's (designer, 2026-11-05): the arrows along its axis nudge it as they nudge a slot, unless
+   * it is locked; L locks and unlocks it; Delete removes it and hands focus to the next guide, or the canvas.
+   */
+  function handleGuideKeyDown(e: KeyboardEvent<SVGGElement>, guide: PersistentGuide) {
+    const back = guide.axis === 'x' ? 'ArrowLeft' : 'ArrowUp';
+    const forward = guide.axis === 'x' ? 'ArrowRight' : 'ArrowDown';
+    if (e.key === back || e.key === forward) {
+      e.preventDefault();
+      if (guide.locked) return;
+      const step = (e.altKey ? 0.1 : e.shiftKey ? 10 : 1) * (e.key === forward ? 1 : -1);
+      onMoveGuide(guide.id, Math.round((guide.position + step) * 100) / 100);
+    } else if (e.key === 'l' || e.key === 'L') {
+      e.preventDefault();
+      onToggleGuideLock(guide.id);
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      const here = e.currentTarget;
+      const others = [...(here.ownerSVGElement?.querySelectorAll<SVGGElement>('[data-lb-guide]') ?? [])].filter((g) => g !== here);
+      const at = [...(here.ownerSVGElement?.querySelectorAll('[data-lb-guide]') ?? [])].indexOf(here);
+      const next = others[at] ?? others[at - 1] ?? here.closest<HTMLElement>('[role="application"]');
+      // Focus moves first: a focused element that disappears leaves focus on the builder's dialog.
+      next?.focus();
+      onRemoveGuide(guide.id);
+    }
+  }
+
   function startGuideDrag(e: React.MouseEvent, guide: PersistentGuide) {
     e.stopPropagation();
+    pointerDown.current = true;
+    setTimeout(() => { pointerDown.current = false; }, 0);
 
     // Locked guides can't be dragged, but they can still be selected (e.g. for
     // keyboard delete) — deletion has no lock check, so selection shouldn't either.
@@ -100,7 +142,7 @@ export function PersistentGuidesOverlay({
         overflow: 'visible',
       }}
     >
-      {guides.map((guide) => {
+      {inTabOrder(guides).map((guide) => {
         const isVertical = guide.axis === 'x';
         const px = isVertical
           ? (guide.position / 100) * canvasWidth
@@ -129,33 +171,81 @@ export function PersistentGuidesOverlay({
         const deleteIconY = isVertical ? iconY + CONTROL_PITCH * k : iconY;
 
         const isSelected = guide.id === selectedGuideId;
+        const isFocused = guide.id === focusedId;
+        const value = Number(guide.position.toFixed(1));
+        const name = isVertical
+          ? (guide.locked ? t('lb_guide_v_locked', 'Vertical guide, locked') : t('lb_guide_v', 'Vertical guide'))
+          : (guide.locked ? t('lb_guide_h_locked', 'Horizontal guide, locked') : t('lb_guide_h', 'Horizontal guide'));
+        // The ring along the line: the halo band to its reach on each side, the core 2px off the line's edges.
+        const lineHalf = (isSelected ? 2 : 1) / 2;
+        const coreAt = (lineHalf + RING_OFFSET + RING_CORE / 2) * k;
+        const haloHalf = (lineHalf + RING_HALO) * k;
 
         return (
           <g key={guide.id}>
-            {/* Guide line */}
-            <TwoToneLine x1={x1} y1={y1} x2={x2} y2={y2} width={isSelected ? 2 : 1} dash={guide.locked ? [6, 4] : undefined} />
+            {/* [P81-B] The guide itself is a slider by keyboard (designer, 2026-11-05); its controls stay beside it. */}
+            <g
+              data-lb-guide=""
+              role="slider"
+              tabIndex={0}
+              aria-label={name}
+              aria-orientation={isVertical ? 'horizontal' : 'vertical'}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={value}
+              aria-valuetext={`${value}%`}
+              aria-keyshortcuts="L Delete"
+              style={{ outline: 'none' }}
+              onFocus={() => { if (!pointerDown.current) setFocusedId(guide.id); }}
+              onBlur={() => setFocusedId((id) => (id === guide.id ? null : id))}
+              onKeyDown={(e) => handleGuideKeyDown(e, guide)}
+            >
+              {isFocused && (
+                <g data-lb-guide-ring="" aria-hidden>
+                  <rect
+                    x={isVertical ? px - haloHalf : 0}
+                    y={isVertical ? 0 : px - haloHalf}
+                    width={isVertical ? haloHalf * 2 : canvasWidth}
+                    height={isVertical ? canvasHeight : haloHalf * 2}
+                    style={{ fill: 'var(--mullion-color-focus-halo)' }}
+                  />
+                  {[-1, 1].map((side) => (
+                    <line
+                      key={side}
+                      x1={isVertical ? px + side * coreAt : 0}
+                      y1={isVertical ? 0 : px + side * coreAt}
+                      x2={isVertical ? px + side * coreAt : canvasWidth}
+                      y2={isVertical ? canvasHeight : px + side * coreAt}
+                      style={{ stroke: 'var(--mullion-color-primary-stroke)' }}
+                      strokeWidth={RING_CORE * k}
+                    />
+                  ))}
+                </g>
+              )}
+              {/* Guide line */}
+              <TwoToneLine x1={x1} y1={y1} x2={x2} y2={y2} width={isSelected ? 2 : 1} dash={guide.locked ? [6, 4] : undefined} />
 
-            {/* Transparent hit area for drag / click-to-select. Double-click-to-delete
-                was removed (P59-F): now that a plain click selects the guide, a double
-                click is a routine byproduct of clicking to select twice in a row, and
-                deleting on it risked silent, confirm-less data loss. */}
-            <rect
-              x={hitX}
-              y={hitY}
-              width={hitW}
-              height={hitH}
-              fill="transparent"
-              style={{
-                pointerEvents: 'all',
-                cursor: guide.locked ? 'default' : (isVertical ? 'ew-resize' : 'ns-resize'),
-              }}
-              onMouseDown={(e) => startGuideDrag(e, guide)}
-            />
+              {/* Transparent hit area for drag / click-to-select. Double-click-to-delete
+                  was removed (P59-F): now that a plain click selects the guide, a double
+                  click is a routine byproduct of clicking to select twice in a row, and
+                  deleting on it risked silent, confirm-less data loss. */}
+              <rect
+                x={hitX}
+                y={hitY}
+                width={hitW}
+                height={hitH}
+                fill="transparent"
+                style={{
+                  pointerEvents: 'all',
+                  cursor: guide.locked ? 'default' : (isVertical ? 'ew-resize' : 'ns-resize'),
+                }}
+                onMouseDown={(e) => startGuideDrag(e, guide)}
+              />
+            </g>
 
-            {/* Lock/unlock + delete icons — only shown once the guide is selected
-                (a click on the line selects it first), so an idle canvas with
-                several guides doesn't get cluttered with always-on icon pairs. */}
-            {isSelected && (
+            {/* Lock/unlock + delete icons — shown once the guide is selected (a click on the line selects it first) or
+                has keyboard focus (P81-B), so an idle canvas with several guides isn't cluttered with icon pairs. */}
+            {(isSelected || isFocused) && (
               <>
                 {/* Lock / unlock icon — click to toggle */}
                 <g

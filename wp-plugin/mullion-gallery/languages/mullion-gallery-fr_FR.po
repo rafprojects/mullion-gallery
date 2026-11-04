@@ -10756,3 +10756,15 @@ msgstr "Répartir horizontalement"
 
 msgid "Distribute vertically"
 msgstr "Répartir verticalement"
+
+msgid "Vertical guide"
+msgstr "Repère vertical"
+
+msgid "Horizontal guide"
+msgstr "Repère horizontal"
+
+msgid "Vertical guide, locked"
+msgstr "Repère vertical, verrouillé"
+
+msgid "Horizontal guide, locked"
+msgstr "Repère horizontal, verrouillé"

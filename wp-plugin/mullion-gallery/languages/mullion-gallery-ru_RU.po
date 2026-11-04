@@ -10756,3 +10756,15 @@ msgstr "Распределить горизонтально"
 
 msgid "Distribute vertically"
 msgstr "Распределить вертикально"
+
+msgid "Vertical guide"
+msgstr "Вертикальная направляющая"
+
+msgid "Horizontal guide"
+msgstr "Горизонтальная направляющая"
+
+msgid "Vertical guide, locked"
+msgstr "Вертикальная направляющая, заблокирована"
+
+msgid "Horizontal guide, locked"
+msgstr "Горизонтальная направляющая, заблокирована"

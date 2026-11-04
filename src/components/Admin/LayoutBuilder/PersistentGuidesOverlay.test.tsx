@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent } from '@/test/test-utils';
+import { render, fireEvent, screen, within } from '@/test/test-utils';
 import '@testing-library/jest-dom/vitest';
 import { useRef } from 'react';
 import { PersistentGuidesOverlay } from './PersistentGuidesOverlay';
@@ -84,9 +84,7 @@ describe('PersistentGuidesOverlay (P57-E)', () => {
     const { container } = render(
       <Wrapper guides={[guide1]} selectedGuideId="g1" onToggleGuideLock={onToggleGuideLock} />,
     );
-    // The <g> with the onClick for the lock icon
-    const lockGroups = container.querySelectorAll('g g');
-    fireEvent.click(lockGroups[0]!);
+    fireEvent.click(within(container).getByRole('button', { name: 'Toggle guide lock' }));
     expect(onToggleGuideLock).toHaveBeenCalledWith('g1');
   });
 
@@ -199,5 +197,73 @@ describe('PersistentGuidesOverlay (P57-E)', () => {
     const { container } = render(<Wrapper guides={[guide1, guide2]} selectedGuideId="g1" />);
     const widths = [...container.querySelectorAll('line')].map((line) => line.getAttribute('stroke-width'));
     expect(widths).toEqual(['4', '2', '3', '1']);
+  });
+});
+
+// [P81-B] Designer, 2026-11-05 (`designer-answers-builder-layers-2026-11-05.md`): a guide is a position along one axis,
+// so by keyboard it is a slider. A guide was reachable only by a pointer, and its controls only once a pointer selected it.
+describe('PersistentGuidesOverlay — guides by keyboard (P81-B)', () => {
+  const v20: PersistentGuide = { id: 'v20', axis: 'x', position: 20, locked: false };
+  const v60: PersistentGuide = { id: 'v60', axis: 'x', position: 60.25, locked: false };
+  const h30: PersistentGuide = { id: 'h30', axis: 'y', position: 30, locked: true };
+  const h70: PersistentGuide = { id: 'h70', axis: 'y', position: 70, locked: false };
+
+  it('makes each guide a slider, vertical guides first, each set in position order', () => {
+    render(<Wrapper guides={[h30, v60, h70, v20]} />);
+    const sliders = screen.getAllByRole('slider');
+    expect(sliders.map((s) => s.getAttribute('aria-label'))).toEqual([
+      'Vertical guide', 'Vertical guide', 'Horizontal guide, locked', 'Horizontal guide',
+    ]);
+    expect(sliders.map((s) => s.getAttribute('aria-valuetext'))).toEqual(['20%', '60.3%', '30%', '70%']);
+    expect(sliders[0]).toHaveAttribute('aria-orientation', 'horizontal');
+    expect(sliders[2]).toHaveAttribute('aria-orientation', 'vertical');
+    for (const slider of sliders) expect(slider).toHaveAttribute('tabindex', '0');
+  });
+
+  it('moves along its axis as a slot nudges: 1%, 10% with Shift, 0.1% with Alt', () => {
+    const onMoveGuide = vi.fn();
+    render(<Wrapper guides={[v20, h70]} onMoveGuide={onMoveGuide} />);
+    const [vertical, horizontal] = screen.getAllByRole('slider');
+    fireEvent.keyDown(vertical!, { key: 'ArrowRight' });
+    fireEvent.keyDown(vertical!, { key: 'ArrowLeft', shiftKey: true });
+    fireEvent.keyDown(vertical!, { key: 'ArrowRight', altKey: true });
+    fireEvent.keyDown(vertical!, { key: 'ArrowUp' });
+    fireEvent.keyDown(horizontal!, { key: 'ArrowDown' });
+    expect(onMoveGuide.mock.calls).toEqual([['v20', 21], ['v20', 10], ['v20', 20.1], ['h70', 71]]);
+  });
+
+  it('does not move a locked guide; L unlocks it and Delete removes it', () => {
+    const onMoveGuide = vi.fn();
+    const onToggleGuideLock = vi.fn();
+    const onRemoveGuide = vi.fn();
+    render(<Wrapper guides={[h30]} onMoveGuide={onMoveGuide} onToggleGuideLock={onToggleGuideLock} onRemoveGuide={onRemoveGuide} />);
+    const slider = screen.getByRole('slider', { name: 'Horizontal guide, locked' });
+    fireEvent.keyDown(slider, { key: 'ArrowDown' });
+    expect(onMoveGuide).not.toHaveBeenCalled();
+    fireEvent.keyDown(slider, { key: 'l' });
+    expect(onToggleGuideLock).toHaveBeenCalledWith('h30');
+    fireEvent.keyDown(slider, { key: 'Delete' });
+    expect(onRemoveGuide).toHaveBeenCalledWith('h30');
+  });
+
+  it('hands focus to the next guide when the focused one is removed', () => {
+    render(<Wrapper guides={[v20, v60]} />);
+    const [first, second] = screen.getAllByRole('slider');
+    first!.focus();
+    fireEvent.keyDown(first!, { key: 'Backspace' });
+    expect(document.activeElement).toBe(second);
+  });
+
+  it('shows the ring along a focused guide and its controls, without selecting it', () => {
+    const onSelectGuide = vi.fn();
+    const { container } = render(<Wrapper guides={[v20]} onSelectGuide={onSelectGuide} />);
+    expect(container.querySelector('[data-lb-guide-ring]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete guide' })).toBeNull();
+    fireEvent.focus(screen.getByRole('slider'));
+    expect(container.querySelector('[data-lb-guide-ring]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Delete guide' })).toBeInTheDocument();
+    expect(onSelectGuide).not.toHaveBeenCalled();
+    fireEvent.blur(screen.getByRole('slider'));
+    expect(container.querySelector('[data-lb-guide-ring]')).toBeNull();
   });
 });

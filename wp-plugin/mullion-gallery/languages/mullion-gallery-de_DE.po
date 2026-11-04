@@ -10756,3 +10756,15 @@ msgstr "Horizontal verteilen"
 
 msgid "Distribute vertically"
 msgstr "Vertikal verteilen"
+
+msgid "Vertical guide"
+msgstr "Vertikale Hilfslinie"
+
+msgid "Horizontal guide"
+msgstr "Horizontale Hilfslinie"
+
+msgid "Vertical guide, locked"
+msgstr "Vertikale Hilfslinie, gesperrt"
+
+msgid "Horizontal guide, locked"
+msgstr "Horizontale Hilfslinie, gesperrt"

@@ -372,9 +372,12 @@ export function LayerPanel({
                       {isCollapsed ? <IconChevronRight size={12} /> : <IconChevronDown size={12} />}
                     </span>
                     <span className={styles.glyph} aria-hidden><IconLayersLinked size={13} /></span>
-                    <span className={styles.name}>{name}</span>
-                    {/* P30-G: show total descendant count (not just direct members) */}
-                    <span className={styles.glyph}>{groupItem.totalDescendantCount}</span>
+                    {/* P30-G: the total descendant count, not just direct members. [P81-B] Beside the name, as a count
+                        describes its row; at the row's end it was where the actions now appear (designer, 2026-11-05). */}
+                    <span className={styles.nameWithCount}>
+                      <span className={styles.name}>{name}</span>
+                      <span className={styles.glyph}>{groupItem.totalDescendantCount}</span>
+                    </span>
                   </div>
                   {onDissolveGroup && (
                     <span role="gridcell" className={styles.action}>

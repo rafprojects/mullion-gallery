@@ -143,3 +143,28 @@ test('the selected row takes the rail and primary-text, on no ground of its own'
   const panel = (await tree(page).boundingBox())!;
   expect((await selected.boundingBox())!.width).toBeGreaterThan(panel.width - 2);
 });
+
+// [P81-B] Designer, 2026-11-05: a count describes its row, so it sits beside the row's name, "Group 2" in textMuted.
+// At the row's far end it was where hover and focus now put the actions.
+test('a group row carries its count beside its name, in the muted ink', async ({ page }) => {
+  await openBuilder(page);
+  await addSlots(page, 2);
+  const rows = page.locator('[data-layer-id]');
+  await rows.nth(0).click();
+  await rows.nth(1).click({ modifiers: ['Control'] });
+  await page.keyboard.press('Control+g');
+  const group = tree(page).getByRole('row', { name: 'Group' });
+  await expect(group).toBeVisible();
+  const name = group.getByText('Group', { exact: true });
+  const count = group.getByText('2', { exact: true });
+  // The name's text, not its box: the box stretches across the row.
+  const textEnd = await name.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect().right;
+  });
+  const c = (await count.boundingBox())!;
+  expect(c.x - textEnd, 'the count follows the name').toBeLessThanOrEqual(8);
+  const muted = await tokenColor(group, '--mullion-color-text-muted');
+  expect(await count.evaluate((el) => getComputedStyle(el).color)).toBe(muted);
+});

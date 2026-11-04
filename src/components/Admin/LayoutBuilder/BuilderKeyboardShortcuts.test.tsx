@@ -332,6 +332,23 @@ describe('LayoutBuilderModal — keyboard shortcuts (P19-A)', () => {
     mockSelectedSlotIds.delete('slot-1');
   });
 
+  // [P81-B] A guide is a slider by keyboard, and Delete removes the guide itself (designer, 2026-11-05).
+  it('Delete on a guide leaves the selected slots alone', () => {
+    mockSelectedSlotIds.add('slot-1');
+    renderModal();
+    const builderDiv = document.body.querySelector('[data-testid="builder-keyboard-handler"]') as HTMLElement;
+    const guide = document.createElement('div');
+    guide.setAttribute('data-lb-guide', '');
+    guide.setAttribute('role', 'slider');
+    guide.tabIndex = 0;
+    builderDiv.appendChild(guide);
+    fireEvent.keyDown(guide, { key: 'Delete', bubbles: true, composed: true });
+    fireEvent.keyDown(guide, { key: 'Backspace', bubbles: true, composed: true });
+    expect(mockRemoveSlots).not.toHaveBeenCalled();
+    guide.remove();
+    mockSelectedSlotIds.delete('slot-1');
+  });
+
   it('an arrow on a slider inside the builder does not nudge the selection', () => {
     mockSelectedSlotIds.add('slot-1');
     renderModal();

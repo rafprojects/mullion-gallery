@@ -10756,3 +10756,15 @@ msgstr "水平分布"
 
 msgid "Distribute vertically"
 msgstr "垂直分布"
+
+msgid "Vertical guide"
+msgstr "垂直参考线"
+
+msgid "Horizontal guide"
+msgstr "水平参考线"
+
+msgid "Vertical guide, locked"
+msgstr "垂直参考线，已锁定"
+
+msgid "Horizontal guide, locked"
+msgstr "水平参考线，已锁定"
