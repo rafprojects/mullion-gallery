@@ -9,6 +9,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
+import { openBuilder, zoomUntil } from './helpers/layoutBuilder';
 
 const media = [1, 2, 3].map((n) => ({
   id: `m${n}`,
@@ -309,5 +310,29 @@ test.describe('with a mouse', () => {
     // Longer than the manager's longest wait, had it been attached.
     await page.waitForTimeout(800);
     expect(await bandState(page)).toBe('');
+  });
+});
+
+// [P81-B] Designer, 2026-11-03 (`designer-answers-canvas-and-small-2026-11-03.md`, 2.1): the slot toolbar is the
+// user's hand, not the layout, so at 50% zoom its targets still meet rule 21's 24px floor. Inside the zoom they
+// shrank with the artboard: 13.8px a button at the fitted 63%.
+test.describe('the Layout Builder at 50% zoom', () => {
+  test.setTimeout(180_000);
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('the slot toolbar keeps a 24px target', async ({ page }) => {
+    await openBuilder(page);
+    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    const toolbar = page.getByRole('toolbar', { name: 'Selection actions' });
+    await expect(toolbar).toBeVisible();
+    // Keys reach the canvas once focus is in its panel; the readout's button puts it there.
+    await page.getByRole('button', { name: /^Zoom \d+%, click to reset$/ }).click();
+    // A step can pass 50 by a few points; below it the check is only stricter.
+    expect(await zoomUntil(page, '-', (z) => z <= 50), 'zoomed out').toBeGreaterThanOrEqual(30);
+    const names = await toolbar.getByRole('button').evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')));
+    const controls = (await walk(page)).filter((c) => names.includes(c.name));
+    expect(controls.map((c) => c.name).sort(), 'the walk found the toolbar\'s buttons').toEqual([...names].sort());
+    const short = controls.filter((c) => c.targetW < 24 || c.targetH < 24).map((c) => `${c.name} ${c.w}x${c.h}, target ${c.targetW}x${c.targetH}`);
+    expect(short, 'a toolbar button\'s target is under 24px').toEqual([]);
   });
 });

@@ -233,8 +233,12 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
     const aw = art.width / scale;
     const ah = art.height / scale;
     const padding = 48;
-    const fit = Math.max(0.1, Math.min((view.width - padding) / aw, (view.height - padding) / ah, 2));
-    ref.setTransform(view.width / 2 - (ox + aw / 2) * fit, view.height / 2 - (oy + ah / 2) * fit, fit, 0);
+    // [P81-B] The size chip hangs above the artboard at screen size, so a fit by height leaves it room there.
+    const chip = content.querySelector('[data-lb-chip]');
+    const chipRoom = chip ? chip.getBoundingClientRect().height + 6 : 0;
+    const fit = Math.max(0.1, Math.min((view.width - padding) / aw, (view.height - padding - chipRoom) / ah, 2));
+    const centred = view.height / 2 - (oy + ah / 2) * fit;
+    ref.setTransform(view.width / 2 - (ox + aw / 2) * fit, Math.max(centred, padding / 2 + chipRoom - oy * fit), fit, 0);
   }, []);
 
   // [P81-A] The artboard opens fitted to the canvas; working at 100% is a choice the user makes

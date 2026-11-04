@@ -8,7 +8,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { openBuilder } from './helpers/layoutBuilder';
+import { openBuilder, settledZoom, zoomUntil } from './helpers/layoutBuilder';
 
 /** The canvas's visible area: the box that clips the artboard. */
 const viewOf = (page: Page) =>
@@ -93,4 +93,123 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     });
     expect(clipped, 'footer controls outside the footer').toEqual([]);
   });
+
+  // [P81-B] Designer, 2026-11-03 (`designer-answers-canvas-and-small-2026-11-03.md`, 2.1): the editor's chrome belongs
+  // to the user's hand, not to the layout, so it is the same size on screen at every zoom. At the fitted 63% the
+  // slot toolbar's buttons were 13.8px with 8.8px icons, the corner handles 5px and the chip's line 11.7px.
+  test('the editor\'s chrome is drawn at screen scale, the same at every zoom', async ({ page }) => {
+    await openBuilder(page);
+    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeVisible();
+    const zoom = page.getByRole('button', { name: /^Zoom \d+%, click to reset$/ });
+    expect(await settledZoom(page), 'the fitted zoom').toBeLessThan(80);
+    const fitted = await chromeSizes(page);
+    // Fitted, the chip above the artboard is inside the canvas's view, not cut off by its top edge.
+    const chip = page.getByRole('application', { name: 'Layout canvas' }).locator('xpath=..').getByText(/\d+ slot$/);
+    expect(inside((await chip.boundingBox())!, await viewOf(page)), 'the chip is outside the canvas view').toBe(true);
+    await zoom.click();
+    expect(await zoomUntil(page, '=', (z) => z >= 150), 'zoomed in').toBeGreaterThanOrEqual(150);
+    const zoomedIn = await chromeSizes(page);
+    expect(fitted, 'at the fitted zoom').toEqual({ button: 22, icon: 14, handle: 8, rotate: 22, badge: 18, chip: fitted.chip });
+    expect(zoomedIn, 'zoomed in, the same as fitted').toEqual(fitted);
+    expect(fitted.chip, 'the chip\'s line, at its xs text').toBeGreaterThanOrEqual(16);
+  });
+
+  // [P81-B] Designer, 2026-11-03 (`designer-answers-canvas-and-small-2026-11-03.md`, 2.2): the selection is drawn as
+  // the focus ring is, a 2px `primaryStroke` core in the `focusHalo`, so one tone always separates from the photo.
+  // Handles are `surface` with a 1.5px `primaryStroke` edge; the selected index badge is `primaryFill`; an unselected
+  // slot shows a 1px `primaryStroke` outline on hover. No Mantine blue anywhere.
+  test('the selection, its handles and its badge take the ring\'s roles', async ({ page }) => {
+    const artboard = await openBuilder(page);
+    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeVisible();
+    const look = await page.getByRole('application', { name: 'Layout canvas' }).evaluate((art) => {
+      // A token's colour as the browser computes it, to compare with computed styles.
+      const resolve = (token: string) => {
+        const probe = document.createElement('span');
+        probe.style.color = `var(${token})`;
+        art.appendChild(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return value;
+      };
+      const selected = art.querySelector<HTMLElement>('[data-slot-id]')!;
+      const scale = selected.getBoundingClientRect().width / selected.offsetWidth;
+      const shadows = (value: string) => [...value.matchAll(/(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px/g)]
+        .map((m) => `${m[1]} ${Math.round(Number(m[2]) * scale * 2) / 2}`);
+      const dot = selected.querySelector<HTMLElement>('[data-lb-handle-dot]');
+      const badge = selected.querySelector<HTMLElement>('[data-lb-index]');
+      const rotate = selected.querySelector<HTMLElement>('[title^="Rotation"]');
+      const blue = [...art.querySelectorAll('*')].filter((el) => {
+        const cs = getComputedStyle(el);
+        return /51, 154, 240|34, 139, 230|28, 126, 214/.test(`${cs.color} ${cs.backgroundColor} ${cs.boxShadow} ${cs.borderColor}`);
+      }).length;
+      return {
+        tokens: { stroke: resolve('--mullion-color-primary-stroke'), halo: resolve('--mullion-color-focus-halo'), surface: resolve('--mullion-color-surface'), fill: resolve('--mullion-color-primary'), on: resolve('--mullion-color-primary-on'), text: resolve('--mullion-color-text') },
+        ring: shadows(getComputedStyle(selected).boxShadow),
+        dot: dot && { background: getComputedStyle(dot).backgroundColor, edge: getComputedStyle(dot).borderTopColor, width: Math.round(parseFloat(getComputedStyle(dot).borderTopWidth) * scale * 2) / 2 },
+        badge: badge && { background: getComputedStyle(badge).backgroundColor, color: getComputedStyle(badge).color },
+        rotate: rotate && { background: getComputedStyle(rotate).backgroundColor, edge: getComputedStyle(rotate).borderTopColor, glyph: getComputedStyle(rotate.querySelector('svg')!).stroke },
+        blue,
+        scale,
+      };
+    });
+    const { tokens } = look;
+    expect(tokens.stroke, 'the builder resolves the framework\'s roles').toMatch(/^rgb/);
+    expect(look.ring, 'the selection ring').toEqual([`${tokens.halo} 2`, `${tokens.stroke} 4`, `${tokens.halo} 6`]);
+    expect(look.dot, 'a corner handle').toEqual({ background: tokens.surface, edge: tokens.stroke, width: 1.5 });
+    expect(look.badge, 'the selected slot\'s index badge').toEqual({ background: tokens.fill, color: tokens.on });
+    expect(look.rotate, 'the rotate handle').toEqual({ background: tokens.surface, edge: tokens.stroke, glyph: tokens.text });
+    expect(look.blue, 'elements drawn in Mantine\'s blue').toBe(0);
+
+    // Deselected by a click on the empty artboard (the slot is the left quarter), then hovered: a 1px outline, no halo.
+    const board = (await artboard.boundingBox())!;
+    await page.mouse.click(board.x + board.width * 0.8, board.y + board.height * 0.5);
+    await expect(page.getByRole('toolbar', { name: 'Selection actions' })).toHaveCount(0);
+    const first = page.getByRole('img', { name: /^Slot 1:/ });
+    await first.hover();
+    const hover = await first.evaluate((el) => {
+      const slot = el.closest<HTMLElement>('[data-slot-id]')!;
+      const scale = slot.getBoundingClientRect().width / slot.offsetWidth;
+      return [...getComputedStyle(slot).boxShadow.matchAll(/(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px/g)]
+        .map((m) => `${m[1]} ${Math.round(Number(m[2]) * scale * 2) / 2}`);
+    });
+    expect(hover, 'an unselected slot under the pointer').toEqual([`${tokens.stroke} 1`]);
+  });
 });
+
+// [P81-B] In a short window the artboard fits by its height, with 24px above it, and the chip, drawn at screen size,
+// needs about 30px there. The fit leaves it room.
+test.describe('the Layout Builder canvas in a short window', () => {
+  test.setTimeout(180_000);
+  test.use({ viewport: { width: 1440, height: 640 } });
+
+  test('the fitted artboard leaves its chip room above it', async ({ page }) => {
+    const artboard = await openBuilder(page);
+    await settledZoom(page);
+    const view = await viewOf(page);
+    const chip = artboard.locator('xpath=..').getByText(/\d+ slot/);
+    expect(inside((await chip.boundingBox())!, view), 'the chip is outside the canvas view').toBe(true);
+    expect(inside((await artboard.boundingBox())!, view), 'the artboard is outside the canvas view').toBe(true);
+  });
+});
+
+/** The editor's chrome as drawn on screen, in px rounded to a whole pixel. */
+function chromeSizes(page: Page) {
+  return page.getByRole('application', { name: 'Layout canvas' }).evaluate((art) => {
+    const size = (el: Element | null | undefined, axis: 'width' | 'height' = 'width') =>
+      el ? Math.round(el.getBoundingClientRect()[axis]) : null;
+    const toolbar = art.querySelector('[role="toolbar"][aria-label="Selection actions"]');
+    const button = toolbar?.querySelector('button');
+    const slot = art.querySelector('[data-slot-id]');
+    const chip = [...(art.parentElement?.querySelectorAll('span') ?? [])].find((s) => /slot$/.test(s.textContent ?? ''));
+    return {
+      button: size(button),
+      icon: size(button?.querySelector('svg')),
+      handle: size(slot?.querySelector('[data-lb-handle-dot]')),
+      rotate: size(slot?.querySelector('[title^="Rotation"]')),
+      badge: size(slot?.querySelector('[data-lb-index]')),
+      chip: size(chip, 'height'),
+    };
+  });
+}

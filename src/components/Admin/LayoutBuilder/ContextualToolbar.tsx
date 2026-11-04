@@ -15,8 +15,9 @@ import {
   IconTrash,
 } from '@tabler/icons-react';
 import type { LayoutGroup } from '@/types';
-import { buildGroupMap, collectDescendantSlotIds } from '@mullion/shared-utils';
+import { buildGroupMap, collectDescendantSlotIds, useCanvasTransform } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
+import { atScreenScale } from './screenScale';
 
 // ── Types ────────────────────────────────────────────────────
 
@@ -111,6 +112,7 @@ export function ContextualToolbar({
   const { t } = useTranslation('mullion');
   const [renaming, setRenaming] = useState<{ gid: string; defaultName: string } | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const { scale } = useCanvasTransform();
 
   if (!selectionRect || selectedSlotIds.size === 0) return null;
 
@@ -121,14 +123,19 @@ export function ContextualToolbar({
 
   // ── Placement ────────────────────────────────────────────────
 
+  // [P81-B] Drawn at screen scale (designer, 2026-11-03), so its sizes on the canvas are its screen sizes over the zoom.
+  const toCanvas = 1 / scale;
+  const height = TOOLBAR_HEIGHT * toCanvas;
+  const gap = TOOLBAR_GAP * toCanvas;
+  const minWidth = TOOLBAR_MIN_WIDTH * toCanvas;
   const midX = selectionRect.x + selectionRect.width / 2;
-  const placeAbove = selectionRect.y >= TOOLBAR_HEIGHT + TOOLBAR_GAP;
+  const placeAbove = selectionRect.y >= height + gap;
   const rawTop = placeAbove
-    ? selectionRect.y - TOOLBAR_HEIGHT - TOOLBAR_GAP
-    : selectionRect.y + selectionRect.height + TOOLBAR_GAP;
-  const clampedTop = Math.max(0, Math.min(canvasHeight - TOOLBAR_HEIGHT, rawTop));
-  const rawLeft = midX - TOOLBAR_MIN_WIDTH / 2;
-  const clampedLeft = Math.max(0, Math.min(canvasWidth - TOOLBAR_MIN_WIDTH, rawLeft));
+    ? selectionRect.y - height - gap
+    : selectionRect.y + selectionRect.height + gap;
+  const clampedTop = Math.max(0, Math.min(canvasHeight - height, rawTop));
+  const rawLeft = midX - minWidth / 2;
+  const clampedLeft = Math.max(0, Math.min(canvasWidth - minWidth, rawLeft));
 
   const ids = [...selectedSlotIds];
   const isGroupLocked = selectedGroup?.locked ?? false;
@@ -151,6 +158,7 @@ export function ContextualToolbar({
       role="toolbar"
       aria-label={t('lb_ctb_selection_actions', 'Selection actions')}
       style={{
+        ...atScreenScale('0 0'),
         position: 'absolute',
         left: clampedLeft,
         top: clampedTop,

@@ -20,6 +20,7 @@ import { useLatestRef } from '@mullion/shared-utils';
 import { LayoutSlotComponent } from './LayoutSlotComponent';
 import { SmartGuides } from './SmartGuides';
 import { ContextualToolbar, type ContextualToolbarCallbacks } from './ContextualToolbar';
+import { INVERSE_ZOOM, atScreenScale, screenPx } from './screenScale';
 import { CanvasGrid } from './CanvasGrid';
 import { CanvasRulers } from './CanvasRulers';
 import { MeasurementOverlay } from './MeasurementOverlay';
@@ -569,12 +570,15 @@ export function LayoutCanvas({
   );
 
   return (
-    <div style={{ position: 'relative' }}>
-      {/* Canvas dimensions badge */}
+    <div style={{ position: 'relative', [INVERSE_ZOOM]: 1 / scale } as React.CSSProperties}>
+      {/* Canvas dimensions badge, at screen scale. It hangs above the artboard out of the flow, so the zoom never
+          changes the content's size: sized in flow, it stalled every zoom animation part way. */}
       {!isPreview && (
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6 }}>
+        <div style={{ position: 'absolute', insetInline: 0, bottom: '100%', display: 'flex', justifyContent: 'center', paddingBottom: screenPx(6) }}>
           <div
+            data-lb-chip=""
             style={{
+              ...atScreenScale('center bottom'),
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,

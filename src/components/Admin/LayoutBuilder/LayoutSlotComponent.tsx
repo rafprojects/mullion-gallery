@@ -10,6 +10,7 @@ import { buildFilterCss, getBlendModeCss, buildOverlayBg } from '@mullion/shared
 import { useFeatheredMask } from '@/hooks/useFeatheredMask';
 import { useBuilderOverlayColors } from '@/hooks/useBuilderOverlayColors';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
+import { atScreenScale, screenPx } from './screenScale';
 
 // ── MaskDragOverlay: draggable mask position/size on canvas ──
 
@@ -197,17 +198,50 @@ function MaskDragOverlay({ maskLayer, maskUrl, slotWidth, slotHeight, onUpdate }
 
 setMullionDebugDisplayName(MaskDragOverlay, 'LayoutBuilder:MaskDragOverlay');
 
+// ── Selection, at screen scale (P81-B; designer, 2026-11-03) ─────
+
+const SELECTION_RING = [
+  `0 0 0 ${screenPx(2)} var(--mullion-color-focus-halo)`,
+  `0 0 0 ${screenPx(4)} var(--mullion-color-primary-stroke)`,
+  `0 0 0 ${screenPx(6)} var(--mullion-color-focus-halo)`,
+].join(', ');
+const HOVER_OUTLINE = `0 0 0 ${screenPx(1)} var(--mullion-color-primary-stroke)`;
+
+/** A corner handle's drawn dot: 8px of `surface` with a 1.5px `primaryStroke` edge, shown on a selected or hovered slot. */
+function SlotHandleDot({ shown }: { shown: boolean }) {
+  return (
+    <span
+      data-lb-handle-dot=""
+      style={{
+        display: 'block',
+        boxSizing: 'border-box',
+        width: screenPx(8),
+        height: screenPx(8),
+        borderRadius: '50%',
+        background: 'var(--mullion-color-surface)',
+        border: `${screenPx(1.5)} solid var(--mullion-color-primary-stroke)`,
+        opacity: shown ? 1 : 0,
+        transition: 'opacity 0.15s',
+        pointerEvents: 'none',
+      }}
+    />
+  );
+}
+
 // ── SlotIndexBadge ────────────────────────────────────────────
 
+// [P81-B] At screen scale, and the selected slot's in `primaryFill` with `primaryOnFill` figures (designer, 2026-11-03).
 function SlotIndexBadge({ index, isSelected, badgeBg }: { index: number; isSelected: boolean; badgeBg: string }) {
   return (
     <div
+      data-lb-index=""
       style={{
+        ...atScreenScale('top left'),
         position: 'absolute',
-        top: 4,
-        left: 4,
-        background: isSelected ? 'var(--mantine-color-blue-6)' : badgeBg,
-        color: '#fff',
+        top: screenPx(4),
+        left: screenPx(4),
+        background: isSelected ? 'var(--mullion-color-primary)' : badgeBg,
+        color: isSelected ? 'var(--mullion-color-primary-on)' : '#fff',
         fontSize: 10,
         fontWeight: 600,
         width: 18,
@@ -232,9 +266,10 @@ function SlotLockBadge({ lockBg }: { lockBg: string }) {
   return (
     <div
       style={{
+        ...atScreenScale('top right'),
         position: 'absolute',
-        top: 4,
-        right: 4,
+        top: screenPx(4),
+        right: screenPx(4),
         background: lockBg,
         color: '#fff',
         width: 16,
@@ -291,9 +326,10 @@ function SlotLiveInfoOverlay({ liveInfo, bg }: { liveInfo: SlotLiveInfo; bg: str
     <div
       style={{
         position: 'absolute',
-        bottom: -22,
+        bottom: screenPx(-22),
         left: '50%',
-        transform: 'translateX(-50%)',
+        transform: 'translateX(-50%) scale(var(--lb-inv, 1))',
+        transformOrigin: 'top center',
         background: bg,
         color: '#fff',
         fontSize: 10,
@@ -388,6 +424,8 @@ export function LayoutSlotComponent({
 
   // ── Live info overlay during drag / resize ──
   const [liveInfo, setLiveInfo] = useState<SlotLiveInfo | null>(null);
+  // An unselected slot under the pointer shows its outline and its handles.
+  const [hovered, setHovered] = useState(false);
 
   // ── Rotation drag (P57-F) ──
   const [liveRotation, setLiveRotation] = useState<number | null>(null);
@@ -551,19 +589,21 @@ export function LayoutSlotComponent({
       ? `${slot.borderWidth}px solid ${slot.borderColor}`
       : '1px dashed var(--mantine-color-dark-3)';
 
-  // ── Dynamic handle styles: dim on non-focused slots ─────────────────────
-  const cornerHandle: React.CSSProperties = {
-    width: 8,
-    height: 8,
-    background: isSelected ? 'var(--mantine-color-blue-5)' : 'var(--mantine-color-dark-4)',
-    borderRadius: '50%',
-    border: isSelected ? '1.5px solid #fff' : '1px solid rgba(255,255,255,0.35)',
+  // ── Handles at screen scale (P81-B; designer, 2026-11-03) ─────────────
+  // Each corner is a 24px target (rule 21's band) centred on the corner, with its 8px dot drawn in the middle.
+  const cornerBand = (vertical: 'top' | 'bottom', horizontal: 'left' | 'right'): React.CSSProperties => ({
+    width: screenPx(24),
+    height: screenPx(24),
+    [vertical]: screenPx(-12),
+    [horizontal]: screenPx(-12),
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     zIndex: 10,
-    opacity: isSelected ? 1 : 0.3,
-    transition: 'opacity 0.15s',
-  };
-  const barHandleH: React.CSSProperties = { height: 4, cursor: 'ns-resize', opacity: isSelected ? 1 : 0.2 };
-  const barHandleV: React.CSSProperties = { width: 4, cursor: 'ew-resize', opacity: isSelected ? 1 : 0.2 };
+  });
+  const barHandleH: React.CSSProperties = { height: screenPx(8), cursor: 'ns-resize' };
+  const barHandleV: React.CSSProperties = { width: screenPx(8), cursor: 'ew-resize' };
+  const handleDot = <SlotHandleDot shown={isSelected || hovered} />;
 
   // ── Preview mode: no chrome ──
   if (isPreview) {
@@ -740,6 +780,8 @@ export function LayoutSlotComponent({
         );
       }}
       onMouseDown={handleMouseDown}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       scale={scale}
       lockAspectRatio={slot.lockAspectRatio ?? false}
       enableResizing={!isPreview && !(slot.locked ?? false) && !isHandTool}
@@ -750,49 +792,63 @@ export function LayoutSlotComponent({
         // can still see its position while editing other layers.
         opacity: !isPreview && !(slot.visible ?? true) ? 0.1 : undefined,
         pointerEvents: (!isPreview && !(slot.visible ?? true)) || isHandTool ? 'none' : undefined,
-        // Selection ring on the axis-aligned Rnd box so it stays axis-aligned even when slot is rotated.
-        boxShadow: isSelected ? '0 0 0 2px var(--mantine-color-blue-5), 0 0 8px rgba(51,154,240,0.35)' : undefined,
+        // On the axis-aligned Rnd box, so it stays axis-aligned when the slot is rotated. [P81-B] Drawn as the
+        // focus ring is, a 2px `primaryStroke` core in the `focusHalo`; an unselected slot under the pointer, 1px.
+        boxShadow: isSelected ? SELECTION_RING : hovered ? HOVER_OUTLINE : undefined,
       }}
       resizeHandleStyles={{
-        topLeft: cornerHandle,
-        topRight: cornerHandle,
-        bottomLeft: cornerHandle,
-        bottomRight: cornerHandle,
-        top: barHandleH,
-        bottom: barHandleH,
-        left: barHandleV,
-        right: barHandleV,
+        topLeft: cornerBand('top', 'left'),
+        topRight: cornerBand('top', 'right'),
+        bottomLeft: cornerBand('bottom', 'left'),
+        bottomRight: cornerBand('bottom', 'right'),
+        top: { ...barHandleH, top: screenPx(-4) },
+        bottom: { ...barHandleH, bottom: screenPx(-4) },
+        left: { ...barHandleV, left: screenPx(-4) },
+        right: { ...barHandleV, right: screenPx(-4) },
       }}
+      resizeHandleComponent={{ topLeft: handleDot, topRight: handleDot, bottomLeft: handleDot, bottomRight: handleDot }}
     >
       {/* Rotation handle (P57-F): inside slot top-center to avoid overflow:hidden clipping */}
       {isSelected && !(slot.locked ?? false) && !isHandTool && (
+        // [P81-B] A handle like the others, at screen scale, its glyph in `text`, in a 24px target (rule 21).
         <div
           onMouseDown={handleRotationStart}
           style={{
             position: 'absolute',
-            top: 6,
+            top: screenPx(6),
             left: '50%',
-            transform: 'translateX(-50%)',
-            width: 22,
-            height: 22,
-            borderRadius: '50%',
-            background: 'rgba(51,154,240,0.9)',
-            border: '2px solid white',
+            transform: 'translateX(-50%) scale(var(--lb-inv, 1))',
+            transformOrigin: 'top center',
+            width: 24,
+            height: 24,
             cursor: 'grab',
             zIndex: 10001,
             userSelect: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 1px 4px rgba(0,0,0,0.25)',
           }}
-          title={`Rotation: ${Math.round(liveRotation ?? slot.rotation ?? 0)}°`}
         >
-          {/* Rotation arrow SVG */}
-          <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9.5 2.5A5 5 0 1 0 11 6" />
-            <polyline points="9,0 9.5,2.5 12,2" />
-          </svg>
+          <div
+            style={{
+              width: 22,
+              height: 22,
+              boxSizing: 'border-box',
+              borderRadius: '50%',
+              background: 'var(--mullion-color-surface)',
+              border: '1.5px solid var(--mullion-color-primary-stroke)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 1px 4px rgba(0,0,0,0.25)',
+            }}
+            title={`Rotation: ${Math.round(liveRotation ?? slot.rotation ?? 0)}°`}
+          >
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" style={{ stroke: 'var(--mullion-color-text)' }} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9.5 2.5A5 5 0 1 0 11 6" />
+              <polyline points="9,0 9.5,2.5 12,2" />
+            </svg>
+          </div>
         </div>
       )}
       {/* Rotation wrapper: rotates visual content while Rnd bounding box stays axis-aligned.

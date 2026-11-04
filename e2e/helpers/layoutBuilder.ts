@@ -45,3 +45,30 @@ export async function openBuilder(page: Page) {
   await expect(artboard).toBeVisible({ timeout: 120_000 });
   return artboard;
 }
+
+/** The canvas zoom its readout shows, once it stops moving: a zoom step animates, so the readout trails a key. */
+export async function settledZoom(page: Page): Promise<number> {
+  const zoom = page.getByRole('button', { name: /^Zoom \d+%, click to reset$/ });
+  const read = async () => Number((await zoom.getAttribute('aria-label'))!.match(/\d+/)![0]);
+  let last = await read();
+  // The poll's first read comes at once, so the first comparison would always agree without this.
+  await page.waitForTimeout(200);
+  await expect.poll(async () => {
+    const now = await read();
+    const same = now === last;
+    last = now;
+    return same;
+  }, { intervals: [200] }).toBe(true);
+  return last;
+}
+
+/** Steps the zoom with a key until `done` holds for the settled zoom, at most twelve steps. */
+export async function zoomUntil(page: Page, key: '-' | '=', done: (zoom: number) => boolean): Promise<number> {
+  let zoom = await settledZoom(page);
+  for (let i = 0; i < 12 && !done(zoom); i += 1) {
+    await page.keyboard.press(key);
+    zoom = await settledZoom(page);
+  }
+  return zoom;
+}
+
