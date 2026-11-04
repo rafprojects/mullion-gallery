@@ -62,6 +62,7 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | BF1 | The header's unsaved dot and the history list, with a screen reader | Builder batch 3a | Open |
 | BF2 | Choosing a slot's media from its Media row, by keyboard and with a screen reader | Builder batch 3b | Open |
 | BF3 | The footer, View's checkable items and Fit's names, with a screen reader and on a narrow window | Builder batch 3c | Open |
+| BF4 | Align and distribute in Edit and on the toolbar, with a screen reader; snap's sensitivity while snap is off | Builder batch 3c, the designer's answers | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -165,6 +166,8 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **BF2. Choosing a slot's media.** Add a slot and, with the keyboard only, Tab to Replace or Choose in its Media row and press Enter. Expected: the Media panel comes forward with "Choosing for Slot 1" at its top, which a screen reader reads out, and focus is on the first file. Press Enter on a file: the slot shows it, the row names it, and focus is back on the row's button, now Replace. Do it again and press Escape instead: focus comes back with nothing changed and the slot still selected. Close the Media panel from its tab row first and try once more: Choose brings it back. Then delete the slot's file from the WordPress media library and reopen the layout: the row reads the warning glyph and "Pier at dusk: not found", the last two words in amber, and a screen reader reads the slot on the canvas as "Slot 1: Pier at dusk, not found"
 
 **BF3. The footer and the View menu.** Open the builder in the Pro build. Expected: the footer is one row, the breakpoint at the left and the hand tool, Fit and the zoom at the right. Narrow the window until the canvas panel is about 600px wide: the footer wraps whole groups onto a second row and hides nothing. Open View with a screen reader: each panel and each canvas item is read with its state ("Show grid, not checked"), and pressing one changes it. Open Options: the two workspace choices are read as radio items, one checked. Select a slot and open Edit: the Arrange group offers "Fit selection to canvas"; with nothing selected it reads "Fit all slots to canvas"; on Tablet it reads "Fit selection to Tablet". Press Escape on each header menu with nothing selected: the menu closes and the builder stays open.
+
+**BF4. Align and distribute, and snap.** Add three slots and select them. Open Edit with a screen reader, move to Align and press the right arrow: the submenu opens on "Align left edges", and the left arrow returns to Align. Choose one and check the slots move and Undo reverses it in one step named for the action. Select only two, open Distribute: each item is read as unavailable with "Select three or more slots to distribute." as its description, and the line is in view. Tab to the selection toolbar's "Align and distribute": it is read as a menu button, and its menu holds the same items under "Align" and "Distribute". With a menu open, type N and Delete: no slot is added or deleted. Set Snap to Off: the sensitivity slider stays in view with its value, cannot be moved, and is read as unavailable.
 
 ## Carried from P81-E
 
