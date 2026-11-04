@@ -75,29 +75,27 @@ describe('GraphicLayerPropertiesPanel', () => {
     expect(sw).toBeChecked();
   });
 
-  it('remove button shows confirm UI on first click', () => {
-    render(<GraphicLayerPropertiesPanel {...makeProps()} />);
-    fireEvent.click(screen.getByRole('button', { name: /remove layer/i }));
-    expect(screen.getByText(/remove this graphic layer\?/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /confirm remove/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /cancel/i })).toBeInTheDocument();
-  });
-
-  it('calls onRemove after confirm', () => {
+  // [P81-B] Designer, 2026-11-04: removing a layer is undone with the layout, so by rule 22 it asks nothing and is
+  // neutral, at the end of the Stacking section; the panel takes the text layer's shape, every group in a section.
+  it('removes at once with a neutral button at the end of Stacking', () => {
     const onRemove = vi.fn();
     render(<GraphicLayerPropertiesPanel {...makeProps({ onRemove })} />);
-    fireEvent.click(screen.getByRole('button', { name: /remove layer/i }));
-    fireEvent.click(screen.getByRole('button', { name: /confirm remove/i }));
+    const remove = screen.getByRole('button', { name: /remove layer/i });
+    expect(remove).not.toHaveAttribute('data-mullion-tone', 'danger');
+    expect(remove.closest('.mullion-accordion-item')?.querySelector('.mullion-accordion-control')?.textContent?.trim()).toBe('Stacking');
+    fireEvent.click(remove);
     expect(onRemove).toHaveBeenCalledWith('g1');
+    expect(screen.queryByText(/danger zone/i)).toBeNull();
   });
 
-  it('cancel button hides confirm UI without calling onRemove', () => {
-    const onRemove = vi.fn();
-    render(<GraphicLayerPropertiesPanel {...makeProps({ onRemove })} />);
-    fireEvent.click(screen.getByRole('button', { name: /remove layer/i }));
-    fireEvent.click(screen.getByRole('button', { name: /cancel/i }));
-    expect(onRemove).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: /remove layer/i })).toBeInTheDocument();
+  it('holds every group in a section', () => {
+    render(<GraphicLayerPropertiesPanel {...makeProps()} />);
+    const top = [...document.querySelectorAll('.mullion-accordion-control')].map((c) => c.textContent?.trim());
+    expect(top).toEqual(['Image', 'Layout', 'Appearance', 'Shape & border', 'Mask', 'Effects', 'Stacking']);
+    expect(screen.getByRole('textbox', { name: 'Rotation' })).toBeInTheDocument();
+    for (const name of ['Send to back', 'Bring to front']) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('data-mullion-tone', 'default');
+    }
   });
 
   it('z-order action buttons are present', () => {

@@ -707,22 +707,22 @@ export function SlotPropertiesPanel({
                 onChange={(val) => onUpdate({ zIndex: Number(val) || 0 })} min={0} max={100} style={{ flex: 1, minWidth: 0 }} />
               <Group gap="4xs" style={{ flexShrink: 0 }}>
                 <Tooltip label={t('lb_slot_send_back_tt', 'Send to Back (Shift+[)')}>
-                  <ActionIcon aria-keyshortcuts="Shift+[" size="xs" variant="subtle" onClick={onSendToBack} aria-label={t('lb_slot_send_back_aria', 'Send to back')}>
+                  <ActionIcon aria-keyshortcuts="Shift+[" size="xs" variant="subtle" tone="default" onClick={onSendToBack} aria-label={t('lb_slot_send_back_aria', 'Send to back')}>
                     <IconArrowBigDownLine size={14} />
                   </ActionIcon>
                 </Tooltip>
                 <Tooltip label={t('lb_slot_send_bwd_tt', 'Send Backward ([)')}>
-                  <ActionIcon aria-keyshortcuts="[" size="xs" variant="subtle" onClick={onSendBackward} aria-label={t('lb_slot_send_bwd_aria', 'Send backward')}>
+                  <ActionIcon aria-keyshortcuts="[" size="xs" variant="subtle" tone="default" onClick={onSendBackward} aria-label={t('lb_slot_send_bwd_aria', 'Send backward')}>
                     <IconArrowDown size={14} />
                   </ActionIcon>
                 </Tooltip>
                 <Tooltip label={t('lb_slot_bring_fwd_tt', 'Bring Forward (])')}>
-                  <ActionIcon aria-keyshortcuts="]" size="xs" variant="subtle" onClick={onBringForward} aria-label={t('lb_slot_bring_fwd_aria', 'Bring forward')}>
+                  <ActionIcon aria-keyshortcuts="]" size="xs" variant="subtle" tone="default" onClick={onBringForward} aria-label={t('lb_slot_bring_fwd_aria', 'Bring forward')}>
                     <IconArrowUp size={14} />
                   </ActionIcon>
                 </Tooltip>
                 <Tooltip label={t('lb_slot_bring_front_tt', 'Bring to Front (Shift+])')}>
-                  <ActionIcon aria-keyshortcuts="Shift+]" size="xs" variant="subtle" onClick={onBringToFront} aria-label={t('lb_slot_bring_front_aria', 'Bring to front')}>
+                  <ActionIcon aria-keyshortcuts="Shift+]" size="xs" variant="subtle" tone="default" onClick={onBringToFront} aria-label={t('lb_slot_bring_front_aria', 'Bring to front')}>
                     <IconArrowBigUpLine size={14} />
                   </ActionIcon>
                 </Tooltip>

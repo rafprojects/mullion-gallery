@@ -118,13 +118,43 @@ describe('TextPropertiesPanel', () => {
     expect(onSendToBack).toHaveBeenCalledWith('t1');
   });
 
-  it('remove shows confirm UI then calls onRemove', () => {
+  // [P81-B] Designer, 2026-11-04 (`designer-answers-builder-properties-2026-11-04.md`): removing a text layer is undone
+  // with the layout, so by rule 22 it asks nothing and is not dangerous; "Danger zone" said it was.
+  it('removes at once with a neutral button, and has no danger zone', () => {
     const onRemove = vi.fn();
     render(<TextPropertiesPanel {...makeProps({ onRemove })} />);
-    fireEvent.click(screen.getByRole('button', { name: /remove text layer/i }));
-    expect(screen.getByText(/remove this text layer\?/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /confirm remove/i }));
+    const remove = screen.getByRole('button', { name: 'Remove text layer' });
+    expect(remove).not.toHaveAttribute('data-mullion-tone', 'danger');
+    fireEvent.click(remove);
     expect(onRemove).toHaveBeenCalledWith('t1');
+    expect(screen.queryByText(/danger zone/i)).toBeNull();
+  });
+
+  // A group after a section row reads as part of it, so Position seemed to belong to Glow; every group now sits inside
+  // a section, Stroke, Shadow and Glow nested in Text.
+  it('holds its groups in three sections, Text, Layout and Stacking, with the effects nested in Text', () => {
+    render(<TextPropertiesPanel {...makeProps()} />);
+    const sectionOf = (el: Element) => el.closest('.mullion-accordion-item')?.querySelector('.mullion-accordion-control')?.textContent?.trim();
+    const top = [...document.querySelectorAll('.mullion-accordion-control')].map((c) => c.textContent?.trim())
+      .filter((name) => !/^(Stroke|Shadow|Glow)/.test(name ?? ''));
+    expect(top).toEqual(['Text', 'Layout', 'Stacking']);
+    expect(sectionOf(screen.getByText('Position', { exact: true }))).toBe('Layout');
+    const stroke = screen.getByRole('button', { name: /^Stroke/ }).closest('.mullion-accordion-item')!.parentElement!;
+    expect(sectionOf(stroke)).toBe('Text');
+    expect(sectionOf(screen.getByRole('button', { name: 'Remove text layer' }))).toBe('Stacking');
+  });
+
+  it('takes rotation as a number field in degrees, as the slot does', () => {
+    render(<TextPropertiesPanel {...makeProps()} />);
+    expect(screen.getByRole('textbox', { name: 'Rotation' })).toBeInTheDocument();
+    expect(screen.queryByRole('slider', { name: 'Rotation' })).toBeNull();
+  });
+
+  it('draws the stacking buttons neutral', () => {
+    render(<TextPropertiesPanel {...makeProps()} />);
+    for (const name of ['Send to back', 'Send backward', 'Bring forward', 'Bring to front']) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('data-mullion-tone', 'default');
+    }
   });
 
   it('calls onRename on blur when the name changed', async () => {

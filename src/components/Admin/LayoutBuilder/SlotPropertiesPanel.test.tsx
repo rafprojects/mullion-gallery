@@ -468,3 +468,15 @@ describe('SlotPropertiesPanel — rotation (P57-F)', () => {
     expect(onUpdate).toHaveBeenCalledWith({ rotation: undefined });
   });
 });
+
+// [P81-B] Designer, 2026-11-04: toolbar icons are neutral, named by their tooltips; teal is for the one primary action
+// and for selection. The four stacking arrows were teal.
+describe('SlotPropertiesPanel, the stacking buttons', () => {
+  it('draws them neutral', () => {
+    renderPanel();
+    for (const name of ['Send to back', 'Send backward', 'Bring forward', 'Bring to front']) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('data-mullion-tone', 'default');
+    }
+  });
+});
+

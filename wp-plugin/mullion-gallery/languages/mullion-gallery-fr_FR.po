@@ -7505,18 +7505,6 @@ msgstr "Effacer le masque"
 msgid "Blend mode"
 msgstr "Mode de fusion"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2202
-msgid "Danger zone"
-msgstr "Zone de danger"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2203
-msgid "Remove this graphic layer?"
-msgstr "Supprimer ce calque graphique ?"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2205
-msgid "Confirm remove"
-msgstr "Confirmer la suppression"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2207
 msgid "Remove layer"
 msgstr "Supprimer le calque"
@@ -7586,10 +7574,6 @@ msgstr "Avancer"
 #: includes/i18n/class-mullion-frontend-strings.php:2375
 msgid "Bring to Front"
 msgstr "Mettre au premier plan"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2226
-msgid "Remove this text layer?"
-msgstr "Supprimer ce calque de texte ?"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2227
 #: includes/i18n/class-mullion-frontend-strings.php:2228

@@ -7505,18 +7505,6 @@ msgstr "Очистить маску"
 msgid "Blend mode"
 msgstr "Режим смешивания"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2202
-msgid "Danger zone"
-msgstr "Опасная зона"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2203
-msgid "Remove this graphic layer?"
-msgstr "Убрать этот графический слой?"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2205
-msgid "Confirm remove"
-msgstr "Подтвердить удаление"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2207
 msgid "Remove layer"
 msgstr "Убрать слой"
@@ -7586,10 +7574,6 @@ msgstr "Вперёд"
 #: includes/i18n/class-mullion-frontend-strings.php:2375
 msgid "Bring to Front"
 msgstr "На передний план"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2226
-msgid "Remove this text layer?"
-msgstr "Убрать этот текстовый слой?"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2227
 #: includes/i18n/class-mullion-frontend-strings.php:2228

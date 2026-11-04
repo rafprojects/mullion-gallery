@@ -7505,18 +7505,6 @@ msgstr "清除蒙版"
 msgid "Blend mode"
 msgstr "混合模式"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2202
-msgid "Danger zone"
-msgstr "危险区域"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2203
-msgid "Remove this graphic layer?"
-msgstr "移除此图形图层？"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2205
-msgid "Confirm remove"
-msgstr "确认移除"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2207
 msgid "Remove layer"
 msgstr "移除图层"
@@ -7586,10 +7574,6 @@ msgstr "上移一层"
 #: includes/i18n/class-mullion-frontend-strings.php:2375
 msgid "Bring to Front"
 msgstr "置于顶层"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2226
-msgid "Remove this text layer?"
-msgstr "移除此文本图层？"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2227
 #: includes/i18n/class-mullion-frontend-strings.php:2228

@@ -132,6 +132,27 @@ describe('useLayoutBuilderText — CRUD (P59-A)', () => {
 });
 
 describe('useLayoutBuilderText — history & z-order (P59-A)', () => {
+  // [P81-B] Rule 22's ground for a neutral Remove with no confirmation (designer, 2026-11-04): Undo brings it back.
+  it('removing a text layer is undoable', () => {
+    const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
+    let id = '';
+    act(() => { id = result.current.addText(); });
+    act(() => result.current.removeText(id));
+    expect(result.current.template.texts ?? []).toHaveLength(0);
+    act(() => result.current.undo());
+    expect(result.current.template.texts?.map((t) => t.id)).toEqual([id]);
+  });
+
+  it('removing a graphic layer is undoable', () => {
+    const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
+    let id = '';
+    act(() => { id = result.current.addOverlay('https://example.com/a.png'); });
+    act(() => result.current.removeOverlay(id));
+    expect(result.current.template.overlays).toHaveLength(0);
+    act(() => result.current.undo());
+    expect(result.current.template.overlays.map((o) => o.id)).toEqual([id]);
+  });
+
   it('text mutations are undoable', () => {
     const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
     act(() => { result.current.addText(); });

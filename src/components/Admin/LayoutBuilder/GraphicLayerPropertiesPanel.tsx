@@ -27,7 +27,6 @@ import {
   Tooltip,
   Select,
   Accordion,
-  useDisclosure,
 } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 import { PairField } from './PairField';
@@ -196,7 +195,6 @@ export function GraphicLayerPropertiesPanel({
   const [nameValue, setNameValue] = useState(displayName);
 
   // Inline confirm state for the destructive Remove action
-  const [confirmOpen, { open: openConfirm, close: closeConfirm }] = useDisclosure(false);
 
   const set = (patch: Partial<LayoutGraphicLayer>) => onUpdate(overlay.id, patch);
 
@@ -214,7 +212,13 @@ export function GraphicLayerPropertiesPanel({
   const mask = overlay.maskLayer;
 
   return (
-    <Stack gap="sm" padding="xs">
+    // [P81-B] Every group in a section, as on the slot and the text layer (designer, 2026-11-04).
+    <Box padding="xs">
+    <Accordion multiple variant="flat" chevronPosition="right" defaultValue={['image', 'layout', 'appearance', 'stacking']}>
+      <Accordion.Item value="image">
+        <Accordion.Control>{t('lb_gl_image', 'Image')}</Accordion.Control>
+        <Accordion.Panel>
+          <Stack gap="sm">
 
       {/* ── Name ── */}
       <TextInput
@@ -233,7 +237,7 @@ export function GraphicLayerPropertiesPanel({
       {overlay.imageUrl && (
         <Box
           style={{
-            background: 'var(--mantine-color-default)',
+            background: 'var(--mullion-color-surface2)',
             borderRadius: 4,
             padding: 4,
             textAlign: 'center',
@@ -247,6 +251,13 @@ export function GraphicLayerPropertiesPanel({
         </Box>
       )}
 
+          </Stack>
+        </Accordion.Panel>
+      </Accordion.Item>
+      <Accordion.Item value="layout">
+        <Accordion.Control>{t('lb_slot_acc_layout', 'Layout')}</Accordion.Control>
+        <Accordion.Panel>
+          <Stack gap="sm">
       {/* ── Position ── */}
       <PropertiesGroupLabel>{t('lb_gl_position', 'Position')}</PropertiesGroupLabel>
       <Group grow gap="xs">
@@ -276,17 +287,9 @@ export function GraphicLayerPropertiesPanel({
 
       {/* ── Transform ── */}
       <PropertiesGroupLabel>{t('lb_gl_transform', 'Transform')}</PropertiesGroupLabel>
-      <Text size="xs" weight={500}>{t('lb_gl_rotation', 'Rotation')}</Text>
-      <Slider readout
-        value={overlay.rotation ?? 0}
-        onChange={(val) => set({ rotation: val })}
-        min={-180}
-        max={180}
-        step={1}
-        size="xs"
-        label={(v) => `${v}°`}
-        aria-label={t('lb_gl_rotation', 'Rotation')}
-      />
+      {/* A rotation is a value people type, so a number field in degrees, as on the slot (designer, 2026-11-04). */}
+      <NumberInput size="xs" labelPosition="start" scrubbable label={t('lb_gl_rotation', 'Rotation')} unit="°"
+        value={overlay.rotation ?? 0} onChange={(val) => set({ rotation: Number(val) || 0 })} min={-180} max={180} step={1} />
       <Group gap="xs" grow>
         <Button
           size="xs"
@@ -308,8 +311,14 @@ export function GraphicLayerPropertiesPanel({
         </Button>
       </Group>
 
+          </Stack>
+        </Accordion.Panel>
+      </Accordion.Item>
+      <Accordion.Item value="appearance">
+        <Accordion.Control>{t('lb_gl_appearance', 'Appearance')}</Accordion.Control>
+        <Accordion.Panel>
+          <Stack gap="sm">
       {/* ── Opacity ── */}
-      <PropertiesGroupLabel>{t('lb_gl_appearance', 'Appearance')}</PropertiesGroupLabel>
       <Text size="xs" weight={500}>{t('lb_gl_opacity', 'Opacity')}</Text>
       <Slider readout
         value={overlay.opacity}
@@ -330,12 +339,13 @@ export function GraphicLayerPropertiesPanel({
         onChange={(checked) => set({ pointerEvents: !checked })}
       />
 
-      {/* ── Shape / Border / Mask / Effects (collapsible) ── */}
-      {/* [P81-B] Flat sections, as the slot's are: no cards inside the panel (designer, 2026-11-03, the builder pass §4.2). */}
-      <Accordion variant="flat" multiple chevronPosition="right" defaultValue={[]}>
+          </Stack>
+        </Accordion.Panel>
+      </Accordion.Item>
+      {/* ── Shape / Border / Mask / Effects: sections of the panel, closed until wanted ── */}
         <Accordion.Item value="shape">
           <Accordion.Control>
-            {t('lb_gl_shape_border', 'Shape & Border')}
+            {t('lb_gl_shape_border', 'Shape & border')}
           </Accordion.Control>
           <Accordion.Panel>
             <Stack gap="xs">
@@ -481,15 +491,17 @@ export function GraphicLayerPropertiesPanel({
             </Stack>
           </Accordion.Panel>
         </Accordion.Item>
-      </Accordion>
-
+      <Accordion.Item value="stacking">
+        <Accordion.Control>{t('lb_gl_stacking', 'Stacking')}</Accordion.Control>
+        <Accordion.Panel>
+          <Stack gap="sm">
       {/* ── Stacking ── */}
-      <PropertiesGroupLabel>{t('lb_gl_stacking', 'Stacking')}</PropertiesGroupLabel>
       <Group gap="3xs" justify="center">
         <Tooltip label={t('lb_slot_send_back_tt', 'Send to Back (Shift+[)')}>
           <ActionIcon aria-keyshortcuts="Shift+["
             size="sm"
             variant="subtle"
+            tone="default"
             onClick={() => onSendToBack(overlay.id)}
             aria-label={t('lb_slot_send_back_aria', 'Send to back')}
           >
@@ -500,6 +512,7 @@ export function GraphicLayerPropertiesPanel({
           <ActionIcon aria-keyshortcuts="["
             size="sm"
             variant="subtle"
+            tone="default"
             onClick={() => onSendBackward(overlay.id)}
             aria-label={t('lb_slot_send_bwd_aria', 'Send backward')}
           >
@@ -510,6 +523,7 @@ export function GraphicLayerPropertiesPanel({
           <ActionIcon aria-keyshortcuts="]"
             size="sm"
             variant="subtle"
+            tone="default"
             onClick={() => onBringForward(overlay.id)}
             aria-label={t('lb_slot_bring_fwd_aria', 'Bring forward')}
           >
@@ -520,6 +534,7 @@ export function GraphicLayerPropertiesPanel({
           <ActionIcon aria-keyshortcuts="Shift+]"
             size="sm"
             variant="subtle"
+            tone="default"
             onClick={() => onBringToFront(overlay.id)}
             aria-label={t('lb_slot_bring_front_aria', 'Bring to front')}
           >
@@ -528,41 +543,15 @@ export function GraphicLayerPropertiesPanel({
         </Tooltip>
       </Group>
 
-      {/* ── Remove ── */}
-      <PropertiesGroupLabel>{t('lb_gl_danger_zone', 'Danger zone')}</PropertiesGroupLabel>
-      {confirmOpen ? (
-        <Stack gap="3xs">
-          <Text size="xs" tone="muted">{t('lb_gl_remove_confirm', 'Remove this graphic layer?')}</Text>
-          <Group gap="3xs">
-            <Button size="xs" variant="subtle" onClick={closeConfirm} style={{ flex: 1 }}>
-              {t('lb_gl_cancel', 'Cancel')}
-            </Button>
-            <Button
-              size="xs"
-              tone="danger"
-              onClick={() => { closeConfirm(); onRemove(overlay.id); }}
-              leftSection={<IconTrash size={12} />}
-              style={{ flex: 1 }}
-              aria-label={t('lb_gl_confirm_remove', 'Confirm remove')}
-            >
-              {t('lb_gl_remove', 'Remove')}
-            </Button>
-          </Group>
-        </Stack>
-      ) : (
-        <Button
-          size="xs"
-          variant="light"
-          tone="danger"
-          fullWidth
-          leftSection={<IconTrash size={12} />}
-          onClick={openConfirm}
-          aria-label={t('lb_gl_remove_layer', 'Remove layer')}
-        >
-          {t('lb_gl_remove_layer', 'Remove layer')}
-        </Button>
-      )}
-    </Stack>
+      {/* Rule 22: Undo restores a removed layer, so this is neutral and asks nothing (designer, 2026-11-04). */}
+      <Button size="xs" variant="subtle" tone="default" leftSection={<IconTrash size={12} />} onClick={() => onRemove(overlay.id)}>
+        {t('lb_gl_remove_layer', 'Remove layer')}
+      </Button>
+          </Stack>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+    </Box>
   );
 }
 

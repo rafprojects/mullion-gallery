@@ -7,7 +7,7 @@ import {
 import type { LayoutTextLayer, LayoutTextSemanticTag, LayoutTextAlign, TypographyOverride } from '@/types';
 import { TypographyEditor } from '@/components/Common/TypographyEditor';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Button, ActionIcon, SegmentedControl, Slider, TextInput, Textarea, Tooltip, Select, useDisclosure } from '@/ui';
+import { uiRem, Accordion, Box, Stack, Group, Text, Button, ActionIcon, SegmentedControl, Slider, NumberInput, TextInput, Textarea, Tooltip, Select } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 import { PairField } from './PairField';
 
@@ -40,7 +40,6 @@ export function TextPropertiesPanel({
   const displayName = text.name || t('lb_text_default_name', 'Text Layer {{index}}', { index: textIndex });
   const [nameValue, setNameValue] = useState(displayName);
   const [contentValue, setContentValue] = useState(text.content);
-  const [confirmOpen, { open: openConfirm, close: closeConfirm }] = useDisclosure(false);
 
   // Keep local fields in sync if the layer changes externally (e.g. inline
   // canvas edit commits new content while this panel is open).
@@ -58,107 +57,113 @@ export function TextPropertiesPanel({
     if (contentValue !== text.content) set({ content: contentValue });
   }
 
+  const stackButton = (label: string, name: string, onClick: () => void, icon: React.ReactNode) => (
+    // [P81-B] Toolbar icons are neutral, named by their tooltips (designer, 2026-11-04).
+    <Tooltip label={label}><ActionIcon size="sm" variant="subtle" tone="default" onClick={onClick} aria-label={name}>{icon}</ActionIcon></Tooltip>
+  );
+
   return (
-    <Stack gap="sm" padding="xs">
-      {/* ── Name ── */}
-      <TextInput
-        label={t('lb_text_name', 'Name')}
-        size="xs"
-        value={nameValue}
-        onChange={(e) => setNameValue(e.currentTarget.value)}
-        onBlur={commitRename}
-        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-        aria-label={t('lb_text_name_aria', 'Text layer name')}
-      />
+    // [P81-B] Every group in a section, as on the slot (designer, 2026-11-04): a group after a section row read as part
+    // of it, so Position seemed to belong to Glow. Stroke, Shadow and Glow nest in Text at 14px/500.
+    <Box padding="xs">
+    <Accordion multiple variant="flat" chevronPosition="right" defaultValue={['text', 'layout', 'stacking']}>
+      <Accordion.Item value="text">
+        <Accordion.Control>{t('lb_text_divider_text', 'Text')}</Accordion.Control>
+        <Accordion.Panel>
+          <Stack gap="sm">
+            <TextInput
+              label={t('lb_text_name', 'Name')}
+              size="xs"
+              value={nameValue}
+              onChange={(e) => setNameValue(e.currentTarget.value)}
+              onBlur={commitRename}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+              aria-label={t('lb_text_name_aria', 'Text layer name')}
+            />
+            <Textarea
+              label={t('lb_text_text', 'Text')}
+              size="xs"
+              minRows={2}
+              maxRows={6}
+              value={contentValue}
+              onChange={(e) => setContentValue(e.currentTarget.value)}
+              onBlur={commitContent}
+              aria-label={t('lb_text_content_aria', 'Text content')}
+            />
+            <Select
+              label={t('lb_text_style', 'Style')}
+              size="xs"
+              value={text.semanticTag}
+              onChange={(v) => v && set({ semanticTag: v as LayoutTextSemanticTag })}
+              data={semanticTagOptions}
+            />
+            <div>
+              <Text size="xs" weight={500} style={{ marginBottom: uiRem(0.25) }}>{t('lb_text_alignment', 'Alignment')}</Text>
+              <SegmentedControl
+                size="xs"
+                fullWidth
+                value={text.textAlign}
+                onChange={(v) => set({ textAlign: v as LayoutTextAlign })}
+                data={[
+                  { value: 'left', label: <IconAlignLeft size={14} /> },
+                  { value: 'center', label: <IconAlignCenter size={14} /> },
+                  { value: 'right', label: <IconAlignRight size={14} /> },
+                ]}
+                aria-label={t('lb_text_align_aria', 'Text alignment')}
+              />
+            </div>
+            <PropertiesGroupLabel>{t('lb_text_typography', 'Typography')}</PropertiesGroupLabel>
+            <TypographyEditor
+              value={text.typography}
+              onChange={(typo: TypographyOverride) => set({ typography: typo })}
+            />
+          </Stack>
+        </Accordion.Panel>
+      </Accordion.Item>
 
-      {/* ── Content ── */}
-      <Textarea
-        label={t('lb_text_text', 'Text')}
-        size="xs"
-        minRows={2}
-        maxRows={6}
-        value={contentValue}
-        onChange={(e) => setContentValue(e.currentTarget.value)}
-        onBlur={commitContent}
-        aria-label={t('lb_text_content_aria', 'Text content')}
-      />
+      <Accordion.Item value="layout">
+        <Accordion.Control>{t('lb_slot_acc_layout', 'Layout')}</Accordion.Control>
+        <Accordion.Panel>
+          <Stack gap="sm">
+            <PropertiesGroupLabel>{t('lb_gl_position', 'Position')}</PropertiesGroupLabel>
+            <Group grow gap="xs">
+              <PairField letter="X" name={t('lb_slot_x_name', 'X position')} value={text.x} onChange={(v) => set({ x: Number(v) || 0 })} min={0} max={100} step={0.5} />
+              <PairField letter="Y" name={t('lb_slot_y_name', 'Y position')} value={text.y} onChange={(v) => set({ y: Number(v) || 0 })} min={0} max={100} step={0.5} />
+            </Group>
+            <PropertiesGroupLabel>{t('lb_gl_size', 'Size')}</PropertiesGroupLabel>
+            <Group grow gap="xs">
+              <PairField letter="W" name={t('lb_slot_width_aria', 'Width %')} value={text.width} onChange={(v) => set({ width: Math.max(1, Number(v) || 1) })} min={1} max={100} step={0.5} />
+              <PairField letter="H" name={t('lb_slot_height_aria', 'Height %')} value={text.height} onChange={(v) => set({ height: Math.max(1, Number(v) || 1) })} min={1} max={100} step={0.5} />
+            </Group>
+            <PropertiesGroupLabel>{t('lb_gl_transform', 'Transform')}</PropertiesGroupLabel>
+            {/* A rotation is a value people type, so a number field in degrees, as on the slot (designer, 2026-11-04). */}
+            <NumberInput size="xs" labelPosition="start" scrubbable label={t('lb_gl_rotation', 'Rotation')} unit="°"
+              value={text.rotation ?? 0} onChange={(v) => set({ rotation: Number(v) || 0 })} min={-180} max={180} step={1} />
+            <Text size="xs" weight={500}>{t('lb_gl_opacity', 'Opacity')}</Text>
+            <Slider readout value={text.opacity} onChange={(v) => set({ opacity: v })} min={0} max={1} step={0.05} size="xs" label={(v) => `${Math.round(v * 100)}%`} aria-label={t('lb_gl_opacity', 'Opacity')} />
+          </Stack>
+        </Accordion.Panel>
+      </Accordion.Item>
 
-      {/* ── Role & alignment ── */}
-      <PropertiesGroupLabel>{t('lb_text_divider_text', 'Text')}</PropertiesGroupLabel>
-      <Select
-        label={t('lb_text_style', 'Style')}
-        size="xs"
-        value={text.semanticTag}
-        onChange={(v) => v && set({ semanticTag: v as LayoutTextSemanticTag })}
-        data={semanticTagOptions}
-      />
-      <div>
-        <Text size="xs" weight={500} style={{ marginBottom: uiRem(0.25) }}>{t('lb_text_alignment', 'Alignment')}</Text>
-        <SegmentedControl
-          size="xs"
-          fullWidth
-          value={text.textAlign}
-          onChange={(v) => set({ textAlign: v as LayoutTextAlign })}
-          data={[
-            { value: 'left', label: <IconAlignLeft size={14} /> },
-            { value: 'center', label: <IconAlignCenter size={14} /> },
-            { value: 'right', label: <IconAlignRight size={14} /> },
-          ]}
-          aria-label={t('lb_text_align_aria', 'Text alignment')}
-        />
-      </div>
-
-      {/* ── Typography (reuses the shared TypographyEditor) ── */}
-      <PropertiesGroupLabel>{t('lb_text_typography', 'Typography')}</PropertiesGroupLabel>
-      <TypographyEditor
-        value={text.typography}
-        onChange={(typo: TypographyOverride) => set({ typography: typo })}
-      />
-
-      {/* ── Position ── */}
-      <PropertiesGroupLabel>{t('lb_gl_position', 'Position')}</PropertiesGroupLabel>
-      <Group grow gap="xs">
-        <PairField letter="X" name={t('lb_slot_x_name', 'X position')} value={text.x} onChange={(v) => set({ x: Number(v) || 0 })} min={0} max={100} step={0.5} />
-        <PairField letter="Y" name={t('lb_slot_y_name', 'Y position')} value={text.y} onChange={(v) => set({ y: Number(v) || 0 })} min={0} max={100} step={0.5} />
-      </Group>
-
-      {/* ── Size ── */}
-      <PropertiesGroupLabel>{t('lb_gl_size', 'Size')}</PropertiesGroupLabel>
-      <Group grow gap="xs">
-        <PairField letter="W" name={t('lb_slot_width_aria', 'Width %')} value={text.width} onChange={(v) => set({ width: Math.max(1, Number(v) || 1) })} min={1} max={100} step={0.5} />
-        <PairField letter="H" name={t('lb_slot_height_aria', 'Height %')} value={text.height} onChange={(v) => set({ height: Math.max(1, Number(v) || 1) })} min={1} max={100} step={0.5} />
-      </Group>
-
-      {/* ── Transform & appearance ── */}
-      <PropertiesGroupLabel>{t('lb_gl_transform', 'Transform')}</PropertiesGroupLabel>
-      <Text size="xs" weight={500}>{t('lb_gl_rotation', 'Rotation')}</Text>
-      <Slider readout value={text.rotation ?? 0} onChange={(v) => set({ rotation: v })} min={-180} max={180} step={1} size="xs" label={(v) => `${v}°`} aria-label={t('lb_gl_rotation', 'Rotation')} />
-      <Text size="xs" weight={500}>{t('lb_gl_opacity', 'Opacity')}</Text>
-      <Slider readout value={text.opacity} onChange={(v) => set({ opacity: v })} min={0} max={1} step={0.05} size="xs" label={(v) => `${Math.round(v * 100)}%`} aria-label={t('lb_gl_opacity', 'Opacity')} />
-
-      {/* ── Stacking ── */}
-      <PropertiesGroupLabel>{t('lb_gl_stacking', 'Stacking')}</PropertiesGroupLabel>
-      <Group gap="3xs" justify="center">
-        <Tooltip label={t('lb_text_send_back', 'Send to Back')}><ActionIcon size="sm" variant="subtle" onClick={() => onSendToBack(text.id)} aria-label={t('lb_slot_send_back_aria', 'Send to back')}><IconArrowBigDownLine size={16} /></ActionIcon></Tooltip>
-        <Tooltip label={t('lb_text_send_bwd', 'Send Backward')}><ActionIcon size="sm" variant="subtle" onClick={() => onSendBackward(text.id)} aria-label={t('lb_slot_send_bwd_aria', 'Send backward')}><IconArrowDown size={16} /></ActionIcon></Tooltip>
-        <Tooltip label={t('lb_text_bring_fwd', 'Bring Forward')}><ActionIcon size="sm" variant="subtle" onClick={() => onBringForward(text.id)} aria-label={t('lb_slot_bring_fwd_aria', 'Bring forward')}><IconArrowUp size={16} /></ActionIcon></Tooltip>
-        <Tooltip label={t('lb_text_bring_front', 'Bring to Front')}><ActionIcon size="sm" variant="subtle" onClick={() => onBringToFront(text.id)} aria-label={t('lb_slot_bring_front_aria', 'Bring to front')}><IconArrowBigUpLine size={16} /></ActionIcon></Tooltip>
-      </Group>
-
-      {/* ── Remove ── */}
-      <PropertiesGroupLabel>{t('lb_gl_danger_zone', 'Danger zone')}</PropertiesGroupLabel>
-      {confirmOpen ? (
-        <Stack gap="3xs">
-          <Text size="xs" tone="muted">{t('lb_text_remove_confirm', 'Remove this text layer?')}</Text>
-          <Group gap="3xs">
-            <Button size="xs" variant="subtle" onClick={closeConfirm} style={{ flex: 1 }}>{t('lb_gl_cancel', 'Cancel')}</Button>
-            <Button size="xs" tone="danger" onClick={() => { closeConfirm(); onRemove(text.id); }} leftSection={<IconTrash size={12} />} style={{ flex: 1 }} aria-label={t('lb_gl_confirm_remove', 'Confirm remove')}>{t('lb_gl_remove', 'Remove')}</Button>
-          </Group>
-        </Stack>
-      ) : (
-        <Button size="xs" variant="light" tone="danger" fullWidth leftSection={<IconTrash size={12} />} onClick={openConfirm} aria-label={t('lb_text_remove_aria', 'Remove text layer')}>{t('lb_text_remove_layer', 'Remove text layer')}</Button>
-      )}
-    </Stack>
+      <Accordion.Item value="stacking">
+        <Accordion.Control>{t('lb_gl_stacking', 'Stacking')}</Accordion.Control>
+        <Accordion.Panel>
+          <Stack gap="sm">
+            <Group gap="3xs" justify="center">
+              {stackButton(t('lb_text_send_back', 'Send to Back'), t('lb_slot_send_back_aria', 'Send to back'), () => onSendToBack(text.id), <IconArrowBigDownLine size={16} />)}
+              {stackButton(t('lb_text_send_bwd', 'Send Backward'), t('lb_slot_send_bwd_aria', 'Send backward'), () => onSendBackward(text.id), <IconArrowDown size={16} />)}
+              {stackButton(t('lb_text_bring_fwd', 'Bring Forward'), t('lb_slot_bring_fwd_aria', 'Bring forward'), () => onBringForward(text.id), <IconArrowUp size={16} />)}
+              {stackButton(t('lb_text_bring_front', 'Bring to Front'), t('lb_slot_bring_front_aria', 'Bring to front'), () => onBringToFront(text.id), <IconArrowBigUpLine size={16} />)}
+            </Group>
+            {/* Rule 22: Undo restores a removed layer, so this is neutral and asks nothing (designer, 2026-11-04). */}
+            <Button size="xs" variant="subtle" tone="default" leftSection={<IconTrash size={12} />} onClick={() => onRemove(text.id)}>
+              {t('lb_text_remove_layer', 'Remove text layer')}
+            </Button>
+          </Stack>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
+    </Box>
   );
 }
 
