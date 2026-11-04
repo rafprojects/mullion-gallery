@@ -1422,6 +1422,29 @@ The brief's §4.8 and §4.9, the carried rows for the footer, Fit slots, History
 
 **Validation (the media follow-ups).** Typecheck, lint, the allow-list check (18 files) and both i18n checks pass, at 2,426 strings in each of the five locales. The full Playwright suite passes 351, none flaky. The first Vitest run failed two tests in `GlobalAssetManager.test.tsx`: the admin's global asset manager draws the same tile, so its Delete is now in the More actions menu too, as the designer's ruling covers the tile wherever it appears. With those two tests going through the menu, Vitest passes 4,832 tests in 294 files. The mask and background panels pass the grid only `onSelect`, so they show no menu. Letter: `builder-media-followups-built-2026-11-05.md`, with `builder-media-followups-2026-11-05.png` and `builder-media-choosing-missing-2026-11-05.png`.
 
+**Part 3c, the footer and Fit: three decisions first** (user, 2026-11-05).
+- **Snap sensitivity waits for the designer.** The brief moves Snap and Sensitivity into the Options menu, but sensitivity is a 2 to 30px slider, and a menu holds only menu items. The letter asks how it should work; until then snap stays in the footer.
+- **The grid's cell size goes to the Canvas section** of the properties panel, with Max width and "Use container width", since Grid itself becomes a checkable item in View.
+- **The free build gets canvas fit.** "Fit … to canvas" lived only in the footer's breakpoint switcher, which is Pro, so the free build had no way to fit slots. Both builds now get "Fit selection to canvas" and "Fit all slots to canvas"; the tablet and mobile versions stay Pro, as editing those breakpoints is.
+
+**Part 3c, built.** The footer wrapped onto three rows with eleven groups.
+- **The footer is one row:** the breakpoint at the left, then snap for now, and the hand tool, Fit and the zoom readout at the right. A browser test measures it as one row at 1440 in the Pro build.
+- **View holds the view toggles as checkable items:** the three panels; Show grid, Show rulers, Show measurements and Show slot numbers; and a Guides group with Add vertical guide, Add horizontal guide and Clear guides. The items had been plain items with a check drawn in, which reported nothing, and they now use the framework's `Menu.CheckboxItem` from the media follow-ups. "Indices" became "Show slot numbers", in the menu's own words. The slot-numbers setting moved from the canvas panel to the builder, since the menu sets it.
+- **Options' workspace scope is a radio group,** one of two, reporting which.
+- **The properties panel's Canvas view** gains a Width group (Max width, and "Use container width", disabled while the width is already the container's) and a Grid group (Grid size). Both fields take start labels that drag, as the slot's do.
+- **One view fit.** The footer's fit icon is named "Fit", with the tooltip "Fit (F)". The hand tool is a toggle with the checked chip's look and a fixed name, as Preview is; both now use one `pressedToggle` helper.
+- **Fit … to canvas moves slots, so it left the footer** for an Arrange group in Edit and the multi-slot selection toolbar, named for what it moves: "Fit selection to canvas", "Fit all slots to canvas", and on tablet or mobile "Fit selection to Tablet" and so on. Its fitting and its announcement moved into one `useFitSlots` hook, so the menu and the toolbar say and do the same thing, and the history entry takes the same name.
+
+**Found on the way: Escape on a header menu could close the builder.** With nothing selected, the builder takes Escape as "close", and an Escape that closed a header menu reached that listener whenever focus was still on the menu's trigger. Measured at the commit before this part, Edit and Options closed the builder on every try and File on one try in two. The builder's listener now leaves an Escape from an expanded trigger to its popup. A unit test and a browser test over all four menus hold it; the browser test failed before the change.
+
+**Not built, and why.** The brief puts Fit "in the Arrange group with align and distribute" in Edit and the toolbar, but align and distribute live in the Layers panel's bar, shown with two slots selected; neither Edit nor the toolbar had them. Fit went where the brief names, and the letter asks whether align and distribute should follow. Snap stays in the footer until the designer answers how sensitivity should work in a menu.
+
+**Strings.** Fourteen added, among them the four fit names. Seventeen footer strings the move left unused went, with the two "Fit slots to …" strings that nothing had used since before this phase. "Fit" reuses the object-fit string, whose translations also read as an action.
+
+**Tests.** The menu bar's unit tests cover the checkable items and their state, the guide items, the scope radio group and the Arrange group; `fitSlots.test.ts` covers the names and the band. `e2e/layout-builder-footer.spec.ts` checks the footer as one row with the right ends, the hand tool's toggle, View showing the grid, the Canvas view's fields, and Fit's names in Edit and on the toolbar on desktop and tablet. Three older specs reached for the footer's switches and guide buttons and now go through View.
+
+**Validation (part 3c).** Typecheck, lint, the allow-list check (18 files) and both i18n checks pass, at 2,419 strings in each of the five locales. Vitest passes 4,843 tests in 295 files, and the full Playwright suite 356, none flaky. BF3 in the runbook covers the footer, View's items and Fit's names with a screen reader and on a narrow window. Letter: `builder-footer-built-2026-11-05.md`, with `builder-footer-before-after-2026-11-05.png` and `builder-menus-before-after-2026-11-05.png`.
+
 ### Acceptance criteria
 
 - **Every migrated dropdown is operable by keyboard on a shadow mount**, verified in a browser rather than jsdom: arrow keys move the highlight, Enter selects, and a screen reader announces the active option.

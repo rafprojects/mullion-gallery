@@ -61,6 +61,7 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | BP2 | Dragging the panel's number labels and letters, with a mouse and on a touch screen | Builder batch 2 | Open |
 | BF1 | The header's unsaved dot and the history list, with a screen reader | Builder batch 3a | Open |
 | BF2 | Choosing a slot's media from its Media row, by keyboard and with a screen reader | Builder batch 3b | Open |
+| BF3 | The footer, View's checkable items and Fit's names, with a screen reader and on a narrow window | Builder batch 3c | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -162,6 +163,8 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **BF1. The header and the history list.** Change something in a new layout. Expected: an amber dot appears before the layout's name, and hovering it shows "Unsaved changes"; a screen reader reads it as an image, "Unsaved changes". Make three changes, undo one, and open the history from its clock icon. Expected: the current entry is drawn in the primary ink with a rail at its start, and a screen reader announces it as the current step (NVDA: "current step"); the undone entry reads in the muted ink; "Initial state" has no bin and is read as "Jump to initial state". Tab into the list: each row shows the focus ring inside its edges.
 
 **BF2. Choosing a slot's media.** Add a slot and, with the keyboard only, Tab to Replace or Choose in its Media row and press Enter. Expected: the Media panel comes forward with "Choosing for Slot 1" at its top, which a screen reader reads out, and focus is on the first file. Press Enter on a file: the slot shows it, the row names it, and focus is back on the row's button, now Replace. Do it again and press Escape instead: focus comes back with nothing changed and the slot still selected. Close the Media panel from its tab row first and try once more: Choose brings it back. Then delete the slot's file from the WordPress media library and reopen the layout: the row reads the warning glyph and "Pier at dusk: not found", the last two words in amber, and a screen reader reads the slot on the canvas as "Slot 1: Pier at dusk, not found"
+
+**BF3. The footer and the View menu.** Open the builder in the Pro build. Expected: the footer is one row, the breakpoint at the left and the hand tool, Fit and the zoom at the right. Narrow the window until the canvas panel is about 600px wide: the footer wraps whole groups onto a second row and hides nothing. Open View with a screen reader: each panel and each canvas item is read with its state ("Show grid, not checked"), and pressing one changes it. Open Options: the two workspace choices are read as radio items, one checked. Select a slot and open Edit: the Arrange group offers "Fit selection to canvas"; with nothing selected it reads "Fit all slots to canvas"; on Tablet it reads "Fit selection to Tablet". Press Escape on each header menu with nothing selected: the menu closes and the builder stays open.
 
 ## Carried from P81-E
 
