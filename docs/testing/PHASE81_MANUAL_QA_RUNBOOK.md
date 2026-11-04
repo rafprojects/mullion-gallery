@@ -44,6 +44,7 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | TY6 | A screen reader on the badges' note under Color | Third Typography batch | Open |
 | TY7 | The three gear popovers: the typography closed under its row, fields one a row, clear of the bar | Third and fourth Typography batches | Open |
 | TY8 | A placeholder converts when its field's unit changes, in Settings and a popover | Fourth Typography batch | Open |
+| TY9 | A screen reader on the custom-gallery icon's name, with its parentheses | Fourth Typography follow-up | Open |
 | UP1 | Each upload dialog when the connection really drops | Upload dialogs batch | Open |
 | UP2 | Each upload dialog closed mid-upload over a slow connection | Upload follow-up | Open |
 | UP3 | A screen reader on the reason line and the toast's Open | Upload dialogs and follow-up | Open |
@@ -95,9 +96,11 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 
 **TY6. The badges' note with a screen reader.** In Settings, Typography, open Card Company Name and Tab to Color. Expected: "Not applied on the badge's own color." is read as the field's description. The same for Access Badge Text.
 
-**TY7. The gear popovers.** Open the gallery heading's gear, the cover's and the About heading's. Expected: in each, "Title Typography" (the About heading's "Heading Typography") is a closed row in the popover's small heading size, lined up with the fields above it. Open it: the fields run one a row, none of them under the scroll bar, and every placeholder reads in full ("22 · theme" beside px, "0 · theme"); the cover's fields show the title's values, not "Default". Set a field and close the row: it reads "1 set" with a Reset at its right, which a screen reader names "Reset Title Typography", and which clears the field.
+**TY7. The gear popovers.** Open the gallery heading's gear, the cover's and the About heading's. Expected: in each, "Title Typography" (the About heading's "Heading Typography") is a closed row under the popover's larger, bolder title, lined up with the fields above it. The Stats popover's title is the same size. Open it: the fields run one a row, none of them under the scroll bar, and every placeholder reads in full ("22 · theme" beside px, "0 · theme"); the cover's fields show the title's values, not "Default". Set a field and close the row: it reads "1 set" with a Reset at its right, which a screen reader names "Reset Title Typography", and which clears the field.
 
 **TY8. Placeholders follow the unit.** In Settings, Typography, open Access Badge Text. Expected: Letter Spacing reads "0.02 · theme" beside em. Change its unit to px: it reads "0.24 · theme"; to rem, "0.015 · theme". Open Gallery Title and change Font Size's unit from px to em: the placeholder converts to em. Type a value and clear it: the placeholder returns in the unit showing. Do the same in a gear popover.
+
+**TY9. The custom-gallery icon's name.** In the Admin panel, give a campaign a unified masonry gallery in its gallery settings, then move to its row's icon with a screen reader, and hover it. Expected: both read "Custom gallery (Unified: masonry; Mode: unified)", and the reader voices it as one phrase, not as a path. The same on the phone list's card.
 
 ## Upload dialogs
 
