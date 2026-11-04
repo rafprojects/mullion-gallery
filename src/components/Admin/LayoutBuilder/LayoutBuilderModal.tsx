@@ -392,6 +392,13 @@ export function LayoutBuilderModal({
     [builder, announce, tr],
   );
 
+  // [P81-B] A group row's delete: the group and everything in it, one undo step (designer, 2026-11-05).
+  const handleDeleteGroup = useCallback((groupId: string) => {
+    builder.removeGroup(groupId);
+    announce(tr('lb_mod_group_deleted', 'Group deleted'));
+    notify.show({ message: tr('lb_mod_group_deleted', 'Group deleted'), color: 'gray', autoClose: 2500 });
+  }, [builder, announce, tr]);
+
   const handleGroupRename = useCallback(
     (groupId: string, name: string) => {
       builder.updateGroup(groupId, { name });
@@ -554,7 +561,7 @@ export function LayoutBuilderModal({
     handleDeleteLibraryAsset, handleSetAssetUniversal, handleSetAssetTags, handleUploadBgImage,
     handleDeleteSelected, handleDuplicateSelected, handleUploadMask,
     handleCreateGroup, handleUngroupSelected,
-    handleGroupLockToggle, handleGroupVisibilityToggle, handleGroupRename,
+    handleGroupLockToggle, handleGroupVisibilityToggle, handleGroupRename, handleDeleteGroup,
     handleBringForwardSelected, handleSendBackwardSelected,
     listingMode,
   };

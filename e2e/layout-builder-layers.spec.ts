@@ -168,3 +168,43 @@ test('a group row carries its count beside its name, in the muted ink', async ({
   const muted = await tokenColor(group, '--mullion-color-text-muted');
   expect(await count.evaluate((el) => getComputedStyle(el).color)).toBe(muted);
 });
+
+// [P81-B] Designer, 2026-11-05: the group row takes a layer row's controls, and Ungroup and Rename go in its menu.
+test('a group row has a layer row\'s controls, renames from its menu, and deletes in one undo step', async ({ page }) => {
+  await openBuilder(page);
+  await addSlots(page, 3);
+  const rows = page.locator('[data-layer-id]');
+  await rows.filter({ hasText: 'Media Layer 1' }).first().click();
+  await rows.filter({ hasText: 'Media Layer 2' }).first().click({ modifiers: ['Control'] });
+  await page.keyboard.press('Control+g');
+  const group = tree(page).getByRole('row', { name: /^Group/ });
+  await group.hover();
+  const names = await group.getByRole('button').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
+  expect(names).toEqual(['Hide group', 'Lock group', 'Group options', 'Delete group']);
+
+  // Hidden: the crossed eye stays when the pointer goes.
+  await group.getByRole('button', { name: 'Hide group' }).click();
+  await page.mouse.move(700, 450);
+  await expect(tree(page).getByRole('row', { name: 'Group, Hidden' }).getByRole('button', { name: 'Show group' })).toBeVisible();
+
+  // Rename from the menu: focus goes to the field, not back to the menu's button.
+  const hidden = tree(page).getByRole('row', { name: 'Group, Hidden' });
+  await hidden.hover();
+  await hidden.getByRole('button', { name: 'Group options' }).click();
+  await page.getByRole('menuitem', { name: 'Rename' }).click();
+  const field = page.getByRole('textbox', { name: 'Layer name' });
+  await expect(field).toBeFocused();
+  await field.fill('Header');
+  await page.keyboard.press('Enter');
+  const renamed = tree(page).getByRole('row', { name: 'Header, Hidden' });
+  await expect(renamed).toBeVisible();
+
+  // Delete takes the group and its two slots, and Undo brings all three back in one step.
+  await renamed.hover();
+  await renamed.getByRole('button', { name: 'Delete group' }).click();
+  await expect(renamed).toHaveCount(0);
+  await expect(page.getByRole('img', { name: /^Slot \d:/ })).toHaveCount(1);
+  await page.locator('[data-lb-header]').getByRole('button', { name: 'Undo' }).click();
+  await expect(tree(page).getByRole('row', { name: 'Header, Hidden' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^Slot \d:/ })).toHaveCount(3);
+});

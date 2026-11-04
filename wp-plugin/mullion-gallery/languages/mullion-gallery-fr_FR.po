@@ -10768,3 +10768,12 @@ msgstr "Repère vertical, verrouillé"
 
 msgid "Horizontal guide, locked"
 msgstr "Repère horizontal, verrouillé"
+
+msgid "Group options"
+msgstr "Options du groupe"
+
+msgid "Delete group"
+msgstr "Supprimer le groupe"
+
+msgid "Group deleted"
+msgstr "Groupe supprimé"

@@ -10768,3 +10768,12 @@ msgstr "垂直参考线，已锁定"
 
 msgid "Horizontal guide, locked"
 msgstr "水平参考线，已锁定"
+
+msgid "Group options"
+msgstr "组选项"
+
+msgid "Delete group"
+msgstr "删除组"
+
+msgid "Group deleted"
+msgstr "已删除组"

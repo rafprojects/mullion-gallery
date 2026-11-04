@@ -725,6 +725,11 @@ export interface MenuContentProps extends OverlayStyleProps, PortalProps {
   zIndex?: string | number | undefined;
   /** The id of a line in the menu that describes it, such as who is signed in; items alone are announced. */
   'aria-describedby'?: string | undefined;
+  /**
+   * Where focus goes when the menu closes: its button by default. An item that opens a field in place, such as Rename,
+   * hands focus to that field instead (P81-B).
+   */
+  finalFocus?: (() => HTMLElement | boolean | null) | undefined;
 }
 
 export interface MenuItemProps extends OverlayStyleProps {

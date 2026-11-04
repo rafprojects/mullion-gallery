@@ -119,6 +119,8 @@ export interface BuilderDockContextValue {
   handleGroupVisibilityToggle: (groupId: string, visible: boolean) => void;
   /** Rename a specific group. */
   handleGroupRename: (groupId: string, name: string) => void;
+  /** [P81-B] Deletes a group and everything in it, one undo step. */
+  handleDeleteGroup: (groupId: string) => void;
   /** Bring currently selected slots forward one z-index step. */
   handleBringForwardSelected: (ids: string[]) => void;
   /** Send currently selected slots backward one z-index step. */

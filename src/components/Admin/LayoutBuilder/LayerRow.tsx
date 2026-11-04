@@ -26,6 +26,11 @@ import {
   IconArrowUp,
   IconArrowDown,
   IconTrash,
+  IconChevronDown,
+  IconChevronRight,
+  IconLayersLinked,
+  IconLayersOff,
+  IconPencil,
 } from '@tabler/icons-react';
 import type { LayerItem } from '@/utils/layerList';
 import { getLayerName } from '@/utils/layerList';
@@ -65,6 +70,10 @@ export interface LayerRowProps {
   tabStop: boolean;
   rowRef: (el: HTMLDivElement | null) => void;
   onFocusRow: (id: string) => void;
+  /** [P81-B] A group row: whether it is open, and its Ungroup, which sits in its menu with Rename (designer, 2026-11-05). */
+  expanded?: boolean | undefined;
+  onToggleExpanded?: (() => void) | undefined;
+  onUngroup?: (() => void) | undefined;
 }
 
 /** Joins a name and its states the way the reader's language lists things ("Media Layer 1, Hidden, Locked"). */
@@ -86,6 +95,7 @@ function TypeIcon({ item }: { item: LayerItem }) {
   if (item.kind === 'graphic') return <IconStack2 size={14} />;
   if (item.kind === 'text') return <IconLetterT size={14} />;
   if (item.kind === 'mask') return <IconMask size={14} />;
+  if (item.kind === 'group') return <IconLayersLinked size={13} />;
   return <IconPhoto size={14} />;
 }
 
@@ -115,15 +125,31 @@ export function LayerRow({
   tabStop,
   rowRef,
   onFocusRow,
+  expanded,
+  onToggleExpanded,
+  onUngroup,
 }: LayerRowProps) {
+  const { t, i18n } = useTranslation('mullion');
   const isBackground = item.kind === 'background';
   const isMask = item.kind === 'mask';
+  const isGroup = item.kind === 'group';
   const isNonInteractive = isBackground || isMask;
   const visible = item.visible ?? true;
   const locked = (item.kind !== 'background' && item.kind !== 'mask') ? (item.locked ?? false) : false;
-  const displayName = getLayerName(item, template);
+  const displayName = isGroup ? (item.name || t('lb_lp_group', 'Group')) : getLayerName(item, template);
+  // A group's controls are a row's, named for the group.
+  const names = isGroup
+    ? {
+        hide: t('lb_ctb_hide_group', 'Hide group'), show: t('lb_ctb_show_group', 'Show group'),
+        lock: t('lb_ctb_lock_group', 'Lock group'), unlock: t('lb_ctb_unlock_group', 'Unlock group'),
+        options: t('lb_row_group_options', 'Group options'), delete: t('lb_row_delete_group', 'Delete group'),
+      }
+    : {
+        hide: t('lb_row_hide', 'Hide layer'), show: t('lb_row_show', 'Show layer'),
+        lock: t('lb_row_lock', 'Lock layer'), unlock: t('lb_row_unlock', 'Unlock layer'),
+        options: t('lb_row_options', 'Layer options'), delete: t('lb_row_delete', 'Delete layer'),
+      };
 
-  const { t, i18n } = useTranslation('mullion');
   const { slots: missingSlots } = useMissingMedia();
   const missing = item.kind === 'slot' && missingSlots.has(item.id);
   const [editing, setEditing] = useState(false);
@@ -133,6 +159,8 @@ export function LayerRow({
   const [dragOver, setDragOver] = useState(false);
 
   const editDone = useRef(false);
+  // Rename chosen from the menu: the menu, closing, hands focus to the field rather than back to its button.
+  const renameFromMenu = useRef(false);
 
   function startEdit() {
     if (isBackground || isMask) return;
@@ -146,6 +174,7 @@ export function LayerRow({
   function finishEdit(commit: boolean, refocus: boolean) {
     if (editDone.current) return;
     editDone.current = true;
+    renameFromMenu.current = false;
     const trimmed = draftName.trim();
     if (commit && trimmed && trimmed !== displayName) onRename(item.id, trimmed);
     setEditing(false);
@@ -179,10 +208,10 @@ export function LayerRow({
     } else if ((key === 'l' || key === 'L') && !isNonInteractive) {
       e.preventDefault();
       onToggleLocked(item.id);
-    } else if ((key === 'f' || key === 'F') && !isBackground) {
+    } else if ((key === 'f' || key === 'F') && !isBackground && !isGroup) {
       e.preventDefault();
       onBringToFront(item.id);
-    } else if ((key === 'b' || key === 'B') && !isBackground) {
+    } else if ((key === 'b' || key === 'B') && !isBackground && !isGroup) {
       e.preventDefault();
       onSendToBack(item.id);
     }
@@ -216,6 +245,7 @@ export function LayerRow({
       ref={setRef}
       role="row"
       aria-level={level}
+      {...(isGroup ? { 'aria-expanded': !!expanded } : {})}
       aria-selected={isSelected}
       aria-label={listForLanguage(i18n.language, states)}
       tabIndex={tabStop ? 0 : -1}
@@ -243,7 +273,18 @@ export function LayerRow({
       }}
     >
       <div role="gridcell" className={styles.nameCell}>
-        {!isNonInteractive && (
+        {isGroup && (
+          // A pointer target only: the row's aria-expanded and the arrow keys carry it for everyone else.
+          <span
+            data-layer-chevron=""
+            aria-hidden
+            className={`${styles.glyph} ${styles.chevron}`}
+            onClick={(e) => { e.stopPropagation(); onToggleExpanded?.(); }}
+          >
+            {expanded ? <IconChevronDown size={12} /> : <IconChevronRight size={12} />}
+          </span>
+        )}
+        {!isNonInteractive && !isGroup && (
           <span className={styles.glyph} aria-hidden><IconGripVertical size={12} /></span>
         )}
         <span className={styles.glyph} aria-hidden><TypeIcon item={item} /></span>
@@ -263,6 +304,12 @@ export function LayerRow({
             style={{ flex: 1, minWidth: 0, '--mullion-control-height-xs': uiRem(22 / 16) }}
             autoFocus
           />
+        ) : isGroup ? (
+          // P30-G: the total descendant count. [P81-B] Beside the name, in textMuted (designer, 2026-11-05).
+          <span className={styles.nameWithCount}>
+            <span className={styles.name} onDoubleClick={startEdit} title={displayName}>{displayName}</span>
+            <span className={styles.glyph}>{item.kind === 'group' ? item.totalDescendantCount : null}</span>
+          </span>
         ) : (
           <span className={styles.name} onDoubleClick={startEdit} title={displayName}>
             {displayName}
@@ -288,13 +335,13 @@ export function LayerRow({
           neutral, and none is a tab stop: the right arrow reaches them from the row. */}
       {!isBackground && (
         <span role="gridcell" className={styles.action} {...(!visible ? { 'data-active': '' } : {})}>
-          <Tooltip label={visible ? t('lb_row_hide', 'Hide layer') : t('lb_row_show', 'Show layer')} openDelay={400}>
+          <Tooltip label={visible ? names.hide : names.show} openDelay={400}>
             <ActionIcon
               size="xs"
               variant="subtle"
               tone="default"
               tabIndex={-1}
-              aria-label={visible ? t('lb_row_hide', 'Hide layer') : t('lb_row_show', 'Show layer')}
+              aria-label={visible ? names.hide : names.show}
               onClick={(e) => { e.stopPropagation(); onToggleVisible(item.id); }}
             >
               {visible ? <IconEye size={12} /> : <IconEyeOff size={12} />}
@@ -305,13 +352,13 @@ export function LayerRow({
 
       {!isNonInteractive && (
         <span role="gridcell" className={styles.action} {...(locked ? { 'data-active': '' } : {})}>
-          <Tooltip label={locked ? t('lb_row_unlock', 'Unlock layer') : t('lb_row_lock', 'Lock layer')} openDelay={400}>
+          <Tooltip label={locked ? names.unlock : names.lock} openDelay={400}>
             <ActionIcon
               size="xs"
               variant="subtle"
               tone="default"
               tabIndex={-1}
-              aria-label={locked ? t('lb_row_unlock', 'Unlock layer') : t('lb_row_lock', 'Lock layer')}
+              aria-label={locked ? names.unlock : names.lock}
               onClick={(e) => { e.stopPropagation(); onToggleLocked(item.id); }}
             >
               {locked ? <IconLock size={12} /> : <IconLockOpen size={12} />}
@@ -327,50 +374,69 @@ export function LayerRow({
                 variant="subtle"
                 tone="default"
                 tabIndex={-1}
-                aria-label={t('lb_row_options', 'Layer options')}
+                aria-label={names.options}
                 onClick={(e) => e.stopPropagation()} />}>
                 <IconDots size={12} />
               </Menu.Trigger>
-            <Menu.Content width={160}>
-              <Menu.Item
-                leftSection={<IconLayoutAlignTop size={12} />}
-                onClick={() => onBringToFront(item.id)}
-              >
-                {t('lb_row_bring_front', 'Bring to Front')}
-              </Menu.Item>
-              <Menu.Item
-                leftSection={<IconArrowUp size={12} />}
-                onClick={() => onBringForward(item.id)}
-              >
-                {t('lb_row_bring_fwd', 'Bring Forward')}
-              </Menu.Item>
-              <Menu.Item
-                leftSection={<IconArrowDown size={12} />}
-                onClick={() => onSendBackward(item.id)}
-              >
-                {t('lb_row_send_bwd', 'Send Backward')}
-              </Menu.Item>
-              <Menu.Item
-                leftSection={<IconLayoutAlignBottom size={12} />}
-                onClick={() => onSendToBack(item.id)}
-              >
-                {t('lb_row_send_back', 'Send to Back')}
-              </Menu.Item>
-              {item.kind === 'slot' && onAddMask && (() => {
-                const slot = template.slots.find((s) => s.id === item.id);
-                const hasMask = !!slot?.maskLayer || !!slot?.maskUrl;
-                return !hasMask ? (
-                  <>
-                    <Menu.Divider />
-                    <Menu.Item
-                      leftSection={<IconMask size={12} />}
-                      onClick={() => onAddMask(item.id)}
-                    >
-                      {t('lb_row_add_mask', 'Add Mask')}
-                    </Menu.Item>
-                  </>
-                ) : null;
-              })()}
+            <Menu.Content
+              width={160}
+              finalFocus={() => (renameFromMenu.current ? inputRef.current ?? true : true)}
+            >
+              {isGroup ? (
+                <>
+                  <Menu.Item leftSection={<IconLayersOff size={12} />} onClick={() => onUngroup?.()}>
+                    {t('lb_lp_ungroup', 'Ungroup')}
+                  </Menu.Item>
+                  <Menu.Item
+                    leftSection={<IconPencil size={12} />}
+                    onClick={() => { renameFromMenu.current = true; startEdit(); }}
+                  >
+                    {t('lb_ctb_rename', 'Rename')}
+                  </Menu.Item>
+                </>
+              ) : (
+                <>
+                <Menu.Item
+                  leftSection={<IconLayoutAlignTop size={12} />}
+                  onClick={() => onBringToFront(item.id)}
+                >
+                  {t('lb_row_bring_front', 'Bring to Front')}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconArrowUp size={12} />}
+                  onClick={() => onBringForward(item.id)}
+                >
+                  {t('lb_row_bring_fwd', 'Bring Forward')}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconArrowDown size={12} />}
+                  onClick={() => onSendBackward(item.id)}
+                >
+                  {t('lb_row_send_bwd', 'Send Backward')}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconLayoutAlignBottom size={12} />}
+                  onClick={() => onSendToBack(item.id)}
+                >
+                  {t('lb_row_send_back', 'Send to Back')}
+                </Menu.Item>
+                {item.kind === 'slot' && onAddMask && (() => {
+                  const slot = template.slots.find((s) => s.id === item.id);
+                  const hasMask = !!slot?.maskLayer || !!slot?.maskUrl;
+                  return !hasMask ? (
+                    <>
+                      <Menu.Divider />
+                      <Menu.Item
+                        leftSection={<IconMask size={12} />}
+                        onClick={() => onAddMask(item.id)}
+                      >
+                        {t('lb_row_add_mask', 'Add Mask')}
+                      </Menu.Item>
+                    </>
+                  ) : null;
+                })()}
+                </>
+              )}
             </Menu.Content>
           </Menu>
         </span>
@@ -379,14 +445,14 @@ export function LayerRow({
       {/* [P81-B] Neutral by rule 22: Undo restores a deleted layer (designer, 2026-11-04). */}
       {!isBackground && onDelete && (
         <span role="gridcell" className={styles.action}>
-          <Tooltip label={t('lb_row_delete', 'Delete layer')} openDelay={400}>
+          <Tooltip label={names.delete} openDelay={400}>
             <ActionIcon
               size="xs"
               variant="subtle"
               tone="default"
               tabIndex={-1}
               onClick={(e) => { e.stopPropagation(); onDelete(item.id); }}
-              aria-label={t('lb_row_delete', 'Delete layer')}
+              aria-label={names.delete}
             >
               <IconTrash size={11} />
             </ActionIcon>

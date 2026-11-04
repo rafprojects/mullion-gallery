@@ -1,12 +1,10 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconChevronDown, IconChevronRight, IconLayersLinked, IconLayersOff } from '@tabler/icons-react';
 import { buildLayerList, getLayerName, type GroupLayerItem, type LayerItem } from '@/utils/layerList';
 import { LayerRow } from './LayerRow';
 import type { LayoutTemplate } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Text, ActionIcon, Tooltip, ScrollArea } from '@/ui';
-import styles from './LayerRow.module.scss';
+import { uiRem, Stack, Text, ScrollArea } from '@/ui';
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -58,6 +56,11 @@ export interface LayerPanelProps {
   onSelectGroup?: (groupId: string) => void;
   /** Called to dissolve a group by ID. */
   onDissolveGroup?: (groupId: string) => void;
+  /** [P81-B] A group row's controls, as a layer row's (designer, 2026-11-05). */
+  onToggleGroupVisible?: (groupId: string, visible: boolean) => void;
+  onToggleGroupLocked?: (groupId: string, locked: boolean) => void;
+  onRenameGroup?: (groupId: string, name: string) => void;
+  onDeleteGroup?: (groupId: string) => void;
   /** Called to toggle a group's collapsed state. */
   onToggleGroupCollapsed?: (groupId: string, collapsed: boolean) => void;
   /**
@@ -108,6 +111,10 @@ export function LayerPanel({
   onAddMask,
   onSelectGroup,
   onDissolveGroup,
+  onToggleGroupVisible,
+  onToggleGroupLocked,
+  onRenameGroup,
+  onDeleteGroup,
   onToggleGroupCollapsed,
   onReparentGroup,
   filterText,
@@ -327,78 +334,37 @@ export function LayerPanel({
           {visibleRows.map((item) => {
             const indentLeft = item.depth * INDENT_PX;
 
-            // ── Group row ──────────────────────────────────────
+            // ── Group row: a layer row's controls, with Ungroup and Rename in its menu (designer, 2026-11-05) ──
             if (item.kind === 'group') {
               const groupItem = item as GroupLayerItem;
               const isCollapsed = collapsedGroups.has(groupItem.id);
-              const name = groupItem.name || t('lb_lp_group', 'Group');
               return (
-                <div
+                <LayerRow
                   key={groupItem.id}
-                  ref={rowRef(groupItem.id)}
-                  role="row"
-                  aria-level={item.depth + 1}
-                  aria-expanded={!isCollapsed}
-                  aria-selected={rowSelected(groupItem)}
-                  aria-label={name}
-                  tabIndex={tabStopId === groupItem.id ? 0 : -1}
-                  data-mullion-focus="inset"
-                  data-layer-id={groupItem.id}
-                  className={styles.row}
-                  style={{ '--layer-indent': `${indentLeft}px` } as CSSProperties}
-                  draggable
-                  onFocus={(e) => { if (e.target === e.currentTarget) setActiveId(groupItem.id); }}
-                  onKeyDown={(e) => {
-                    if (e.target !== e.currentTarget || e.key !== 'Enter') return;
-                    e.preventDefault();
-                    onSelectGroup?.(groupItem.id);
-                  }}
-                  onDragStart={(e) => handleDragStart(e as DragEvent<HTMLDivElement>, groupItem.id)}
-                  onDragOver={(e) => handleDragOver(e as DragEvent<HTMLDivElement>, groupItem.id)}
-                  onDrop={(e) => handleDrop(e as DragEvent<HTMLDivElement>, groupItem.id)}
-                  onClick={() => onSelectGroup?.(groupItem.id)}
-                >
-                  <div role="gridcell" className={styles.nameCell}>
-                    {/* A pointer target only: the row's aria-expanded and the arrow keys carry it for everyone else. */}
-                    <span
-                      data-layer-chevron=""
-                      aria-hidden
-                      className={`${styles.glyph} ${styles.chevron}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleGroup(groupItem.id, !isCollapsed);
-                      }}
-                    >
-                      {isCollapsed ? <IconChevronRight size={12} /> : <IconChevronDown size={12} />}
-                    </span>
-                    <span className={styles.glyph} aria-hidden><IconLayersLinked size={13} /></span>
-                    {/* P30-G: the total descendant count, not just direct members. [P81-B] Beside the name, as a count
-                        describes its row; at the row's end it was where the actions now appear (designer, 2026-11-05). */}
-                    <span className={styles.nameWithCount}>
-                      <span className={styles.name}>{name}</span>
-                      <span className={styles.glyph}>{groupItem.totalDescendantCount}</span>
-                    </span>
-                  </div>
-                  {onDissolveGroup && (
-                    <span role="gridcell" className={styles.action}>
-                      <Tooltip label={t('lb_lp_ungroup', 'Ungroup')}>
-                        <ActionIcon
-                          size="xs"
-                          variant="subtle"
-                          tone="default"
-                          tabIndex={-1}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDissolveGroup(groupItem.id);
-                          }}
-                          aria-label={t('lb_lp_ungroup', 'Ungroup')}
-                        >
-                          <IconLayersOff size={12} />
-                        </ActionIcon>
-                      </Tooltip>
-                    </span>
-                  )}
-                </div>
+                  item={groupItem}
+                  template={template}
+                  isSelected={rowSelected(groupItem)}
+                  level={item.depth + 1}
+                  indent={indentLeft}
+                  tabStop={tabStopId === groupItem.id}
+                  rowRef={rowRef(groupItem.id)}
+                  onFocusRow={setActiveId}
+                  expanded={!isCollapsed}
+                  onToggleExpanded={() => toggleGroup(groupItem.id, !isCollapsed)}
+                  onUngroup={onDissolveGroup ? () => onDissolveGroup(groupItem.id) : undefined}
+                  onSelect={() => onSelectGroup?.(groupItem.id)}
+                  onRename={(id, name) => onRenameGroup?.(id, name)}
+                  onToggleVisible={(id) => onToggleGroupVisible?.(id, !groupItem.visible)}
+                  onToggleLocked={(id) => onToggleGroupLocked?.(id, !groupItem.locked)}
+                  onBringToFront={() => {}}
+                  onSendToBack={() => {}}
+                  onBringForward={() => {}}
+                  onSendBackward={() => {}}
+                  onDelete={onDeleteGroup}
+                  onDragStart={handleDragStart}
+                  onDragOver={handleDragOver}
+                  onDrop={handleDrop}
+                />
               );
             }
 

@@ -131,6 +131,35 @@ export function useLayoutBuilderGroups({
     }, 'Ungroup');
   }, [mutate]);
 
+  /**
+   * Deletes a group and everything in it, nested groups and their members included, as one undo step (P81-B; designer,
+   * 2026-11-05). The group row's delete does this; removing its slots alone would leave the group behind, empty.
+   */
+  const removeGroup = useCallback((groupId: string) => {
+    const groups = template.groups ?? [];
+    const byId = new Map(groups.map((g) => [g.id, g]));
+    const groupIds = new Set<string>();
+    const memberIds = new Set<string>();
+    const walk = (id: string) => {
+      const g = byId.get(id);
+      if (!g || groupIds.has(id)) return;
+      groupIds.add(id);
+      for (const m of g.memberIds) memberIds.add(m);
+      for (const child of g.childGroupIds ?? []) walk(child);
+    };
+    walk(groupId);
+    if (groupIds.size === 0) return;
+    mutate((draft) => {
+      draft.slots = draft.slots.filter((s) => !memberIds.has(s.id));
+      draft.overlays = (draft.overlays ?? []).filter((o) => !memberIds.has(o.id));
+      draft.groups = (draft.groups ?? [])
+        .filter((g) => !groupIds.has(g.id))
+        .map((g) => ({ ...g, childGroupIds: (g.childGroupIds ?? []).filter((id) => !groupIds.has(id)) }));
+      refreshGroupRects(draft.groups, draft.slots);
+    }, 'Delete group');
+    setSelectedSlotIds((prev) => new Set([...prev].filter((id) => !memberIds.has(id))));
+  }, [mutate, template.groups, setSelectedSlotIds]);
+
   const updateGroup = useCallback((groupId: string, updates: Partial<LayoutGroup>) => {
     mutate((draft) => {
       const g = (draft.groups ?? []).find((g) => g.id === groupId);
@@ -172,6 +201,7 @@ export function useLayoutBuilderGroups({
     createGroup,
     wrapInGroup,
     dissolveGroup,
+    removeGroup,
     updateGroup,
     selectGroup,
     moveGroup,

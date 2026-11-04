@@ -605,3 +605,73 @@ describe('LayerPanel, a slot whose file is gone', () => {
   });
 });
 
+// [P81-B] Designer, 2026-11-05 (`designer-answers-guides-group-2026-11-05.md`): the group row takes a layer row's four
+// controls, drawn and behaving as a row's, and Ungroup and Rename go in its menu. Its one icon, Ungroup, was misread as
+// a hidden layer's crossed eye.
+describe('LayerPanel, the group row', () => {
+  const grouped = (over: Partial<import('@/types').LayoutGroup> = {}) => ({
+    ...template,
+    groups: [{ id: 'group-1', name: 'Grouped', memberIds: ['slot-1'], collapsed: false, ...over }],
+  }) satisfies import('@/types').LayoutTemplate;
+
+  function groupProps(over: Partial<LayerPanelProps> = {}) {
+    return makeProps({
+      onSelectGroup: vi.fn(), onDissolveGroup: vi.fn(), onToggleGroupVisible: vi.fn(),
+      onToggleGroupLocked: vi.fn(), onRenameGroup: vi.fn(), onDeleteGroup: vi.fn(), ...over,
+    });
+  }
+
+  it('has the eye, the lock, its options and the delete, and no Ungroup icon', () => {
+    render(<LayerPanel {...groupProps({ template: grouped() })} />);
+    const group = row('group-1');
+    const names = within(group).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual(['Hide group', 'Lock group', 'Group options', 'Delete group']);
+    for (const b of within(group).getAllByRole('button')) expect(b).toHaveAttribute('data-mullion-tone', 'default');
+  });
+
+  it('shows a hidden or locked group\'s state at all times, and names it', () => {
+    render(<LayerPanel {...groupProps({ template: grouped({ visible: false, locked: true }) })} />);
+    const group = screen.getByRole('row', { name: 'Grouped, Hidden, Locked' });
+    const cell = (name: string) => within(group).getByRole('button', { name }).closest('[role="gridcell"]')!;
+    expect(cell('Show group')).toHaveAttribute('data-active');
+    expect(cell('Unlock group')).toHaveAttribute('data-active');
+  });
+
+  it('wires the eye, the lock and the delete to the group', () => {
+    const props = groupProps({ template: grouped({ visible: false }) });
+    render(<LayerPanel {...props} />);
+    const group = row('group-1');
+    fireEvent.click(within(group).getByRole('button', { name: 'Show group' }));
+    expect(props.onToggleGroupVisible).toHaveBeenCalledWith('group-1', true);
+    fireEvent.click(within(group).getByRole('button', { name: 'Lock group' }));
+    expect(props.onToggleGroupLocked).toHaveBeenCalledWith('group-1', true);
+    fireEvent.click(within(group).getByRole('button', { name: 'Delete group' }));
+    expect(props.onDeleteGroup).toHaveBeenCalledWith('group-1');
+    expect(props.onSelectGroup, 'a control is not a click on the row').not.toHaveBeenCalled();
+  });
+
+  it('holds Ungroup, then Rename, in its menu', async () => {
+    const props = groupProps({ template: grouped() });
+    render(<LayerPanel {...props} />);
+    fireEvent.click(within(row('group-1')).getByRole('button', { name: 'Group options' }));
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map((i) => i.textContent)).toEqual(['Ungroup', 'Rename']);
+    fireEvent.click(items[0]!);
+    expect(props.onDissolveGroup).toHaveBeenCalledWith('group-1');
+  });
+
+  it('renames with F2 and toggles with Space and L, as a layer row does', () => {
+    const props = groupProps({ template: grouped() });
+    render(<LayerPanel {...props} />);
+    const group = row('group-1');
+    fireEvent.keyDown(group, { key: ' ' });
+    expect(props.onToggleGroupVisible).toHaveBeenCalledWith('group-1', false);
+    fireEvent.keyDown(group, { key: 'l' });
+    expect(props.onToggleGroupLocked).toHaveBeenCalledWith('group-1', true);
+    fireEvent.keyDown(group, { key: 'F2' });
+    const field = within(row('group-1')).getByRole('textbox', { name: 'Layer name' });
+    fireEvent.change(field, { target: { value: 'Header' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(props.onRenameGroup).toHaveBeenCalledWith('group-1', 'Header');
+  });
+});

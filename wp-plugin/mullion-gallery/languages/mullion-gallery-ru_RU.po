@@ -10768,3 +10768,12 @@ msgstr "Вертикальная направляющая, заблокиров�
 
 msgid "Horizontal guide, locked"
 msgstr "Горизонтальная направляющая, заблокирована"
+
+msgid "Group options"
+msgstr "Параметры группы"
+
+msgid "Delete group"
+msgstr "Удалить группу"
+
+msgid "Group deleted"
+msgstr "Группа удалена"

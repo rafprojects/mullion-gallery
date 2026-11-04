@@ -298,3 +298,38 @@ describe('reparentGroup', () => {
     expect(gA?.parentGroupId).toBeNull();
   });
 });
+
+// [P81-B] Designer, 2026-11-05 (`designer-answers-guides-group-2026-11-05.md`): a group row's delete removes the group
+// and everything in it, as one undo step. Removing its slots alone left the group behind, empty.
+describe('removeGroup', () => {
+  it('removes the group, its nested groups and their slots, and drops them from the selection', () => {
+    const { result } = makeHook({
+      slots: [makeSlot('s1'), makeSlot('s2'), makeSlot('s3'), makeSlot('s4')],
+      groups: [
+        { id: 'outer', memberIds: ['s1'], childGroupIds: ['inner'], parentGroupId: null },
+        { id: 'inner', memberIds: ['s2'], childGroupIds: [], parentGroupId: 'outer' },
+        { id: 'other', memberIds: ['s3'], childGroupIds: [], parentGroupId: null },
+      ],
+    });
+    act(() => result.current.setSelectedSlotIds(new Set(['s1', 's4'])));
+    act(() => result.current.groups.removeGroup('outer'));
+    expect(result.current.template.slots.map((s) => s.id)).toEqual(['s3', 's4']);
+    expect((result.current.template.groups ?? []).map((g) => g.id)).toEqual(['other']);
+    expect([...result.current.selectedSlotIds]).toEqual(['s4']);
+  });
+
+  it('takes a nested group out of its parent', () => {
+    const { result } = makeHook({
+      slots: [makeSlot('s1'), makeSlot('s2')],
+      groups: [
+        { id: 'outer', memberIds: ['s1'], childGroupIds: ['inner'], parentGroupId: null },
+        { id: 'inner', memberIds: ['s2'], childGroupIds: [], parentGroupId: 'outer' },
+      ],
+    });
+    act(() => result.current.groups.removeGroup('inner'));
+    expect(result.current.template.slots.map((s) => s.id)).toEqual(['s1']);
+    expect(result.current.template.groups).toEqual([
+      expect.objectContaining({ id: 'outer', memberIds: ['s1'], childGroupIds: [] }),
+    ]);
+  });
+});

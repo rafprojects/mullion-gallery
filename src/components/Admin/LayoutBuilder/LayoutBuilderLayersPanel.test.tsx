@@ -55,6 +55,8 @@ vi.mock('./BuilderDockContext', () => ({
     designAssetsOpen: false, setDesignAssetsOpen: vi.fn(),
     bgSectionRef: { current: null }, dockApiRef: { current: null },
     handleDeleteSelected: vi.fn(), handleDuplicateSelected: vi.fn(),
+    handleGroupVisibilityToggle: vi.fn(), handleGroupLockToggle: vi.fn(),
+    handleGroupRename: vi.fn(), handleDeleteGroup: vi.fn(),
   }),
 }));
 

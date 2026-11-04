@@ -10768,3 +10768,12 @@ msgstr "Vertikale Hilfslinie, gesperrt"
 
 msgid "Horizontal guide, locked"
 msgstr "Horizontale Hilfslinie, gesperrt"
+
+msgid "Group options"
+msgstr "Gruppenoptionen"
+
+msgid "Delete group"
+msgstr "Gruppe löschen"
+
+msgid "Group deleted"
+msgstr "Gruppe gelöscht"

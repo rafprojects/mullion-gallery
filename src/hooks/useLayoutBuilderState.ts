@@ -296,6 +296,8 @@ export interface LayoutBuilderActions {
   wrapInGroup: (slotAndGroupIds: string[]) => string;
   /** Dissolve a group, promoting its child groups to its parent (or top-level). */
   dissolveGroup: (groupId: string) => void;
+  /** Deletes a group and everything in it, as one undo step (P81-B). */
+  removeGroup: (groupId: string) => void;
   /** Update group properties (name, locked, visible, collapsed, etc.). */
   updateGroup: (groupId: string, updates: Partial<LayoutGroup>) => void;
   /** Select a group: replaces selectedSlotIds with all descendant slot member IDs. */
@@ -365,7 +367,7 @@ export function useLayoutBuilderState(
 
   const {
     migrateGroupsIfNeeded, createGroup, wrapInGroup,
-    dissolveGroup, updateGroup, selectGroup, moveGroup, reparentGroup,
+    dissolveGroup, removeGroup, updateGroup, selectGroup, moveGroup, reparentGroup,
   } = useLayoutBuilderGroups({ mutate, template, setSelectedSlotIds });
 
   const {
@@ -1027,6 +1029,7 @@ export function useLayoutBuilderState(
     createGroup,
     wrapInGroup,
     dissolveGroup,
+    removeGroup,
     updateGroup,
     selectGroup,
     moveGroup,

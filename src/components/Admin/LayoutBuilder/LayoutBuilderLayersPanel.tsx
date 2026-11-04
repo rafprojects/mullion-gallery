@@ -37,6 +37,10 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
     dockApiRef,
     handleDeleteSelected,
     handleDuplicateSelected,
+    handleGroupVisibilityToggle,
+    handleGroupLockToggle,
+    handleGroupRename,
+    handleDeleteGroup,
   } = useBuilderDock();
   const rootId = useRootId();
 
@@ -365,6 +369,10 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
             setSelectedGuideId(null);
           }}
           onDissolveGroup={builder.dissolveGroup}
+          onToggleGroupVisible={handleGroupVisibilityToggle}
+          onToggleGroupLocked={handleGroupLockToggle}
+          onRenameGroup={handleGroupRename}
+          onDeleteGroup={handleDeleteGroup}
           onToggleGroupCollapsed={(groupId, collapsed) =>
             builder.updateGroup(groupId, { collapsed })
           }

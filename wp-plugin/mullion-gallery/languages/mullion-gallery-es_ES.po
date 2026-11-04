@@ -10768,3 +10768,12 @@ msgstr "Guía vertical, bloqueada"
 
 msgid "Horizontal guide, locked"
 msgstr "Guía horizontal, bloqueada"
+
+msgid "Group options"
+msgstr "Opciones de grupo"
+
+msgid "Delete group"
+msgstr "Eliminar grupo"
+
+msgid "Group deleted"
+msgstr "Grupo eliminado"
