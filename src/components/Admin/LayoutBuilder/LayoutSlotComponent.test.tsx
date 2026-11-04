@@ -8,6 +8,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@/test/test-utils';
 import '@testing-library/jest-dom/vitest';
 import { LayoutSlotComponent } from './LayoutSlotComponent';
+import { MissingMediaContext } from './missingMedia';
 import type { LayoutSlot, MediaItem } from '@/types';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -470,6 +471,18 @@ describe('LayoutSlotComponent, over the artboard', () => {
     fireEvent.error(preview.container.querySelector('img')!);
     expect(preview.container.querySelector('[data-lb-placeholder]')).toBeInTheDocument();
     expect(preview.container.querySelector('[data-lb-missing]')).toBeNull();
+  });
+
+  // [P81-B] The canvas tells the rest of the builder, so the Layers row can show what a covered slot cannot.
+  it('reports a missing file for its slot, and clears it when a file loads', () => {
+    const report = vi.fn();
+    const { container } = render(
+      <MissingMediaContext.Provider value={{ slots: new Set(), report }}>
+        <LayoutSlotComponent slot={baseSlot} {...defaultProps} isPreview={false} mediaItem={mediaItem} />
+      </MissingMediaContext.Provider>,
+    );
+    fireEvent.error(container.querySelector('img')!);
+    expect(report).toHaveBeenLastCalledWith('slot-1', true);
   });
 });
 

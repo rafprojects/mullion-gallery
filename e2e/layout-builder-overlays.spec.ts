@@ -220,4 +220,9 @@ test('a slot whose file is gone shows the brand placeholder, named for its media
     } : null;
   });
   expect(mark, 'the missing-file mark').toEqual({ title: 'File not found', size: 20, corner: true });
+  // And on the slot's row in Layers, where a covered slot can still be found (designer, 2026-11-04).
+  await page.locator('.dv-tab', { hasText: 'Layers' }).click();
+  const slotId = await page.locator('[data-slot-id]').first().getAttribute('data-slot-id');
+  const row = page.locator(`[data-layer-id="${slotId}"]`);
+  await expect(row.getByRole('img', { name: 'File not found' })).toBeVisible();
 });

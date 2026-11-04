@@ -13,6 +13,7 @@ import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { atScreenScale, screenPx } from './screenScale';
 import { HANDLE_STYLES, HOVER_OUTLINE, SELECTION_RING, handleDots, mouseHover, twoToneEdge } from './canvasChromeStyles';
 import { BrandPlaceholder, HandleDot } from './CanvasChrome';
+import { useMissingMedia } from './missingMedia';
 
 // ── MaskDragOverlay: draggable mask position/size on canvas ──
 
@@ -500,6 +501,12 @@ export function LayoutSlotComponent({
     ? t('lb_slot_media_missing', '{{name}}, not found', { name: mediaName })
     : mediaItem?.url ? 'assigned' : 'empty'}`;
   const markFailed = () => { if (mediaItem?.url) setFailedUrl(mediaItem.url); };
+  // Told to the rest of the builder, so the Layers row shows what a covered slot cannot (designer, 2026-11-04).
+  const { report } = useMissingMedia();
+  useEffect(() => {
+    report(slot.id, broken);
+    return () => report(slot.id, false);
+  }, [report, slot.id, broken]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     if (

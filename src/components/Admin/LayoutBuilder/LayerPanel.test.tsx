@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@/test/test-utils';
 import { LayerPanel, type LayerPanelProps } from './LayerPanel';
+import { MissingMediaContext } from './missingMedia';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -603,3 +604,21 @@ describe('LayerPanel', () => {
     expect(screen.queryByText('Slot Beta')).not.toBeInTheDocument();
   });
 });
+
+// [P81-B] Designer, 2026-11-04 (`designer-signoff-builder-canvas-followups-2026-11-04.md`): slots overlap, so the canvas's
+// warning can be covered; a missing file is found from the list, its row showing the same glyph and tooltip.
+describe('LayerPanel, a slot whose file is gone', () => {
+  it('shows the warning glyph on that slot\'s row only, named and tipped "File not found"', () => {
+    render(
+      <MissingMediaContext.Provider value={{ slots: new Set(['slot-2']), report: vi.fn() }}>
+        <LayerPanel {...makeProps()} />
+      </MissingMediaContext.Provider>,
+    );
+    const marks = document.querySelectorAll('[data-lb-missing]');
+    expect(marks).toHaveLength(1);
+    expect(marks[0]).toHaveAttribute('title', 'File not found');
+    expect(screen.getByRole('img', { name: 'File not found' })).toBe(marks[0]);
+    expect(marks[0]!.closest('[data-layer-id]')).toHaveAttribute('data-layer-id', 'slot-2');
+  });
+});
+

@@ -26,6 +26,7 @@ import {
   BuilderDockContext,
   type BuilderDockContextValue,
 } from './BuilderDockContext';
+import { MissingMediaContext } from './missingMedia';
 import { LayoutBuilderLayersPanel } from './LayoutBuilderLayersPanel';
 import { LayoutBuilderMediaPanel } from './LayoutBuilderMediaPanel';
 import { LayoutBuilderCanvasPanel } from './LayoutBuilderCanvasPanel';
@@ -106,6 +107,18 @@ export function LayoutBuilderModal({
   const shellColors = useBuilderShellColors(applyThemeEverywhere);
   const chromeScheme = getThemeEntry(resolveChromeThemeId(applyThemeEverywhere, themeId)).colorScheme;
   const [isSaving, setIsSaving] = useState(false);
+  // [P81-B] Slots whose file failed to load, reported by the canvas and shown on their Layers rows.
+  const [missingSlots, setMissingSlots] = useState<ReadonlySet<string>>(() => new Set());
+  const reportMissing = useCallback((slotId: string, missing: boolean) => {
+    setMissingSlots((prev) => {
+      if (prev.has(slotId) === missing) return prev;
+      const next = new Set(prev);
+      if (missing) next.add(slotId);
+      else next.delete(slotId);
+      return next;
+    });
+  }, []);
+  const missingMedia = useMemo(() => ({ slots: missingSlots, report: reportMissing }), [missingSlots, reportMissing]);
 
   const builderShellVars = useMemo(
     () => ({
@@ -644,14 +657,16 @@ export function LayoutBuilderModal({
 
         {/* ── Main workspace: dockview (P17-E) ── */}
         <BuilderDockContext.Provider value={contextValue}>
-          <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-            <DockviewReact
-              components={dockComponents}
-              tabComponents={dockTabComponents}
-              onReady={handleDockReady}
-              theme={dockTheme}
-            />
-          </div>
+          <MissingMediaContext.Provider value={missingMedia}>
+            <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <DockviewReact
+                components={dockComponents}
+                tabComponents={dockTabComponents}
+                onReady={handleDockReady}
+                theme={dockTheme}
+              />
+            </div>
+          </MissingMediaContext.Provider>
         </BuilderDockContext.Provider>
 
         {/* ── Builder keyboard shortcuts help modal ── */}

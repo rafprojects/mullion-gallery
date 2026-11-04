@@ -8,7 +8,9 @@ import {
   uiRem,
   Menu,
   Tooltip,
+  resolveRoleGlyph,
 } from '@/ui';
+import { useMissingMedia } from './missingMedia';
 import {
   IconPhoto,
   IconStack2,
@@ -100,6 +102,8 @@ export function LayerRow({
   const displayName = getLayerName(item, template);
 
   const { t } = useTranslation('mullion');
+  const { slots: missingSlots } = useMissingMedia();
+  const missing = item.kind === 'slot' && missingSlots.has(item.id);
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -218,6 +222,19 @@ export function LayerRow({
         >
           {displayName}
         </Text>
+      )}
+
+      {/* [P81-B] A slot whose file is gone, found from the list however the slots are stacked (designer, 2026-11-04). */}
+      {missing && (
+        <span
+          data-lb-missing=""
+          role="img"
+          aria-label={t('lb_slot_file_missing', 'File not found')}
+          title={t('lb_slot_file_missing', 'File not found')}
+          style={{ display: 'inline-flex', flexShrink: 0, color: 'var(--mullion-warning-text)' }}
+        >
+          {resolveRoleGlyph('warning', undefined)}
+        </span>
       )}
 
       {/* Visibility toggle */}
