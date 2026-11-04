@@ -60,6 +60,7 @@
   display: inline-flex;
   flex-shrink: 0;
   color: var(--mullion-color-text-muted);
+  font-size: var(--mullion-font-size-xs);
 }
 
 .chevron {
@@ -80,15 +81,15 @@
   min-inline-size: 0;
 }
 
-// A row's actions show while the pointer is on the row or focus is in it; an active state (a hidden layer's eye, a
-// locked layer's lock) always shows (designer, 2026-11-04). Touch has no hover, so they always show there.
+// A row's actions show while the pointer is on the row or keyboard focus is in it, not after a click has gone; an
+// active state (a hidden layer's eye, a locked layer's lock) always shows (designer, 2026-11-04). Touch has no hover.
 .action {
   display: none;
   flex-shrink: 0;
 }
 
 .action[data-active],
-.row:is(:hover, :focus-within) .action {
+.row:is(:hover, :focus-visible, :has(:focus-visible)) .action {
   display: inline-flex;
 }
 

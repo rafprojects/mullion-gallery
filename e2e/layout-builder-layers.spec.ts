@@ -92,6 +92,8 @@ test('actions show on hover and focus; active states always show; the delete is 
   await first.hover();
   await first.getByRole('button', { name: 'Lock layer' }).click();
   await page.mouse.move(700, 450);
+  await expect(row(page, 'Media Layer 1, Locked').getByRole('button', { name: 'Hide layer' }),
+    'a click leaves no actions behind once the pointer goes').toBeHidden();
   await page.getByRole('textbox', { name: /Filter layers/ }).focus();
 
   const locked = row(page, 'Media Layer 1, Locked');
@@ -104,8 +106,11 @@ test('actions show on hover and focus; active states always show; the delete is 
   await expect(del).toBeVisible();
   await page.mouse.move(700, 450);
   await expect(del).toBeHidden();
-  await second.focus();
-  await expect(del, 'shown while the row has focus').toBeVisible();
+  // Media Layer 2 is selected, so Tab from the filter field lands on it.
+  await page.getByRole('textbox', { name: /Filter layers/ }).focus();
+  await page.keyboard.press('Tab');
+  await expect(second).toBeFocused();
+  await expect(del, 'shown while the row has keyboard focus').toBeVisible();
   const text = await tokenColor(second, '--mullion-color-text');
   expect(await del.evaluate((el) => getComputedStyle(el).color), 'the delete is neutral').toBe(text);
 

@@ -186,8 +186,7 @@ test('Escape asks "Discard changes?" only when something has changed', async ({ 
   await expect(canvas, 'Keep editing keeps the builder and the slot').toBeVisible();
   await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeAttached();
 
-  // Focus comes back to the name field, whose Escape is its own, so Tab leaves it first.
-  await page.keyboard.press('Tab');
+  // [P81-B] Focus comes back where it was (part 3d); it went to the name field, whose Escape is its own.
   await page.keyboard.press('Escape');
   await expect(ask).toBeVisible();
   await ask.getByRole('button', { name: 'Discard' }).click();

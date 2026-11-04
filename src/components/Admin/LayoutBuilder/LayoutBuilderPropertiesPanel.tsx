@@ -297,7 +297,10 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
           size="xs"
           variant="light"
           leftSection={<IconPlus size={12} />}
-          onClick={() => {
+          onClick={(e) => {
+            // The panel turns to the new slot, taking this button with it, so focus moves to the panel first (P81-B):
+            // a focused control that disappears leaves focus on the builder's dialog.
+            e.currentTarget.closest<HTMLElement>('[role="tabpanel"]')?.focus();
             const id = builder.addSlot();
             builder.selectSlot(id);
           }}

@@ -32,6 +32,7 @@ import { addSidePanel } from './dockPanels';
 import { pressedToggle } from './pressedToggle';
 import { useFitSlots } from './fitSlots';
 import { useArrangeSlots } from './arrangeSlots';
+import { useDockTabSemantics } from './dockTabs';
 import { LayoutBuilderLayersPanel } from './LayoutBuilderLayersPanel';
 import { LayoutBuilderMediaPanel } from './LayoutBuilderMediaPanel';
 import { LayoutBuilderCanvasPanel } from './LayoutBuilderCanvasPanel';
@@ -66,8 +67,15 @@ const dockComponents = {
 
 // [P81-B] A tab's × could close the tab or the panel, so no tab has one; each group closes from its own button at the
 // end of its tab row, named for the panel it closes (designer, 2026-11-03, the builder pass §4.9).
+// Each tab is also a real tab, in a tablist with the settings tabs' keys (part 3d; `dockTabs.ts`).
 function DockTab(props: React.ComponentProps<typeof DockviewDefaultTab>) {
-  return <DockviewDefaultTab {...props} hideClose />;
+  const inner = useRef<HTMLSpanElement>(null);
+  useDockTabSemantics(inner, props.api);
+  return (
+    <span ref={inner} style={{ display: 'contents' }}>
+      <DockviewDefaultTab {...props} hideClose />
+    </span>
+  );
 }
 
 const dockTabComponents = { canvas: DockTab };
