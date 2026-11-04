@@ -83,18 +83,20 @@ test('the heading gear popover shows the theme value in an empty Typography fiel
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Edit settings' }).first().click();
+  await page.getByRole('button', { name: /^Title Typography/ }).click();
   const size = page.getByRole('textbox', { name: /^Font Size/ }).first();
   await expect(size).toBeVisible();
-  // The heading itself, measured where it is drawn.
-  const heading = await page.getByRole('heading', { level: 1 }).first().evaluate((el) => `${Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10}px`);
+  // The heading itself, measured where it is drawn, in the px its slot shows and without saying px again.
+  const heading = await page.getByRole('heading', { level: 1 }).first().evaluate((el) => Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10);
   await expect(size).toHaveAttribute('placeholder', `${heading} · theme`);
 });
 
 
 // [P81-B] Designer, 2026-11-03 (`designer-answers-typography-followups-2026-11-03.md`): a placeholder is a value the
 // field could take, so an inherited `normal` letter spacing reads 0; the fields keep clear of the scroll bar, as the
-// history list's do; and the editor's Reset sits on its heading's row, beside what it resets.
-test('the heading gear popover: Letter Spacing reads 0, fields clear the bar, Reset on the heading row', async ({ page }) => {
+// history list's do. Their next ruling (`designer-answers-typography-third-2026-11-03.md`) folds the typography into
+// a flat section, collapsed by default, with its count and its Reset on the section's row.
+test('the heading gear popover: the typography folds under its title, Letter Spacing reads 0, fields clear the bar', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
     const g = window as Window & { __MULLION_AUTH_PROVIDER__?: string; __MULLION_API_BASE__?: string; __MULLION_CONFIG__?: Record<string, unknown> };
@@ -108,14 +110,40 @@ test('the heading gear popover: Letter Spacing reads 0, fields clear the bar, Re
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   await page.route('**/wp-json/jwt-auth/v1/token/validate', json({}));
   await page.route('**/wp-json/mullion-gallery/v1/permissions', json({ campaignIds: [], isAdmin: true }));
-  await page.route('**/wp-json/mullion-gallery/v1/settings', json({ theme: 'default-dark', authBarDisplayMode: 'floating', showInContextEditors: true }));
+  await page.route('**/wp-json/mullion-gallery/v1/settings', json({
+    theme: 'default-dark', authBarDisplayMode: 'floating', showInContextEditors: true,
+    typographyOverrides: { viewerTitle: { fontWeight: 700 } },
+  }));
   await page.route('**/wp-json/mullion-gallery/v1/campaigns**', json({ items: [] }));
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Edit settings' }).first().click();
   const popover = page.getByRole('dialog', { name: 'Edit settings' }).first();
   await expect(popover.getByText('Gallery Header Settings')).toBeVisible();
+
+  // Closed, the section's row says what is set and resets it, as an element's row does in Settings.
+  const section = popover.getByRole('button', { name: /^Title Typography/ });
+  await expect(section).toHaveAttribute('aria-expanded', 'false');
+  await expect(section).toHaveText('Title Typography1 set');
+  await expect(popover.getByRole('textbox', { name: /^Font Size/ })).toHaveCount(0);
+  const reset = popover.getByRole('button', { name: 'Reset Title Typography' });
+  const [h, r] = [(await section.boundingBox())!, (await reset.boundingBox())!];
+  expect(Math.abs((h.y + h.height / 2) - (r.y + r.height / 2)), 'Reset sits on the section\'s row').toBeLessThan(4);
+  // A child section never outweighs its parent (designer, 2026-11-03), here the popover's own heading; and it keeps
+  // the popover's one left edge, as the fields above it do.
+  const font = (el: Element) => ({ size: parseFloat(getComputedStyle(el).fontSize), weight: Number(getComputedStyle(el).fontWeight) });
+  const [own, parent] = [await section.evaluate(font), await popover.getByText('Gallery Header Settings').evaluate(font)];
+  expect(own.size, 'the section is no larger than the popover\'s heading').toBeLessThanOrEqual(parent.size);
+  expect(own.weight, 'the section is no heavier than the popover\'s heading').toBeLessThan(parent.weight);
+  // Measured together, since the popover moves by a fraction of a pixel when the section opens and it grows.
+  const control = (name: RegExp) => popover.getByRole('textbox', { name }).locator('xpath=ancestor::*[contains(@class, "mullion-field-control")][1]');
+  const left = async (locator: typeof section) => (await locator.boundingBox())!.x;
+  expect(Math.abs((await left(section.locator('svg').first())) - (await left(control(/^Title Text$/)))), 'the chevron starts at the popover\'s edge').toBeLessThan(1);
+  const right = async (locator: typeof section) => { const b = (await locator.boundingBox())!; return b.x + b.width; };
+  expect(Math.abs((await right(reset)) - (await right(control(/^Title Text$/)))), 'Reset ends at the popover\'s edge').toBeLessThan(1);
+  await section.click();
   await expect(popover.getByRole('textbox', { name: /^Letter Spacing/ })).toHaveAttribute('placeholder', '0 · theme');
+  expect(Math.abs((await left(control(/^Font Size/))) - (await left(control(/^Title Text$/)))), 'the section\'s fields keep the popover\'s edge').toBeLessThan(1);
 
   const bar = popover.locator('.mullion-scroll-area-scrollbar[data-orientation="vertical"]');
   await expect(bar, 'the popover overflows, so its bar shows').toBeVisible();
@@ -139,10 +167,4 @@ test('the heading gear popover: Letter Spacing reads 0, fields clear the bar, Re
     .filter((field) => field.text > field.room)
     .map((field) => `${field.name}: ${Math.round(field.text)}px of text in ${Math.round(field.room)}px`));
   expect(cramped, 'a placeholder is cut off').toEqual([]);
-
-  const heading = popover.getByText('Title Typography', { exact: true });
-  const reset = popover.getByRole('button', { name: 'Reset', exact: true });
-  const [h, r] = [(await heading.boundingBox())!, (await reset.boundingBox())!];
-  expect(Math.abs((h.y + h.height / 2) - (r.y + r.height / 2)), 'Reset sits on the heading\'s row').toBeLessThan(4);
-  await expect(reset).toBeDisabled();
 });

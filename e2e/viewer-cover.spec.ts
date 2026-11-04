@@ -4,9 +4,9 @@
  * Designer, 2026-11-03: a colour override applies only where the ground is the
  * gallery's theme. Measured before this change, the cover's fade let 20 to 31%
  * of the photo show under the title's line and 7 to 15% under the date's, so
- * the text sat over a photo. The fade now ends above the title. Measured on
- * pixels, with the text made transparent, over the photo that differs most
- * from each theme's surface.
+ * the text sat over a photo. Measured on pixels, with the text made
+ * transparent, over the photo that differs most from each theme's surface.
+ * The designer's next ruling keeps the photo whole: the text follows it.
  */
 
 import { test, expect, type Page } from '@playwright/test';
@@ -14,15 +14,19 @@ import { test, expect, type Page } from '@playwright/test';
 const solidPhoto = (fill: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="100%" height="100%" fill="${fill}"/></svg>`;
 
-async function openViewer(page: Page, theme: string, photoFill: string) {
+async function openViewer(page: Page, theme: string, photoFill: string, { admin = false } = {}) {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.addInitScript((id) => {
+  await page.addInitScript(({ id, asAdmin }) => {
     const g = window as Window & Record<string, unknown>;
     g.__MULLION_AUTH_PROVIDER__ = 'wp-jwt';
     g.__MULLION_API_BASE__ = 'http://127.0.0.1:5173';
     g.__MULLION_CONFIG__ = { enableJwt: true, restNonce: 'n' };
     localStorage.setItem('mullion-theme-id', id);
-  }, theme);
+    if (asAdmin) {
+      localStorage.setItem('mullion_access_token', 'fake-token');
+      localStorage.setItem('mullion_user', JSON.stringify({ id: '1', email: 'admin@example.com', role: 'admin' }));
+    }
+  }, { id: theme, asAdmin: admin });
   const json = (body: unknown) => (route: { fulfill: (r: { status: number; contentType: string; body: string }) => Promise<void> }) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   const campaign = {
@@ -30,7 +34,11 @@ async function openViewer(page: Page, theme: string, photoFill: string) {
     thumbnail: 'https://example.com/photo.svg', coverImage: 'https://example.com/photo.svg',
     status: 'active', visibility: 'public', tags: ['harbour'], createdAt: '2026-01-02T12:00:00.000Z', updatedAt: '2026-01-02T12:00:00.000Z',
   };
-  await page.route('**/wp-json/mullion-gallery/v1/settings', json({ theme, authBarDisplayMode: 'floating' }));
+  if (admin) {
+    await page.route('**/wp-json/jwt-auth/v1/token/validate', json({}));
+    await page.route('**/wp-json/mullion-gallery/v1/permissions', json({ campaignIds: ['101'], isAdmin: true }));
+  }
+  await page.route('**/wp-json/mullion-gallery/v1/settings', json({ theme, authBarDisplayMode: 'floating', showInContextEditors: admin }));
   await page.route('**/wp-json/mullion-gallery/v1/campaigns', json({ items: [campaign] }));
   await page.route('**/wp-json/mullion-gallery/v1/campaigns?**', json({ items: [campaign] }));
   await page.route('**/wp-json/mullion-gallery/v1/campaigns/101/media', json([]));
@@ -85,3 +93,42 @@ for (const [theme, photo] of [['default-light', '#000000'], ['default-dark', '#f
     }
   });
 }
+
+// [P81-B] Designer, 2026-11-03 (`designer-answers-typography-third-2026-11-03.md`, Q1): the photo is the point of a
+// cover, so it keeps its full height and the text follows it on `surface`; the fade only softens the photo's last
+// 3rem. Before this, the text block covered the photo's foot, which showed in full in only its top 53px of 240.
+test('the cover keeps its photo whole, with the title and date below it and a 3rem fade', async ({ page }) => {
+  const title = await openViewer(page, 'default-dark', '#ffffff');
+  const dialog = page.getByRole('dialog', { name: /^Campaign details for/ });
+  const photo = dialog.getByRole('img', { name: 'Harbour at dusk' });
+  const [p, t] = [(await photo.boundingBox())!, (await title.boundingBox())!];
+  expect(Math.round(p.height), 'the photo keeps the 240px the settings give it').toBe(240);
+  expect(t.y, 'the title starts below the photo').toBeGreaterThanOrEqual(p.y + p.height);
+  const block = await title.evaluate((h) => {
+    const text = h.parentElement!;
+    return { top: text.getBoundingClientRect().top, fade: getComputedStyle(text, '::before').height };
+  });
+  expect(Math.abs(block.top - (p.y + p.height)), 'the block starts where the photo ends').toBeLessThan(1);
+  expect(block.fade, 'the fade overlaps the photo by 3rem').toBe('48px');
+  // The photo takes the dialog's radius, which rounds its top into the dialog's corners; its foot meets the block.
+  const corners = await photo.evaluate((img) => {
+    const cs = getComputedStyle(img);
+    return [cs.borderTopLeftRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius];
+  });
+  expect(corners[0], 'the photo\'s top follows the dialog\'s corner').not.toBe('0px');
+  expect(corners.slice(1), 'the photo\'s foot is square where the block meets it').toEqual(['0px', '0px']);
+});
+
+// [P81-B] Designer, 2026-11-03: read the inherited value from the element wherever it is drawn. The title now sits
+// on the theme's own ground, so the cover's gear shows its values as the other two popovers do, not "Default".
+test('the cover\'s gear popover shows the title\'s theme values, under a collapsed Title Typography', async ({ page }) => {
+  const title = await openViewer(page, 'default-dark', '#ffffff', { admin: true });
+  const dialog = page.getByRole('dialog', { name: /^Campaign details for/ });
+  await dialog.getByRole('button', { name: 'Edit settings' }).first().click();
+  const popover = page.getByRole('dialog', { name: 'Edit settings' }).first();
+  const section = popover.getByRole('button', { name: /^Title Typography/ });
+  await expect(section).toHaveAttribute('aria-expanded', 'false');
+  await section.click();
+  const size = await title.evaluate((el) => Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10);
+  await expect(popover.getByRole('textbox', { name: /^Font Size/ })).toHaveAttribute('placeholder', `${size} · theme`);
+});

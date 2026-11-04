@@ -88,7 +88,10 @@ export function TypographyInheritedProbe({ elementId, texts = {}, measureKey, on
     // A theme's tokens can land in an effect after this one (a nested provider writes its own), so read a frame later.
     const frame = requestAnimationFrame(() => {
       const target = twin.current?.querySelector<HTMLElement>('[data-typography-target]');
-      if (target) onInherited(elementId, readInherited(getComputedStyle(target)));
+      if (target) {
+        const parent = target.parentElement ?? target;
+        onInherited(elementId, readInherited(getComputedStyle(target), getComputedStyle(parent), getComputedStyle(target.ownerDocument.documentElement)));
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [measureKey, elementId, onInherited]);

@@ -9,3 +9,22 @@
     flex-basis: 100%;
   }
 }
+
+// [P81-B] A titled editor is a section of its host's column (a gear popover), under the host's own xs heading. It
+// keeps the column's one left edge, and neither it nor its effects outweigh that heading (designer, 2026-11-03).
+.section {
+  > :global(.mullion-accordion-item) > :global(.mullion-accordion-header-row) :global(.mullion-accordion-control),
+  > :global(.mullion-accordion-item) > :global(.mullion-accordion-header) :global(.mullion-accordion-control),
+  > :global(.mullion-accordion-item) > :global(.mullion-accordion-panel) > :global(.mullion-accordion-content) {
+    padding-inline: 0;
+  }
+
+  > :global(.mullion-accordion-item) > :global(.mullion-accordion-header-row) > :global(.mullion-accordion-actions) {
+    padding-inline-end: 0;
+  }
+
+  :global(.mullion-accordion-control) {
+    font-size: var(--mullion-font-size-xs);
+    font-weight: 500;
+  }
+}

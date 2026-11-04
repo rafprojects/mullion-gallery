@@ -9,7 +9,7 @@
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
-async function openGalleryTitle(page: Page, theme: string): Promise<Locator> {
+async function openElement(page: Page, theme: string, element = 'Gallery Title'): Promise<Locator> {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
     const g = window as Window & Record<string, unknown>;
@@ -31,7 +31,7 @@ async function openGalleryTitle(page: Page, theme: string): Promise<Locator> {
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   const dialog = page.getByRole('dialog', { name: /^Settings/ });
   await dialog.getByRole('tab', { name: 'Typography' }).click();
-  await dialog.getByRole('button', { name: /^Gallery Title/ }).click();
+  await dialog.getByRole('button', { name: new RegExp(`^${element}`) }).click();
   return dialog;
 }
 
@@ -39,11 +39,11 @@ async function openGalleryTitle(page: Page, theme: string): Promise<Locator> {
 const specimen = (dialog: Locator) => dialog.locator('[data-typography-target]').first();
 
 test('an empty field shows the theme value its specimen measures, and the specimen follows an edit', async ({ page }) => {
-  const dialog = await openGalleryTitle(page, 'default-dark');
+  const dialog = await openElement(page, 'default-dark');
   await expect(specimen(dialog)).toHaveText('Harbour Gallery');
   const computed = await specimen(dialog).evaluate((el) => {
     const cs = getComputedStyle(el);
-    return { size: `${Math.round(parseFloat(cs.fontSize) * 10) / 10}px`, weight: cs.fontWeight };
+    return { size: Math.round(parseFloat(cs.fontSize) * 10) / 10, weight: cs.fontWeight };
   });
   const size = dialog.getByRole('textbox', { name: /^Font Size/ }).first();
   await expect(size).toHaveAttribute('placeholder', `${computed.size} · theme`);
@@ -62,8 +62,29 @@ test('an empty field shows the theme value its specimen measures, and the specim
   expect(await stroke.evaluate((el) => getComputedStyle(el).fontWeight)).toBe('500');
 });
 
+// [P81-B] Designer, 2026-11-03 (`designer-answers-typography-third-2026-11-03.md`, Q3): a placeholder speaks in the
+// unit its slot shows, and converts with it. The badges' `0.24px · theme` was 80px of text in a 72px field; in the
+// em the slot shows it is the brand brief's 0.02.
+test('the access badge\'s Letter Spacing reads its theme value in em, converts with the unit, and fits', async ({ page }) => {
+  const dialog = await openElement(page, 'default-dark', 'Access Badge Text');
+  const spacing = dialog.getByRole('textbox', { name: /^Letter Spacing/ }).first();
+  await expect(spacing).toHaveAttribute('placeholder', '0.02 · theme');
+  const room = await spacing.evaluate((input: HTMLInputElement) => {
+    const cs = getComputedStyle(input);
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    return { text: ctx.measureText(input.placeholder).width, room: input.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) };
+  });
+  expect(room.text, `${Math.round(room.text)}px of text in ${Math.round(room.room)}px`).toBeLessThanOrEqual(room.room);
+
+  const field = dialog.locator('.mullion-field').filter({ has: page.getByRole('textbox', { name: /^Letter Spacing/ }) }).first();
+  await field.getByRole('combobox', { name: 'Unit' }).click();
+  await page.getByRole('option', { name: 'px', exact: true }).click();
+  await expect(spacing).toHaveAttribute('placeholder', '0.24 · theme');
+});
+
 test('the specimen is drawn on the gallery theme while the drawer keeps the brand chrome', async ({ page }) => {
-  const dialog = await openGalleryTitle(page, 'default-light');
+  const dialog = await openElement(page, 'default-light');
   const grounds = await specimen(dialog).evaluate((el) => {
     const lum = (rgb: string) => {
       const [r, g, b] = (rgb.match(/[\d.]+/g) ?? []).map(Number);
@@ -91,7 +112,7 @@ test('a click on a number label focuses its field and locks nothing; a drag on i
       return request.apply(this, args);
     };
   });
-  const dialog = await openGalleryTitle(page, 'default-dark');
+  const dialog = await openElement(page, 'default-dark');
   const label = dialog.locator('.mullion-field-label-scrub', { hasText: 'Font Size' }).first();
   const input = dialog.getByRole('textbox', { name: /^Font Size/ }).first();
   await label.click();

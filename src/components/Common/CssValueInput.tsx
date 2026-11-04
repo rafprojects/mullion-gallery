@@ -15,7 +15,8 @@ export interface CssValueInputProps {
   max?: number;
   step?: number;
   allowNegative?: boolean;
-  placeholder?: string;
+  /** Or one for each unit, for a value shown in the unit the slot shows, which converts when the unit changes. */
+  placeholder?: string | ((unit: string) => string);
   /** The field's size, so a dense panel's unit fields match its other fields. */
   size?: UnitScrubFieldProps['size'];
   /** Drag the label to change the value, in a panel whose every number label drags. */
@@ -64,7 +65,7 @@ export function CssValueInput({
       max={max}
       step={step}
       allowNegative={allowNegative}
-      placeholder={placeholder}
+      placeholder={typeof placeholder === 'function' ? placeholder(unit) : placeholder}
       size={size}
       scrubbable={scrubbable}
     />

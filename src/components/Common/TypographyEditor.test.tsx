@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within, fireEvent, waitFor } from '@/test/test-utils';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 import { TypographyEditor } from './TypographyEditor';
 
@@ -58,19 +59,23 @@ describe('TypographyEditor', () => {
 // empty field means "use the theme", so it shows what it inherits; the layout and the units follow how type
 // is specified; the resets are neutral (rule 22) and move nothing.
 describe('TypographyEditor, redesigned', () => {
+  // A badge's: 12px on its 16px parent, with the brand brief's 0.02em tracking measured as 0.24px.
   const inherited = {
     fontFamily: 'Inter',
-    fontSize: '16px',
+    fontSize: 12,
     fontWeight: '600',
     fontStyle: 'normal',
     textTransform: 'none',
     textDecoration: 'none',
     lineHeight: '1.4',
-    letterSpacing: 'normal',
-    wordSpacing: '0px',
+    letterSpacing: 0.24,
+    wordSpacing: 0,
+    parentFontSize: 16,
+    rootFontSize: 16,
     color: '#336699',
   };
   const field = (label: RegExp) => screen.getByText(label, { selector: 'label' }).closest<HTMLElement>('.mullion-field')!;
+  const inputPlaceholder = (label: RegExp) => within(field(label)).getByRole('textbox').getAttribute('placeholder');
 
   it('shows the inherited value in each empty field, with its source', () => {
     render(<TypographyEditor value={{}} onChange={vi.fn()} inherited={inherited} />);
@@ -80,13 +85,32 @@ describe('TypographyEditor, redesigned', () => {
       return control instanceof HTMLInputElement ? control.placeholder : control.textContent?.trim();
     };
     expect(placeholder(/^Font Family/)).toBe('Inter · theme');
-    expect(placeholder(/^Font Size/)).toBe('16px · theme');
+    // In the unit the slot shows, which the slot already says (designer, 2026-11-03).
+    expect(placeholder(/^Font Size/)).toBe('12 · theme');
     expect(placeholder(/^Font Weight/)).toBe('600 · theme');
     expect(placeholder(/^Font Style/)).toBe('Normal · theme');
     expect(placeholder(/^Line Height/)).toBe('1.4 · theme');
-    expect(placeholder(/^Letter Spacing/)).toBe('normal · theme');
+    expect(placeholder(/^Letter Spacing/)).toBe('0.02 · theme');
+    expect(placeholder(/^Word Spacing/)).toBe('0 · theme');
     expect(placeholder(/^Color/)).toBe('Theme text');
     expect(field(/^Color/).querySelector<HTMLElement>('.mullion-color-preview')!.style.getPropertyValue('--mullion-swatch')).toBe('rgba(51, 102, 153, 1)');
+  });
+
+  it('converts a placeholder when its field\'s unit changes', async () => {
+    const user = userEvent.setup();
+    render(<TypographyEditor value={{}} onChange={vi.fn()} inherited={inherited} />);
+    const pick = async (label: RegExp, unit: string) => {
+      await user.click(within(field(label)).getByRole('combobox', { name: 'Unit' }));
+      await user.click(await screen.findByRole('option', { name: unit }));
+    };
+    await pick(/^Font Size/, 'em');
+    expect(inputPlaceholder(/^Font Size/)).toBe('0.75 · theme');
+    await pick(/^Font Size/, '%');
+    expect(inputPlaceholder(/^Font Size/)).toBe('75 · theme');
+    await pick(/^Letter Spacing/, 'px');
+    expect(inputPlaceholder(/^Letter Spacing/)).toBe('0.24 · theme');
+    await pick(/^Letter Spacing/, 'rem');
+    expect(inputPlaceholder(/^Letter Spacing/)).toBe('0.015 · theme');
   });
 
   it('puts Color before Decoration', () => {
@@ -124,5 +148,36 @@ describe('TypographyEditor, redesigned', () => {
   it('leaves the reset to a host that draws its own', () => {
     render(<TypographyEditor value={{ fontSize: '28px' }} onChange={vi.fn()} withReset={false} />);
     expect(screen.queryByRole('button', { name: /reset/i })).toBeNull();
+  });
+});
+
+// [P81-B] Designer, 2026-11-03 (`designer-answers-typography-third-2026-11-03.md`, Q2): most visits to a gear
+// popover change the text or the toggles, so its typography is a flat section, collapsed until wanted, with its
+// count and its Reset on the row as an element has them in Settings.
+describe('TypographyEditor, titled', () => {
+  const titled = (value: Record<string, unknown>, onChange = vi.fn()) =>
+    <TypographyEditor title="Title Typography" value={value} onChange={onChange} />;
+
+  it('folds its fields under its title as a flat section, collapsed', async () => {
+    render(titled({}));
+    const section = screen.getByRole('button', { name: /^Title Typography/ });
+    expect(section).toHaveAttribute('aria-expanded', 'false');
+    expect(section.closest('.mullion-accordion')).toHaveAttribute('data-variant', 'flat');
+    expect(screen.queryByText(/^Font Size/, { selector: 'label' })).toBeNull();
+    fireEvent.click(section);
+    await waitFor(() => expect(screen.getByText(/^Font Size/, { selector: 'label' })).toBeInTheDocument());
+  });
+
+  it('says how many fields are set, and resets from its row while it is closed', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(titled({}, onChange));
+    expect(screen.getByRole('button', { name: /^Title Typography/ })).toHaveTextContent(/^Title Typography$/);
+    expect(screen.queryByRole('button', { name: /reset/i })).toBeNull();
+    rerender(titled({ fontSize: '28px', color: '#ffffff' }, onChange));
+    expect(screen.getByRole('button', { name: /^Title Typography/ })).toHaveTextContent('Title Typography2 set');
+    const reset = screen.getByRole('button', { name: 'Reset Title Typography' });
+    expect(reset).not.toHaveAttribute('data-mullion-tone', 'danger');
+    fireEvent.click(reset);
+    expect(onChange).toHaveBeenCalledWith({});
   });
 });

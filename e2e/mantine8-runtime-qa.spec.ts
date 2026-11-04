@@ -284,6 +284,8 @@ test('in-context typography editor opens nested controls in shadow DOM', async (
   const typographyToggle = campaignViewer.locator('[data-mullion-component="InContextEditor"][data-mullion-slot="toggle"]').first();
   await expect(typographyToggle).toBeVisible();
   await typographyToggle.click();
+  // The popover's typography is a section, closed until opened (P81-B; designer, 2026-11-03).
+  await page.getByRole('button', { name: /^Heading Typography/ }).click();
 
   const fontFamilyInput = page.getByRole('combobox', { name: 'Font Family', exact: true }).first();
   await expect(fontFamilyInput).toBeVisible();

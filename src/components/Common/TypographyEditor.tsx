@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type ReactNode } from 'react';
+import { useCallback, useMemo } from 'react';
 import {
   Group,
   Stack,
@@ -13,7 +13,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { CssValueInput } from '@/components/Common/CssValueInput';
 import type { TypographyOverride } from '@/types';
-import { countSet, type InheritedTypography } from './typographyFields';
+import { countSet, inUnit, type InheritedTypography } from './typographyFields';
 import {
   loadGoogleFont,
   getFailedFonts,
@@ -42,8 +42,11 @@ interface TypographyEditorProps {
   inherited?: InheritedTypography | undefined;
   /** A Reset row above the fields; off for a host that puts the reset in its own header row. */
   withReset?: boolean | undefined;
-  /** A heading for the fields, drawn on the Reset's row, so the Reset sits beside what it resets. */
-  title?: ReactNode | undefined;
+  /**
+   * A heading the fields fold under, as a flat section that starts closed, with the count and the Reset on its row
+   * (designer, 2026-11-03): a gear popover is mostly visited for its text and toggles.
+   */
+  title?: string | undefined;
   /** Under Color, where the element's colour does not reach somewhere a rule fixes the ground. */
   colorNote?: string | undefined;
 }
@@ -234,6 +237,10 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
   // [P81-B] An empty field means "use the theme", so it shows the theme's value and says so (designer, 2026-11-03).
   const inheritedText = (v: string | undefined) =>
     v ? t('typo_inherited', '{{value}} · theme', { value: v }) : t('typo_default', 'Default');
+  // A length reads in the unit its slot shows, without repeating it, and converts with it (designer, 2026-11-03).
+  // `em` measures a size against its parent's and a spacing against the element's own size.
+  const inheritedIn = (px: number | undefined, em: number | undefined) => (unit: string) =>
+    inheritedText(inherited && px !== undefined && em !== undefined ? inUnit(px, unit, { em, rem: inherited.rootFontSize }) : undefined);
   const optionLabel = (options: { value: string; label: string }[], v: string | undefined) =>
     options.find((o) => o.value === v)?.label ?? v;
   const strokeSet = countSet(value, STROKE_KEYS);
@@ -242,25 +249,8 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
   const setCount = (count: number) =>
     count > 0 ? <Text size="xs" tone="muted">{t('typo_n_set', '{{count}} set', { count })}</Text> : undefined;
 
-  return (
-    <Stack gap="sm" className={styles.editor ?? ''}>
-      {/* [P81-B] Neutral (rule 22: nothing is saved until Save), and always in its row, so nothing moves when it is
-          enabled. A titled editor follows other fields in its host, so its row starts a group (designer, 2026-11-03). */}
-      {(withReset || title !== undefined) && (
-        <Group
-          justify={title !== undefined ? 'space-between' : 'flex-end'}
-          wrap="nowrap"
-          {...(title !== undefined ? { style: { marginTop: 'var(--mullion-spacing-xs)' } } : {})}
-        >
-          {title !== undefined && <Text weight={500} size="xs">{title}</Text>}
-          {withReset && (
-            <Button variant="subtle" tone="default" size="xs" disabled={isEmpty} onClick={() => onChange({})}>
-              {t('typo_reset_btn', 'Reset')}
-            </Button>
-          )}
-        </Group>
-      )}
-
+  const fields = (
+    <>
       {/* ── Core Typography ── */}
       <Select
         label={t('typo_font_family', 'Font Family')}
@@ -332,7 +322,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
           onChange={(v) => set('fontSize', v)}
           allowedUnits={CSS_SPACING_UNITS}
           max={500}
-          placeholder={inheritedText(inherited?.fontSize)}
+          placeholder={inheritedIn(inherited?.fontSize, inherited?.parentFontSize)}
         />
         <Select
           label={t('typo_font_weight', 'Font Weight')}
@@ -414,7 +404,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
           allowNegative
           step={0.01}
           max={20}
-          placeholder={inheritedText(inherited?.letterSpacing)}
+          placeholder={inheritedIn(inherited?.letterSpacing, inherited?.fontSize)}
         />
         <CssValueInput
           scrubbable
@@ -427,7 +417,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
           allowNegative
           step={0.01}
           max={50}
-          placeholder={inheritedText(inherited?.wordSpacing)}
+          placeholder={inheritedIn(inherited?.wordSpacing, inherited?.fontSize)}
         />
       </Group>
 
@@ -532,7 +522,57 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
           </Accordion.Panel>
         </Accordion.Item>
       </Accordion>
-    </Stack>
+    </>
+  );
+
+  if (title === undefined) {
+    return (
+      <Stack gap="sm" className={styles.editor ?? ''}>
+        {/* [P81-B] Neutral (rule 22: nothing is saved until Save), and always in its row, so nothing moves when it is
+            enabled (designer, 2026-11-03). */}
+        {withReset && (
+          <Group justify="flex-end" wrap="nowrap">
+            <Button variant="subtle" tone="default" size="xs" disabled={isEmpty} onClick={() => onChange({})}>
+              {t('typo_reset_btn', 'Reset')}
+            </Button>
+          </Group>
+        )}
+        {fields}
+      </Stack>
+    );
+  }
+
+  // Titled, the fields fold under the title as an element's do in Settings, so the row says what a closed section
+  // holds and resets it. It follows other fields in its host, so it starts a group.
+  const count = countSet(value);
+  return (
+    <Accordion variant="flat" chevronPosition="left" className={styles.section ?? ''} style={{ marginTop: 'var(--mullion-spacing-xs)' }}>
+      <Accordion.Item value="typography">
+        <Accordion.Control
+          actions={withReset && count > 0 ? (
+            <Button
+              variant="subtle"
+              tone="default"
+              size="xs"
+              aria-label={t('set_typo_reset_element', 'Reset {{element}}', { element: title })}
+              onClick={() => onChange({})}
+            >
+              {t('typo_reset_btn', 'Reset')}
+            </Button>
+          ) : undefined}
+        >
+          {title}
+          {count > 0 && (
+            <Text render={<span />} size="xs" tone="muted" style={{ marginInlineStart: 'var(--mullion-spacing-xs)' }}>
+              {t('typo_n_set', '{{count}} set', { count })}
+            </Text>
+          )}
+        </Accordion.Control>
+        <Accordion.Panel>
+          <Stack gap="sm" className={styles.editor ?? ''}>{fields}</Stack>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
   );
 }
 

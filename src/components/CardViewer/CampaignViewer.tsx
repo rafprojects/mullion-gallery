@@ -137,62 +137,72 @@ function CampaignViewerCoverHeader({
   adminActions,
 }: CampaignViewerCoverHeaderProps) {
   const { t } = useTranslation('mullion');
+  const [titleInherited, onTitleInherited] = useInheritedTypography();
   return (
-    <Box
-      className={styles.cover}
-      style={{
-        position: 'relative',
-        '--cv-cover-h-base': coverLength(coverHeights.base),
-        '--cv-cover-h-sm': coverLength(coverHeights.sm),
-        '--cv-cover-h-md': coverLength(coverHeights.md),
-      }}
-      render={<div />}
-    >
-      <Image
-        src={displayedCampaign.coverImage}
-        alt={displayedCampaign.title}
-        // `.cover` sets the responsive height from the three properties above; the image fills it.
-        height="100%"
-        fit="cover"
-        loading="lazy"
-      />
+    // [P81-B] The photo keeps its full height and the title and date follow it on `surface`, moving the content down
+    // (designer, 2026-11-03): a cover's photo is its point. The badge, the gear and the close stay on the photo.
+    <div>
+      <Box
+        className={styles.cover}
+        style={{
+          position: 'relative',
+          '--cv-cover-h-base': coverLength(coverHeights.base),
+          '--cv-cover-h-sm': coverLength(coverHeights.sm),
+          '--cv-cover-h-md': coverLength(coverHeights.md),
+        }}
+        render={<div />}
+      >
+        <Image
+          src={displayedCampaign.coverImage}
+          alt={displayedCampaign.title}
+          // `.cover` sets the responsive height from the three properties above; the image fills it.
+          height="100%"
+          fit="cover"
+          // It inherits the dialog's radius, which rounds its top into the dialog's corners; its foot meets the text.
+          style={{ borderEndStartRadius: 0, borderEndEndRadius: 0 }}
+          loading="lazy"
+        />
 
-      {/* The company badge, then the admin's cover gear clear of it by `xs` (designer, 2026-10-26). */}
-      <Group gap="xs" style={{ position: 'absolute', top: uiRem(1), left: uiRem(1), zIndex: 10 }}>
-        {settings.showCampaignCompanyName !== false && (
-          <Badge tone="default" variant="filled"
-            style={{ backgroundColor: displayedCampaign.company.brandColor, color: inkOn(displayedCampaign.company.brandColor) }}
-            size="lg"
+        {/* The company badge, then the admin's cover gear clear of it by `xs` (designer, 2026-10-26). */}
+        <Group gap="xs" style={{ position: 'absolute', top: uiRem(1), left: uiRem(1), zIndex: 10 }}>
+          {settings.showCampaignCompanyName !== false && (
+            <Badge tone="default" variant="filled"
+              style={{ backgroundColor: displayedCampaign.company.brandColor, color: inkOn(displayedCampaign.company.brandColor) }}
+              size="lg"
+            >
+              <Group gap="2xs">
+                <CompanyLogo logo={displayedCampaign.company.logo} companyName={displayedCampaign.company.name} />
+                <span>{displayedCampaign.company.name}</span>
+              </Group>
+            </Badge>
+          )}
+          <InContextEditor
+            visible={isAdmin && settings.showInContextEditors}
+            position="inline"
           >
-            <Group gap="2xs">
-              <CompanyLogo logo={displayedCampaign.company.logo} companyName={displayedCampaign.company.name} />
-              <span>{displayedCampaign.company.name}</span>
-            </Group>
-          </Badge>
-        )}
-        <InContextEditor
-          visible={isAdmin && settings.showInContextEditors}
-          position="inline"
-        >
-          <Stack gap="sm">
-            <Text weight={600} size="xs">{t('cv_hdr', 'Campaign Header')}</Text>
-            <Switch label={t('cv_show_company', 'Show Company Name')} checked={settings.showCampaignCompanyName !== false} onChange={(checked) => inContextSave('showCampaignCompanyName', checked)} size="xs" />
-            <Switch label={t('cv_show_date', 'Show Date')} checked={settings.showCampaignDate !== false} onChange={(checked) => inContextSave('showCampaignDate', checked)} size="xs" />
-            <TypographyEditor
-              title={t('cv_title_typo', 'Title Typography')}
-              value={settings.typographyOverrides.campaignTitle ?? {}}
-              onChange={(value) => {
-                const overrides = { ...settings.typographyOverrides };
-                if (Object.keys(value).length === 0) delete overrides.campaignTitle;
-                else overrides.campaignTitle = value;
-                inContextSave('typographyOverrides', overrides);
-              }}
-            />
-          </Stack>
-        </InContextEditor>
-      </Group>
+            <Stack gap="sm">
+              <Text weight={600} size="xs">{t('cv_hdr', 'Campaign Header')}</Text>
+              <Switch label={t('cv_show_company', 'Show Company Name')} checked={settings.showCampaignCompanyName !== false} onChange={(checked) => inContextSave('showCampaignCompanyName', checked)} size="xs" />
+              <Switch label={t('cv_show_date', 'Show Date')} checked={settings.showCampaignDate !== false} onChange={(checked) => inContextSave('showCampaignDate', checked)} size="xs" />
+              {/* The title sits on the theme's own ground now, so its values are read as the other popovers' are. */}
+              <TypographyInheritedProbe elementId="campaignTitle" texts={{}} onInherited={onTitleInherited} />
+              <TypographyEditor
+                title={t('cv_title_typo', 'Title Typography')}
+                inherited={titleInherited}
+                value={settings.typographyOverrides.campaignTitle ?? {}}
+                onChange={(value) => {
+                  const overrides = { ...settings.typographyOverrides };
+                  if (Object.keys(value).length === 0) delete overrides.campaignTitle;
+                  else overrides.campaignTitle = value;
+                  inContextSave('typographyOverrides', overrides);
+                }}
+              />
+            </Stack>
+          </InContextEditor>
+        </Group>
+      </Box>
 
-      <Box className={styles.coverText} style={{ position: 'absolute', bottom: '0', left: '0', right: '0' }}>
+      <Box className={styles.coverText}>
         <Title order={2} size={3} style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))', ...campaignTitleStyle }}>
           {displayedCampaign.title}
         </Title>
@@ -222,7 +232,7 @@ function CampaignViewerCoverHeader({
           </Group>
         )}
       </Box>
-    </Box>
+    </div>
   );
 }
 
