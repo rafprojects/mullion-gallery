@@ -1503,6 +1503,13 @@ The brief's §4.8 and §4.9, the carried rows for the footer, Fit slots, History
 
 **Validation (part 3d, second half).** Typecheck, lint, the allow-list check (18 files) and both i18n checks pass, at 2,418 strings in each of the five locales. Vitest passes 4,862 tests in 296 files, and the full Playwright suite 371, none flaky. BF5 in the runbook covers the treegrid and the tablists with a screen reader, and the rows on touch.
 
+**The Arrange answers** (`designer-answers-arrange-2026-11-05.md`, replying to the footer follow-ups). Approved: snap, the preview bar, Escape, the Arrange move, the reason line in place of a tooltip, and "Align and distribute" as the toolbar's name. Two changes, built at once:
+- **Two distributes, both by gap,** named "Distribute horizontally" and "Distribute vertically". By gap is what even spacing means, and by centre leaves unequal slots unevenly spaced; for equal slots the two agree. A hook test runs both on three unequal slots, where by centre would have put the middle one at 37.5% and by gap puts it at 30%. The by-centre helpers stay in `shared-utils` with their tests, unused by the builder. Four strings went and two came.
+- **Add Slot puts focus in the new slot's Name field,** as the designer asked for that slip, rather than on the panel. The button still moves focus to its panel first, so the dialog never takes it, and the Name field takes it once the slot's view is drawn. If the Layout section is closed, focus stays on the panel. "Keep editing" returning focus where it was is unchanged, and the dock-tab spec now checks it returns to the Undo button.
+- **The browser specs' slots.** Twelve specs click Add Slot, and five then pressed N, which now types into the Name field. They share one `addSlots` in `e2e/helpers/layoutBuilder.ts`, which adds the rest with focus on the header's Undo button, and the header's Escape test starts from Undo. All twelve pass (80 tests).
+
+**Validation (the Arrange answers).** Typecheck, lint, the allow-list check (18 files) and both i18n checks pass, at 2,416 strings in each of the five locales. Vitest passes 4,863 tests in 296 files. The full Playwright suite passed 370 of 371. The failure was the Settings unit picker's keyboard test, which nothing here touched; it passed 10 runs in 10 alone. Under the full run's load, End once arrived before the list was ready, so Enter kept "px". The test now waits for the last option to be highlighted before Enter, and the Settings spec passed three runs with it.
+
 ### Acceptance criteria
 
 - **Every migrated dropdown is operable by keyboard on a shadow mount**, verified in a browser rather than jsdom: arrow keys move the highlight, Enter selects, and a screen reader announces the active option.
