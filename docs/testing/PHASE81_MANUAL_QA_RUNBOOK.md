@@ -60,6 +60,7 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | BP1 | The properties panel's levels, names and focus grid, by keyboard and with a screen reader | Builder batch 2 | Open |
 | BP2 | Dragging the panel's number labels and letters, with a mouse and on a touch screen | Builder batch 2 | Open |
 | BF1 | The header's unsaved dot and the history list, with a screen reader | Builder batch 3a | Open |
+| BF2 | Choosing a slot's media from its Media row, by keyboard and with a screen reader | Builder batch 3b | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -159,6 +160,8 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **BP2. Dragging labels and letters.** With a mouse, drag sideways on "X" inside the X position field, on the "Radius" label, on the "Z-Index" label and on a text layer's "Rotation" label: each changes its value about one step per 2px, and a plain click only focuses the field. On a touch screen, a vertical swipe that starts on one of them scrolls the panel, and a sideways drag changes the value.
 
 **BF1. The header and the history list.** Change something in a new layout. Expected: an amber dot appears before the layout's name, and hovering it shows "Unsaved changes"; a screen reader reads it as an image, "Unsaved changes". Make three changes, undo one, and open the history from its clock icon. Expected: the current entry is drawn in the primary ink with a rail at its start, and a screen reader announces it as the current step (NVDA: "current step"); the undone entry reads in the muted ink; "Initial state" has no bin and is read as "Jump to initial state". Tab into the list: each row shows the focus ring inside its edges.
+
+**BF2. Choosing a slot's media.** Add a slot and, with the keyboard only, Tab to Replace or Choose in its Media row and press Enter. Expected: the Media panel comes forward with "Choosing for Slot 1" at its top, which a screen reader reads out, and focus is on the first file. Press Enter on a file: the slot shows it, the row names it, and focus is back on the row's button, now Replace. Do it again and press Escape instead: focus comes back with nothing changed and the slot still selected. Close the Media panel from its tab row first and try once more: Choose brings it back. Then delete the slot's file from the WordPress media library and reopen the layout: the row reads the warning glyph and "Pier at dusk: not found", the last two words in amber, and a screen reader reads the slot on the canvas as "Slot 1: Pier at dusk, not found"
 
 ## Carried from P81-E
 
