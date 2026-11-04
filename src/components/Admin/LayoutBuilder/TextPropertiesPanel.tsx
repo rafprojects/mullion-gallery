@@ -9,6 +9,7 @@ import { TypographyEditor } from '@/components/Common/TypographyEditor';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { uiRem, Accordion, Box, Stack, Group, Text, Button, ActionIcon, SegmentedControl, Slider, NumberInput, TextInput, Textarea, Tooltip, Select } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
+import { OrderRow } from './OrderRow';
 import { PairField } from './PairField';
 
 export interface TextPropertiesPanelProps {
@@ -149,14 +150,15 @@ export function TextPropertiesPanel({
         <Accordion.Control>{t('lb_gl_stacking', 'Stacking')}</Accordion.Control>
         <Accordion.Panel>
           <Stack gap="sm">
-            <Group gap="3xs" justify="center">
+            <OrderRow>
               {stackButton(t('lb_text_send_back', 'Send to Back'), t('lb_slot_send_back_aria', 'Send to back'), () => onSendToBack(text.id), <IconArrowBigDownLine size={16} />)}
               {stackButton(t('lb_text_send_bwd', 'Send Backward'), t('lb_slot_send_bwd_aria', 'Send backward'), () => onSendBackward(text.id), <IconArrowDown size={16} />)}
               {stackButton(t('lb_text_bring_fwd', 'Bring Forward'), t('lb_slot_bring_fwd_aria', 'Bring forward'), () => onBringForward(text.id), <IconArrowUp size={16} />)}
               {stackButton(t('lb_text_bring_front', 'Bring to Front'), t('lb_slot_bring_front_aria', 'Bring to front'), () => onBringToFront(text.id), <IconArrowBigUpLine size={16} />)}
-            </Group>
-            {/* Rule 22: Undo restores a removed layer, so this is neutral and asks nothing (designer, 2026-11-04). */}
-            <Button size="xs" variant="subtle" tone="default" leftSection={<IconTrash size={12} />} onClick={() => onRemove(text.id)}>
+            </OrderRow>
+            {/* Rule 22: Undo restores a removed layer, so this is neutral and asks nothing (designer, 2026-11-04). Its
+                icon starts on the fields' edge, the hover ground reaching into the gutter. */}
+            <Button size="xs" variant="subtle" tone="default" leftSection={<IconTrash size={12} />} onClick={() => onRemove(text.id)} style={{ alignSelf: 'flex-start', marginInlineStart: 'calc(-1px - var(--mullion-control-pad))' }}>
               {t('lb_text_remove_layer', 'Remove text layer')}
             </Button>
           </Stack>

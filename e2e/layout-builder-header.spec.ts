@@ -71,15 +71,58 @@ test('Save is the header\'s one primary, and the rest of it is neutral, in previ
     const { text, buttons } = await headerButtons(page);
     expect(buttons.find((b) => b.name === 'Save')?.variant, state).toBe('filled');
     const others = buttons.filter((b) => b.name !== 'Save');
-    const expected = ['Undo', 'Open history', 'File', 'Edit', 'View', 'Options', 'Close', state === 'preview' ? 'Exit preview' : 'Preview'];
+    const expected = ['Undo', 'Open history', 'File', 'Edit', 'View', 'Options', 'Close', 'Preview'];
     expect(others.map((b) => b.name), state).toEqual(expect.arrayContaining(expected));
     for (const b of others) {
       expect(b.variant, `${state}: ${b.name}`).not.toBe('filled');
-      // Preview's on state is the selection's primary wash, whose icon keeps the tone (control.css, the icon exception).
-      if (b.name === 'Exit preview') expect(b.variant).toBe('light');
+      // Preview's on state is the checked chip's primary wash, whose icon keeps the tone (control.css, the icon exception).
+      if (state === 'preview' && b.name === 'Preview') expect(b.variant).toBe('light');
       else expect(b.ink, `${state}: ${b.name}`).toBe(text);
     }
   }
+});
+
+// [P81-B] Designer, 2026-11-04: Preview is a toggle, so its on state is the checked chip's, the wash and a 1px
+// `primaryStroke` edge; hover deepens the wash and keeps the edge (rule 17). Its name stays put and `aria-pressed` says
+// which state it is in, so a screen reader never hears "Exit preview, pressed".
+test('Preview is a toggle whose on state is the checked chip\'s', async ({ page }) => {
+  await openBuilder(page);
+  const preview = page.locator('[data-lb-header]').getByRole('button', { name: 'Preview' });
+  await expect(preview).toHaveAttribute('aria-pressed', 'false');
+  await preview.click();
+  await expect(preview).toHaveAttribute('aria-pressed', 'true');
+
+  const look = () => preview.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+    const probe = (prop: string, value: string) => {
+      const span = document.createElement('span');
+      span.style.setProperty(prop, value);
+      el.appendChild(span);
+      const read = getComputedStyle(span).getPropertyValue(prop);
+      span.remove();
+      return read;
+    };
+    const cs = getComputedStyle(el);
+    return {
+      edge: cs.borderTopColor,
+      ground: cs.backgroundColor,
+      stroke: probe('color', 'var(--mullion-color-primary-stroke)'),
+      wash: probe('background-color', 'var(--mullion-tone-wash)'),
+      washStrong: probe('background-color', 'var(--mullion-tone-wash-strong)'),
+    };
+  });
+
+  await page.mouse.move(700, 600);
+  const rest = await look();
+  expect(rest.edge, 'the edge at rest').toBe(rest.stroke);
+  expect(rest.ground, 'the wash at rest').toBe(rest.wash);
+  await preview.hover();
+  const hovered = await look();
+  expect(hovered.edge, 'the edge on hover').toBe(hovered.stroke);
+  expect(hovered.ground, 'the deeper wash on hover').toBe(hovered.washStrong);
+
+  await preview.click();
+  await expect(preview).toHaveAttribute('aria-pressed', 'false');
 });
 
 for (const [scheme, settings] of [

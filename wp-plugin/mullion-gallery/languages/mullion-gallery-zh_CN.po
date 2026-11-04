@@ -8559,10 +8559,6 @@ msgstr "关闭编辑器"
 msgid "Unsaved changes"
 msgstr "未保存的更改"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2543
-msgid "Edit mode"
-msgstr "编辑模式"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2544
 msgid "Preview mode"
 msgstr "预览模式"

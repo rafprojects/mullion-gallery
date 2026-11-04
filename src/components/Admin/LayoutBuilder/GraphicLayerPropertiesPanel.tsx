@@ -29,6 +29,7 @@ import {
   Accordion,
 } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
+import { OrderRow } from './OrderRow';
 import { PairField } from './PairField';
 import {
   IconArrowBigDownLine,
@@ -495,8 +496,7 @@ export function GraphicLayerPropertiesPanel({
         <Accordion.Control>{t('lb_gl_stacking', 'Stacking')}</Accordion.Control>
         <Accordion.Panel>
           <Stack gap="sm">
-      {/* ── Stacking ── */}
-      <Group gap="3xs" justify="center">
+      <OrderRow>
         <Tooltip label={t('lb_slot_send_back_tt', 'Send to Back (Shift+[)')}>
           <ActionIcon aria-keyshortcuts="Shift+["
             size="sm"
@@ -541,10 +541,11 @@ export function GraphicLayerPropertiesPanel({
             <IconArrowBigUpLine size={16} />
           </ActionIcon>
         </Tooltip>
-      </Group>
+      </OrderRow>
 
-      {/* Rule 22: Undo restores a removed layer, so this is neutral and asks nothing (designer, 2026-11-04). */}
-      <Button size="xs" variant="subtle" tone="default" leftSection={<IconTrash size={12} />} onClick={() => onRemove(overlay.id)}>
+      {/* Rule 22: Undo restores a removed layer, so this is neutral and asks nothing (designer, 2026-11-04). Its icon
+          starts on the fields' edge, the hover ground reaching into the gutter. */}
+      <Button size="xs" variant="subtle" tone="default" leftSection={<IconTrash size={12} />} onClick={() => onRemove(overlay.id)} style={{ alignSelf: 'flex-start', marginInlineStart: 'calc(-1px - var(--mullion-control-pad))' }}>
         {t('lb_gl_remove_layer', 'Remove layer')}
       </Button>
           </Stack>

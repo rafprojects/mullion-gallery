@@ -8559,10 +8559,6 @@ msgstr "Cerrar editor"
 msgid "Unsaved changes"
 msgstr "Cambios sin guardar"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2543
-msgid "Edit mode"
-msgstr "Modo de edición"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2544
 msgid "Preview mode"
 msgstr "Modo de vista previa"

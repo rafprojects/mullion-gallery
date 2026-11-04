@@ -3,7 +3,7 @@
  * z-order, remove, rename, and that the shared TypographyEditor is wired in.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, shownOption } from '@/test/test-utils';
+import { render, screen, fireEvent, shownOption, within } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 import { TextPropertiesPanel, type TextPropertiesPanelProps } from './TextPropertiesPanel';
 import type { LayoutTextLayer } from '@/types';
@@ -148,6 +148,14 @@ describe('TextPropertiesPanel', () => {
     render(<TextPropertiesPanel {...makeProps()} />);
     expect(screen.getByRole('textbox', { name: 'Rotation' })).toBeInTheDocument();
     expect(screen.queryByRole('slider', { name: 'Rotation' })).toBeNull();
+  });
+
+  // [P81-B] Designer, 2026-11-04: the arrows take a label at the row's start, as the slot's Z-Index row does.
+  it('labels its stacking arrows "Order"', () => {
+    render(<TextPropertiesPanel {...makeProps()} />);
+    const order = screen.getByRole('group', { name: 'Order' });
+    const names = within(order).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual(['Send to back', 'Send backward', 'Bring forward', 'Bring to front']);
   });
 
   it('draws the stacking buttons neutral', () => {

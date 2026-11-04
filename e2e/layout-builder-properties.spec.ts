@@ -94,6 +94,27 @@ test('a text layer\'s groups take the same form, with no separator', async ({ pa
   await expect(panel.getByRole('separator')).toHaveCount(0);
 });
 
+// [P81-B] The designer's answer of 2026-11-04: the stacking arrows were centred in the panel, and Remove spanned it.
+test('a text layer\'s Stacking starts where its fields do', async ({ page }) => {
+  await openBuilder(page, { pro: true });
+  await page.locator('.dv-tab', { hasText: 'Layers' }).click();
+  await page.getByRole('button', { name: 'Add text' }).click();
+  const rotation = page.getByRole('textbox', { name: 'Rotation' });
+  const order = page.getByRole('group', { name: 'Order' });
+  await order.scrollIntoViewIfNeeded();
+  await expect(order.getByRole('button')).toHaveCount(4);
+
+  const field = rotation.locator('xpath=ancestor::*[contains(@class, "mullion-field")][@data-label-position="start"][1]');
+  const left = async (l: Locator) => (await l.boundingBox())!.x;
+  const labelLeft = await left(field.locator('.mullion-field-label'));
+  expect(await left(order.getByText('Order', { exact: true })), 'the Order label').toBeCloseTo(labelLeft, 0);
+  expect(await left(order.getByRole('button').first()), 'the first arrow').toBeCloseTo(await left(field.locator('.mullion-field-control')), 0);
+  const remove = page.getByRole('button', { name: 'Remove text layer' });
+  expect(await left(remove.locator('svg')), 'Remove\'s icon').toBeCloseTo(labelLeft, 0);
+  const width = (await remove.boundingBox())!.width;
+  expect(width, 'Remove is its own width, not the row\'s').toBeLessThan((await order.boundingBox())!.width / 2 + 60);
+});
+
 // [P81-B] The builder pass's §4.4 to §4.7 and its properties rows (designer, 2026-11-03): one form for every number
 // pair, a focus grid that is a radio group, a value at the end of every slider, a switch for a yes or no, segments
 // with their track, at most two fields a row, and labels that drag and name their fields.

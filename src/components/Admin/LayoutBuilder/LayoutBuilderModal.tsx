@@ -635,13 +635,16 @@ export function LayoutBuilderModal({
 
             {/* Right: preview + save + close */}
             <Group gap="sm" wrap="nowrap">
-              <Tooltip label={builder.isPreview ? tr('lb_mod_edit_mode', 'Edit mode') : tr('lb_mod_preview_mode', 'Preview mode')}>
-                {/* [P81-B] Neutral at rest; in preview a primary wash, so Save stays the only filled control. */}
+              <Tooltip label={builder.isPreview ? tr('lb_mod_exit_preview', 'Exit preview') : tr('lb_mod_preview_mode', 'Preview mode')}>
+                {/* [P81-B] A toggle (designer, 2026-11-04): neutral when off, and on, the checked chip's wash and
+                    `primaryStroke` edge. Its name stays "Preview" while `aria-pressed` reports the state. */}
                 <ActionIcon
                   variant={builder.isPreview ? 'light' : 'subtle'}
                   tone={builder.isPreview ? 'primary' : 'default'}
                   onClick={builder.togglePreview}
-                  aria-label={builder.isPreview ? tr('lb_mod_exit_preview', 'Exit preview') : tr('lb_mod_preview', 'Preview')}
+                  aria-label={tr('lb_mod_preview', 'Preview')}
+                  aria-pressed={builder.isPreview}
+                  style={builder.isPreview ? { borderColor: 'var(--mullion-color-primary-stroke)' } : {}}
                 >
                   {builder.isPreview ? (
                     <IconEyeOff size={18} />

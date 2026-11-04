@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-04T03:51:18+00:00\n"
+"POT-Creation-Date: 2026-11-04T11:18:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mullion-gallery\n"
@@ -37,7 +37,7 @@ msgstr ""
 #: includes/class-mullion-asset-admin-renderer.php:38
 #: includes/class-mullion-asset-admin-renderer.php:72
 #: includes/i18n/class-mullion-frontend-strings.php:1847
-#: includes/i18n/class-mullion-frontend-strings.php:2234
+#: includes/i18n/class-mullion-frontend-strings.php:2235
 #: includes/i18n/class-mullion-frontend-strings.php:2571
 msgid "Asset Library"
 msgstr ""
@@ -524,8 +524,8 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:434
 #: includes/i18n/class-mullion-frontend-strings.php:1203
 #: includes/i18n/class-mullion-frontend-strings.php:2130
-#: includes/i18n/class-mullion-frontend-strings.php:2197
-#: includes/i18n/class-mullion-frontend-strings.php:2233
+#: includes/i18n/class-mullion-frontend-strings.php:2198
+#: includes/i18n/class-mullion-frontend-strings.php:2234
 msgid "Image"
 msgstr ""
 
@@ -791,7 +791,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:146
 #: includes/i18n/class-mullion-frontend-strings.php:2140
-#: includes/i18n/class-mullion-frontend-strings.php:2208
+#: includes/i18n/class-mullion-frontend-strings.php:2209
 msgid "Filters"
 msgstr ""
 
@@ -925,7 +925,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:182
 #: includes/i18n/class-mullion-frontend-strings.php:1844
 #: includes/i18n/class-mullion-frontend-strings.php:1970
-#: includes/i18n/class-mullion-frontend-strings.php:2476
+#: includes/i18n/class-mullion-frontend-strings.php:2477
 #: includes/i18n/class-mullion-frontend-strings.php:2582
 msgid "Delete"
 msgstr ""
@@ -935,8 +935,8 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:1810
 #: includes/i18n/class-mullion-frontend-strings.php:1845
 #: includes/i18n/class-mullion-frontend-strings.php:1894
-#: includes/i18n/class-mullion-frontend-strings.php:2393
-#: includes/i18n/class-mullion-frontend-strings.php:2460
+#: includes/i18n/class-mullion-frontend-strings.php:2394
+#: includes/i18n/class-mullion-frontend-strings.php:2461
 #: includes/i18n/class-mullion-frontend-strings.php:2646
 #: includes/i18n/class-mullion-frontend-strings.php:2658
 msgid "Cancel"
@@ -1109,7 +1109,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:225
 #: includes/i18n/class-mullion-frontend-strings.php:1966
-#: includes/i18n/class-mullion-frontend-strings.php:2475
+#: includes/i18n/class-mullion-frontend-strings.php:2476
 msgid "Duplicate"
 msgstr ""
 
@@ -1351,7 +1351,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:284
 #: includes/i18n/class-mullion-frontend-strings.php:440
 #: includes/i18n/class-mullion-frontend-strings.php:1964
-#: includes/i18n/class-mullion-frontend-strings.php:2467
+#: includes/i18n/class-mullion-frontend-strings.php:2468
 msgid "Edit"
 msgstr ""
 
@@ -1542,17 +1542,17 @@ msgid "Clear a cell to inherit the global unified adapter for that breakpoint."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:337
-#: includes/i18n/class-mullion-frontend-strings.php:2296
+#: includes/i18n/class-mullion-frontend-strings.php:2297
 msgid "Desktop"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:338
-#: includes/i18n/class-mullion-frontend-strings.php:2298
+#: includes/i18n/class-mullion-frontend-strings.php:2299
 msgid "Tablet"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:339
-#: includes/i18n/class-mullion-frontend-strings.php:2299
+#: includes/i18n/class-mullion-frontend-strings.php:2300
 msgid "Mobile"
 msgstr ""
 
@@ -1650,7 +1650,7 @@ msgid "Campaign modal tabs"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:367
-#: includes/i18n/class-mullion-frontend-strings.php:2502
+#: includes/i18n/class-mullion-frontend-strings.php:2503
 msgid "Discard changes?"
 msgstr ""
 
@@ -1659,7 +1659,7 @@ msgid "You have unsaved changes. Are you sure you want to discard them?"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:369
-#: includes/i18n/class-mullion-frontend-strings.php:2504
+#: includes/i18n/class-mullion-frontend-strings.php:2505
 #: includes/i18n/class-mullion-frontend-strings.php:2605
 #: includes/i18n/class-mullion-frontend-strings.php:2838
 msgid "Discard"
@@ -1751,7 +1751,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:393
 #: includes/i18n/class-mullion-frontend-strings.php:1893
-#: includes/i18n/class-mullion-frontend-strings.php:2469
+#: includes/i18n/class-mullion-frontend-strings.php:2470
 #: includes/i18n/class-mullion-frontend-strings.php:2549
 msgid "Save"
 msgstr ""
@@ -1795,6 +1795,7 @@ msgid "List View"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:404
+#: includes/i18n/class-mullion-frontend-strings.php:2157
 msgid "Order"
 msgstr ""
 
@@ -1832,7 +1833,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:414
 #: includes/i18n/class-mullion-frontend-strings.php:446
-#: includes/i18n/class-mullion-frontend-strings.php:2221
+#: includes/i18n/class-mullion-frontend-strings.php:2222
 msgid "Caption"
 msgstr ""
 
@@ -1906,7 +1907,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:436
 #: includes/i18n/class-mullion-frontend-strings.php:468
-#: includes/i18n/class-mullion-frontend-strings.php:2274
+#: includes/i18n/class-mullion-frontend-strings.php:2275
 msgid "Upload"
 msgstr ""
 
@@ -2213,7 +2214,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:515
 #: includes/i18n/class-mullion-frontend-strings.php:1181
-#: includes/i18n/class-mullion-frontend-strings.php:2318
+#: includes/i18n/class-mullion-frontend-strings.php:2319
 #: includes/settings/class-mullion-settings-core-fields.php:315
 msgid "Grid"
 msgstr ""
@@ -2661,7 +2662,7 @@ msgid "Fade"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:622
-#: includes/i18n/class-mullion-frontend-strings.php:2268
+#: includes/i18n/class-mullion-frontend-strings.php:2269
 msgid "Scale"
 msgstr ""
 
@@ -2678,7 +2679,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:2046
 #: includes/i18n/class-mullion-frontend-strings.php:2083
 #: includes/i18n/class-mullion-frontend-strings.php:2094
-#: includes/i18n/class-mullion-frontend-strings.php:2230
+#: includes/i18n/class-mullion-frontend-strings.php:2231
 #: includes/i18n/class-mullion-frontend-strings.php:2705
 msgid "None"
 msgstr ""
@@ -3336,7 +3337,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:1154
 #: includes/i18n/class-mullion-frontend-strings.php:1283
 #: includes/i18n/class-mullion-frontend-strings.php:1539
-#: includes/i18n/class-mullion-frontend-strings.php:2256
+#: includes/i18n/class-mullion-frontend-strings.php:2257
 msgid "Start"
 msgstr ""
 
@@ -3356,7 +3357,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:1155
 #: includes/i18n/class-mullion-frontend-strings.php:1285
 #: includes/i18n/class-mullion-frontend-strings.php:1541
-#: includes/i18n/class-mullion-frontend-strings.php:2257
+#: includes/i18n/class-mullion-frontend-strings.php:2258
 msgid "End"
 msgstr ""
 
@@ -4083,7 +4084,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:1926
 #: includes/i18n/class-mullion-frontend-strings.php:1984
 #: includes/i18n/class-mullion-frontend-strings.php:2134
-#: includes/i18n/class-mullion-frontend-strings.php:2300
+#: includes/i18n/class-mullion-frontend-strings.php:2301
 msgid "Custom"
 msgstr ""
 
@@ -4233,7 +4234,7 @@ msgid "Ease"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:1002
-#: includes/i18n/class-mullion-frontend-strings.php:2236
+#: includes/i18n/class-mullion-frontend-strings.php:2237
 msgid "Linear"
 msgstr ""
 
@@ -4449,7 +4450,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:1055
 #: includes/i18n/class-mullion-frontend-strings.php:1471
-#: includes/i18n/class-mullion-frontend-strings.php:2247
+#: includes/i18n/class-mullion-frontend-strings.php:2248
 msgid "Circle"
 msgstr ""
 
@@ -4881,7 +4882,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:1163
 #: includes/i18n/class-mullion-frontend-strings.php:1316
-#: includes/i18n/class-mullion-frontend-strings.php:2232
+#: includes/i18n/class-mullion-frontend-strings.php:2233
 #: includes/i18n/class-mullion-frontend-strings.php:2765
 msgid "Gradient"
 msgstr ""
@@ -5945,7 +5946,7 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:1602
 #: includes/i18n/class-mullion-frontend-strings.php:1604
 #: includes/i18n/class-mullion-frontend-strings.php:1617
-#: includes/i18n/class-mullion-frontend-strings.php:2535
+#: includes/i18n/class-mullion-frontend-strings.php:2536
 msgid "Layout Builder"
 msgstr ""
 
@@ -6545,8 +6546,8 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:1778
 #: includes/i18n/class-mullion-frontend-strings.php:1956
 #: includes/i18n/class-mullion-frontend-strings.php:2112
-#: includes/i18n/class-mullion-frontend-strings.php:2172
-#: includes/i18n/class-mullion-frontend-strings.php:2212
+#: includes/i18n/class-mullion-frontend-strings.php:2173
+#: includes/i18n/class-mullion-frontend-strings.php:2213
 msgid "Name"
 msgstr ""
 
@@ -7058,7 +7059,7 @@ msgid "No custom templates yet."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:1928
-#: includes/i18n/class-mullion-frontend-strings.php:2540
+#: includes/i18n/class-mullion-frontend-strings.php:2541
 msgid "Template name"
 msgstr ""
 
@@ -7169,7 +7170,7 @@ msgid "Layout template list"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:1957
-#: includes/i18n/class-mullion-frontend-strings.php:2285
+#: includes/i18n/class-mullion-frontend-strings.php:2286
 msgid "Slots"
 msgstr ""
 
@@ -7368,7 +7369,7 @@ msgid "Border width"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2021
-#: includes/i18n/class-mullion-frontend-strings.php:2195
+#: includes/i18n/class-mullion-frontend-strings.php:2196
 msgid "Border color"
 msgstr ""
 
@@ -7457,7 +7458,7 @@ msgid "Pop"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2045
-#: includes/i18n/class-mullion-frontend-strings.php:2161
+#: includes/i18n/class-mullion-frontend-strings.php:2162
 #: includes/i18n/class-mullion-frontend-strings.php:2699
 msgid "Glow"
 msgstr ""
@@ -7527,7 +7528,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2061
 #: includes/i18n/class-mullion-frontend-strings.php:2081
-#: includes/i18n/class-mullion-frontend-strings.php:2231
+#: includes/i18n/class-mullion-frontend-strings.php:2232
 #: includes/i18n/class-mullion-frontend-strings.php:2687
 msgid "Color"
 msgstr ""
@@ -7577,17 +7578,17 @@ msgid "Bright"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2074
-#: includes/i18n/class-mullion-frontend-strings.php:2165
+#: includes/i18n/class-mullion-frontend-strings.php:2166
 msgid "Contrast"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2075
-#: includes/i18n/class-mullion-frontend-strings.php:2166
+#: includes/i18n/class-mullion-frontend-strings.php:2167
 msgid "Saturate"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2076
-#: includes/i18n/class-mullion-frontend-strings.php:2167
+#: includes/i18n/class-mullion-frontend-strings.php:2168
 #: includes/i18n/class-mullion-frontend-strings.php:2694
 msgid "Blur"
 msgstr ""
@@ -7617,7 +7618,7 @@ msgid "Always"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2089
-#: includes/i18n/class-mullion-frontend-strings.php:2160
+#: includes/i18n/class-mullion-frontend-strings.php:2161
 msgid "Hover"
 msgstr ""
 
@@ -7682,17 +7683,17 @@ msgid "Layout"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2113
-#: includes/i18n/class-mullion-frontend-strings.php:2280
+#: includes/i18n/class-mullion-frontend-strings.php:2281
 msgid "Slot"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2114
-#: includes/i18n/class-mullion-frontend-strings.php:2175
+#: includes/i18n/class-mullion-frontend-strings.php:2176
 msgid "Position"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2115
-#: includes/i18n/class-mullion-frontend-strings.php:2176
+#: includes/i18n/class-mullion-frontend-strings.php:2177
 msgid "Size"
 msgstr ""
 
@@ -7713,7 +7714,7 @@ msgid "Height %"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2120
-#: includes/i18n/class-mullion-frontend-strings.php:2179
+#: includes/i18n/class-mullion-frontend-strings.php:2180
 msgid "Rotation"
 msgstr ""
 
@@ -7726,7 +7727,7 @@ msgid "Reset rotation"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2123
-#: includes/i18n/class-mullion-frontend-strings.php:2185
+#: includes/i18n/class-mullion-frontend-strings.php:2186
 #: includes/i18n/class-mullion-frontend-strings.php:2926
 msgid "Opacity"
 msgstr ""
@@ -7736,8 +7737,8 @@ msgid "Slot opacity"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2125
-#: includes/i18n/class-mullion-frontend-strings.php:2190
-#: includes/i18n/class-mullion-frontend-strings.php:2245
+#: includes/i18n/class-mullion-frontend-strings.php:2191
+#: includes/i18n/class-mullion-frontend-strings.php:2246
 msgid "Shape"
 msgstr ""
 
@@ -7774,12 +7775,12 @@ msgid "50% 50%"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2136
-#: includes/i18n/class-mullion-frontend-strings.php:2194
+#: includes/i18n/class-mullion-frontend-strings.php:2195
 msgid "Border"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2137
-#: includes/i18n/class-mullion-frontend-strings.php:2193
+#: includes/i18n/class-mullion-frontend-strings.php:2194
 msgid "Radius"
 msgstr ""
 
@@ -7789,7 +7790,7 @@ msgid "Width"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2139
-#: includes/i18n/class-mullion-frontend-strings.php:2206
+#: includes/i18n/class-mullion-frontend-strings.php:2207
 msgid "Effects"
 msgstr ""
 
@@ -7815,7 +7816,7 @@ msgid "Stacking & interaction"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2147
-#: includes/i18n/class-mullion-frontend-strings.php:2209
+#: includes/i18n/class-mullion-frontend-strings.php:2210
 msgid "Stacking"
 msgstr ""
 
@@ -7824,7 +7825,7 @@ msgid "Send to Back (Shift+[)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2150
-#: includes/i18n/class-mullion-frontend-strings.php:2441
+#: includes/i18n/class-mullion-frontend-strings.php:2442
 msgid "Send to back"
 msgstr ""
 
@@ -7833,8 +7834,8 @@ msgid "Send Backward ([)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2152
-#: includes/i18n/class-mullion-frontend-strings.php:2405
-#: includes/i18n/class-mullion-frontend-strings.php:2439
+#: includes/i18n/class-mullion-frontend-strings.php:2406
+#: includes/i18n/class-mullion-frontend-strings.php:2440
 msgid "Send backward"
 msgstr ""
 
@@ -7843,8 +7844,8 @@ msgid "Bring Forward (])"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2154
-#: includes/i18n/class-mullion-frontend-strings.php:2403
-#: includes/i18n/class-mullion-frontend-strings.php:2438
+#: includes/i18n/class-mullion-frontend-strings.php:2404
+#: includes/i18n/class-mullion-frontend-strings.php:2439
 msgid "Bring forward"
 msgstr ""
 
@@ -7853,1278 +7854,1274 @@ msgid "Bring to Front (Shift+])"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2156
-#: includes/i18n/class-mullion-frontend-strings.php:2440
+#: includes/i18n/class-mullion-frontend-strings.php:2441
 msgid "Bring to front"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2157
+#: includes/i18n/class-mullion-frontend-strings.php:2158
 msgid "Interaction"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2158
+#: includes/i18n/class-mullion-frontend-strings.php:2159
 msgid "Card click is controlled by the campaign card component."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2159
+#: includes/i18n/class-mullion-frontend-strings.php:2160
 msgid "Click"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2162
+#: includes/i18n/class-mullion-frontend-strings.php:2163
 msgid "Spread"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2163
+#: includes/i18n/class-mullion-frontend-strings.php:2164
 msgid "Graphic Layer {{index}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2164
+#: includes/i18n/class-mullion-frontend-strings.php:2165
 msgid "Brightness"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2168
+#: includes/i18n/class-mullion-frontend-strings.php:2169
 msgid "Grayscale"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2169
+#: includes/i18n/class-mullion-frontend-strings.php:2170
 msgid "Hue rotate"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2170
+#: includes/i18n/class-mullion-frontend-strings.php:2171
 msgid "Drop shadow"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2171
+#: includes/i18n/class-mullion-frontend-strings.php:2172
 msgid "Shadow blur"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2173
+#: includes/i18n/class-mullion-frontend-strings.php:2174
 msgid "Graphic layer name"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2174
+#: includes/i18n/class-mullion-frontend-strings.php:2175
 msgid "Graphic layer preview"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2177
+#: includes/i18n/class-mullion-frontend-strings.php:2178
 msgid "Fill canvas"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2178
+#: includes/i18n/class-mullion-frontend-strings.php:2179
 #: includes/i18n/class-mullion-frontend-strings.php:2685
 msgid "Transform"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2180
+#: includes/i18n/class-mullion-frontend-strings.php:2181
 msgid "Flip H"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2181
+#: includes/i18n/class-mullion-frontend-strings.php:2182
 msgid "Flip horizontal"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2182
+#: includes/i18n/class-mullion-frontend-strings.php:2183
 msgid "Flip V"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2183
+#: includes/i18n/class-mullion-frontend-strings.php:2184
 msgid "Flip vertical"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2184
+#: includes/i18n/class-mullion-frontend-strings.php:2185
 #: includes/i18n/class-mullion-frontend-strings.php:2590
 msgid "Appearance"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2186
+#: includes/i18n/class-mullion-frontend-strings.php:2187
 msgid "Graphic layer opacity"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2187
+#: includes/i18n/class-mullion-frontend-strings.php:2188
 msgid "Click-through"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2188
+#: includes/i18n/class-mullion-frontend-strings.php:2189
 msgid "Pointer events pass through to layers below"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2189
+#: includes/i18n/class-mullion-frontend-strings.php:2190
 msgid "Shape & border"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2191
+#: includes/i18n/class-mullion-frontend-strings.php:2192
 msgid "Custom clip-path"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2192
+#: includes/i18n/class-mullion-frontend-strings.php:2193
 msgid "polygon(50% 0%, 100% 100%, 0% 100%)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2196
-#: includes/i18n/class-mullion-frontend-strings.php:2282
+#: includes/i18n/class-mullion-frontend-strings.php:2197
+#: includes/i18n/class-mullion-frontend-strings.php:2283
 msgid "Mask"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2198
+#: includes/i18n/class-mullion-frontend-strings.php:2199
 msgid "Mask image URL"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2199
+#: includes/i18n/class-mullion-frontend-strings.php:2200
 msgid "https://… (SVG/PNG)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2200
+#: includes/i18n/class-mullion-frontend-strings.php:2201
 msgid "Luminance"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2201
-#: includes/i18n/class-mullion-frontend-strings.php:2265
+#: includes/i18n/class-mullion-frontend-strings.php:2202
+#: includes/i18n/class-mullion-frontend-strings.php:2266
 msgid "Alpha"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2202
+#: includes/i18n/class-mullion-frontend-strings.php:2203
 msgid "Mask mode"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2203
+#: includes/i18n/class-mullion-frontend-strings.php:2204
 msgid "Feather"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2204
+#: includes/i18n/class-mullion-frontend-strings.php:2205
 msgid "Mask feather"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2205
+#: includes/i18n/class-mullion-frontend-strings.php:2206
 msgid "Clear mask"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2207
+#: includes/i18n/class-mullion-frontend-strings.php:2208
 msgid "Blend mode"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2210
+#: includes/i18n/class-mullion-frontend-strings.php:2211
 msgid "Remove layer"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2211
+#: includes/i18n/class-mullion-frontend-strings.php:2212
 msgid "Text Layer {{index}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2213
+#: includes/i18n/class-mullion-frontend-strings.php:2214
 msgid "Text layer name"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2214
-#: includes/i18n/class-mullion-frontend-strings.php:2216
+#: includes/i18n/class-mullion-frontend-strings.php:2215
+#: includes/i18n/class-mullion-frontend-strings.php:2217
 msgid "Text"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2215
+#: includes/i18n/class-mullion-frontend-strings.php:2216
 msgid "Text content"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2217
+#: includes/i18n/class-mullion-frontend-strings.php:2218
 msgid "Style"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2218
+#: includes/i18n/class-mullion-frontend-strings.php:2219
 msgid "Heading (H2)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2219
+#: includes/i18n/class-mullion-frontend-strings.php:2220
 msgid "Subheading (H3)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2220
+#: includes/i18n/class-mullion-frontend-strings.php:2221
 msgid "Paragraph"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2222
+#: includes/i18n/class-mullion-frontend-strings.php:2223
 msgid "Alignment"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2223
+#: includes/i18n/class-mullion-frontend-strings.php:2224
 msgid "Text alignment"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2224
+#: includes/i18n/class-mullion-frontend-strings.php:2225
 #: includes/i18n/class-mullion-frontend-strings.php:2596
 msgid "Typography"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2225
-#: includes/i18n/class-mullion-frontend-strings.php:2380
+#: includes/i18n/class-mullion-frontend-strings.php:2226
+#: includes/i18n/class-mullion-frontend-strings.php:2381
 msgid "Send to Back"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2226
-#: includes/i18n/class-mullion-frontend-strings.php:2379
+#: includes/i18n/class-mullion-frontend-strings.php:2227
+#: includes/i18n/class-mullion-frontend-strings.php:2380
 msgid "Send Backward"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2227
-#: includes/i18n/class-mullion-frontend-strings.php:2378
+#: includes/i18n/class-mullion-frontend-strings.php:2228
+#: includes/i18n/class-mullion-frontend-strings.php:2379
 msgid "Bring Forward"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2228
-#: includes/i18n/class-mullion-frontend-strings.php:2377
+#: includes/i18n/class-mullion-frontend-strings.php:2229
+#: includes/i18n/class-mullion-frontend-strings.php:2378
 msgid "Bring to Front"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2229
+#: includes/i18n/class-mullion-frontend-strings.php:2230
 msgid "Remove text layer"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2235
+#: includes/i18n/class-mullion-frontend-strings.php:2236
 msgid "Transparent background — no fill applied."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2237
+#: includes/i18n/class-mullion-frontend-strings.php:2238
 msgid "Radial"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2238
+#: includes/i18n/class-mullion-frontend-strings.php:2239
 msgid "Conic"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2239
+#: includes/i18n/class-mullion-frontend-strings.php:2240
 msgid "Dir"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2240
+#: includes/i18n/class-mullion-frontend-strings.php:2241
 msgid "Horizontal (90°)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2241
+#: includes/i18n/class-mullion-frontend-strings.php:2242
 msgid "Vertical (180°)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2242
+#: includes/i18n/class-mullion-frontend-strings.php:2243
 msgid "45° right"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2243
+#: includes/i18n/class-mullion-frontend-strings.php:2244
 msgid "135° left"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2244
+#: includes/i18n/class-mullion-frontend-strings.php:2245
 msgid "auto"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2246
+#: includes/i18n/class-mullion-frontend-strings.php:2247
 msgid "Ellipse"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2248
+#: includes/i18n/class-mullion-frontend-strings.php:2249
 msgid "Farthest corner"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2249
+#: includes/i18n/class-mullion-frontend-strings.php:2250
 msgid "Farthest side"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2250
+#: includes/i18n/class-mullion-frontend-strings.php:2251
 msgid "Closest corner"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2251
+#: includes/i18n/class-mullion-frontend-strings.php:2252
 msgid "Closest side"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2252
+#: includes/i18n/class-mullion-frontend-strings.php:2253
 msgid "Ctr X"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2253
+#: includes/i18n/class-mullion-frontend-strings.php:2254
 msgid "Ctr Y"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2254
+#: includes/i18n/class-mullion-frontend-strings.php:2255
 msgid "Angle"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2255
+#: includes/i18n/class-mullion-frontend-strings.php:2256
 msgid "Stops"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2258
+#: includes/i18n/class-mullion-frontend-strings.php:2259
 msgid "Mid"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2259
+#: includes/i18n/class-mullion-frontend-strings.php:2260
 msgid "Pos"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2260
+#: includes/i18n/class-mullion-frontend-strings.php:2261
 msgid "Background preview"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2261
+#: includes/i18n/class-mullion-frontend-strings.php:2262
 msgid "Remove image"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2262
+#: includes/i18n/class-mullion-frontend-strings.php:2263
 msgid "No background image set."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2263
+#: includes/i18n/class-mullion-frontend-strings.php:2264
 #: includes/i18n/class-mullion-frontend-strings.php:2584
 msgid "Upload image"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2264
+#: includes/i18n/class-mullion-frontend-strings.php:2265
 msgid "Upload background image"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2266
+#: includes/i18n/class-mullion-frontend-strings.php:2267
 msgid "No mask layer on this slot. Add a mask from the Layers panel first."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2267
+#: includes/i18n/class-mullion-frontend-strings.php:2268
 msgid "No mask image — drag here or pick below"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2269
+#: includes/i18n/class-mullion-frontend-strings.php:2270
 msgid "Auto-fit to slot"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2270
+#: includes/i18n/class-mullion-frontend-strings.php:2271
 msgid "Soften the mask edges. Higher values create a more gradual fade."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2271
+#: includes/i18n/class-mullion-frontend-strings.php:2272
 msgid "Design Assets"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2272
+#: includes/i18n/class-mullion-frontend-strings.php:2273
 msgid "Mask Image"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2273
+#: includes/i18n/class-mullion-frontend-strings.php:2274
 msgid "Replace"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2275
+#: includes/i18n/class-mullion-frontend-strings.php:2276
 msgid "Clear image"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2276
+#: includes/i18n/class-mullion-frontend-strings.php:2277
 msgid "Remove mask layer"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2277
+#: includes/i18n/class-mullion-frontend-strings.php:2278
 msgid "Properties are unavailable in preview mode."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2278
+#: includes/i18n/class-mullion-frontend-strings.php:2279
 msgid "Properties · {{selection}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2279
-#: includes/i18n/class-mullion-frontend-strings.php:2421
-#: includes/i18n/class-mullion-frontend-strings.php:2465
-#: includes/i18n/class-mullion-frontend-strings.php:2481
+#: includes/i18n/class-mullion-frontend-strings.php:2280
+#: includes/i18n/class-mullion-frontend-strings.php:2422
+#: includes/i18n/class-mullion-frontend-strings.php:2466
+#: includes/i18n/class-mullion-frontend-strings.php:2482
 msgid "Canvas"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2281
+#: includes/i18n/class-mullion-frontend-strings.php:2282
 msgid "Background"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2283
+#: includes/i18n/class-mullion-frontend-strings.php:2284
 msgid "Graphic layer"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2284
+#: includes/i18n/class-mullion-frontend-strings.php:2285
 msgid "Text layer"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2286
+#: includes/i18n/class-mullion-frontend-strings.php:2287
 msgid "Graphic layers"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2287
+#: includes/i18n/class-mullion-frontend-strings.php:2288
 msgid "Aspect ratio"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2288
+#: includes/i18n/class-mullion-frontend-strings.php:2289
 msgid "Height mode"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2289
+#: includes/i18n/class-mullion-frontend-strings.php:2290
 msgid "Ratio"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2290
+#: includes/i18n/class-mullion-frontend-strings.php:2291
 msgid "vh"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2291
+#: includes/i18n/class-mullion-frontend-strings.php:2292
 msgid "Canvas height mode"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2292
+#: includes/i18n/class-mullion-frontend-strings.php:2293
 msgid "Canvas height in viewport units"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2293
+#: includes/i18n/class-mullion-frontend-strings.php:2294
 msgid "Add Slot"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2294
+#: includes/i18n/class-mullion-frontend-strings.php:2295
 msgid "Recent actions"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2295
+#: includes/i18n/class-mullion-frontend-strings.php:2296
 msgid "Full"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2297
+#: includes/i18n/class-mullion-frontend-strings.php:2298
 msgid "Laptop"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2301
+#: includes/i18n/class-mullion-frontend-strings.php:2302
 msgid "New slot added at cursor position"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2302
+#: includes/i18n/class-mullion-frontend-strings.php:2303
 msgid "Graphic layer added to canvas"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2303
+#: includes/i18n/class-mullion-frontend-strings.php:2304
 msgid "New slot created with assigned media"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2304
+#: includes/i18n/class-mullion-frontend-strings.php:2305
 msgid "Fit to viewport"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2305
+#: includes/i18n/class-mullion-frontend-strings.php:2306
 msgid "Fit to canvas"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2306
+#: includes/i18n/class-mullion-frontend-strings.php:2307
 msgid "{{bp}} viewport"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2307
+#: includes/i18n/class-mullion-frontend-strings.php:2308
 msgid "canvas"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2308
+#: includes/i18n/class-mullion-frontend-strings.php:2309
 msgid "Fit {{count}} slot into the {{where}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2309
+#: includes/i18n/class-mullion-frontend-strings.php:2310
 msgid "Fit {{count}} slots into the {{where}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2310
+#: includes/i18n/class-mullion-frontend-strings.php:2311
 msgid "Slots already fit the {{where}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2311
+#: includes/i18n/class-mullion-frontend-strings.php:2312
 msgid "Max width:"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2312
+#: includes/i18n/class-mullion-frontend-strings.php:2313
 msgid "Canvas max width"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2313
+#: includes/i18n/class-mullion-frontend-strings.php:2314
 msgid "Fit to container"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2314
+#: includes/i18n/class-mullion-frontend-strings.php:2315
 msgid "Snap:"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2315
+#: includes/i18n/class-mullion-frontend-strings.php:2316
 msgid "Snap mode"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2316
+#: includes/i18n/class-mullion-frontend-strings.php:2317
 msgid "Sensitivity:"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2317
+#: includes/i18n/class-mullion-frontend-strings.php:2318
 msgid "Snap sensitivity"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2319
+#: includes/i18n/class-mullion-frontend-strings.php:2320
 msgid "Toggle grid overlay"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2320
+#: includes/i18n/class-mullion-frontend-strings.php:2321
 msgid "Grid cell size"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2321
+#: includes/i18n/class-mullion-frontend-strings.php:2322
 msgid "Rulers"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2322
+#: includes/i18n/class-mullion-frontend-strings.php:2323
 msgid "Toggle canvas rulers"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2323
+#: includes/i18n/class-mullion-frontend-strings.php:2324
 msgid "Measure"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2324
+#: includes/i18n/class-mullion-frontend-strings.php:2325
 msgid "Toggle measurement overlay"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2325
+#: includes/i18n/class-mullion-frontend-strings.php:2326
 msgid "Guides:"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2326
+#: includes/i18n/class-mullion-frontend-strings.php:2327
 msgid "Add vertical guide"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2327
+#: includes/i18n/class-mullion-frontend-strings.php:2328
 msgid "Add horizontal guide"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2328
+#: includes/i18n/class-mullion-frontend-strings.php:2329
 msgid "Breakpoint:"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2329
+#: includes/i18n/class-mullion-frontend-strings.php:2330
 msgid "Breakpoint edit mode"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2330
+#: includes/i18n/class-mullion-frontend-strings.php:2331
 msgid "Move/scale the selected slots (or all slots) to fit this device's viewport — applies to this breakpoint only"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2331
+#: includes/i18n/class-mullion-frontend-strings.php:2332
 msgid "Move/scale the selected slots (or all slots) back inside the canvas bounds"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2332
+#: includes/i18n/class-mullion-frontend-strings.php:2333
 msgid "Fit slots to viewport"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2333
+#: includes/i18n/class-mullion-frontend-strings.php:2334
 msgid "Fit slots to canvas"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2334
+#: includes/i18n/class-mullion-frontend-strings.php:2335
 msgid "Indices"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2335
+#: includes/i18n/class-mullion-frontend-strings.php:2336
 msgid "Toggle slot index badges"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2336
+#: includes/i18n/class-mullion-frontend-strings.php:2337
 msgid "Switch to select tool"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2337
+#: includes/i18n/class-mullion-frontend-strings.php:2338
 msgid "Hand tool — pan canvas (H)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2338
+#: includes/i18n/class-mullion-frontend-strings.php:2339
 msgid "Hand tool"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2339
-msgid "Fit canvas to viewport (F)"
-msgstr ""
-
 #: includes/i18n/class-mullion-frontend-strings.php:2340
-#: includes/i18n/class-mullion-frontend-strings.php:2445
-msgid "Fit canvas to viewport"
+msgid "Fit canvas to viewport (F)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2341
 #: includes/i18n/class-mullion-frontend-strings.php:2446
-msgid "Reset zoom to 100%"
+msgid "Fit canvas to viewport"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2342
-msgid "Zoom {{pct}}%, click to reset"
+#: includes/i18n/class-mullion-frontend-strings.php:2447
+msgid "Reset zoom to 100%"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2343
-msgid "Preview:"
+msgid "Zoom {{pct}}%, click to reset"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2344
-msgid "Device preview preset"
+msgid "Preview:"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2345
-msgid "Custom preview width"
+msgid "Device preview preset"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2346
-msgid "Device frame"
+msgid "Custom preview width"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2347
-msgid "Toggle device frame chrome"
+msgid "Device frame"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2348
-msgid "Align slots"
+msgid "Toggle device frame chrome"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2349
-msgid "Add slot"
+msgid "Align slots"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2350
-msgid "Add text"
+msgid "Add slot"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2351
-msgid "Add mask to selected slot"
+msgid "Add text"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2352
-#: includes/i18n/class-mullion-frontend-strings.php:2412
-msgid "Delete selected"
+msgid "Add mask to selected slot"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2353
-msgid "Delete selected slots"
+#: includes/i18n/class-mullion-frontend-strings.php:2413
+msgid "Delete selected"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2354
-#: includes/i18n/class-mullion-frontend-strings.php:2409
-msgid "Duplicate selected"
+msgid "Delete selected slots"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2355
-msgid "Duplicate selected slots"
+#: includes/i18n/class-mullion-frontend-strings.php:2410
+msgid "Duplicate selected"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2356
-msgid "Align left edges"
+msgid "Duplicate selected slots"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2357
-msgid "Center horizontally"
+msgid "Align left edges"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2358
-msgid "Align right edges"
+msgid "Center horizontally"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2359
-msgid "Distribute by center (horizontal)"
+msgid "Align right edges"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2360
-msgid "Distribute horizontally by center"
+msgid "Distribute by center (horizontal)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2361
-msgid "Distribute by gap (horizontal)"
+msgid "Distribute horizontally by center"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2362
-msgid "Distribute horizontally by gap"
+msgid "Distribute by gap (horizontal)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2363
-msgid "Align top edges"
+msgid "Distribute horizontally by gap"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2364
-msgid "Center vertically"
+msgid "Align top edges"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2365
-msgid "Align bottom edges"
+msgid "Center vertically"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2366
-msgid "Distribute by center (vertical)"
+msgid "Align bottom edges"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2367
-msgid "Distribute vertically by center"
+msgid "Distribute by center (vertical)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2368
-msgid "Distribute by gap (vertical)"
+msgid "Distribute vertically by center"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2369
-msgid "Distribute vertically by gap"
+msgid "Distribute by gap (vertical)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2370
-msgid "Filter layers…"
+msgid "Distribute vertically by gap"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2371
-msgid "Clear filter"
+msgid "Filter layers…"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2372
-msgid "Hide layer"
+msgid "Clear filter"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2373
-msgid "Show layer"
+msgid "Hide layer"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2374
-msgid "Unlock layer"
+msgid "Show layer"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2375
-msgid "Lock layer"
+msgid "Unlock layer"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2376
+msgid "Lock layer"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2377
 msgid "Layer options"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2381
+#: includes/i18n/class-mullion-frontend-strings.php:2382
 msgid "Add Mask"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2382
+#: includes/i18n/class-mullion-frontend-strings.php:2383
 msgid "Delete layer"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2383
+#: includes/i18n/class-mullion-frontend-strings.php:2384
 msgid "Expand group"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2384
+#: includes/i18n/class-mullion-frontend-strings.php:2385
 msgid "Collapse group"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2385
+#: includes/i18n/class-mullion-frontend-strings.php:2386
 msgid "Group"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2386
-#: includes/i18n/class-mullion-frontend-strings.php:2397
+#: includes/i18n/class-mullion-frontend-strings.php:2387
+#: includes/i18n/class-mullion-frontend-strings.php:2398
 msgid "Ungroup"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2387
+#: includes/i18n/class-mullion-frontend-strings.php:2388
 msgid "Layout canvas"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2388
+#: includes/i18n/class-mullion-frontend-strings.php:2389
 msgid "Drag to reposition mask"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2389
+#: includes/i18n/class-mullion-frontend-strings.php:2390
 msgid "Toggle guide lock"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2390
+#: includes/i18n/class-mullion-frontend-strings.php:2391
 msgid "Delete guide"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2391
+#: includes/i18n/class-mullion-frontend-strings.php:2392
 msgid "Rename group"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2392
+#: includes/i18n/class-mullion-frontend-strings.php:2393
 msgid "Group name"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2394
+#: includes/i18n/class-mullion-frontend-strings.php:2395
 msgid "Rename"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2395
+#: includes/i18n/class-mullion-frontend-strings.php:2396
 msgid "Selection actions"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2396
+#: includes/i18n/class-mullion-frontend-strings.php:2397
 msgid "Ungroup (Ctrl+Shift+G)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2398
+#: includes/i18n/class-mullion-frontend-strings.php:2399
 msgid "Unlock group"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2399
+#: includes/i18n/class-mullion-frontend-strings.php:2400
 msgid "Lock group"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2400
+#: includes/i18n/class-mullion-frontend-strings.php:2401
 msgid "Show group"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2401
+#: includes/i18n/class-mullion-frontend-strings.php:2402
 msgid "Hide group"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2402
+#: includes/i18n/class-mullion-frontend-strings.php:2403
 msgid "Bring forward (])"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2404
+#: includes/i18n/class-mullion-frontend-strings.php:2405
 msgid "Send backward ([)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2406
+#: includes/i18n/class-mullion-frontend-strings.php:2407
 msgid "Group (Ctrl+G)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2407
+#: includes/i18n/class-mullion-frontend-strings.php:2408
 msgid "Group selected slots"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2408
+#: includes/i18n/class-mullion-frontend-strings.php:2409
 msgid "Duplicate (Ctrl+D)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2410
+#: includes/i18n/class-mullion-frontend-strings.php:2411
 msgid "Duplicate slot"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2411
+#: includes/i18n/class-mullion-frontend-strings.php:2412
 msgid "Delete (Del)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2413
+#: includes/i18n/class-mullion-frontend-strings.php:2414
 msgid "Delete slot"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2414
+#: includes/i18n/class-mullion-frontend-strings.php:2415
 msgid "Builder Keyboard Shortcuts"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2415
+#: includes/i18n/class-mullion-frontend-strings.php:2416
 msgid "Builder keyboard shortcuts reference"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2416
-#: includes/i18n/class-mullion-frontend-strings.php:2466
+#: includes/i18n/class-mullion-frontend-strings.php:2417
+#: includes/i18n/class-mullion-frontend-strings.php:2467
 msgid "File"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2417
+#: includes/i18n/class-mullion-frontend-strings.php:2418
 msgid "History"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2418
+#: includes/i18n/class-mullion-frontend-strings.php:2419
 msgid "Selection"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2419
+#: includes/i18n/class-mullion-frontend-strings.php:2420
 msgid "Nudge"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2420
+#: includes/i18n/class-mullion-frontend-strings.php:2421
 msgid "Z-order"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2422
+#: includes/i18n/class-mullion-frontend-strings.php:2423
 msgid "Help"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2423
-msgid "Save template"
-msgstr ""
-
 #: includes/i18n/class-mullion-frontend-strings.php:2424
-#: includes/i18n/class-mullion-frontend-strings.php:2473
-#: includes/i18n/class-mullion-frontend-strings.php:2494
-#: includes/i18n/class-mullion-frontend-strings.php:2542
-msgid "Undo"
+msgid "Save template"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2425
 #: includes/i18n/class-mullion-frontend-strings.php:2474
-#: includes/i18n/class-mullion-frontend-strings.php:2496
-#: includes/i18n/class-mullion-frontend-strings.php:2544
-msgid "Redo"
+#: includes/i18n/class-mullion-frontend-strings.php:2495
+#: includes/i18n/class-mullion-frontend-strings.php:2543
+msgid "Undo"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2426
-msgid "Remove selected slot(s)"
+#: includes/i18n/class-mullion-frontend-strings.php:2475
+#: includes/i18n/class-mullion-frontend-strings.php:2497
+#: includes/i18n/class-mullion-frontend-strings.php:2545
+msgid "Redo"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2427
-msgid "Deselect all"
+msgid "Remove selected slot(s)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2428
-msgid "Duplicate selected slot(s)"
+msgid "Deselect all"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2429
-msgid "Copy selected slot(s)"
+msgid "Duplicate selected slot(s)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2430
-msgid "Paste slot(s)"
+msgid "Copy selected slot(s)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2431
-msgid "Group selected (2+) · or select all in group when already grouped"
+msgid "Paste slot(s)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2432
-msgid "Ungroup selected group"
+msgid "Group selected (2+) · or select all in group when already grouped"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2433
-msgid "Toggle slot in selection (layers panel)"
+msgid "Ungroup selected group"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2434
-msgid "Range select (layers panel)"
+msgid "Toggle slot in selection (layers panel)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2435
-msgid "Move selected slot 1%"
+msgid "Range select (layers panel)"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2436
-msgid "Move selected slot 10% (large)"
+msgid "Move selected slot 1%"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2437
+msgid "Move selected slot 10% (large)"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:2438
 msgid "Move selected slot 0.1% (fine)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2442
+#: includes/i18n/class-mullion-frontend-strings.php:2443
 msgid "Add new slot"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2443
+#: includes/i18n/class-mullion-frontend-strings.php:2444
 msgid "Toggle hand / pan tool"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2444
+#: includes/i18n/class-mullion-frontend-strings.php:2445
 msgid "Return to select tool"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2447
+#: includes/i18n/class-mullion-frontend-strings.php:2448
 msgid "Zoom in"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2448
+#: includes/i18n/class-mullion-frontend-strings.php:2449
 msgid "Zoom out"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2449
+#: includes/i18n/class-mullion-frontend-strings.php:2450
 msgid "Show this keyboard shortcuts reference"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2450
+#: includes/i18n/class-mullion-frontend-strings.php:2451
 msgid "Generate grid"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2451
+#: includes/i18n/class-mullion-frontend-strings.php:2452
 msgid "Auto-grid generator"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2452
+#: includes/i18n/class-mullion-frontend-strings.php:2453
 msgid "Rows"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2453
+#: includes/i18n/class-mullion-frontend-strings.php:2454
 msgid "Columns"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2454
+#: includes/i18n/class-mullion-frontend-strings.php:2455
 msgid "Gap (%)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2455
+#: includes/i18n/class-mullion-frontend-strings.php:2456
 msgid "Margin (%)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2456
+#: includes/i18n/class-mullion-frontend-strings.php:2457
 msgid "Replace existing slots"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2457
+#: includes/i18n/class-mullion-frontend-strings.php:2458
 msgid "Preview ({{count}} slot)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2458
+#: includes/i18n/class-mullion-frontend-strings.php:2459
 msgid "Preview ({{count}} slots)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2459
+#: includes/i18n/class-mullion-frontend-strings.php:2460
 msgid "These settings leave no room for cells — reduce the gap or margin."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2461
+#: includes/i18n/class-mullion-frontend-strings.php:2462
 msgid "Generate"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2462
+#: includes/i18n/class-mullion-frontend-strings.php:2463
 #: includes/i18n/class-mullion-frontend-strings.php:2607
 msgid "Layers"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2463
+#: includes/i18n/class-mullion-frontend-strings.php:2464
 msgid "Media & Assets"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2464
+#: includes/i18n/class-mullion-frontend-strings.php:2465
 msgid "Properties"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2468
+#: includes/i18n/class-mullion-frontend-strings.php:2469
 msgid "Options"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2470
+#: includes/i18n/class-mullion-frontend-strings.php:2471
 msgid "Export template…"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2471
+#: includes/i18n/class-mullion-frontend-strings.php:2472
 msgid "Import from file…"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2472
+#: includes/i18n/class-mullion-frontend-strings.php:2473
 msgid "Close editor"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2477
+#: includes/i18n/class-mullion-frontend-strings.php:2478
 msgid "Generate grid…"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2478
+#: includes/i18n/class-mullion-frontend-strings.php:2479
 msgid "History…"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2479
+#: includes/i18n/class-mullion-frontend-strings.php:2480
 msgid "View"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2480
+#: includes/i18n/class-mullion-frontend-strings.php:2481
 msgid "Panels"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2482
+#: includes/i18n/class-mullion-frontend-strings.php:2483
 msgid "Show grid"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2483
+#: includes/i18n/class-mullion-frontend-strings.php:2484
 msgid "Show rulers"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2484
+#: includes/i18n/class-mullion-frontend-strings.php:2485
 msgid "Show measurements"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2485
+#: includes/i18n/class-mullion-frontend-strings.php:2486
 msgid "Clear guides"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2486
+#: includes/i18n/class-mullion-frontend-strings.php:2487
 msgid "Reset layout"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2487
+#: includes/i18n/class-mullion-frontend-strings.php:2488
 msgid "Layout workspace"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2488
+#: includes/i18n/class-mullion-frontend-strings.php:2489
 msgid "Shared across all templates"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2489
+#: includes/i18n/class-mullion-frontend-strings.php:2490
 msgid "Save per template"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2490
+#: includes/i18n/class-mullion-frontend-strings.php:2491
 msgid "No history yet."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2491
+#: includes/i18n/class-mullion-frontend-strings.php:2492
 msgid "Make a change to see the history."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2492
+#: includes/i18n/class-mullion-frontend-strings.php:2493
 msgid "History ({{count}})"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2493
-#: includes/i18n/class-mullion-frontend-strings.php:2541
+#: includes/i18n/class-mullion-frontend-strings.php:2494
+#: includes/i18n/class-mullion-frontend-strings.php:2542
 msgid "Undo (Ctrl+Z)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2495
-#: includes/i18n/class-mullion-frontend-strings.php:2543
+#: includes/i18n/class-mullion-frontend-strings.php:2496
+#: includes/i18n/class-mullion-frontend-strings.php:2544
 msgid "Redo (Ctrl+Shift+Z)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2497
+#: includes/i18n/class-mullion-frontend-strings.php:2498
 msgid "Jump to: {{label}}"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2498
+#: includes/i18n/class-mullion-frontend-strings.php:2499
 msgid "Jump to initial state"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2499
+#: includes/i18n/class-mullion-frontend-strings.php:2500
 msgid "Oldest state"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2500
+#: includes/i18n/class-mullion-frontend-strings.php:2501
 msgid "Initial state"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2501
+#: includes/i18n/class-mullion-frontend-strings.php:2502
 msgid "Open history"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2503
+#: includes/i18n/class-mullion-frontend-strings.php:2504
 msgid "You have unsaved changes. Discard them?"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2505
+#: includes/i18n/class-mullion-frontend-strings.php:2506
 msgid "Keep editing"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2506
+#: includes/i18n/class-mullion-frontend-strings.php:2507
 msgid "Layout \"{{name}}\" saved"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2507
+#: includes/i18n/class-mullion-frontend-strings.php:2508
 #: includes/i18n/class-mullion-frontend-strings.php:2881
 msgid "Save failed"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2508
+#: includes/i18n/class-mullion-frontend-strings.php:2509
 msgid "Guide deleted"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2509
+#: includes/i18n/class-mullion-frontend-strings.php:2510
 msgid "{{count}} slot deleted"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2510
+#: includes/i18n/class-mullion-frontend-strings.php:2511
 msgid "{{count}} slots deleted"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2511
+#: includes/i18n/class-mullion-frontend-strings.php:2512
 msgid "{{count}} slot duplicated"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2512
+#: includes/i18n/class-mullion-frontend-strings.php:2513
 msgid "{{count}} slots duplicated"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2513
+#: includes/i18n/class-mullion-frontend-strings.php:2514
 msgid "Group created ({{count}} slots)"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2514
+#: includes/i18n/class-mullion-frontend-strings.php:2515
 msgid "Ungrouped"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2515
+#: includes/i18n/class-mullion-frontend-strings.php:2516
 msgid "{{count}} media item assigned"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2516
+#: includes/i18n/class-mullion-frontend-strings.php:2517
 msgid "{{count}} media items assigned"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2517
+#: includes/i18n/class-mullion-frontend-strings.php:2518
 msgid "Generated {{count}} slot"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2518
+#: includes/i18n/class-mullion-frontend-strings.php:2519
 msgid "Generated {{count}} slots"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2519
+#: includes/i18n/class-mullion-frontend-strings.php:2520
 msgid "Group locked"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2520
+#: includes/i18n/class-mullion-frontend-strings.php:2521
 msgid "Group unlocked"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2521
+#: includes/i18n/class-mullion-frontend-strings.php:2522
 msgid "Group shown"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2522
+#: includes/i18n/class-mullion-frontend-strings.php:2523
 msgid "Group hidden"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2523
+#: includes/i18n/class-mullion-frontend-strings.php:2524
 msgid "Group renamed"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2524
+#: includes/i18n/class-mullion-frontend-strings.php:2525
 msgid "Brought forward"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2525
+#: includes/i18n/class-mullion-frontend-strings.php:2526
 msgid "Sent backward"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2526
+#: includes/i18n/class-mullion-frontend-strings.php:2527
 msgid "Copied {{count}} slot"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2527
+#: includes/i18n/class-mullion-frontend-strings.php:2528
 msgid "Copied {{count}} slots"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2528
+#: includes/i18n/class-mullion-frontend-strings.php:2529
 msgid "Pasted {{count}} slot"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2529
+#: includes/i18n/class-mullion-frontend-strings.php:2530
 msgid "Pasted {{count}} slots"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2530
+#: includes/i18n/class-mullion-frontend-strings.php:2531
 msgid "Group wrapped in parent group"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2531
+#: includes/i18n/class-mullion-frontend-strings.php:2532
 msgid "Group selected"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2532
+#: includes/i18n/class-mullion-frontend-strings.php:2533
 msgid "New slot added"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2533
+#: includes/i18n/class-mullion-frontend-strings.php:2534
 msgid "Brought to front"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2534
+#: includes/i18n/class-mullion-frontend-strings.php:2535
 msgid "Sent to back"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2536
+#: includes/i18n/class-mullion-frontend-strings.php:2537
 msgid "Something went wrong in the Layout Editor"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2537
+#: includes/i18n/class-mullion-frontend-strings.php:2538
 msgid "An unexpected error occurred. Close the editor and try again."
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2538
+#: includes/i18n/class-mullion-frontend-strings.php:2539
 msgid "Close Editor"
 msgstr ""
 
-#: includes/i18n/class-mullion-frontend-strings.php:2539
+#: includes/i18n/class-mullion-frontend-strings.php:2540
 msgid "Unsaved changes"
-msgstr ""
-
-#: includes/i18n/class-mullion-frontend-strings.php:2545
-msgid "Edit mode"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2546

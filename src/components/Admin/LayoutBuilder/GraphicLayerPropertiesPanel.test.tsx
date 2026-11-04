@@ -2,7 +2,7 @@
  * P17-D Tests: GraphicLayerPropertiesPanel
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@/test/test-utils';
+import { render, screen, fireEvent, within } from '@/test/test-utils';
 import userEvent from '@testing-library/user-event';
 import { GraphicLayerPropertiesPanel, type GraphicLayerPropertiesPanelProps } from './GraphicLayerPropertiesPanel';
 import type { LayoutGraphicLayer } from '@/types';
@@ -86,6 +86,14 @@ describe('GraphicLayerPropertiesPanel', () => {
     fireEvent.click(remove);
     expect(onRemove).toHaveBeenCalledWith('g1');
     expect(screen.queryByText(/danger zone/i)).toBeNull();
+  });
+
+  // [P81-B] Designer, 2026-11-04: the arrows take a label at the row's start, as the slot's Z-Index row does.
+  it('labels its stacking arrows "Order"', () => {
+    render(<GraphicLayerPropertiesPanel {...makeProps()} />);
+    const order = screen.getByRole('group', { name: 'Order' });
+    const names = within(order).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual(['Send to back', 'Send backward', 'Bring forward', 'Bring to front']);
   });
 
   it('holds every group in a section', () => {

@@ -8559,10 +8559,6 @@ msgstr "Закрыть редактор"
 msgid "Unsaved changes"
 msgstr "Несохранённые изменения"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2543
-msgid "Edit mode"
-msgstr "Режим редактирования"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2544
 msgid "Preview mode"
 msgstr "Режим предпросмотра"
