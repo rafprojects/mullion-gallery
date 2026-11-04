@@ -1522,6 +1522,19 @@ The brief's §4.8 and §4.9, the carried rows for the footer, Fit slots, History
 
 **Validation (the Layers answers).** Typecheck, lint, the allow-list check (18 files) and both i18n checks pass, at 2,420 strings in each of the five locales. Vitest passes 4,869 tests in 296 files, and the full Playwright suite 374, none flaky. BF6 in the runbook covers the guides with a screen reader and the ring on light and dark layouts. Letter: `builder-guides-built-2026-11-05.md`, with `builder-guides-group-2026-11-05.png`.
 
+**The group row, answered** (`designer-answers-guides-group-2026-11-05.md`). Guides by keyboard and the group's count approved. The designer owned the misread and took it as the answer: a 12px icon they misread will be misread by the people who use it.
+- **The group row takes a layer row's four controls,** the eye, the lock, Group options and delete, drawn and behaving as a row's: shown on hover and keyboard focus, a hidden group's crossed eye and a locked group's lock always shown, all neutral. They are named for the group ("Hide group", "Delete group") and wired to the group hide and lock the selection toolbar already had. Space, L and F2 work on a focused group row as on a layer row, and its name carries its states, "Header, Hidden".
+- **Ungroup and Rename go in Group options,** in that order, and the row has no Ungroup icon. Rename from the menu edits the name in place: the menu, closing, hands focus to the field rather than back to its button, through a `finalFocus` that `Menu.Content` now passes to Base UI.
+- **The group row is drawn by `LayerRow`,** so the two cannot drift apart; the panel's own group markup went.
+- **Delete takes the group and everything in it,** nested groups and their members, as one undo step, through a new `removeGroup` in the group hook. Removing the slots alone would have left the group behind, empty.
+- **The count stays muted on a selected group.** The designer saw the "2" take the selection's teal in the capture. Measured from that capture's pixels, the count's ink is (157, 180, 191), the group icon's muted ink, not the name's (72, 184, 174), and the browser test asserts it on a selected group. No change; the letter says so.
+
+**Tests.** The group hook's tests cover `removeGroup`, nested groups included. The panel's cover the four controls and their names, the always-shown states, the wiring, the menu's order and Ungroup, and the keys. `e2e/layout-builder-layers.spec.ts` checks the controls on hover, hiding, renaming from the menu with focus in the field, and a delete that takes the group and its two slots and comes back whole with one Undo. The unit tests were seen failing first.
+
+**Strings.** Three added: "Group options", "Delete group" and "Group deleted". Rename reuses the group rename dialog's "Rename", and the eye and lock reuse the toolbar's group names.
+
+**Validation (the group row).** Typecheck, lint, the allow-list check (18 files) and both i18n checks pass, at 2,423 strings in each of the five locales. Vitest passes 4,876 tests in 296 files, and the full Playwright suite 375, none flaky. BF5 in the runbook now covers the group row's controls and its menu. Letter: `builder-group-row-built-2026-11-05.md`, with `builder-group-row-2026-11-05.png` and `builder-group-row-states-2026-11-05.png`.
+
 ### Acceptance criteria
 
 - **Every migrated dropdown is operable by keyboard on a shadow mount**, verified in a browser rather than jsdom: arrow keys move the highlight, Enter selects, and a screen reader announces the active option.
