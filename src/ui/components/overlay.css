@@ -317,6 +317,8 @@
     inline-size: var(--mullion-menu-width, auto);
     min-inline-size: 10rem;
     max-inline-size: calc(100vw - 2 * var(--mullion-spacing-md));
+    /* [P81-B] Scrolls within the room the positioner reports, as the select's list does, rather than leave the window. */
+    max-block-size: var(--available-height);
     padding-block: var(--mullion-spacing-xs);
     border: 1px solid var(--mullion-menu-bd);
     border-radius: var(--mullion-radius, var(--mullion-radius-md));
@@ -403,9 +405,41 @@
     background-color: var(--mullion-color-primary-stroke);
   }
 
+  /*
+   * Rule 16 (P81-B): a disabled item takes the disabled ink, as a disabled control does, rather than a fade that
+   * depends on the menu behind it. After the toned rule, so a disabled danger item is not red.
+   */
   .mullion-menu-item[data-disabled] {
-    opacity: 0.5;
+    color: var(--mullion-color-border-strong);
     pointer-events: none;
+  }
+
+  /* [P81-B] A submenu's item keeps the rail while its submenu is open, so the path back is marked. */
+  .mullion-menu-item[data-popup-open]:not(:focus-visible, [data-focus-visible])::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 3px;
+    background-color: var(--mullion-color-primary-stroke);
+  }
+
+  .mullion-menu-chevron {
+    inline-size: 0.875em;
+    block-size: 0.875em;
+  }
+
+  [dir='rtl'] .mullion-menu-chevron {
+    transform: scaleX(-1);
+  }
+
+  /* [P81-B] Why the items under it are disabled, in the menu label's muted ink and at an item's inset. */
+  .mullion-menu-note {
+    padding-block: calc(var(--mullion-spacing-xs) / 1.5);
+    padding-inline: var(--mullion-spacing-sm);
+    max-inline-size: 16rem;
+    font-size: var(--mullion-font-size-xs);
+    color: var(--mullion-color-text-muted);
   }
 
   .mullion-menu-item-label {

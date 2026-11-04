@@ -4,6 +4,17 @@ import '@testing-library/jest-dom/vitest';
 import { createRef } from 'react';
 import type { DockviewApi } from 'dockview';
 import { LayoutBuilderMenuBar, type LayoutBuilderMenuBarProps } from './LayoutBuilderMenuBar';
+import type { ArrangeSlots } from './arrangeSlots';
+
+function makeArrange(units: number, run = vi.fn()): ArrangeSlots {
+  const action = (key: string, label: string) => ({ key, label, icon: null, run: () => run(key) });
+  return {
+    align: [action('left', 'Align left edges'), action('center-v', 'Center vertically')],
+    distribute: [action('h-center', 'Distribute horizontally by center'), action('v-gap', 'Distribute vertically by gap')],
+    canAlign: units >= 2,
+    canDistribute: units >= 3,
+  };
+}
 
 function makeProps(overrides: Partial<LayoutBuilderMenuBarProps> = {}): LayoutBuilderMenuBarProps {
   return {
@@ -30,6 +41,7 @@ function makeProps(overrides: Partial<LayoutBuilderMenuBarProps> = {}): LayoutBu
     setShowSlotIndices: vi.fn(),
     onAddGuide: vi.fn(),
     fitSlots: { label: 'Fit all slots to canvas', run: vi.fn(), disabled: false },
+    arrange: makeArrange(0),
     dockApiRef: createRef<DockviewApi | null>(),
     templateId: 'tpl-1',
     rootId: 'root-1',
@@ -148,5 +160,43 @@ describe('LayoutBuilderMenuBar — Fit (P81-B)', () => {
     render(<LayoutBuilderMenuBar {...makeProps({ fitSlots: { label: 'Fit all slots to canvas', run: vi.fn(), disabled: true } })} />);
     fireEvent.click(screen.getByText('Edit'));
     expect(screen.getByRole('menuitem', { name: 'Fit all slots to canvas' })).toHaveAttribute('data-disabled');
+  });
+});
+
+// [P81-B] Align and distribute left the Layers panel for Edit's Arrange group, as submenus before the fit (designer,
+// 2026-11-05). Distribute needs three: with two the helpers aligned the left edges instead.
+describe('LayoutBuilderMenuBar — Align and Distribute (P81-B)', () => {
+  it('puts Align and Distribute submenus in Arrange, before the fit', () => {
+    render(<LayoutBuilderMenuBar {...makeProps({ arrange: makeArrange(3) })} />);
+    fireEvent.click(screen.getByText('Edit'));
+    const items = within(screen.getByRole('group', { name: 'Arrange' })).getAllByRole('menuitem');
+    expect(items.map((i) => i.textContent)).toEqual(['Align', 'Distribute', 'Fit all slots to canvas']);
+    expect(items[0]).toHaveAttribute('aria-haspopup', 'menu');
+    expect(items[1]).toHaveAttribute('aria-haspopup', 'menu');
+  });
+
+  it('runs an align from its submenu', async () => {
+    const run = vi.fn();
+    render(<LayoutBuilderMenuBar {...makeProps({ arrange: makeArrange(2, run) })} />);
+    fireEvent.click(screen.getByText('Edit'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Align' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Center vertically' }));
+    expect(run).toHaveBeenCalledWith('center-v');
+  });
+
+  it('disables both submenus without two slots to arrange', () => {
+    render(<LayoutBuilderMenuBar {...makeProps({ arrange: makeArrange(1) })} />);
+    fireEvent.click(screen.getByText('Edit'));
+    expect(screen.getByRole('menuitem', { name: 'Align' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('menuitem', { name: 'Distribute' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('with two, Distribute opens on its items disabled and says why', async () => {
+    render(<LayoutBuilderMenuBar {...makeProps({ arrange: makeArrange(2) })} />);
+    fireEvent.click(screen.getByText('Edit'));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Distribute' }));
+    const item = await screen.findByRole('menuitem', { name: 'Distribute vertically by gap' });
+    expect(item).toHaveAttribute('data-disabled');
+    expect(item).toHaveAccessibleDescription('Select three or more slots to distribute.');
   });
 });

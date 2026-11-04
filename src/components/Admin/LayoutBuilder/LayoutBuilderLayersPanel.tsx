@@ -1,21 +1,10 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Group, ActionIcon, TextInput, Tooltip, Divider } from '@/ui';
+import { Group, ActionIcon, TextInput, Tooltip } from '@/ui';
 import { IconSearch, IconX } from '@tabler/icons-react';
 import {
   IconPlus, IconTrash, IconCopy, IconMask, IconLetterT,
-  IconAlignBoxLeftMiddle, IconAlignBoxCenterMiddle, IconAlignBoxRightMiddle,
-  IconAlignBoxTopCenter, IconAlignBoxBottomCenter,
-  IconLayoutDistributeHorizontal, IconLayoutDistributeVertical,
-  IconLayoutDistributeHorizontalFilled, IconLayoutDistributeVerticalFilled,
-  IconAlignBoxCenterTop,
 } from '@tabler/icons-react';
-import {
-  alignSlotsLeft, alignSlotsRight, alignSlotsTop, alignSlotsBottom,
-  centerSlotsHorizontally, centerSlotsVertically,
-  distributeSlotsHorizontally, distributeSlotsVertically,
-  distributeSlotsHorizontallyByGap, distributeSlotsVerticallyByGap,
-} from '@mullion/shared-utils';
 import type { IDockviewPanelProps } from 'dockview';
 import { useBuilderDock } from './BuilderDockContext';
 import { LayerPanel } from './LayerPanel';
@@ -101,82 +90,6 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
     // Auto-select the new mask sublayer so properties panel opens
     setSelectedMaskSlotId(singleSelectedSlot.id);
   }, [singleSelectedSlot, builder, setSelectedMaskSlotId]);
-
-  // Resolve the selected slots for alignment operations
-  const selectedSlots = builder.template.slots.filter((s) =>
-    builder.selectedSlotIds.has(s.id)
-  );
-
-  const applyAlignment = useCallback(
-    (updates: Record<string, Partial<import('@/types').LayoutSlot>>) => {
-      builder.updateSlots(updates, tr('lb_layers_align_slots', 'Align slots'));
-    },
-    [builder, tr],
-  );
-
-  // Group-aware alignment: groups where ALL members are selected move as a unit.
-  // A virtual LayoutSlot is created for each such group using its computed bounding
-  // box; free (ungrouped) selected slots are passed through unchanged. After
-  // alignment, the delta of each virtual slot is applied to all its member slots.
-  const applyAlignmentGroupAware = useCallback(
-    (fn: (slots: import('@/types').LayoutSlot[]) => Record<string, Partial<import('@/types').LayoutSlot>>) => {
-      const groups = builder.template.groups ?? [];
-      const fullySelectedGroups = groups.filter(
-        (g) => g.memberIds.length > 0 && g.memberIds.every((id) => builder.selectedSlotIds.has(id)),
-      );
-
-      if (fullySelectedGroups.length === 0) {
-        applyAlignment(fn(selectedSlots));
-        return;
-      }
-
-      const groupMemberIds = new Set(fullySelectedGroups.flatMap((g) => g.memberIds));
-      const freeSlots = selectedSlots.filter((s) => !groupMemberIds.has(s.id));
-
-      const virtualSlots: import('@/types').LayoutSlot[] = fullySelectedGroups.map((g) => {
-        const members = builder.template.slots.filter((s) => g.memberIds.includes(s.id));
-        const minX = Math.min(...members.map((s) => s.x));
-        const minY = Math.min(...members.map((s) => s.y));
-        const maxRight = Math.max(...members.map((s) => s.x + s.width));
-        const maxBottom = Math.max(...members.map((s) => s.y + s.height));
-        return {
-          ...members[0]!,
-          id: `__group__${g.id}`,
-          x: minX, y: minY,
-          width: maxRight - minX,
-          height: maxBottom - minY,
-        };
-      });
-
-      const rawUpdates = fn([...freeSlots, ...virtualSlots]);
-      const finalUpdates: Record<string, Partial<import('@/types').LayoutSlot>> = {};
-
-      for (const s of freeSlots) {
-        if (rawUpdates[s.id]) finalUpdates[s.id] = rawUpdates[s.id]!;
-      }
-
-      for (const vSlot of virtualSlots) {
-        const update = rawUpdates[vSlot.id];
-        if (!update) continue;
-        const dx = (update.x ?? vSlot.x) - vSlot.x;
-        const dy = (update.y ?? vSlot.y) - vSlot.y;
-        const groupId = vSlot.id.slice('__group__'.length);
-        const group = fullySelectedGroups.find((g) => g.id === groupId)!;
-        for (const memberId of group.memberIds) {
-          const member = builder.template.slots.find((s) => s.id === memberId);
-          if (member) {
-            finalUpdates[memberId] = {
-              ...(dx !== 0 ? { x: member.x + dx } : {}),
-              ...(dy !== 0 ? { y: member.y + dy } : {}),
-            };
-          }
-        }
-      }
-
-      builder.updateSlots(finalUpdates, tr('lb_layers_align_slots', 'Align slots'));
-    },
-    [builder, selectedSlots, applyAlignment, tr],
-  );
 
   /** Add an empty mask sublayer to an arbitrary slot by ID — used from the layer row context menu. */
   const handleAddMaskForSlot = useCallback(
@@ -289,71 +202,6 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
               aria-label={tr('lb_layers_dup_sel_aria', 'Duplicate selected slots')}
             >
               <IconCopy size={14} />
-            </ActionIcon>
-          </Tooltip>
-        </Group>
-      )}
-
-      {/* Alignment toolbar — shown when 2+ slots selected */}
-      {!builder.isPreview && builder.selectedSlotIds.size >= 2 && (
-        <Group
-          gap="4xs"
-          paddingInline={6}
-          paddingBlock={3}
-          style={{
-            borderBottom: '1px solid var(--mullion-builder-border)',
-            flexShrink: 0,
-          }}
-        >
-          <Tooltip label={tr('lb_layers_align_left', 'Align left edges')}>
-            <ActionIcon size="xs" variant="subtle" onClick={() => applyAlignmentGroupAware(alignSlotsLeft)} aria-label={tr('lb_layers_align_left', 'Align left edges')}>
-              <IconAlignBoxLeftMiddle size={13} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label={tr('lb_layers_center_h', 'Center horizontally')}>
-            <ActionIcon size="xs" variant="subtle" onClick={() => applyAlignmentGroupAware(centerSlotsHorizontally)} aria-label={tr('lb_layers_center_h', 'Center horizontally')}>
-              <IconAlignBoxCenterMiddle size={13} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label={tr('lb_layers_align_right', 'Align right edges')}>
-            <ActionIcon size="xs" variant="subtle" onClick={() => applyAlignmentGroupAware(alignSlotsRight)} aria-label={tr('lb_layers_align_right', 'Align right edges')}>
-              <IconAlignBoxRightMiddle size={13} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label={tr('lb_layers_dist_hc_tt', 'Distribute by center (horizontal)')}>
-            <ActionIcon size="xs" variant="subtle" onClick={() => applyAlignmentGroupAware(distributeSlotsHorizontally)} aria-label={tr('lb_layers_dist_hc_aria', 'Distribute horizontally by center')}>
-              <IconLayoutDistributeHorizontal size={13} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label={tr('lb_layers_dist_hg_tt', 'Distribute by gap (horizontal)')}>
-            <ActionIcon size="xs" variant="subtle" onClick={() => applyAlignmentGroupAware(distributeSlotsHorizontallyByGap)} aria-label={tr('lb_layers_dist_hg_aria', 'Distribute horizontally by gap')}>
-              <IconLayoutDistributeHorizontalFilled size={13} />
-            </ActionIcon>
-          </Tooltip>
-          <Divider orientation="vertical" />
-          <Tooltip label={tr('lb_layers_align_top', 'Align top edges')}>
-            <ActionIcon size="xs" variant="subtle" onClick={() => applyAlignmentGroupAware(alignSlotsTop)} aria-label={tr('lb_layers_align_top', 'Align top edges')}>
-              <IconAlignBoxTopCenter size={13} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label={tr('lb_layers_center_v', 'Center vertically')}>
-            <ActionIcon size="xs" variant="subtle" onClick={() => applyAlignmentGroupAware(centerSlotsVertically)} aria-label={tr('lb_layers_center_v', 'Center vertically')}>
-              <IconAlignBoxCenterTop size={13} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label={tr('lb_layers_align_bottom', 'Align bottom edges')}>
-            <ActionIcon size="xs" variant="subtle" onClick={() => applyAlignmentGroupAware(alignSlotsBottom)} aria-label={tr('lb_layers_align_bottom', 'Align bottom edges')}>
-              <IconAlignBoxBottomCenter size={13} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label={tr('lb_layers_dist_vc_tt', 'Distribute by center (vertical)')}>
-            <ActionIcon size="xs" variant="subtle" onClick={() => applyAlignmentGroupAware(distributeSlotsVertically)} aria-label={tr('lb_layers_dist_vc_aria', 'Distribute vertically by center')}>
-              <IconLayoutDistributeVertical size={13} />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip label={tr('lb_layers_dist_vg_tt', 'Distribute by gap (vertical)')}>
-            <ActionIcon size="xs" variant="subtle" onClick={() => applyAlignmentGroupAware(distributeSlotsVerticallyByGap)} aria-label={tr('lb_layers_dist_vg_aria', 'Distribute vertically by gap')}>
-              <IconLayoutDistributeVerticalFilled size={13} />
             </ActionIcon>
           </Tooltip>
         </Group>

@@ -2,10 +2,11 @@
  * Tests for ContextualToolbar — the floating contextual action toolbar.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@/test/test-utils';
+import { render, screen, fireEvent, within } from '@/test/test-utils';
 import '@testing-library/jest-dom/vitest';
 import { ContextualToolbar, type ContextualToolbarCallbacks, type SelectionRect } from './ContextualToolbar';
 import type { LayoutGroup } from '@/types';
+import type { ArrangeSlots } from './arrangeSlots';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -164,6 +165,45 @@ describe('ContextualToolbar — multi-slot selection', () => {
     renderToolbar({ selectedSlotIds: new Set(['s1', 's2']), callbacks });
     fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
     expect(callbacks.onDelete).toHaveBeenCalledTimes(1);
+  });
+});
+
+// [P81-B] Align and distribute left the Layers panel: on the toolbar they are one menu button beside Fit, since eight
+// icons would double a toolbar that sits on the canvas (designer, 2026-11-05).
+describe('ContextualToolbar — Align and distribute (P81-B)', () => {
+  const arrange = (units: number, run = vi.fn()): ArrangeSlots => ({
+    align: [{ key: 'left', label: 'Align left edges', icon: null, run: () => run('left') }],
+    distribute: [{ key: 'h-gap', label: 'Distribute horizontally by gap', icon: null, run: () => run('h-gap') }],
+    canAlign: units >= 2,
+    canDistribute: units >= 3,
+  });
+  const fitSelection = { label: 'Fit selection to canvas', run: vi.fn() };
+
+  it('is one menu button, just before Fit', () => {
+    renderToolbar({ selectedSlotIds: new Set(['s1', 's2']), callbacks: makeCallbacks({ arrange: arrange(2), fitSelection }) });
+    const button = screen.getByRole('button', { name: 'Align and distribute' });
+    expect(button).toHaveAttribute('aria-haspopup', 'menu');
+    const buttons = within(screen.getByRole('toolbar')).getAllByRole('button');
+    expect(buttons[buttons.indexOf(button) + 1]).toHaveAccessibleName('Fit selection to canvas');
+  });
+
+  it('opens on the aligns and distributes in two named groups, and runs one', async () => {
+    const run = vi.fn();
+    renderToolbar({ selectedSlotIds: new Set(['s1', 's2', 's3']), callbacks: makeCallbacks({ arrange: arrange(3, run), fitSelection }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Align and distribute' }));
+    const align = await screen.findByRole('group', { name: 'Align' });
+    expect(within(align).getByRole('menuitem', { name: 'Align left edges' })).toBeInTheDocument();
+    const distribute = screen.getByRole('group', { name: 'Distribute' });
+    fireEvent.click(within(distribute).getByRole('menuitem', { name: 'Distribute horizontally by gap' }));
+    expect(run).toHaveBeenCalledWith('h-gap');
+  });
+
+  it('with two, the distributes are disabled and say why', async () => {
+    renderToolbar({ selectedSlotIds: new Set(['s1', 's2']), callbacks: makeCallbacks({ arrange: arrange(2), fitSelection }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Align and distribute' }));
+    const item = await screen.findByRole('menuitem', { name: 'Distribute horizontally by gap' });
+    expect(item).toHaveAttribute('data-disabled');
+    expect(item).toHaveAccessibleDescription('Select three or more slots to distribute.');
   });
 });
 

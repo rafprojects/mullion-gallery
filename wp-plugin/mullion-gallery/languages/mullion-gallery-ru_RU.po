@@ -7853,10 +7853,6 @@ msgstr "Инструмент «Рука» — панорамирование х�
 msgid "Hand tool"
 msgstr "Инструмент «Рука»"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2337
-msgid "Fit canvas to viewport (F)"
-msgstr "Подогнать холст к области просмотра (F)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2338
 #: includes/i18n/class-mullion-frontend-strings.php:2443
 msgid "Fit canvas to viewport"
@@ -7890,10 +7886,6 @@ msgstr "Рамка устройства"
 #: includes/i18n/class-mullion-frontend-strings.php:2345
 msgid "Toggle device frame chrome"
 msgstr "Переключить обрамление рамки устройства"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2346
-msgid "Align slots"
-msgstr "Выровнять слоты"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2347
 msgid "Add slot"
@@ -7937,17 +7929,9 @@ msgstr "Центрировать по горизонтали"
 msgid "Align right edges"
 msgstr "Выровнять правые края"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2357
-msgid "Distribute by center (horizontal)"
-msgstr "Распределить по центру (горизонтально)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2358
 msgid "Distribute horizontally by center"
 msgstr "Распределить горизонтально по центру"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2359
-msgid "Distribute by gap (horizontal)"
-msgstr "Распределить по промежутку (горизонтально)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2360
 msgid "Distribute horizontally by gap"
@@ -7965,17 +7949,9 @@ msgstr "Центрировать по вертикали"
 msgid "Align bottom edges"
 msgstr "Выровнять нижние края"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2364
-msgid "Distribute by center (vertical)"
-msgstr "Распределить по центру (вертикально)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2365
 msgid "Distribute vertically by center"
 msgstr "Распределить вертикально по центру"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2366
-msgid "Distribute by gap (vertical)"
-msgstr "Распределить по промежутку (вертикально)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2367
 msgid "Distribute vertically by gap"
@@ -10777,3 +10753,15 @@ msgstr "Использовать ширину контейнера"
 
 msgid "Grid size"
 msgstr "Размер сетки"
+
+msgid "Align"
+msgstr "Выровнять"
+
+msgid "Distribute"
+msgstr "Распределить"
+
+msgid "Select three or more slots to distribute."
+msgstr "Выберите три слота или больше, чтобы распределить их."
+
+msgid "Align and distribute"
+msgstr "Выровнять и распределить"

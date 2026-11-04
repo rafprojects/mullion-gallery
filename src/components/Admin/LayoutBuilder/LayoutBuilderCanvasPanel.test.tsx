@@ -6,7 +6,7 @@
  * the test isolates the breakpoint SegmentedControl.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, fireEvent } from '@/test/test-utils';
+import { render, fireEvent, screen } from '@/test/test-utils';
 import '@testing-library/jest-dom/vitest';
 
 const showProUpsell = vi.fn();
@@ -27,6 +27,7 @@ vi.mock('@mullion/shared-utils', async (importOriginal) => ({
 }));
 
 const setActiveBreakpoint = vi.fn();
+let snapMode = 'off';
 
 function makeBuilder() {
   const noop = vi.fn();
@@ -48,7 +49,7 @@ vi.mock('./BuilderDockContext', () => ({
   useBuilderDock: () => ({
     builder: makeBuilder(),
     media: [],
-    snapMode: 'off', setSnapMode: vi.fn(),
+    snapMode, setSnapMode: vi.fn(),
     snapThreshold: 8, setSnapThreshold: vi.fn(),
     showGrid: false, setShowGrid: vi.fn(),
     gridSizePx: 16, setGridSizePx: vi.fn(),
@@ -114,5 +115,26 @@ describe('LayoutBuilderCanvasPanel — per-breakpoint pro gate', () => {
 
     expect(setActiveBreakpoint).toHaveBeenCalledWith('tablet');
     expect(showProUpsell).not.toHaveBeenCalled();
+  });
+});
+
+// [P81-B] Snap stays in the footer, mode and sensitivity together; the slider ends in its value and is disabled while
+// snap is off, since a sensitivity for nothing should not look adjustable (designer, 2026-11-05).
+describe('LayoutBuilderCanvasPanel — snap sensitivity (P81-B)', () => {
+  afterEach(() => { snapMode = 'off'; });
+
+  it('shows the sensitivity with snap off, disabled, ending in its value', () => {
+    const { container } = render(<LayoutBuilderCanvasPanel {...panelProps} />);
+    const thumb = screen.getByRole('slider', { name: 'Snap sensitivity' });
+    expect(thumb).toBeDisabled();
+    const slider = container.querySelector('[data-lb-footer] .mullion-slider')!;
+    expect(slider).toHaveAttribute('data-disabled');
+    expect(slider.querySelector('.mullion-slider-readout')).toHaveTextContent('8px');
+  });
+
+  it('enables it with snap on', () => {
+    snapMode = 'guides';
+    render(<LayoutBuilderCanvasPanel {...panelProps} />);
+    expect(screen.getByRole('slider', { name: 'Snap sensitivity' })).toBeEnabled();
   });
 });

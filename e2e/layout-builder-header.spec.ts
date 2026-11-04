@@ -166,3 +166,38 @@ test('Escape closes a header menu and leaves the builder open', async ({ page })
     await expect(canvas, `the builder after Escape on ${name}`).toBeVisible();
   }
 });
+
+// [P81-B] The designer asked (2026-11-05) whether Escape with nothing selected asks before discarding, as Close does
+// and as the campaign and config editors do. It does: both go through one check, which asks only when something changed.
+test('Escape asks "Discard changes?" only when something has changed', async ({ page }) => {
+  const canvas = await openBuilder(page);
+  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeAttached();
+  // The new slot is selected, so the first Escape deselects it.
+  const toolbar = page.getByRole('toolbar', { name: 'Selection actions' });
+  await expect(toolbar).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(toolbar).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  const ask = page.getByRole('dialog', { name: 'Discard changes?' });
+  await expect(ask).toBeVisible();
+  await ask.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(canvas, 'Keep editing keeps the builder and the slot').toBeVisible();
+  await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeAttached();
+
+  // Focus comes back to the name field, whose Escape is its own, so Tab leaves it first.
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(ask).toBeVisible();
+  await ask.getByRole('button', { name: 'Discard' }).click();
+  await expect(canvas).toHaveCount(0);
+
+  // Nothing changed: straight out. The builder opens in its name field, whose Escape is its own, so Tab leaves it.
+  await page.getByRole('button', { name: 'New Layout' }).click();
+  await expect(canvas).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(ask).toHaveCount(0);
+  await expect(canvas).toHaveCount(0);
+});

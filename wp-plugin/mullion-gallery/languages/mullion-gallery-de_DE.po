@@ -7853,10 +7853,6 @@ msgstr "Handwerkzeug — Arbeitsfläche verschieben (H)"
 msgid "Hand tool"
 msgstr "Handwerkzeug"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2337
-msgid "Fit canvas to viewport (F)"
-msgstr "Arbeitsfläche an Viewport anpassen (F)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2338
 #: includes/i18n/class-mullion-frontend-strings.php:2443
 msgid "Fit canvas to viewport"
@@ -7890,10 +7886,6 @@ msgstr "Geräterahmen"
 #: includes/i18n/class-mullion-frontend-strings.php:2345
 msgid "Toggle device frame chrome"
 msgstr "Geräterahmen-Chrome umschalten"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2346
-msgid "Align slots"
-msgstr "Slots ausrichten"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2347
 msgid "Add slot"
@@ -7937,17 +7929,9 @@ msgstr "Horizontal zentrieren"
 msgid "Align right edges"
 msgstr "Rechte Kanten ausrichten"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2357
-msgid "Distribute by center (horizontal)"
-msgstr "Nach Mitte verteilen (horizontal)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2358
 msgid "Distribute horizontally by center"
 msgstr "Horizontal nach Mitte verteilen"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2359
-msgid "Distribute by gap (horizontal)"
-msgstr "Nach Abstand verteilen (horizontal)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2360
 msgid "Distribute horizontally by gap"
@@ -7965,17 +7949,9 @@ msgstr "Vertikal zentrieren"
 msgid "Align bottom edges"
 msgstr "Untere Kanten ausrichten"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2364
-msgid "Distribute by center (vertical)"
-msgstr "Nach Mitte verteilen (vertikal)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2365
 msgid "Distribute vertically by center"
 msgstr "Vertikal nach Mitte verteilen"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2366
-msgid "Distribute by gap (vertical)"
-msgstr "Nach Abstand verteilen (vertikal)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2367
 msgid "Distribute vertically by gap"
@@ -10777,3 +10753,15 @@ msgstr "Containerbreite verwenden"
 
 msgid "Grid size"
 msgstr "Rastergröße"
+
+msgid "Align"
+msgstr "Ausrichten"
+
+msgid "Distribute"
+msgstr "Verteilen"
+
+msgid "Select three or more slots to distribute."
+msgstr "Wählen Sie drei oder mehr Slots aus, um sie zu verteilen."
+
+msgid "Align and distribute"
+msgstr "Ausrichten und verteilen"

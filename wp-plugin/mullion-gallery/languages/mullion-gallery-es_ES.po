@@ -7853,10 +7853,6 @@ msgstr "Herramienta mano — desplazar el lienzo (H)"
 msgid "Hand tool"
 msgstr "Herramienta mano"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2337
-msgid "Fit canvas to viewport (F)"
-msgstr "Ajustar el lienzo a la ventana (F)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2338
 #: includes/i18n/class-mullion-frontend-strings.php:2443
 msgid "Fit canvas to viewport"
@@ -7890,10 +7886,6 @@ msgstr "Marco de dispositivo"
 #: includes/i18n/class-mullion-frontend-strings.php:2345
 msgid "Toggle device frame chrome"
 msgstr "Alternar el marco del dispositivo"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2346
-msgid "Align slots"
-msgstr "Alinear ranuras"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2347
 msgid "Add slot"
@@ -7937,17 +7929,9 @@ msgstr "Centrar horizontalmente"
 msgid "Align right edges"
 msgstr "Alinear bordes derechos"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2357
-msgid "Distribute by center (horizontal)"
-msgstr "Distribuir por centro (horizontal)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2358
 msgid "Distribute horizontally by center"
 msgstr "Distribuir horizontalmente por centro"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2359
-msgid "Distribute by gap (horizontal)"
-msgstr "Distribuir por espaciado (horizontal)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2360
 msgid "Distribute horizontally by gap"
@@ -7965,17 +7949,9 @@ msgstr "Centrar verticalmente"
 msgid "Align bottom edges"
 msgstr "Alinear bordes inferiores"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2364
-msgid "Distribute by center (vertical)"
-msgstr "Distribuir por centro (vertical)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2365
 msgid "Distribute vertically by center"
 msgstr "Distribuir verticalmente por centro"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2366
-msgid "Distribute by gap (vertical)"
-msgstr "Distribuir por espaciado (vertical)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2367
 msgid "Distribute vertically by gap"
@@ -10777,3 +10753,15 @@ msgstr "Usar el ancho del contenedor"
 
 msgid "Grid size"
 msgstr "Tamaño de la cuadrícula"
+
+msgid "Align"
+msgstr "Alinear"
+
+msgid "Distribute"
+msgstr "Distribuir"
+
+msgid "Select three or more slots to distribute."
+msgstr "Seleccione tres o más ranuras para distribuirlas."
+
+msgid "Align and distribute"
+msgstr "Alinear y distribuir"

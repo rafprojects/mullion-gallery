@@ -16,11 +16,15 @@ import {
   IconArrowsMinimize,
   IconSeparatorVertical,
   IconSeparatorHorizontal,
+  IconLayoutAlignLeft,
+  IconLayoutDistributeHorizontal,
 } from '@tabler/icons-react';
 import type { DockviewApi } from 'dockview';
 import type { LayoutScope } from '@/hooks/useBuilderWorkspacePrefs';
 import { uiRem, Group, Button, Menu, Divider } from '@/ui';
 import { SIDE_PANELS, addSidePanel, type SidePanel } from './dockPanels';
+import type { ArrangeSlots } from './arrangeSlots';
+import { AlignItems, DistributeItems } from './ArrangeMenuItems';
 
 
 const PANEL_LABELS: Record<SidePanel, string> = {
@@ -67,6 +71,8 @@ export interface LayoutBuilderMenuBarProps {
   onAddGuide: (axis: 'x' | 'y') => void;
   /** [P81-B] Fit … to canvas, named for what it moves (part 3c). */
   fitSlots: { label: string; run: () => void; disabled: boolean };
+  /** [P81-B] Align and distribute, from the Layers panel (designer, 2026-11-05). */
+  arrange: ArrangeSlots;
 }
 
 // [P81-B] Neutral triggers: Save is the header's one primary (designer, 2026-11-03, the builder pass §4.8).
@@ -94,7 +100,7 @@ export function LayoutBuilderMenuBar({
   showSlotIndices, setShowSlotIndices,
   dockApiRef, templateId, rootId,
   layoutScope, setLayoutScope,
-  guideCount, onClearGuides, onAddGuide, fitSlots,
+  guideCount, onClearGuides, onAddGuide, fitSlots, arrange,
 }: LayoutBuilderMenuBarProps) {
   const { t } = useTranslation('mullion');
   const panelTitle = useCallback((id: SidePanel) => t(`lb_menu_panel_${id}`, PANEL_LABELS[id]), [t]);
@@ -177,8 +183,17 @@ export function LayoutBuilderMenuBar({
           {t('lb_menu_delete', 'Delete')}
         </Menu.Item>
         <Menu.Divider />
-        {/* [P81-B] Fit … to canvas moves slots, so it is an arrange action, named for what it moves (part 3c). */}
+        {/* [P81-B] Fit … to canvas moves slots, so it is an arrange action, named for what it moves (part 3c). Align
+            and distribute joined it from the Layers panel; Distribute opens with two, to say it needs three. */}
         <Menu.Group label={t('lb_menu_arrange', 'Arrange')}>
+          <Menu.Submenu label={t('lb_menu_align', 'Align')} leftSection={<IconLayoutAlignLeft size={14} />}
+            disabled={!arrange.canAlign} width={220}>
+            <AlignItems arrange={arrange} />
+          </Menu.Submenu>
+          <Menu.Submenu label={t('lb_menu_distribute', 'Distribute')} leftSection={<IconLayoutDistributeHorizontal size={14} />}
+            disabled={!arrange.canAlign} width={260}>
+            <DistributeItems arrange={arrange} />
+          </Menu.Submenu>
           <Menu.Item leftSection={<IconArrowsMinimize size={14} />} onClick={fitSlots.run} disabled={fitSlots.disabled}>
             {fitSlots.label}
           </Menu.Item>

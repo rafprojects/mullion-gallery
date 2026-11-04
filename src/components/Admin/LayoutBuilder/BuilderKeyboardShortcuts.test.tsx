@@ -362,6 +362,28 @@ describe('LayoutBuilderModal — keyboard shortcuts (P19-A)', () => {
     trigger.remove();
   });
 
+  // [P81-B] A key typed in an open menu is the menu's: its typeahead, or Delete or Escape meant for it. N in Edit added a
+  // slot and Delete deleted the selection (found with the Arrange submenus, 2026-11-05).
+  it('a plain key from inside an open menu leaves the builder alone', () => {
+    const mockOnClose = vi.fn();
+    mockSelectedSlotIds.add('slot-1');
+    renderModal({ onClose: mockOnClose });
+    const builderDiv = document.body.querySelector('[data-testid="builder-keyboard-handler"]') as HTMLElement;
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    const item = document.createElement('div');
+    item.setAttribute('role', 'menuitem');
+    menu.appendChild(item);
+    builderDiv.appendChild(menu);
+    for (const key of ['n', 'Delete', 'Escape', 'f']) fireEvent.keyDown(item, { key, bubbles: true, composed: true });
+    expect(mockBuilderReturn.addSlot).not.toHaveBeenCalled();
+    expect(mockRemoveSlots).not.toHaveBeenCalled();
+    expect(mockClearSelection).not.toHaveBeenCalled();
+    expect(mockOnClose).not.toHaveBeenCalled();
+    menu.remove();
+    mockSelectedSlotIds.delete('slot-1');
+  });
+
   it('Escape calls onClose when nothing is selected', () => {
     const mockOnClose = vi.fn();
     renderModal({ onClose: mockOnClose });

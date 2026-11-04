@@ -23,13 +23,14 @@ vi.mock('@mullion/shared-utils', async (importOriginal) => ({
 }));
 
 const addText = vi.fn(() => 'new-text-id');
+let selectedSlotIds = new Set<string>();
 
 function makeBuilder() {
   const noop = vi.fn();
   return {
     isPreview: false,
     template: { slots: [], overlays: [], texts: [], groups: [], guides: [], breakpointOverrides: {} },
-    selectedSlotIds: [],
+    selectedSlotIds,
     addText,
     addSlot: noop,
     clearSelection: noop,
@@ -97,5 +98,17 @@ describe('LayoutBuilderLayersPanel — text-layer pro gate', () => {
     window.__MULLION_CONFIG__ = { license: { isPro: true, tier: null, upgradeUrl: '' } };
     const { container } = render(<LayoutBuilderLayersPanel {...panelProps} />);
     await expectNoA11yViolations(container);
+  });
+});
+
+// [P81-B] Align and distribute moved to Edit's Arrange group and the selection toolbar, and nothing is left behind
+// here: the Layers panel is about order, visibility and locking (designer, 2026-11-05).
+describe('LayoutBuilderLayersPanel — no arrange bar (P81-B)', () => {
+  afterEach(() => { selectedSlotIds = new Set(); });
+
+  it('shows no align or distribute control with several slots selected', () => {
+    selectedSlotIds = new Set(['s1', 's2', 's3']);
+    render(<LayoutBuilderLayersPanel {...panelProps} />);
+    expect(screen.queryByRole('button', { name: /^Align|^Center|^Distribute/ })).toBeNull();
   });
 });

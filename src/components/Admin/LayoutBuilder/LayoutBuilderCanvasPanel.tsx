@@ -7,6 +7,7 @@ import type { IDockviewPanelProps } from 'dockview';
 import { useBuilderDock } from './BuilderDockContext';
 import { pressedToggle } from './pressedToggle';
 import { BREAKPOINT_EDIT_WIDTHS, useFitSlots } from './fitSlots';
+import { useArrangeSlots } from './arrangeSlots';
 import { LayoutCanvas } from './LayoutCanvas';
 import type { ContextualToolbarCallbacks } from './ContextualToolbar';
 import { CanvasTransformContext, useRootId } from '@mullion/shared-utils';
@@ -110,6 +111,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
   const rootId = useRootId();
 
   const fitSlots = useFitSlots(builder, announce);
+  const arrange = useArrangeSlots(builder);
   const contextualToolbarCallbacks = useMemo<ContextualToolbarCallbacks>(
     () => ({
       onDuplicate: handleDuplicateSelected,
@@ -123,12 +125,13 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
       onSendBackward: handleSendBackwardSelected,
       announce,
       fitSelection: { label: fitSlots.label, run: fitSlots.run },
+      arrange,
     }),
     [
       handleDuplicateSelected, handleDeleteSelected,
       handleCreateGroup, handleUngroupSelected,
       handleGroupLockToggle, handleGroupVisibilityToggle, handleGroupRename,
-      handleBringForwardSelected, handleSendBackwardSelected, announce, fitSlots.label, fitSlots.run,
+      handleBringForwardSelected, handleSendBackwardSelected, announce, fitSlots.label, fitSlots.run, arrange,
     ],
   );
 
@@ -520,7 +523,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
                 and zoom at the right. The view switches are in View and the width and grid size in the Canvas section;
                 snap stays until the designer answers how its sensitivity works (part 3c). */}
             <Group gap="md" justify="space-between" wrap="wrap">
-              <Group gap="md" wrap="nowrap">
+              <Group gap="sm" wrap="nowrap">
                 {/* ── P58-B: Breakpoint edit mode ─────────────────── */}
                 {/* P62-G: per-breakpoint editing is Pro — the whole switcher (and its
                     trailing divider) is absent from the free WP.org build, so free users
@@ -569,24 +572,27 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
                     size="xs"
                     aria-label={tr('lb_canvas_snap_mode', 'Snap mode')}
                   />
-                  {snapMode !== 'off' && (
-                    <>
-                      <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>
-                        {tr('lb_canvas_sensitivity', 'Sensitivity:')}
-                      </Text>
-                      <Slider
-                        value={snapThreshold}
-                        onChange={setSnapThreshold}
-                        min={2}
-                        max={30}
-                        step={1}
-                        size="xs"
-                        style={{ width: uiRem(5) }}
-                        label={(v) => `${v}px`}
-                        aria-label={tr('lb_canvas_snap_sens', 'Snap sensitivity')}
-                      />
-                    </>
-                  )}
+                  {/* [P81-B] Beside its mode, ending in its value, and disabled while snap is off (designer,
+                      2026-11-05): a sensitivity for nothing should not look adjustable. The label takes rule 16's ink. */}
+                  <Text size="xs" tone="muted" style={{
+                    whiteSpace: 'nowrap',
+                    ...(snapMode === 'off' ? { color: 'var(--mullion-color-border-strong)' } : {}),
+                  }}>
+                    {tr('lb_canvas_sensitivity', 'Sensitivity:')}
+                  </Text>
+                  <Slider
+                    readout
+                    value={snapThreshold}
+                    onChange={setSnapThreshold}
+                    min={2}
+                    max={30}
+                    step={1}
+                    size="xs"
+                    disabled={snapMode === 'off'}
+                    style={{ width: uiRem(7) }}
+                    label={(v) => `${v}px`}
+                    aria-label={tr('lb_canvas_snap_sens', 'Snap sensitivity')}
+                  />
                 </Group>
               </Group>
 
@@ -684,12 +690,15 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
               <Divider orientation="vertical" />
               {/* Zoom controls visible in preview mode too */}
               <Group gap="3xs" wrap="nowrap">
-                <Tooltip label={tr('lb_canvas_fit_cv_f', 'Fit canvas to viewport (F)')}>
+                {/* [P81-B] The edit footer's own fit and zoom: neutral, since teal is for Save and selection (designer,
+                    2026-11-05), and the one view fit's name. */}
+                <Tooltip label={tr('lb_canvas_fit_tt', 'Fit (F)')}>
                   <ActionIcon aria-keyshortcuts="F"
                     variant="subtle"
+                    tone="default"
                     size="sm"
                     onClick={handleFitCanvas}
-                    aria-label={tr('lb_canvas_fit_cv_aria', 'Fit canvas to viewport')}
+                    aria-label={tr('lb_canvas_fit', 'Fit')}
                   >
                     <IconArrowsMaximize size={14} />
                   </ActionIcon>
@@ -698,6 +707,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
                   <Button
                     size="xs"
                     variant="subtle"
+                    tone="default"
                     onClick={handleResetZoom}
                     style={{ minWidth: 52, fontVariantNumeric: 'tabular-nums' }}
                     aria-label={tr('lb_canvas_zoom_aria', 'Zoom {{pct}}%, click to reset', { pct: Math.round(scale * 100) })}

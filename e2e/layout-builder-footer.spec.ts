@@ -109,3 +109,50 @@ test('Fit … to canvas is in Edit and on the selection toolbar, named for what 
   await edit.click();
   await expect(arrange.getByRole('menuitem', { name: 'Fit selection to Tablet' })).toBeVisible();
 });
+
+/** The colour a token resolves to inside `el`, as a probe reads it. */
+async function tokenColor(el: import('@playwright/test').Locator, token: string) {
+  return el.evaluate((node, tok) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${tok})`;
+    node.appendChild(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    return c;
+  }, token);
+}
+
+// [P81-B] Snap stays in the footer, mode and sensitivity together (designer, 2026-11-05). The slider ends in its value,
+// and while snap is off it is disabled with rule 16's ink, since a sensitivity for nothing should not look adjustable.
+test('snap sensitivity ends in its value and is disabled while snap is off', async ({ page }) => {
+  await openBuilder(page);
+  const bar = footer(page);
+  const slider = bar.getByRole('slider', { name: 'Snap sensitivity' });
+  const readout = bar.locator('.mullion-slider-readout');
+  const value = await slider.getAttribute('aria-valuenow');
+  await expect(readout).toHaveText(`${value}px`);
+  await expect(slider).toBeEnabled();
+
+  await bar.getByRole('radiogroup', { name: 'Snap mode' }).getByRole('radio', { name: 'Off' }).click();
+  await expect(slider).toBeDisabled();
+  await expect(readout, 'the value stays in view').toHaveText(`${value}px`);
+  const disabledInk = await tokenColor(bar, '--mullion-color-border-strong');
+  expect(await readout.evaluate((el) => getComputedStyle(el).color)).toBe(disabledInk);
+  expect(await bar.getByText('Sensitivity:').evaluate((el) => getComputedStyle(el).color)).toBe(disabledInk);
+  expect((await bar.boundingBox())!.height, 'still one row').toBeLessThan(48);
+});
+
+// [P81-B] Teal is for Save and selection (designer, 2026-11-05): the preview bar's fit and zoom were still primary.
+test('the fit and zoom of the preview bar are neutral, and the fit is the one Fit', async ({ page }) => {
+  await openBuilder(page);
+  await page.locator('[data-lb-header]').getByRole('button', { name: 'Preview' }).click();
+  const bar = page.getByTestId('preview-preset-bar');
+  const fit = bar.getByRole('button', { name: 'Fit', exact: true });
+  const zoom = bar.getByRole('button', { name: /^Zoom \d+%/ });
+  await expect(fit).toHaveAttribute('aria-keyshortcuts', 'F');
+  const text = await tokenColor(bar, '--mullion-color-text');
+  for (const control of [fit, zoom]) {
+    await expect(control).toHaveAttribute('data-mullion-tone', 'default');
+    expect(await control.evaluate((el) => getComputedStyle(el).color)).toBe(text);
+  }
+});

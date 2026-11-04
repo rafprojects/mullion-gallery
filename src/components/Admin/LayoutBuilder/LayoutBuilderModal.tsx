@@ -31,6 +31,7 @@ import { MissingMediaContext } from './missingMedia';
 import { addSidePanel } from './dockPanels';
 import { pressedToggle } from './pressedToggle';
 import { useFitSlots } from './fitSlots';
+import { useArrangeSlots } from './arrangeSlots';
 import { LayoutBuilderLayersPanel } from './LayoutBuilderLayersPanel';
 import { LayoutBuilderMediaPanel } from './LayoutBuilderMediaPanel';
 import { LayoutBuilderCanvasPanel } from './LayoutBuilderCanvasPanel';
@@ -447,6 +448,7 @@ export function LayoutBuilderModal({
 
   // [P81-B] Fit … to canvas, for Edit's Arrange group (part 3c).
   const fitSlots = useFitSlots(builder, announce);
+  const arrange = useArrangeSlots(builder);
 
   // [P81-B] Slot numbers on the canvas, now a View item rather than a footer switch (part 3c).
   const [showSlotIndices, setShowSlotIndices] = useState(true);
@@ -705,6 +707,7 @@ export function LayoutBuilderModal({
               setShowSlotIndices={setShowSlotIndices}
               onAddGuide={builder.addGuide}
               fitSlots={fitSlots}
+              arrange={arrange}
               dockApiRef={dockApiRef}
               templateId={initialTemplate?.id ?? ''}
               rootId={rootId}

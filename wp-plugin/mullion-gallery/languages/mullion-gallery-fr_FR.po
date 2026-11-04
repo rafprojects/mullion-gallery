@@ -7853,10 +7853,6 @@ msgstr "Outil main — déplacer le canevas (H)"
 msgid "Hand tool"
 msgstr "Outil main"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2337
-msgid "Fit canvas to viewport (F)"
-msgstr "Ajuster le canevas à la fenêtre d’affichage (F)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2338
 #: includes/i18n/class-mullion-frontend-strings.php:2443
 msgid "Fit canvas to viewport"
@@ -7890,10 +7886,6 @@ msgstr "Cadre d’appareil"
 #: includes/i18n/class-mullion-frontend-strings.php:2345
 msgid "Toggle device frame chrome"
 msgstr "Basculer l’habillage du cadre d’appareil"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2346
-msgid "Align slots"
-msgstr "Aligner les emplacements"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2347
 msgid "Add slot"
@@ -7937,17 +7929,9 @@ msgstr "Centrer horizontalement"
 msgid "Align right edges"
 msgstr "Aligner les bords droits"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2357
-msgid "Distribute by center (horizontal)"
-msgstr "Répartir par centre (horizontal)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2358
 msgid "Distribute horizontally by center"
 msgstr "Répartir horizontalement par centre"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2359
-msgid "Distribute by gap (horizontal)"
-msgstr "Répartir par espacement (horizontal)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2360
 msgid "Distribute horizontally by gap"
@@ -7965,17 +7949,9 @@ msgstr "Centrer verticalement"
 msgid "Align bottom edges"
 msgstr "Aligner les bords inférieurs"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2364
-msgid "Distribute by center (vertical)"
-msgstr "Répartir par centre (vertical)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2365
 msgid "Distribute vertically by center"
 msgstr "Répartir verticalement par centre"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2366
-msgid "Distribute by gap (vertical)"
-msgstr "Répartir par espacement (vertical)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2367
 msgid "Distribute vertically by gap"
@@ -10777,3 +10753,15 @@ msgstr "Utiliser la largeur du conteneur"
 
 msgid "Grid size"
 msgstr "Taille de la grille"
+
+msgid "Align"
+msgstr "Aligner"
+
+msgid "Distribute"
+msgstr "Répartir"
+
+msgid "Select three or more slots to distribute."
+msgstr "Sélectionnez trois emplacements ou plus pour les répartir."
+
+msgid "Align and distribute"
+msgstr "Aligner et répartir"

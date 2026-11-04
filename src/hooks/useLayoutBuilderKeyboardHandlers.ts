@@ -60,6 +60,9 @@ export function useLayoutBuilderKeyboardHandlers({
       const origin = keyOrigin(e);
       if (origin?.closest(EDITABLE) || (origin instanceof HTMLElement && origin.isContentEditable)) return;
       if (e.key.startsWith('Arrow') && origin?.closest(ARROW_WIDGETS)) return;
+      // [P81-B] A plain key in an open menu is the menu's (its typeahead, or Delete or Escape meant for it): N in Edit
+      // added a slot. A shortcut with Control or Command still reaches the builder.
+      if (!e.ctrlKey && !e.metaKey && origin?.closest('[role="menu"]')) return;
 
       if (e.key === 'Delete' || e.key === 'Backspace') {
         handleDeleteSelected();

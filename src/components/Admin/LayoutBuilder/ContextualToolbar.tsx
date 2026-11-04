@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Group, ActionIcon, Button, TextInput, Modal, Tooltip } from '@/ui';
+import { Group, ActionIcon, Button, TextInput, Modal, Tooltip, Menu } from '@/ui';
 import {
   IconArrowsMinimize,
+  IconChevronDown,
+  IconLayoutAlignLeft,
   IconArrowDown,
   IconArrowUp,
   IconCopy,
@@ -19,6 +21,8 @@ import type { LayoutGroup } from '@/types';
 import { buildGroupMap, collectDescendantSlotIds, useCanvasTransform } from '@mullion/shared-utils';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { atScreenScale } from './screenScale';
+import type { ArrangeSlots } from './arrangeSlots';
+import { AlignItems, DistributeItems } from './ArrangeMenuItems';
 
 // ── Types ────────────────────────────────────────────────────
 
@@ -42,6 +46,8 @@ export interface ContextualToolbarCallbacks {
   announce: (msg: string) => void;
   /** [P81-B] Fit … to canvas, named for what it moves (part 3c); shown with a multi-slot selection. */
   fitSelection?: { label: string; run: () => void } | undefined;
+  /** [P81-B] Align and distribute, one menu beside Fit (designer, 2026-11-05). */
+  arrange?: ArrangeSlots | undefined;
 }
 
 export interface ContextualToolbarProps {
@@ -278,6 +284,37 @@ export function ContextualToolbar({
               <IconCopy size={14} />
             </ActionIcon>
           </Tooltip>
+          {/* [P81-B] One menu for the eight: eight icons would double a toolbar drawn at screen scale on the canvas
+              (designer, 2026-11-05). It is named for both, since a screen reader cannot see the distributes inside. */}
+          {callbacks.arrange && (
+            <Menu>
+              <Tooltip label={t('lb_ctb_arrange', 'Align and distribute')} openDelay={400}>
+                <Menu.Trigger
+                  render={
+                    <Button
+                      size="xs"
+                      compact
+                      variant="subtle"
+                      tone="default"
+                      rightSection={<IconChevronDown size={10} />}
+                      aria-label={t('lb_ctb_arrange', 'Align and distribute')}
+                    />
+                  }
+                >
+                  <IconLayoutAlignLeft size={14} />
+                </Menu.Trigger>
+              </Tooltip>
+              <Menu.Content side="bottom" align="start" width={260}>
+                <Menu.Group label={t('lb_menu_align', 'Align')}>
+                  <AlignItems arrange={callbacks.arrange} />
+                </Menu.Group>
+                <Menu.Divider />
+                <Menu.Group label={t('lb_menu_distribute', 'Distribute')}>
+                  <DistributeItems arrange={callbacks.arrange} />
+                </Menu.Group>
+              </Menu.Content>
+            </Menu>
+          )}
           {callbacks.fitSelection && (
             <Tooltip label={callbacks.fitSelection.label} openDelay={400}>
               <ActionIcon

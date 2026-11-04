@@ -7853,10 +7853,6 @@ msgstr "抓手工具 — 平移画布 (H)"
 msgid "Hand tool"
 msgstr "抓手工具"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2337
-msgid "Fit canvas to viewport (F)"
-msgstr "将画布适应视口 (F)"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2338
 #: includes/i18n/class-mullion-frontend-strings.php:2443
 msgid "Fit canvas to viewport"
@@ -7890,10 +7886,6 @@ msgstr "设备框架"
 #: includes/i18n/class-mullion-frontend-strings.php:2345
 msgid "Toggle device frame chrome"
 msgstr "切换设备框架外框"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2346
-msgid "Align slots"
-msgstr "对齐插槽"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2347
 msgid "Add slot"
@@ -7937,17 +7929,9 @@ msgstr "水平居中"
 msgid "Align right edges"
 msgstr "对齐右边缘"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2357
-msgid "Distribute by center (horizontal)"
-msgstr "按中心分布（水平）"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2358
 msgid "Distribute horizontally by center"
 msgstr "按中心水平分布"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2359
-msgid "Distribute by gap (horizontal)"
-msgstr "按间距分布（水平）"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2360
 msgid "Distribute horizontally by gap"
@@ -7965,17 +7949,9 @@ msgstr "垂直居中"
 msgid "Align bottom edges"
 msgstr "对齐下边缘"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2364
-msgid "Distribute by center (vertical)"
-msgstr "按中心分布（垂直）"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2365
 msgid "Distribute vertically by center"
 msgstr "按中心垂直分布"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2366
-msgid "Distribute by gap (vertical)"
-msgstr "按间距分布（垂直）"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2367
 msgid "Distribute vertically by gap"
@@ -10777,3 +10753,15 @@ msgstr "使用容器宽度"
 
 msgid "Grid size"
 msgstr "网格大小"
+
+msgid "Align"
+msgstr "对齐"
+
+msgid "Distribute"
+msgstr "分布"
+
+msgid "Select three or more slots to distribute."
+msgstr "请选择三个或更多插槽以进行分布。"
+
+msgid "Align and distribute"
+msgstr "对齐和分布"

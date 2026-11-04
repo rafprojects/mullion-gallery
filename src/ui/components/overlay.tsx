@@ -740,6 +740,8 @@ export interface MenuItemProps extends OverlayStyleProps {
   tone?: 'default' | 'danger' | undefined;
   /** Keep the menu open after a press, for a toggle. */
   closeOnClick?: boolean | undefined;
+  /** The id of a `Menu.Note` that says why the item is disabled, read with it. */
+  'aria-describedby'?: string | undefined;
 }
 
 /**
@@ -774,9 +776,14 @@ function MenuTrigger({ children, render, ref, ...rest }: TriggerProps) {
   );
 }
 
-function MenuContent({
+function MenuContent({ side = 'bottom', ...rest }: MenuContentProps) {
+  return <MenuPopup side={side} {...rest} />;
+}
+
+/** The popup of a menu or a submenu; a submenu's opens at the inline end, which follows the reading direction. */
+function MenuPopup({
   children,
-  side = 'bottom',
+  side,
   align = 'start',
   offset = 8,
   width,
@@ -786,7 +793,7 @@ function MenuContent({
   className,
   style,
   ...rest
-}: MenuContentProps) {
+}: Omit<MenuContentProps, 'side'> & { side: UiSide | 'inline-end' }) {
   const target = useAnchorTarget(container);
   const vars = customProperties({
     '--mullion-menu-width': spacingValue(width),
@@ -1022,6 +1029,63 @@ function MenuCheckboxItem({ checked, onCheckedChange, children, disabled, closeO
   );
 }
 
+/**
+ * A line of muted text in a menu that items point at with `aria-describedby` (P81-B): why they are disabled, said
+ * where everyone can read it. A tooltip on a disabled item reaches neither the keyboard nor touch.
+ */
+function MenuNote({ children, id, className, style }: OverlayStyleProps & { children?: ReactNode; id: string }) {
+  return (
+    <div id={id} className={cx('mullion-menu-note', className)} {...(style ? { style } : {})}>
+      {children}
+    </div>
+  );
+}
+
+export interface MenuSubmenuProps extends OverlayStyleProps {
+  /** The item that opens the submenu. */
+  label: ReactNode;
+  children?: ReactNode;
+  disabled?: boolean | undefined;
+  /** Content before the label, as on an item. */
+  leftSection?: ReactNode | undefined;
+  width?: UiSpacing | undefined;
+}
+
+/** The chevron that marks an item as opening a submenu, pointing the way it opens; `aria-haspopup` says it to assistive tech. */
+function MenuSubmenuChevron() {
+  return (
+    <svg className="mullion-menu-chevron" viewBox="0 0 16 16" aria-hidden focusable="false">
+      <path d="M6 3.5 L10.5 8 L6 12.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/**
+ * An item that opens a menu of its own (P81-B): the arrow key toward it, Enter or a hover opens it, and the arrow key
+ * back or Escape returns. Base UI's submenu owns that; the trigger takes an item's look and focus ring.
+ */
+function MenuSubmenu({ label, children, disabled, leftSection, width, className, style }: MenuSubmenuProps) {
+  return (
+    <BaseMenu.SubmenuRoot>
+      <BaseMenu.SubmenuTrigger
+        className={cx('mullion-menu-item', className)}
+        {...(style ? { style } : {})}
+        {...(disabled ? { disabled: true } : {})}
+        {...focusableInset}
+      >
+        {leftSection !== undefined && <span className="mullion-menu-item-section">{leftSection}</span>}
+        <span className="mullion-menu-item-label">{label}</span>
+        <span className="mullion-menu-item-section">
+          <MenuSubmenuChevron />
+        </span>
+      </BaseMenu.SubmenuTrigger>
+      <MenuPopup side="inline-end" offset={0} {...(width !== undefined ? { width } : {})}>
+        {children}
+      </MenuPopup>
+    </BaseMenu.SubmenuRoot>
+  );
+}
+
 Menu.Trigger = MenuTrigger;
 Menu.Content = MenuContent;
 Menu.Item = MenuItem;
@@ -1031,3 +1095,5 @@ Menu.Group = MenuGroup;
 Menu.RadioGroup = MenuRadioGroup;
 Menu.RadioItem = MenuRadioItem;
 Menu.CheckboxItem = MenuCheckboxItem;
+Menu.Note = MenuNote;
+Menu.Submenu = MenuSubmenu;

@@ -696,6 +696,63 @@ describe('the menu', () => {
     await userEvent.click(on);
     expect(onCheckedChange).toHaveBeenCalledWith(false);
   });
+
+  // [P81-B] Align and distribute are submenus of Edit's Arrange group (designer, 2026-11-05).
+  it('a submenu is an item that opens its own menu, by the arrow key, and can be disabled', async () => {
+    const onClick = vi.fn();
+    const user = userEvent.setup();
+    mount(
+      <Menu defaultOpened>
+        <Menu.Trigger>t</Menu.Trigger>
+        <Menu.Content>
+          <Menu.Submenu label="Align" leftSection={<svg data-testid="align-icon" />}>
+            <Menu.Item onClick={onClick}>Align left edges</Menu.Item>
+          </Menu.Submenu>
+          <Menu.Submenu label="Distribute" disabled>
+            <Menu.Item>Distribute horizontally by center</Menu.Item>
+          </Menu.Submenu>
+        </Menu.Content>
+      </Menu>,
+    );
+    const align = screen.getByRole('menuitem', { name: 'Align' });
+    expect(align.getAttribute('aria-haspopup')).toBe('menu');
+    expect(align.getAttribute(FOCUS_ATTR)).toBe('inset');
+    expect(within(align).getByTestId('align-icon')).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Distribute' }).getAttribute('aria-disabled')).toBe('true');
+
+    align.focus();
+    await user.keyboard('{ArrowRight}');
+    const item = await screen.findByRole('menuitem', { name: 'Align left edges' });
+    await user.click(item);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  // [P81-B] The toolbar's arrange menu ran 25px past the bottom of a 900px window: a menu scrolls within the room the
+  // positioner reports, as the select's list does.
+  it('a menu is no taller than the room it has', () => {
+    const rule = /\.mullion-menu\s*\{([^}]*)\}/.exec(uiStylesText())![1]!;
+    expect(rule).toContain('max-block-size: var(--available-height)');
+  });
+
+  // [P81-B] A disabled item says why in a line of the menu, read with it, not in a tooltip (designer, 2026-11-05).
+  it('an item takes a description, and a disabled item takes the disabled ink, not a fade', () => {
+    mount(
+      <Menu defaultOpened>
+        <Menu.Trigger>t</Menu.Trigger>
+        <Menu.Content>
+          <Menu.Note id="why">Select three or more slots to distribute.</Menu.Note>
+          <Menu.Item disabled aria-describedby="why">Distribute vertically by gap</Menu.Item>
+        </Menu.Content>
+      </Menu>,
+    );
+    const item = screen.getByRole('menuitem', { name: 'Distribute vertically by gap' });
+    expect(item.getAttribute('aria-describedby')).toBe('why');
+    expect(document.getElementById('why')!.className).toContain('mullion-menu-note');
+    const css = uiStylesText();
+    const rule = /\.mullion-menu-item\[data-disabled\]\s*\{([^}]*)\}/.exec(css)![1]!;
+    expect(rule).toContain('var(--mullion-color-border-strong)');
+    expect(rule).not.toContain('opacity');
+  });
 });
 
 describe('the tooltip', () => {

@@ -148,6 +148,13 @@ describe('Slider', () => {
     expect(container.querySelector('.mullion-slider-readout')?.textContent).toBe('6px');
   });
 
+  // [P81-B] Rule 16 reaches the readout: a disabled slider's value takes the disabled ink, as its track does
+  // (designer, 2026-11-05, snap's sensitivity while snap is off).
+  it('gives the readout of a disabled slider the disabled ink', () => {
+    const rule = /\.mullion-slider\[data-disabled\] \.mullion-slider-readout\s*\{([^}]*)\}/.exec(uiStylesText());
+    expect(rule?.[1]).toContain('var(--mullion-color-border-strong)');
+  });
+
   it('reads out the bare number when it has no formatter', () => {
     const { container } = mount(<Slider aria-label="Columns" value={3} readout />);
     expect(container.querySelector('.mullion-slider-readout')?.textContent).toBe('3');

@@ -309,6 +309,10 @@
     border-color: var(--mullion-color-border-strong);
   }
 
+  .mullion-slider[data-disabled] .mullion-slider-readout {
+    color: var(--mullion-color-border-strong);
+  }
+
   /*
    * The value over the thumb. Hidden until the thumb is dragged or focused,
    * unless the caller asked for it always. It is `aria-hidden` in the TSX: the
