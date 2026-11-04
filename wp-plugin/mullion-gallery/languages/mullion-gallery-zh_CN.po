@@ -7332,7 +7332,7 @@ msgid "Entrance"
 msgstr "进入"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2137
-msgid "Stacking & Interaction"
+msgid "Stacking & interaction"
 msgstr "堆叠与交互"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2138
@@ -7477,7 +7477,7 @@ msgid "Pointer events pass through to layers below"
 msgstr "指针事件会穿透到下方图层"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2182
-msgid "Shape & Border"
+msgid "Shape & border"
 msgstr "形状与边框"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2184
@@ -7766,28 +7766,16 @@ msgid "Properties are unavailable in preview mode."
 msgstr "属性在预览模式下不可用。"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2277
-msgid "BACKGROUND"
+msgid "Background"
 msgstr "背景"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2278
-msgid "MASK PROPERTIES"
-msgstr "蒙版属性"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2279
-msgid "SLOT PROPERTIES"
-msgstr "插槽属性"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2280
-msgid "GRAPHIC LAYER"
+msgid "Graphic layer"
 msgstr "图形图层"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2281
-msgid "TEXT LAYER"
+msgid "Text layer"
 msgstr "文本图层"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2282
-msgid "CANVAS"
-msgstr "画布"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2284
 msgid "Graphic layers"
@@ -10804,3 +10792,6 @@ msgstr "{{name}}，未找到"
 
 msgid "File not found"
 msgstr "未找到文件"
+
+msgid "Properties · {{selection}}"
+msgstr "属性 · {{selection}}"

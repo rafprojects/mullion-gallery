@@ -12,6 +12,7 @@ import type { AssetLibraryItem } from './BuilderDockContext';
 import { DesignAssetsGrid } from './DesignAssetsGrid';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { uiRem, Stack, Group, Text, Box, FileButton, Button, ActionIcon, SegmentedControl, Slider, NumberInput, Popover, Loader } from '@/ui';
+import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -31,7 +32,7 @@ function PropRow({ label, children, tooltip }: { label: string; children: React.
   return (
     <Group gap="2xs" align="center" wrap="nowrap" style={{ minHeight: 28 }}>
       <Group gap="4xs" align="center" wrap="nowrap" style={{ width: 70, flexShrink: 0 }}>
-        <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>{label}</Text>
+        <Text size="xs" weight={500} style={{ whiteSpace: 'nowrap' }}>{label}</Text>
         {tooltip && (
           // An explanation behind a focusable icon opens on click, since a tooltip gives assistive tech nothing (P81-A).
           <Popover>
@@ -52,15 +53,7 @@ function PropRow({ label, children, tooltip }: { label: string; children: React.
 setMullionDebugDisplayName(PropRow, 'LayoutBuilder:MaskPropertiesPanel:PropRow');
 
 function SectionHeader({ label }: { label: string }) {
-  return (
-    <Box
-      style={{ marginTop: uiRem(0.375), marginBottom: uiRem(0.125), paddingBottom: uiRem(0.1875), borderBottom: '1px solid var(--mantine-color-default-border)' }}
-    >
-      <Text size="xs" weight={600} transform="uppercase" tone="muted" style={{ letterSpacing: uiRem(0.05) }}>
-        {label}
-      </Text>
-    </Box>
-  );
+  return <PropertiesGroupLabel>{label}</PropertiesGroupLabel>;
 }
 
 setMullionDebugDisplayName(SectionHeader, 'LayoutBuilder:MaskPropertiesPanel:SectionHeader');

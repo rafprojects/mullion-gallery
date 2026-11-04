@@ -7332,7 +7332,7 @@ msgid "Entrance"
 msgstr "Eingang"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2137
-msgid "Stacking & Interaction"
+msgid "Stacking & interaction"
 msgstr "Stapelung und Interaktion"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2138
@@ -7477,7 +7477,7 @@ msgid "Pointer events pass through to layers below"
 msgstr "Zeigerereignisse werden an darunterliegende Ebenen weitergeleitet"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2182
-msgid "Shape & Border"
+msgid "Shape & border"
 msgstr "Form und Rahmen"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2184
@@ -7766,28 +7766,16 @@ msgid "Properties are unavailable in preview mode."
 msgstr "Eigenschaften sind im Vorschaumodus nicht verfügbar."
 
 #: includes/i18n/class-mullion-frontend-strings.php:2277
-msgid "BACKGROUND"
-msgstr "HINTERGRUND"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2278
-msgid "MASK PROPERTIES"
-msgstr "MASKENEIGENSCHAFTEN"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2279
-msgid "SLOT PROPERTIES"
-msgstr "SLOT-EIGENSCHAFTEN"
+msgid "Background"
+msgstr "Hintergrund"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2280
-msgid "GRAPHIC LAYER"
-msgstr "GRAFIKEBENE"
+msgid "Graphic layer"
+msgstr "Grafikebene"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2281
-msgid "TEXT LAYER"
-msgstr "TEXTEBENE"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2282
-msgid "CANVAS"
-msgstr "ARBEITSFLÄCHE"
+msgid "Text layer"
+msgstr "Textebene"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2284
 msgid "Graphic layers"
@@ -10804,3 +10792,6 @@ msgstr "{{name}}, nicht gefunden"
 
 msgid "File not found"
 msgstr "Datei nicht gefunden"
+
+msgid "Properties · {{selection}}"
+msgstr "Eigenschaften · {{selection}}"

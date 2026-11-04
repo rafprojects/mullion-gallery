@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { IconPlus } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { IDockviewPanelProps } from 'dockview';
@@ -10,6 +10,7 @@ import { BackgroundPropertiesPanel } from './BackgroundPropertiesPanel';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { useMullionLicense } from '@/hooks/useMullionLicense';
 import { uiRem, Stack, Group, Text, Box, Button, SegmentedControl, NumberInput, Divider } from '@/ui';
+import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 
 // P62-G: gate the Pro text editor behind the build flag so the free WP.org build
 // dead-code-eliminates TextPropertiesPanel (and its heavyweight TypographyEditor).
@@ -25,7 +26,7 @@ const ASPECT_PRESETS = [
   { label: '21:9', value: String(21 / 9) },
 ] as const;
 
-export function LayoutBuilderPropertiesPanel(_props: IDockviewPanelProps) {
+export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
   const { t } = useTranslation('mullion');
   const { isPro } = useMullionLicense();
   const {
@@ -42,6 +43,23 @@ export function LayoutBuilderPropertiesPanel(_props: IDockviewPanelProps) {
     isBackgroundSelected,
     listingMode,
   } = useBuilderDock();
+
+  // [P81-B] The selection is named in the panel's header, "Properties · Slot", in place of a heading inside it
+  // (designer, 2026-11-03, the builder pass §4.2).
+  const selection = builder.isPreview
+    ? null
+    : isBackgroundSelected ? t('lb_props_sel_background', 'Background')
+    : selectedMaskSlotId && selectedSlot ? t('lb_props_sel_mask', 'Mask')
+    : selectedSlot ? t('lb_props_sel_slot', 'Slot')
+    : selectedOverlay ? t('lb_props_sel_graphic', 'Graphic layer')
+    : selectedText ? t('lb_props_sel_text', 'Text layer')
+    : t('lb_props_sel_canvas', 'Canvas');
+  const panelApi = props.api;
+  useEffect(() => {
+    panelApi?.setTitle(selection
+      ? t('lb_props_title', 'Properties · {{selection}}', { selection })
+      : t('lb_menu_panel_properties', 'Properties'));
+  }, [panelApi, selection, t]);
 
   const panelStyle = {
     overflowY: 'auto' as const,
@@ -62,7 +80,6 @@ export function LayoutBuilderPropertiesPanel(_props: IDockviewPanelProps) {
   if (isBackgroundSelected) {
     return (
       <Box padding="sm" style={panelStyle}>
-        <Text size="xs" weight={600} tone="muted" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('lb_props_hdr_background', 'BACKGROUND')}</Text>
         <BackgroundPropertiesPanel />
       </Box>
     );
@@ -72,7 +89,6 @@ export function LayoutBuilderPropertiesPanel(_props: IDockviewPanelProps) {
   if (selectedMaskSlotId && selectedSlot) {
     return (
       <Box padding="sm" style={panelStyle}>
-        <Text size="xs" weight={600} tone="muted" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('lb_props_hdr_mask', 'MASK PROPERTIES')}</Text>
         <MaskPropertiesPanel
           slot={selectedSlot}
           onUpdate={(updates) => builder.updateSlot(selectedSlot.id, updates)}
@@ -86,7 +102,6 @@ export function LayoutBuilderPropertiesPanel(_props: IDockviewPanelProps) {
   if (selectedSlot) {
     return (
       <Box padding="sm" style={panelStyle}>
-        <Text size="xs" weight={600} tone="muted" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('lb_props_hdr_slot', 'SLOT PROPERTIES')}</Text>
         <SlotPropertiesPanel
           slot={selectedSlot}
           onUpdate={(updates) => builder.updateSlot(selectedSlot.id, updates)}
@@ -103,7 +118,6 @@ export function LayoutBuilderPropertiesPanel(_props: IDockviewPanelProps) {
   if (selectedOverlay) {
     return (
       <Box style={panelStyle}>
-        <Text size="xs" weight={600} tone="muted" style={{ padding: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))', paddingBottom: '0' }}>{t('lb_props_hdr_graphic', 'GRAPHIC LAYER')}</Text>
         <GraphicLayerPropertiesPanel
           key={selectedOverlay.id}
           overlay={selectedOverlay}
@@ -127,7 +141,6 @@ export function LayoutBuilderPropertiesPanel(_props: IDockviewPanelProps) {
     const textIndex = (builder.template.texts ?? []).findIndex((txt) => txt.id === selectedText.id);
     return (
       <Box style={panelStyle}>
-        <Text size="xs" weight={600} tone="muted" style={{ padding: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))', paddingBottom: '0' }}>{t('lb_props_hdr_text', 'TEXT LAYER')}</Text>
         {__MULLION_PREMIUM__ && TextPropertiesPanel && isPro ? (
           <Suspense fallback={null}>
             <TextPropertiesPanel
@@ -168,19 +181,18 @@ export function LayoutBuilderPropertiesPanel(_props: IDockviewPanelProps) {
 
   return (
     <Box padding="sm" style={panelStyle}>
-      <Text size="xs" weight={600} tone="muted" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('lb_props_hdr_canvas', 'CANVAS')}</Text>
       <Stack gap="xs">
         <Box>
-          <Text size="xs" tone="muted">{t('lb_props_slots', 'Slots')}</Text>
+          <Text size="xs" weight={500}>{t('lb_props_slots', 'Slots')}</Text>
           <Text size="sm" weight={500}>{slotCount}</Text>
         </Box>
         <Box>
-          <Text size="xs" tone="muted">{t('lb_props_graphic_layers', 'Graphic layers')}</Text>
+          <Text size="xs" weight={500}>{t('lb_props_graphic_layers', 'Graphic layers')}</Text>
           <Text size="sm" weight={500}>{overlayCount}</Text>
         </Box>
         <Divider />
         <Box>
-          <Text size="xs" tone="muted" style={{ marginBottom: uiRem(0.25) }}>{t('lb_props_aspect_ratio', 'Aspect ratio')}</Text>
+          <Text size="xs" weight={500} style={{ marginBottom: uiRem(0.25) }}>{t('lb_props_aspect_ratio', 'Aspect ratio')}</Text>
           <SegmentedControl
             size="xs"
             value={String(builder.template.canvasAspectRatio)}
@@ -190,7 +202,7 @@ export function LayoutBuilderPropertiesPanel(_props: IDockviewPanelProps) {
           />
         </Box>
         <Box>
-          <Text size="xs" tone="muted" style={{ marginBottom: uiRem(0.25) }}>{t('lb_props_height_mode', 'Height mode')}</Text>
+          <Text size="xs" weight={500} style={{ marginBottom: uiRem(0.25) }}>{t('lb_props_height_mode', 'Height mode')}</Text>
           <Group gap="2xs" wrap="nowrap">
             <SegmentedControl
               size="xs"
@@ -233,7 +245,7 @@ export function LayoutBuilderPropertiesPanel(_props: IDockviewPanelProps) {
         {recentActions.length > 0 && (
           <>
             <Divider />
-            <Text size="xs" weight={600} tone="muted">{t('lb_props_recent_actions', 'Recent actions')}</Text>
+            <PropertiesGroupLabel>{t('lb_props_recent_actions', 'Recent actions')}</PropertiesGroupLabel>
             {recentActions.map((entry) => (
               <Text key={entry.id} size="xs" tone="muted" truncate>{entry.label}</Text>
             ))}

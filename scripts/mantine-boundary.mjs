@@ -139,7 +139,6 @@ export function namedImports(source) {
  * which the boundary test enforces; this list only shrinks.
  */
 export const HELD_ON_MANTINE = {
-  'src/components/Admin/LayoutBuilder/SlotPropertiesPanel.tsx': "P81-B's builder batch, with the flat accordion",
   'src/components/Admin/LayoutBuilder/LayoutBuilderMediaPanel.tsx': "P81-B's builder batch, with the flat accordion",
 };
 

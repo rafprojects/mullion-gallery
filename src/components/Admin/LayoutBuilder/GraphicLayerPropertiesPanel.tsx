@@ -27,9 +27,9 @@ import {
   Tooltip,
   Select,
   Accordion,
-  Divider,
   useDisclosure,
 } from '@/ui';
+import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 import {
   IconArrowBigDownLine,
   IconArrowBigUpLine,
@@ -112,22 +112,22 @@ function FilterEffectsControls({
   const { t } = useTranslation('mullion');
   return (
     <Stack gap="3xs">
-      <Text size="xs" tone="muted">{t('lb_gl_brightness', 'Brightness')}</Text>
+      <Text size="xs" weight={500}>{t('lb_gl_brightness', 'Brightness')}</Text>
       <Slider value={effects.brightness ?? 100} onChange={(v) => set({ brightness: v })}
         min={0} max={200} step={1} size="xs" label={(v) => `${v}%`} aria-label={t('lb_gl_brightness', 'Brightness')} />
-      <Text size="xs" tone="muted">{t('lb_gl_contrast', 'Contrast')}</Text>
+      <Text size="xs" weight={500}>{t('lb_gl_contrast', 'Contrast')}</Text>
       <Slider value={effects.contrast ?? 100} onChange={(v) => set({ contrast: v })}
         min={0} max={200} step={1} size="xs" label={(v) => `${v}%`} aria-label={t('lb_gl_contrast', 'Contrast')} />
-      <Text size="xs" tone="muted">{t('lb_gl_saturate', 'Saturate')}</Text>
+      <Text size="xs" weight={500}>{t('lb_gl_saturate', 'Saturate')}</Text>
       <Slider value={effects.saturate ?? 100} onChange={(v) => set({ saturate: v })}
         min={0} max={200} step={1} size="xs" label={(v) => `${v}%`} aria-label={t('lb_gl_saturate', 'Saturate')} />
-      <Text size="xs" tone="muted">{t('lb_gl_blur', 'Blur')}</Text>
+      <Text size="xs" weight={500}>{t('lb_gl_blur', 'Blur')}</Text>
       <Slider value={effects.blur ?? 0} onChange={(v) => set({ blur: v })}
         min={0} max={20} step={0.5} size="xs" label={(v) => `${v}px`} aria-label={t('lb_gl_blur', 'Blur')} />
-      <Text size="xs" tone="muted">{t('lb_gl_grayscale', 'Grayscale')}</Text>
+      <Text size="xs" weight={500}>{t('lb_gl_grayscale', 'Grayscale')}</Text>
       <Slider value={effects.grayscale ?? 0} onChange={(v) => set({ grayscale: v })}
         min={0} max={100} step={1} size="xs" label={(v) => `${v}%`} aria-label={t('lb_gl_grayscale', 'Grayscale')} />
-      <Text size="xs" tone="muted">{t('lb_gl_hue_rotate', 'Hue rotate')}</Text>
+      <Text size="xs" weight={500}>{t('lb_gl_hue_rotate', 'Hue rotate')}</Text>
       <Slider value={effects.hueRotate ?? 0} onChange={(v) => set({ hueRotate: v })}
         min={0} max={360} step={1} size="xs" label={(v) => `${v}°`} aria-label={t('lb_gl_hue_rotate', 'Hue rotate')} />
     </Stack>
@@ -163,7 +163,7 @@ function ShadowControls({
             <NumberInput label={t('lb_slot_offy', 'Off Y')} value={sh.offsetY} onChange={(v) => set({ offsetY: Number(v) || 0 })}
               min={-50} max={50} size="xs" unit="px" />
           </Group>
-          <Text size="xs" tone="muted">{t('lb_gl_blur', 'Blur')}</Text>
+          <Text size="xs" weight={500}>{t('lb_gl_blur', 'Blur')}</Text>
           <Slider value={sh.blur} onChange={(v) => set({ blur: v })}
             min={0} max={50} step={1} size="xs" label={(v) => `${v}px`} aria-label={t('lb_gl_shadow_blur', 'Shadow blur')} />
           <ColorInput label={t('lb_slot_color', 'Color')} value={sh.color} onChange={(v) => set({ color: v })}
@@ -246,7 +246,7 @@ export function GraphicLayerPropertiesPanel({
       )}
 
       {/* ── Position ── */}
-      <Divider label={t('lb_gl_position', 'Position')} labelPosition="left" />
+      <PropertiesGroupLabel>{t('lb_gl_position', 'Position')}</PropertiesGroupLabel>
       <Group grow gap="xs">
         <NumberInput
           label={t('lb_slot_x', 'X %')}
@@ -269,7 +269,7 @@ export function GraphicLayerPropertiesPanel({
       </Group>
 
       {/* ── Size ── */}
-      <Divider label={t('lb_gl_size', 'Size')} labelPosition="left" />
+      <PropertiesGroupLabel>{t('lb_gl_size', 'Size')}</PropertiesGroupLabel>
       <Group grow gap="xs">
         <NumberInput
           label={t('lb_gl_w', 'W %')}
@@ -301,8 +301,8 @@ export function GraphicLayerPropertiesPanel({
       </Button>
 
       {/* ── Transform ── */}
-      <Divider label={t('lb_gl_transform', 'Transform')} labelPosition="left" />
-      <Text size="xs" tone="muted">{t('lb_gl_rotation', 'Rotation')}</Text>
+      <PropertiesGroupLabel>{t('lb_gl_transform', 'Transform')}</PropertiesGroupLabel>
+      <Text size="xs" weight={500}>{t('lb_gl_rotation', 'Rotation')}</Text>
       <Slider
         value={overlay.rotation ?? 0}
         onChange={(val) => set({ rotation: val })}
@@ -335,8 +335,8 @@ export function GraphicLayerPropertiesPanel({
       </Group>
 
       {/* ── Opacity ── */}
-      <Divider label={t('lb_gl_appearance', 'Appearance')} labelPosition="left" />
-      <Text size="xs" tone="muted">{t('lb_gl_opacity', 'Opacity')}</Text>
+      <PropertiesGroupLabel>{t('lb_gl_appearance', 'Appearance')}</PropertiesGroupLabel>
+      <Text size="xs" weight={500}>{t('lb_gl_opacity', 'Opacity')}</Text>
       <Slider
         value={overlay.opacity}
         onChange={(val) => set({ opacity: val })}
@@ -357,10 +357,11 @@ export function GraphicLayerPropertiesPanel({
       />
 
       {/* ── Shape / Border / Mask / Effects (collapsible) ── */}
-      <Accordion variant="separated" multiple chevronPosition="right" defaultValue={[]}>
+      {/* [P81-B] Flat sections, as the slot's are: no cards inside the panel (designer, 2026-11-03, the builder pass §4.2). */}
+      <Accordion variant="flat" multiple chevronPosition="right" defaultValue={[]}>
         <Accordion.Item value="shape">
           <Accordion.Control>
-            <Text size="xs" weight={600}>{t('lb_gl_shape_border', 'Shape & Border')}</Text>
+            {t('lb_gl_shape_border', 'Shape & Border')}
           </Accordion.Control>
           <Accordion.Panel>
             <Stack gap="xs">
@@ -417,7 +418,7 @@ export function GraphicLayerPropertiesPanel({
 
         <Accordion.Item value="mask">
           <Accordion.Control>
-            <Text size="xs" weight={600}>{t('lb_gl_mask', 'Mask')}</Text>
+            {t('lb_gl_mask', 'Mask')}
           </Accordion.Control>
           <Accordion.Panel>
             <Stack gap="xs">
@@ -462,7 +463,7 @@ export function GraphicLayerPropertiesPanel({
                     <NumberInput label={t('lb_gl_h', 'H %')} size="xs" value={mask.height} min={1}
                       onChange={(v) => set({ maskLayer: { ...mask, height: Math.max(1, Number(v) || 1) } })} />
                   </Group>
-                  <Text size="xs" tone="muted">{t('lb_gl_feather', 'Feather')}</Text>
+                  <Text size="xs" weight={500}>{t('lb_gl_feather', 'Feather')}</Text>
                   <Slider value={mask.feather} onChange={(v) => set({ maskLayer: { ...mask, feather: v } })}
                     min={0} max={50} step={1} size="xs" label={(v) => `${v}px`} aria-label={t('lb_gl_mask_feather', 'Mask feather')} />
                   <Button size="xs" variant="subtle" tone="danger" onClick={() => set({ maskLayer: undefined })}>
@@ -476,7 +477,7 @@ export function GraphicLayerPropertiesPanel({
 
         <Accordion.Item value="effects">
           <Accordion.Control>
-            <Text size="xs" weight={600}>{t('lb_gl_effects', 'Effects')}</Text>
+            {t('lb_gl_effects', 'Effects')}
           </Accordion.Control>
           <Accordion.Panel>
             <Stack gap="sm">
@@ -487,12 +488,12 @@ export function GraphicLayerPropertiesPanel({
                 value={overlay.blendMode ?? 'normal'}
                 onChange={(val) => set({ blendMode: (val as SlotBlendMode) ?? 'normal' })}
               />
-              <Divider label={t('lb_gl_filters', 'Filters')} labelPosition="left" />
+              <PropertiesGroupLabel>{t('lb_gl_filters', 'Filters')}</PropertiesGroupLabel>
               <FilterEffectsControls
                 effects={overlay.filterEffects ?? {}}
                 set={(patch) => set({ filterEffects: { ...(overlay.filterEffects ?? {}), ...patch } })}
               />
-              <Divider label={t('lb_gl_drop_shadow', 'Drop shadow')} labelPosition="left" />
+              <PropertiesGroupLabel>{t('lb_gl_drop_shadow', 'Drop shadow')}</PropertiesGroupLabel>
               <ShadowControls
                 shadow={overlay.shadow}
                 onToggle={(on) =>
@@ -508,7 +509,7 @@ export function GraphicLayerPropertiesPanel({
       </Accordion>
 
       {/* ── Stacking ── */}
-      <Divider label={t('lb_gl_stacking', 'Stacking')} labelPosition="left" />
+      <PropertiesGroupLabel>{t('lb_gl_stacking', 'Stacking')}</PropertiesGroupLabel>
       <Group gap="3xs" justify="center">
         <Tooltip label={t('lb_slot_send_back_tt', 'Send to Back (Shift+[)')}>
           <ActionIcon aria-keyshortcuts="Shift+["
@@ -553,7 +554,7 @@ export function GraphicLayerPropertiesPanel({
       </Group>
 
       {/* ── Remove ── */}
-      <Divider label={t('lb_gl_danger_zone', 'Danger zone')} labelPosition="left" />
+      <PropertiesGroupLabel>{t('lb_gl_danger_zone', 'Danger zone')}</PropertiesGroupLabel>
       {confirmOpen ? (
         <Stack gap="3xs">
           <Text size="xs" tone="muted">{t('lb_gl_remove_confirm', 'Remove this graphic layer?')}</Text>

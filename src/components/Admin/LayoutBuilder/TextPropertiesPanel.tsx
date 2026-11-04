@@ -7,7 +7,8 @@ import {
 import type { LayoutTextLayer, LayoutTextSemanticTag, LayoutTextAlign, TypographyOverride } from '@/types';
 import { TypographyEditor } from '@/components/Common/TypographyEditor';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Button, ActionIcon, SegmentedControl, Slider, TextInput, Textarea, NumberInput, Tooltip, Select, Divider, useDisclosure } from '@/ui';
+import { uiRem, Stack, Group, Text, Button, ActionIcon, SegmentedControl, Slider, TextInput, Textarea, NumberInput, Tooltip, Select, useDisclosure } from '@/ui';
+import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 
 export interface TextPropertiesPanelProps {
   text: LayoutTextLayer;
@@ -82,7 +83,7 @@ export function TextPropertiesPanel({
       />
 
       {/* ── Role & alignment ── */}
-      <Divider label={t('lb_text_divider_text', 'Text')} labelPosition="left" />
+      <PropertiesGroupLabel>{t('lb_text_divider_text', 'Text')}</PropertiesGroupLabel>
       <Select
         label={t('lb_text_style', 'Style')}
         size="xs"
@@ -91,7 +92,7 @@ export function TextPropertiesPanel({
         data={semanticTagOptions}
       />
       <div>
-        <Text size="xs" tone="muted" style={{ marginBottom: uiRem(0.25) }}>{t('lb_text_alignment', 'Alignment')}</Text>
+        <Text size="xs" weight={500} style={{ marginBottom: uiRem(0.25) }}>{t('lb_text_alignment', 'Alignment')}</Text>
         <SegmentedControl
           size="xs"
           fullWidth
@@ -107,35 +108,35 @@ export function TextPropertiesPanel({
       </div>
 
       {/* ── Typography (reuses the shared TypographyEditor) ── */}
-      <Divider label={t('lb_text_typography', 'Typography')} labelPosition="left" />
+      <PropertiesGroupLabel>{t('lb_text_typography', 'Typography')}</PropertiesGroupLabel>
       <TypographyEditor
         value={text.typography}
         onChange={(typo: TypographyOverride) => set({ typography: typo })}
       />
 
       {/* ── Position ── */}
-      <Divider label={t('lb_gl_position', 'Position')} labelPosition="left" />
+      <PropertiesGroupLabel>{t('lb_gl_position', 'Position')}</PropertiesGroupLabel>
       <Group grow gap="xs">
         <NumberInput label={t('lb_slot_x', 'X %')} value={text.x} onChange={(v) => set({ x: Number(v) || 0 })} min={0} max={100} step={0.5} size="xs" />
         <NumberInput label={t('lb_slot_y', 'Y %')} value={text.y} onChange={(v) => set({ y: Number(v) || 0 })} min={0} max={100} step={0.5} size="xs" />
       </Group>
 
       {/* ── Size ── */}
-      <Divider label={t('lb_gl_size', 'Size')} labelPosition="left" />
+      <PropertiesGroupLabel>{t('lb_gl_size', 'Size')}</PropertiesGroupLabel>
       <Group grow gap="xs">
         <NumberInput label={t('lb_gl_w', 'W %')} value={text.width} onChange={(v) => set({ width: Math.max(1, Number(v) || 1) })} min={1} max={100} step={0.5} size="xs" />
         <NumberInput label={t('lb_gl_h', 'H %')} value={text.height} onChange={(v) => set({ height: Math.max(1, Number(v) || 1) })} min={1} max={100} step={0.5} size="xs" />
       </Group>
 
       {/* ── Transform & appearance ── */}
-      <Divider label={t('lb_gl_transform', 'Transform')} labelPosition="left" />
-      <Text size="xs" tone="muted">{t('lb_gl_rotation', 'Rotation')}</Text>
+      <PropertiesGroupLabel>{t('lb_gl_transform', 'Transform')}</PropertiesGroupLabel>
+      <Text size="xs" weight={500}>{t('lb_gl_rotation', 'Rotation')}</Text>
       <Slider value={text.rotation ?? 0} onChange={(v) => set({ rotation: v })} min={-180} max={180} step={1} size="xs" label={(v) => `${v}°`} aria-label={t('lb_gl_rotation', 'Rotation')} />
-      <Text size="xs" tone="muted">{t('lb_gl_opacity', 'Opacity')}</Text>
+      <Text size="xs" weight={500}>{t('lb_gl_opacity', 'Opacity')}</Text>
       <Slider value={text.opacity} onChange={(v) => set({ opacity: v })} min={0} max={1} step={0.05} size="xs" label={(v) => `${Math.round(v * 100)}%`} aria-label={t('lb_gl_opacity', 'Opacity')} />
 
       {/* ── Stacking ── */}
-      <Divider label={t('lb_gl_stacking', 'Stacking')} labelPosition="left" />
+      <PropertiesGroupLabel>{t('lb_gl_stacking', 'Stacking')}</PropertiesGroupLabel>
       <Group gap="3xs" justify="center">
         <Tooltip label={t('lb_text_send_back', 'Send to Back')}><ActionIcon size="sm" variant="subtle" onClick={() => onSendToBack(text.id)} aria-label={t('lb_slot_send_back_aria', 'Send to back')}><IconArrowBigDownLine size={16} /></ActionIcon></Tooltip>
         <Tooltip label={t('lb_text_send_bwd', 'Send Backward')}><ActionIcon size="sm" variant="subtle" onClick={() => onSendBackward(text.id)} aria-label={t('lb_slot_send_bwd_aria', 'Send backward')}><IconArrowDown size={16} /></ActionIcon></Tooltip>
@@ -144,7 +145,7 @@ export function TextPropertiesPanel({
       </Group>
 
       {/* ── Remove ── */}
-      <Divider label={t('lb_gl_danger_zone', 'Danger zone')} labelPosition="left" />
+      <PropertiesGroupLabel>{t('lb_gl_danger_zone', 'Danger zone')}</PropertiesGroupLabel>
       {confirmOpen ? (
         <Stack gap="3xs">
           <Text size="xs" tone="muted">{t('lb_text_remove_confirm', 'Remove this text layer?')}</Text>

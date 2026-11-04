@@ -7332,7 +7332,7 @@ msgid "Entrance"
 msgstr "Entrée"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2137
-msgid "Stacking & Interaction"
+msgid "Stacking & interaction"
 msgstr "Empilement et interaction"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2138
@@ -7477,7 +7477,7 @@ msgid "Pointer events pass through to layers below"
 msgstr "Les événements du pointeur passent aux calques inférieurs"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2182
-msgid "Shape & Border"
+msgid "Shape & border"
 msgstr "Forme et bordure"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2184
@@ -7766,28 +7766,16 @@ msgid "Properties are unavailable in preview mode."
 msgstr "Les propriétés ne sont pas disponibles en mode aperçu."
 
 #: includes/i18n/class-mullion-frontend-strings.php:2277
-msgid "BACKGROUND"
-msgstr "ARRIÈRE-PLAN"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2278
-msgid "MASK PROPERTIES"
-msgstr "PROPRIÉTÉS DU MASQUE"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2279
-msgid "SLOT PROPERTIES"
-msgstr "PROPRIÉTÉS DE L’EMPLACEMENT"
+msgid "Background"
+msgstr "Arrière-plan"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2280
-msgid "GRAPHIC LAYER"
-msgstr "CALQUE GRAPHIQUE"
+msgid "Graphic layer"
+msgstr "Calque graphique"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2281
-msgid "TEXT LAYER"
-msgstr "CALQUE DE TEXTE"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2282
-msgid "CANVAS"
-msgstr "CANEVAS"
+msgid "Text layer"
+msgstr "Calque de texte"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2284
 msgid "Graphic layers"
@@ -10804,3 +10792,6 @@ msgstr "{{name}}, introuvable"
 
 msgid "File not found"
 msgstr "Fichier introuvable"
+
+msgid "Properties · {{selection}}"
+msgstr "Propriétés · {{selection}}"

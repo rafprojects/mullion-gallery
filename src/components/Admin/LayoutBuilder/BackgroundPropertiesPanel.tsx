@@ -16,13 +16,14 @@ import { AssetUploader } from './AssetUploader';
 import { DesignAssetsGrid } from './DesignAssetsGrid';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { uiRem, Stack, Group, Text, Box, Button, ActionIcon, Slider, SegmentedControl, NumberInput, Tooltip, Select } from '@/ui';
+import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 
 // ── Helpers ──────────────────────────────────────────────────
 
 function GRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Group gap="2xs" align="center" wrap="nowrap">
-      <Text size="xs" tone="muted" style={{ width: 40, flexShrink: 0 }}>{label}</Text>
+      <Text size="xs" weight={500} style={{ width: 40, flexShrink: 0 }}>{label}</Text>
       {children}
     </Group>
   );
@@ -30,11 +31,7 @@ function GRow({ label, children }: { label: string; children: React.ReactNode })
 setMullionDebugDisplayName(GRow, 'LayoutBuilder:GRow');
 
 function SectionHeader({ label }: { label: string }) {
-  return (
-    <Box style={{ marginTop: uiRem(0.375), marginBottom: uiRem(0.125), paddingBottom: uiRem(0.1875), borderBottom: '1px solid var(--mantine-color-default-border)' }}>
-      <Text size="xs" weight={600} transform="uppercase" tone="muted" style={{ letterSpacing: uiRem(0.05) }}>{label}</Text>
-    </Box>
-  );
+  return <PropertiesGroupLabel>{label}</PropertiesGroupLabel>;
 }
 setMullionDebugDisplayName(SectionHeader, 'LayoutBuilder:SectionHeader');
 
@@ -320,7 +317,7 @@ function BackgroundModeControls({
       {builder.template.backgroundImage && (
         <>
           <Group gap="2xs" align="center" wrap="nowrap">
-            <Text size="xs" tone="muted" style={{ width: 40, flexShrink: 0 }}>{t('lb_slot_fit', 'Fit')}</Text>
+            <Text size="xs" weight={500} style={{ width: 40, flexShrink: 0 }}>{t('lb_slot_fit', 'Fit')}</Text>
             <Select
               size="xs"
               value={builder.template.backgroundImageFit ?? 'cover'}
@@ -330,7 +327,7 @@ function BackgroundModeControls({
             />
           </Group>
           <Group gap="2xs" align="center" wrap="nowrap">
-            <Text size="xs" tone="muted" style={{ width: 40, flexShrink: 0 }}>{t('lb_bg_alpha', 'Alpha')}</Text>
+            <Text size="xs" weight={500} style={{ width: 40, flexShrink: 0 }}>{t('lb_bg_alpha', 'Alpha')}</Text>
             <Box style={{ flex: 1 }}>
               <Slider value={builder.template.backgroundImageOpacity ?? 1} onChange={(val) => builder.setTemplateField('backgroundImageOpacity', val)} min={0} max={1} step={0.05} size="xs" label={(v) => `${Math.round(v * 100)}%`} />
             </Box>

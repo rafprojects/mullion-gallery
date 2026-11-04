@@ -1,15 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Accordion,
-} from '@mantine/core';
 import { BuilderColorInput as ColorInput } from './BuilderColorInput';
 import {
   IconArrowBigUpLine,
   IconArrowBigDownLine,
   IconArrowUp,
   IconArrowDown,
-  IconAlertTriangle,
   IconInfoCircle,
   IconLink,
   IconUnlink,
@@ -30,7 +26,8 @@ import type {
 } from '@/types';
 import { buildSlotEntranceCss, REVEAL_CLASS } from '@/utils/slotEntrance';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Stack, Group, Text, Box, ActionIcon, Button, SegmentedControl, Slider, NumberInput, TextInput, Popover, Tooltip, Select } from '@/ui';
+import { uiRem, Accordion, Alert, Stack, Group, Text, Box, ActionIcon, Button, SegmentedControl, Slider, NumberInput, TextInput, Popover, Tooltip, Select } from '@/ui';
+import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 
 // ── Props ────────────────────────────────────────────────────
 
@@ -120,7 +117,8 @@ function PropRow({ label, children, tooltip }: { label: string; children: React.
     // Shrinks with its row, as the field inside it does, so a 320px panel holds it (P81-A).
     <Group gap="2xs" align="center" wrap="nowrap" style={{ minHeight: 28, minWidth: 0 }}>
       <Group gap="4xs" align="center" wrap="nowrap" style={{ width: 70, flexShrink: 0 }}>
-        <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>{label}</Text>
+        {/* [P81-B] A field label is `text`, 12px/500 (rule 19); it was muted (designer, 2026-11-03). */}
+        <Text size="xs" weight={500} style={{ whiteSpace: 'nowrap' }}>{label}</Text>
         {tooltip && (
           // An explanation behind a focusable icon opens on click, since a tooltip gives assistive tech nothing (P81-A).
           <Popover>
@@ -141,20 +139,8 @@ function PropRow({ label, children, tooltip }: { label: string; children: React.
 setMullionDebugDisplayName(PropRow, 'LayoutBuilder:SlotPropertiesPanel:PropRow');
 
 function SectionHeader({ label }: { label: string }) {
-  return (
-    <Box
-      style={{ marginTop: uiRem(0.375), marginBottom: uiRem(0.125), paddingBottom: uiRem(0.1875),
-        borderBottom: '1px solid var(--mantine-color-default-border)',
-      }}
-    >
-      <Text size="xs" weight={600} transform="uppercase" tone="muted" style={{ letterSpacing: uiRem(0.05) }}>
-        {label}
-      </Text>
-    </Box>
-  );
+  return <PropertiesGroupLabel>{label}</PropertiesGroupLabel>;
 }
-
-setMullionDebugDisplayName(SectionHeader, 'LayoutBuilder:SlotPropertiesPanel:SectionHeader');
 
 // ── Effects sub-sections ─────────────────────────────────────
 
@@ -400,15 +386,15 @@ function EntranceSection({ slot, onUpdate }: EffectSectionProps) {
             <Box
               style={{
                 width: 64, height: 40, position: 'relative', overflow: 'hidden',
-                borderRadius: 4, background: 'var(--mantine-color-default-hover)',
-                border: '1px solid var(--mantine-color-default-border)', flexShrink: 0,
+                borderRadius: 4, background: 'var(--mullion-color-surface2)',
+                border: '1px solid var(--mullion-color-border)', flexShrink: 0,
               }}
             >
               <style>{previewCss}</style>
               <div
                 key={previewKey}
                 className={`${previewClass} ${REVEAL_CLASS}`}
-                style={{ position: 'absolute', inset: 8, background: 'var(--mantine-color-blue-5)', borderRadius: 2 }}
+                style={{ position: 'absolute', inset: 8, background: 'var(--mullion-color-primary)', borderRadius: 2 }}
               />
             </Box>
             <Button
@@ -457,40 +443,20 @@ export function SlotPropertiesPanel({
   return (
     <>
       {listingMode && (
-        <Box
-          style={{ marginBottom: uiRem(0.375),
-            display: 'flex',
-            gap: 8,
-            padding: '8px 10px',
-            borderRadius: 6,
-            background: 'var(--mantine-color-yellow-light)',
-            color: 'var(--mantine-color-yellow-9)',
-            fontSize: uiRem(0.8125),
-            lineHeight: 1.4,
-          }}
-          role="note"
-        >
-          <IconAlertTriangle size={14} style={{ flexShrink: 0, marginTop: 1 }} />
-          <span>
+        // [P81-B] The warning role's light Alert, where it was Mantine's yellow (the builder brief's fixed colours).
+        <Alert tone="warning" variant="light" style={{ marginBottom: uiRem(0.375) }}>
+          <Text size="xs">
             {t('lb_slot_listing_note', 'Listing mode: container effects (tilt, border, overlay, blend) apply to the card wrapper. Image-specific controls are hidden.')}
-          </span>
-        </Box>
+          </Text>
+        </Alert>
       )}
-    <Accordion
-      multiple
-      defaultValue={['layout', 'image', 'effects', 'stacking']}
-      chevronPosition="right"
-      styles={{
-        item: { borderBottom: '1px solid var(--mantine-color-default-border)' },
-        control: { paddingBlock: 6, paddingInline: 4 },
-        panel: { padding: 0 },
-        content: { padding: '4px 4px 8px' },
-      }}
-    >
+    {/* [P81-B] The flat sections (designer, 2026-11-03, the builder pass §4.2): 14px/600 rows in `text`, a rule
+        above each but the first, the neutral hover and the inset ring. */}
+    <Accordion multiple variant="flat" chevronPosition="right" defaultValue={['layout', 'image', 'effects', 'stacking']}>
       {/* ── Layout ─────────────────────────────────────────── */}
       <Accordion.Item value="layout">
         <Accordion.Control>
-          <Text size="xs" weight={600} transform="uppercase" tone="muted" style={{ letterSpacing: uiRem(0.05) }}>{t('lb_slot_acc_layout', 'Layout')}</Text>
+          {t('lb_slot_acc_layout', 'Layout')}
         </Accordion.Control>
         <Accordion.Panel>
           <Stack gap="3xs">
@@ -565,17 +531,9 @@ export function SlotPropertiesPanel({
               </Box>
             </Group>
 
-            {/* Rotation section header — drag left/right to scrub value (pointer capture for reliability) */}
-            <div
-              style={{
-                marginTop: 6,
-                marginBottom: 2,
-                paddingBottom: 3,
-                borderBottom: '1px solid var(--mantine-color-default-border)',
-                cursor: 'ew-resize',
-                userSelect: 'none',
-                touchAction: 'none',
-              }}
+            {/* Rotation's group label drags left and right to scrub the angle (pointer capture for reliability). */}
+            <PropertiesGroupLabel
+              style={{ cursor: 'ew-resize', userSelect: 'none', touchAction: 'none' }}
               onPointerDown={(e) => {
                 e.preventDefault();
                 (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -590,8 +548,8 @@ export function SlotPropertiesPanel({
               onPointerUp={() => { rotScrubRef.current = null; }}
               onPointerCancel={() => { rotScrubRef.current = null; }}
             >
-              <Text size="xs" weight={600} transform="uppercase" tone="muted" style={{ letterSpacing: uiRem(0.05) }}>{t('lb_slot_rotation', 'Rotation')}</Text>
-            </div>
+              {t('lb_slot_rotation', 'Rotation')}
+            </PropertiesGroupLabel>
             <Group gap="2xs" align="center" wrap="nowrap">
               <NumberInput
                 value={slot.rotation ?? 0}
@@ -654,8 +612,8 @@ export function SlotPropertiesPanel({
           style={{
             padding: '8px 4px',
             fontSize: uiRem(0.8125),
-            color: 'var(--mantine-color-dimmed)',
-            borderBottom: '1px solid var(--mantine-color-default-border)',
+            color: 'var(--mullion-color-text-muted)',
+            borderTop: '1px solid var(--mullion-color-border)',
             display: 'flex',
             gap: 6,
             alignItems: 'flex-start',
@@ -667,7 +625,7 @@ export function SlotPropertiesPanel({
       ) : (
       <Accordion.Item value="image">
         <Accordion.Control>
-          <Text size="xs" weight={600} transform="uppercase" tone="muted" style={{ letterSpacing: uiRem(0.05) }}>{t('lb_slot_acc_image', 'Image')}</Text>
+          {t('lb_slot_acc_image', 'Image')}
         </Accordion.Control>
         <Accordion.Panel>
           <Stack gap="3xs">
@@ -783,7 +741,7 @@ export function SlotPropertiesPanel({
       {/* ── Effects ────────────────────────────────────────── */}
       <Accordion.Item value="effects">
         <Accordion.Control>
-          <Text size="xs" weight={600} transform="uppercase" tone="muted" style={{ letterSpacing: uiRem(0.05) }}>{t('lb_slot_acc_effects', 'Effects')}</Text>
+          {t('lb_slot_acc_effects', 'Effects')}
         </Accordion.Control>
         <Accordion.Panel>
           <Stack gap="3xs">
@@ -818,7 +776,7 @@ export function SlotPropertiesPanel({
       {/* ── Stacking & Interaction ─────────────────────────── */}
       <Accordion.Item value="stacking">
         <Accordion.Control>
-          <Text size="xs" weight={600} transform="uppercase" tone="muted" style={{ letterSpacing: uiRem(0.05) }}>{t('lb_slot_acc_stacking', 'Stacking & Interaction')}</Text>
+          {t('lb_slot_acc_stacking', 'Stacking & interaction')}
         </Accordion.Control>
         <Accordion.Panel>
           <Stack gap="3xs">
@@ -861,7 +819,7 @@ export function SlotPropertiesPanel({
                 style={{
                   padding: '4px 0',
                   fontSize: uiRem(0.8125),
-                  color: 'var(--mantine-color-dimmed)',
+                  color: 'var(--mullion-color-text-muted)',
                   display: 'flex',
                   gap: 6,
                   alignItems: 'flex-start',

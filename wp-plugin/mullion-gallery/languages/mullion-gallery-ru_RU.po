@@ -7332,7 +7332,7 @@ msgid "Entrance"
 msgstr "Появление"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2137
-msgid "Stacking & Interaction"
+msgid "Stacking & interaction"
 msgstr "Порядок наложения и взаимодействие"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2138
@@ -7477,7 +7477,7 @@ msgid "Pointer events pass through to layers below"
 msgstr "События указателя проходят к слоям ниже"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2182
-msgid "Shape & Border"
+msgid "Shape & border"
 msgstr "Форма и граница"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2184
@@ -7766,28 +7766,16 @@ msgid "Properties are unavailable in preview mode."
 msgstr "Свойства недоступны в режиме предпросмотра."
 
 #: includes/i18n/class-mullion-frontend-strings.php:2277
-msgid "BACKGROUND"
-msgstr "ФОН"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2278
-msgid "MASK PROPERTIES"
-msgstr "СВОЙСТВА МАСКИ"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2279
-msgid "SLOT PROPERTIES"
-msgstr "СВОЙСТВА СЛОТА"
+msgid "Background"
+msgstr "Фон"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2280
-msgid "GRAPHIC LAYER"
-msgstr "ГРАФИЧЕСКИЙ СЛОЙ"
+msgid "Graphic layer"
+msgstr "Графический слой"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2281
-msgid "TEXT LAYER"
-msgstr "ТЕКСТОВЫЙ СЛОЙ"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2282
-msgid "CANVAS"
-msgstr "ХОЛСТ"
+msgid "Text layer"
+msgstr "Текстовый слой"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2284
 msgid "Graphic layers"
@@ -10804,3 +10792,6 @@ msgstr "{{name}}, не найдено"
 
 msgid "File not found"
 msgstr "Файл не найден"
+
+msgid "Properties · {{selection}}"
+msgstr "Свойства · {{selection}}"
