@@ -119,6 +119,9 @@ test('a click on a number label focuses its field and locks nothing; a drag on i
   await expect(input).toBeFocused();
   expect(await page.evaluate(() => (window as unknown as { __locks: number }).__locks), 'pointer lock requests on a click').toBe(0);
 
+  // Hovered first, which waits for the label to stop moving. It failed 3 runs in 30 without this, and a probe of
+  // one failure found the label 86px lower after the drag than when it was measured.
+  await label.hover({ position: { x: 4, y: 6 } });
   const box = (await label.boundingBox())!;
   await page.mouse.move(box.x + 4, box.y + box.height / 2);
   await page.mouse.down();

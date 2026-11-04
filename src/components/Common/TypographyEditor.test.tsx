@@ -126,6 +126,15 @@ describe('TypographyEditor, redesigned', () => {
     expect(screen.getByRole('button', { name: /^Shadow/ })).toHaveTextContent(/^Shadow$/);
   });
 
+  // [P81-B] Designer, 2026-11-04: a count describes its section, so it sits beside the section's name at every level;
+  // the right end of a row is for the section's Reset, and the effects have none.
+  it('puts an effect\'s count beside its name, leaving the right end of its row empty', () => {
+    render(<TypographyEditor value={{ textStrokeWidth: '1px', textStrokeColor: '#000' }} onChange={vi.fn()} />);
+    const stroke = screen.getByRole('button', { name: /^Stroke/ });
+    expect(stroke.querySelector('.mullion-accordion-label')).toHaveTextContent('Stroke2 set');
+    expect(stroke.querySelector('.mullion-accordion-section')).toBeNull();
+  });
+
   it('starts Letter and Word Spacing in em, and Size in px', () => {
     render(<TypographyEditor value={{}} onChange={vi.fn()} />);
     const unit = (label: RegExp) => within(field(label)).getByRole('combobox', { name: 'Unit' }).textContent;

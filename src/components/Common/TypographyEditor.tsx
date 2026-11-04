@@ -246,8 +246,13 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
   const strokeSet = countSet(value, STROKE_KEYS);
   const shadowSet = countSet(value, SHADOW_KEYS);
   const glowSet = countSet(value, GLOW_KEYS);
-  const setCount = (count: number) =>
-    count > 0 ? <Text size="xs" tone="muted">{t('typo_n_set', '{{count}} set', { count })}</Text> : undefined;
+  // A count describes its section, so it sits beside the name at every level; a row's right end is for its Reset
+  // (designer, 2026-11-04).
+  const setCount = (count: number) => count > 0 && (
+    <Text render={<span />} size="xs" tone="muted" style={{ marginInlineStart: 'var(--mullion-spacing-xs)' }}>
+      {t('typo_n_set', '{{count}} set', { count })}
+    </Text>
+  );
 
   const fields = (
     <>
@@ -425,7 +430,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
       <Accordion variant="flat" chevronPosition="left">
         {/* Stroke */}
         <Accordion.Item value="stroke">
-          <Accordion.Control rightSection={setCount(strokeSet)}>{t('typo_stroke', 'Stroke')}</Accordion.Control>
+          <Accordion.Control>{t('typo_stroke', 'Stroke')}{setCount(strokeSet)}</Accordion.Control>
           <Accordion.Panel>
             <Group grow gap="sm">
               <CssValueInput
@@ -450,7 +455,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
 
         {/* Shadow */}
         <Accordion.Item value="shadow">
-          <Accordion.Control rightSection={setCount(shadowSet)}>{t('typo_shadow', 'Shadow')}</Accordion.Control>
+          <Accordion.Control>{t('typo_shadow', 'Shadow')}{setCount(shadowSet)}</Accordion.Control>
           <Accordion.Panel>
             <Stack gap="sm">
               <Group grow gap="sm">
@@ -499,7 +504,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
 
         {/* Glow */}
         <Accordion.Item value="glow">
-          <Accordion.Control rightSection={setCount(glowSet)}>{t('typo_glow', 'Glow')}</Accordion.Control>
+          <Accordion.Control>{t('typo_glow', 'Glow')}{setCount(glowSet)}</Accordion.Control>
           <Accordion.Panel>
             <Group grow gap="sm">
               <ColorInput
@@ -562,11 +567,7 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
           ) : undefined}
         >
           {title}
-          {count > 0 && (
-            <Text render={<span />} size="xs" tone="muted" style={{ marginInlineStart: 'var(--mullion-spacing-xs)' }}>
-              {t('typo_n_set', '{{count}} set', { count })}
-            </Text>
-          )}
+          {setCount(count)}
         </Accordion.Control>
         <Accordion.Panel>
           <Stack gap="sm" className={styles.editor ?? ''}>{fields}</Stack>
