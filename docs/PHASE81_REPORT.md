@@ -1370,6 +1370,14 @@ The brief's §4.8 and §4.9, the carried rows for the footer, Fit slots, History
 
 **Validation (part 3a).** Typecheck, lint, the allow-list check (19 files) and both i18n checks pass, at 2,412 strings in each of the five locales; the part adds and removes none. Vitest passes 4,798 tests in 292 files, and the full Playwright suite 338, none flaky. BF1 in the runbook covers the dot and the history list with a screen reader. Letter: `builder-header-built-2026-11-04.md`, with `builder-header-before-after-2026-11-04.png` and `builder-history-menu-before-after-2026-11-04.png`.
 
+**Approved, with two changes** (`designer-answers-builder-header-2026-11-04.md`, answering both 3a and part 2d's letter). Built at once:
+- **Preview is a toggle,** and its on state is the checked chip's: the primary wash and a 1px `primaryStroke` edge. Hover deepens the wash and keeps the edge (rule 17), and the eye-off icon is the signal that isn't colour.
+- **One departure, put to the designer.** They asked for "Exit preview" as the name while on, with `aria-pressed`. A toggle's name must not change with its state (the ARIA practices' toggle button pattern), or a screen reader reads "Exit preview, pressed". So the name stays "Preview", `aria-pressed` reports the state, and the tooltip reads "Exit preview" while on. The old tooltip, "Edit mode", went from the strings and the five locales.
+- **A layer's Stacking lines up with its fields.** The arrows sit in an `OrderRow` that both layers share: a group named "Order", its label in the fields' label column, so the first arrow starts where the field boxes do. Remove's icon starts on the fields' edge, the button pulled back by its own padding so its hover ground reaches into the gutter. "Order" reuses the media sort's string, whose five translations also mean a stacking order.
+- **Tests.** The header spec's toggle test measures the edge and the wash at rest and on hover against the resolved tokens, and failed with the edge removed. The properties spec measures "Order", the first arrow and Remove's icon against the Rotation field. Unit tests check the named group in both panels.
+
+**Validation (the follow-ups).** Typecheck, lint, the allow-list check (19 files) and both i18n checks pass, at 2,411 strings in each of the five locales: "Edit mode" went, and "Order" was already one. Vitest passes 4,800 tests in 292 files, and the full Playwright suite 340, none flaky. Letter: `builder-followups-built-2026-11-04.md`, with `builder-followups-2026-11-04.png`.
+
 ### Acceptance criteria
 
 - **Every migrated dropdown is operable by keyboard on a shadow mount**, verified in a browser rather than jsdom: arrow keys move the highlight, Enter selects, and a screen reader announces the active option.
