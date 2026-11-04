@@ -57,6 +57,8 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | BC1 | The builder's chrome at every zoom, with a mouse and on a touch screen | Builder batch, part 1 | Open |
 | BC2 | Resizing and rotating a slot from its screen-sized handles | Builder batch, part 1 | Open |
 | BC3 | What the builder draws over the artboard, on light and dark layouts and over photos | Builder batch, part 2 | Open |
+| BP1 | The properties panel's levels, names and focus grid, by keyboard and with a screen reader | Builder batch 2 | Open |
+| BP2 | Dragging the panel's number labels and letters, with a mouse and on a touch screen | Builder batch 2 | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -150,6 +152,10 @@ The four dialogs: the Admin panel's Media tab (Add Media), a campaign row's Add 
 - a drop target, while dragging media over a slot.
 
 Then delete a slot's file from the WordPress media library and reopen the layout. Expected: that slot shows the three-pane placeholder with the warning glyph in its bottom-right corner, whose tooltip reads "File not found"; the slot's own tooltip is the file's name, and a screen reader reads "Slot 1: (name), not found". In the preview, the placeholder shows without the warning.
+
+**BP1. The properties panel.** Select a slot, then a text layer, then nothing. Expected: the panel's tab reads "Properties · Slot", "Properties · Text layer" and "Properties · Canvas". With a screen reader, Tab through the slot's panel: every field is announced by its label ("Name", "X position", "Fit", "Radius"), and each section's row is announced as a button with its expanded state. Tab to the focus grid: it is announced as a radio group, "Focus", with the centre checked; the arrow keys move the selection by column and by row, and Home and End go to the corners. Every slider is announced with its value, and the value is printed at the row's end.
+
+**BP2. Dragging labels and letters.** With a mouse, drag sideways on "X" inside the X position field, on the "Radius" label and on the "Z-Index" label: each changes its value about one step per 2px, and a plain click only focuses the field. On a touch screen, a vertical swipe that starts on one of them scrolls the panel, and a sideways drag changes the value.
 
 ## Carried from P81-E
 
