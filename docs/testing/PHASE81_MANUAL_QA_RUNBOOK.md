@@ -68,6 +68,7 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | FB1 | The gallery's fallback image on the real site, on a light and a dark theme | The fallback image row | Open |
 | IR1 | The viewer's slides follow the site's Image Border Radius, and the picker's thumbnails | The image-radius row | Open |
 | SP1 | Choosing a space by keyboard on the wp-admin Spaces page, with a screen reader | The Spaces row | Open |
+| SP2 | Archiving and restoring a space on the real site, as a system admin and as a granted editor | The Spaces answers | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -183,6 +184,8 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **IR1. Image corners.** On the dev site, open a campaign whose photos are 3:2 (the viewer's slide is 3:2, so the photo fills it). Expected: each slide's corners are rounded by Settings, Gallery Style, Image Border Radius, 8px by default. Set it to 0 and save: the slides' corners are square. Before the sweep they stayed at 16px. The cover's top corners follow the dialog's, with one even border round them. Edit the campaign, open Media and press Load Library: each thumbnail's top follows its card's corners and its foot, above the label, is square.
 
 **SP1. Choosing a space by keyboard.** In wp-admin, open Spaces under the campaigns menu (the "Gallery Spaces" page) with NVDA on. Tab from the Spaces tab: after its panel, focus goes to the first space's name, read as "<name>, button". Press Enter on a space other than the default: it is read as current, a rail appears at its row's start and its name turns the accent colour, and the Settings, Access and Library tabs become available. Tab on: focus moves to the next control, and the chosen row keeps its rail. The default space's badge reads "default". Repeat from the admin panel's Manage spaces dialog.
+
+**SP2. Archive and restore.** On the dev site, create a space with a campaign in it and grant an editor access. As the system admin, archive it from Gallery Spaces: the button is a neutral archive box, the space leaves the list, and "Space "…" archived" appears. Turn on "Include archived": it is listed, muted, with an "Archived" badge and a Restore, and its name cannot be chosen. Restore it: it lists as an ordinary space again, with its slug, its campaign and the editor's grant intact. Log in as the editor, archive it, and restore it again. Log in as an editor with no grant: the space is not listed at all. Check the audit log for "Space restored".
 
 ## Carried from P81-E
 
