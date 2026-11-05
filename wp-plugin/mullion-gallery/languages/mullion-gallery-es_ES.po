@@ -10783,3 +10783,6 @@ msgstr "Oculta con su grupo"
 
 msgid "Thumbnail"
 msgstr "Miniatura"
+
+msgid "default"
+msgstr "predeterminado"

@@ -110,6 +110,59 @@ describe('SpaceManagementView — create-space gating (P53-A)', () => {
   });
 });
 
+// [P81-B] The carried row "wp-admin Spaces": a space was chosen only by clicking its bare row, which the keyboard
+// cannot reach. Each name is now a button, and the chosen one is marked current.
+describe('SpaceManagementView: choosing a space', () => {
+  let apiClient: ReturnType<typeof createMockApiClient>;
+
+  beforeEach(() => {
+    apiClient = createMockApiClient();
+    vi.clearAllMocks();
+  });
+
+  it('offers each space as a button the keyboard reaches, and marks the chosen one current', async () => {
+    const user = userEvent.setup();
+    renderView(apiClient);
+    const open = await screen.findByRole('button', { name: 'Open Space' });
+    const delegated = screen.getByRole('button', { name: 'Delegated Space' });
+    expect(open).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('tab', { name: 'Settings' })).toHaveAttribute('aria-disabled', 'true');
+
+    delegated.focus();
+    await user.keyboard('{Enter}');
+    expect(delegated).toHaveAttribute('aria-current', 'true');
+    expect(open).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('tab', { name: 'Settings' })).not.toHaveAttribute('aria-disabled', 'true');
+    expect(delegated.closest('tr')).toHaveAttribute('data-selected');
+
+    open.focus();
+    await user.keyboard(' ');
+    expect(open).toHaveAttribute('aria-current', 'true');
+    expect(delegated).not.toHaveAttribute('aria-current');
+  });
+
+  it('still selects a space when its row is clicked anywhere', async () => {
+    renderView(apiClient);
+    await screen.findByRole('button', { name: 'Open Space' });
+    fireEvent.click(screen.getByText('open-space'));
+    expect(screen.getByRole('button', { name: 'Open Space' })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('labels the default space with a plain "default" badge', async () => {
+    renderView(apiClient);
+    const row = (await screen.findByText('open-space')).closest('tr')!;
+    expect(row).toHaveTextContent(/default/);
+    expect(row.textContent).not.toMatch(/\{\{|\(default\)/);
+  });
+
+  it('draws the chosen row in the theme, not in a Mantine colour', async () => {
+    renderView(apiClient);
+    const row = (await screen.findByText('open-space')).closest('tr')!;
+    fireEvent.click(row);
+    expect(row.getAttribute('style') ?? '').not.toMatch(/mantine/);
+  });
+});
+
 describe('SpaceManagementView — Library tab', () => {
   let apiClient: ReturnType<typeof createMockApiClient>;
 

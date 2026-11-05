@@ -10783,3 +10783,6 @@ msgstr "Mit der Gruppe ausgeblendet"
 
 msgid "Thumbnail"
 msgstr "Miniaturbild"
+
+msgid "default"
+msgstr "Standard"

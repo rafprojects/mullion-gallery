@@ -1,0 +1,17 @@
+// [P81-B] A chosen space takes the select list's selected-row treatment, as the Layers and History rows do: a 3px rail
+// in `primary-stroke` and the name in `primary-text`. It was Mantine's blue ground.
+.row {
+  cursor: pointer;
+}
+
+.row[data-selected] > td:first-child {
+  box-shadow: inset 3px 0 0 var(--mullion-color-primary-stroke);
+}
+
+.row[data-selected] .name {
+  color: var(--mullion-primary-text);
+}
+
+.name {
+  text-align: start;
+}

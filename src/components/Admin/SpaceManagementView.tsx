@@ -10,7 +10,8 @@ import { SettingsPanel } from './SettingsPanel';
 import { SpaceAssetLibrary } from './SpaceAssetLibrary';
 import type { AssetLibraryItem } from '@/components/Admin/LayoutBuilder/BuilderDockContext';
 import type { FontLibraryEntry } from '@mullion/shared-utils';
-import { uiRem, Stack, Group, Text, Alert, Center, Badge, Button, ActionIcon, Switch, Checkbox, TextInput, confirm, VisuallyHidden, Tooltip, Select, Tabs, Loader, Table, Divider } from '@/ui';
+import { uiRem, Stack, Group, Text, Alert, Center, Badge, Button, ActionIcon, Switch, Checkbox, TextInput, confirm, VisuallyHidden, Tooltip, Select, Tabs, Loader, Table, Divider, UnstyledButton } from '@/ui';
+import styles from './SpaceManagementView.module.scss';
 
 interface SpaceGrant {
   userId: number;
@@ -310,15 +311,24 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
               </Table.Thead>
               <Table.Tbody>
                 {spaces.filter((s) => !s.archived).map((space) => (
+                  // [P81-B] The name is the control, so the keyboard can choose a space; a click anywhere on the row
+                  // still chooses it. The chosen row takes the selected-row rail rather than Mantine's blue ground.
                   <Table.Tr
                     key={space.id}
-                    style={{ cursor: 'pointer', background: selectedSpaceId === space.id ? 'var(--mantine-color-blue-light)' : undefined }}
+                    className={styles.row}
+                    {...(selectedSpaceId === space.id ? { 'data-selected': '' } : {})}
                     onClick={() => setSelectedSpaceId(space.id)}
                   >
                     <Table.Td>
                       <Group gap="xs">
-                        <Text size="sm">{space.name}</Text>
-                        {space.isDefault && <Badge tone="default" size="xs" variant="light">{t('admin_space_default', 'default')}</Badge>}
+                        <UnstyledButton
+                          className={styles.name}
+                          onClick={() => setSelectedSpaceId(space.id)}
+                          {...(selectedSpaceId === space.id ? { 'aria-current': 'true' as const } : {})}
+                        >
+                          {space.name}
+                        </UnstyledButton>
+                        {space.isDefault && <Badge tone="default" size="xs" variant="light">{t('admin_space_default_badge', 'default')}</Badge>}
                       </Group>
                     </Table.Td>
                     <Table.Td><Text size="sm" tone="muted">{space.slug}</Text></Table.Td>

@@ -105,6 +105,7 @@
   "admin_keyboard_shortcuts_tooltip": "Keyboard shortcuts (?)",
   "admin_all_spaces": "All spaces",
   "admin_space_default": "{{name}} (default)",
+  "admin_space_default_badge": "default",
   "admin_tab_campaigns": "Campaigns",
   "admin_tab_media": "Media",
   "admin_tab_layouts": "Layouts",

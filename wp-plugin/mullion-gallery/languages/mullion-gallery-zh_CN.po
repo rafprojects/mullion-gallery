@@ -10783,3 +10783,6 @@ msgstr "随组隐藏"
 
 msgid "Thumbnail"
 msgstr "缩略图"
+
+msgid "default"
+msgstr "默认"

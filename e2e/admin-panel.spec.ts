@@ -245,3 +245,59 @@ test('the Media tab keeps a list per campaign, and a retry goes where its files 
   // "Open" showed the campaign the list was for; the open dialog hid the tab behind it until now.
   await expect(page.getByRole('combobox', { name: 'Campaign' })).toHaveText(/Harbour at dusk/);
 });
+
+// [P81-B] The carried row "wp-admin Spaces": a space was chosen only by clicking its bare row, which the keyboard
+// could not reach, and the chosen row was Mantine's blue ground. Each name is now a button, and the chosen row takes
+// the selected-row rail in `primary-stroke` with its name in `primary-text`, on an unchanged ground.
+test('a space is chosen from the keyboard, and the chosen row takes the selected-row rail', async ({ page }) => {
+  const space = (id: number, name: string, isDefault = false) => ({
+    id, slug: name.toLowerCase().replace(/\s+/g, '-'), name, isolationMode: 'open', isDefault, archived: false,
+    grantCount: 0, effectiveLevel: 'owner', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+  });
+  await page.route('**/wp-json/mullion-gallery/v1/spaces**', json([space(1, 'Default', true), space(2, 'Harbour'), space(3, 'Old town')]));
+  await openAdminPanel(page);
+  await page.getByRole('button', { name: 'Manage spaces' }).click();
+  const dialog = page.getByRole('dialog', { name: /Manage spaces/ });
+  const harbour = dialog.getByRole('button', { name: 'Harbour', exact: true });
+  await expect(harbour).toBeVisible();
+  const row = harbour.locator('xpath=ancestor::tr[1]');
+  const groundBefore = await row.evaluate((tr) => getComputedStyle(tr).backgroundColor);
+
+  // The tab, its panel (a tab stop), then each space's name in turn.
+  await dialog.getByRole('tab', { name: 'Spaces' }).focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('button', { name: 'Default', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(harbour).toBeFocused();
+  const { reach, cut } = await ringCut(harbour);
+  expect(reach, 'the ring was found').toBeGreaterThan(0);
+  expect(cut, 'the ring is whole').toEqual([]);
+
+  await expect(dialog.getByRole('tab', { name: 'Settings' })).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Enter');
+  await expect(harbour).toHaveAttribute('aria-current', 'true');
+  await expect(dialog.getByRole('tab', { name: 'Settings' })).not.toHaveAttribute('aria-disabled', 'true');
+
+  const drawn = await row.evaluate((tr) => {
+    const probe = (token: string) => {
+      const span = document.createElement('span');
+      span.style.color = `var(${token})`;
+      tr.appendChild(span);
+      const color = getComputedStyle(span).color;
+      span.remove();
+      return color;
+    };
+    const name = tr.querySelector('button')!;
+    return {
+      rail: getComputedStyle(tr.querySelector('td')!).boxShadow,
+      stroke: probe('--mullion-color-primary-stroke'),
+      name: getComputedStyle(name).color,
+      primaryText: probe('--mullion-primary-text'),
+      ground: getComputedStyle(tr).backgroundColor,
+    };
+  });
+  expect(drawn.rail, 'a 3px rail in primary-stroke').toBe(`${drawn.stroke} 3px 0px 0px 0px inset`);
+  expect(drawn.name, 'the name in primary-text').toBe(drawn.primaryText);
+  expect(drawn.ground, 'the ground is the row\'s own').toBe(groundBefore);
+});

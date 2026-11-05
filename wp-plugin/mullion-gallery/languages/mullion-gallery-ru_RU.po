@@ -10783,3 +10783,6 @@ msgstr "Скрыт вместе с группой"
 
 msgid "Thumbnail"
 msgstr "Миниатюра"
+
+msgid "default"
+msgstr "по умолчанию"

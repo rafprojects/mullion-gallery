@@ -132,6 +132,7 @@ class Mullion_Frontend_Strings {
             'admin_keyboard_shortcuts_tooltip' => __('Keyboard shortcuts (?)', 'mullion-gallery'),
             'admin_all_spaces' => __('All spaces', 'mullion-gallery'),
             'admin_space_default' => __('{{name}} (default)', 'mullion-gallery'),
+            'admin_space_default_badge' => __('default', 'mullion-gallery'),
             'admin_tab_campaigns' => __('Campaigns', 'mullion-gallery'),
             'admin_tab_media' => __('Media', 'mullion-gallery'),
             'admin_tab_layouts' => __('Layouts', 'mullion-gallery'),

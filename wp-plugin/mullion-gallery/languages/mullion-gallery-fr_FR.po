@@ -10783,3 +10783,6 @@ msgstr "Masqué avec son groupe"
 
 msgid "Thumbnail"
 msgstr "Vignette"
+
+msgid "default"
+msgstr "par défaut"

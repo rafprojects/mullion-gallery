@@ -47,6 +47,7 @@ import focusGridStyles from './components/Admin/LayoutBuilder/FocusGrid.module.s
 import historyListStyles from './components/Admin/LayoutBuilder/HistoryList.module.scss?inline';
 import designAssetsGridStyles from './components/Admin/LayoutBuilder/DesignAssetsGrid.module.scss?inline';
 import layerRowStyles from './components/Admin/LayoutBuilder/LayerRow.module.scss?inline';
+import spaceManagementViewStyles from './components/Admin/SpaceManagementView.module.scss?inline';
 import { registerUiStyles } from './ui';
 
 const VENDOR = { layer: 'mullion.vendor' };
@@ -81,3 +82,4 @@ registerUiStyles('app/builder-focus-grid', focusGridStyles);
 registerUiStyles('app/builder-history-list', historyListStyles);
 registerUiStyles('app/builder-assets-grid', designAssetsGridStyles);
 registerUiStyles('app/builder-layer-row', layerRowStyles);
+registerUiStyles('app/space-management-view', spaceManagementViewStyles);
