@@ -10786,3 +10786,15 @@ msgstr "Vignette"
 
 msgid "default"
 msgstr "par défaut"
+
+msgid "Restore space"
+msgstr "Restaurer l’espace"
+
+msgid "Restore {{name}}"
+msgstr "Restaurer {{name}}"
+
+msgid "Space \"{{name}}\" restored"
+msgstr "Espace « {{name}} » restauré"
+
+msgid "Failed to restore space"
+msgstr "Échec de la restauration de l’espace"

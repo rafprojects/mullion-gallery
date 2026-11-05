@@ -181,11 +181,14 @@ export function getSpacesQueryKey(apiClient: ApiClient) {
   return ['spaces', getApiClientCacheBase(apiClient)] as const;
 }
 
-export function useSpaces(apiClient: ApiClient) {
+/** `includeArchived` lists archived spaces too, under the same key prefix, so one invalidation refreshes both (P81-B). */
+export function useSpaces(apiClient: ApiClient, { includeArchived = false }: { includeArchived?: boolean } = {}) {
   const query = useQuery({
-    queryKey: getSpacesQueryKey(apiClient),
+    queryKey: includeArchived ? [...getSpacesQueryKey(apiClient), 'with-archived'] : getSpacesQueryKey(apiClient),
     queryFn: async () => {
-      const res = await apiClient.get<SpaceInfo[]>('/wp-json/mullion-gallery/v1/spaces');
+      const res = await apiClient.get<SpaceInfo[]>(
+        `/wp-json/mullion-gallery/v1/spaces${includeArchived ? '?include_archived=1' : ''}`,
+      );
       return Array.isArray(res) ? res : [];
     },
     staleTime: ADMIN_QUERY_STALE_TIME,

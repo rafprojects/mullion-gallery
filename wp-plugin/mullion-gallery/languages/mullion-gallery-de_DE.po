@@ -10786,3 +10786,15 @@ msgstr "Miniaturbild"
 
 msgid "default"
 msgstr "Standard"
+
+msgid "Restore space"
+msgstr "Bereich wiederherstellen"
+
+msgid "Restore {{name}}"
+msgstr "{{name}} wiederherstellen"
+
+msgid "Space \"{{name}}\" restored"
+msgstr "Bereich „{{name}}“ wiederhergestellt"
+
+msgid "Failed to restore space"
+msgstr "Bereich konnte nicht wiederhergestellt werden"

@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
-  IconPlus, IconTrash, IconAlertCircle, IconUserPlus, IconSettings, IconInfoCircle,
+  IconPlus, IconTrash, IconAlertCircle, IconUserPlus, IconSettings, IconInfoCircle, IconArchive, IconArchiveOff,
 } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +55,8 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
     if (level === 'owner') return t('admin_space_role_owner', 'Owner');
     return t('admin_space_role_viewer', 'Viewer');
   };
-  const { spaces, spacesLoading, mutateSpaces } = useSpaces(apiClient);
+  const [includeArchived, setIncludeArchived] = useState(false);
+  const { spaces, spacesLoading, mutateSpaces } = useSpaces(apiClient, { includeArchived });
   const [selectedSpaceId, setSelectedSpaceId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<string | null>('spaces');
 
@@ -222,6 +223,17 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
     }
   }, [apiClient, mutateSpaces, onSpacesChanged, onNotify, selectedSpaceId, t]);
 
+  const handleRestoreSpace = useCallback(async (spaceId: number, spaceName: string) => {
+    try {
+      await apiClient.post(`/wp-json/mullion-gallery/v1/spaces/${spaceId}/restore`, {});
+      await mutateSpaces();
+      onSpacesChanged();
+      onNotify({ type: 'success', text: t('admin_space_restored', 'Space "{{name}}" restored', { name: spaceName }) });
+    } catch (err) {
+      onNotify({ type: 'error', text: (err as Error).message ?? t('admin_space_restore_fail', 'Failed to restore space') });
+    }
+  }, [apiClient, mutateSpaces, onSpacesChanged, onNotify, t]);
+
   const handleGrantAccess = useCallback(async () => {
     if (!grantEmail.trim() || !selectedSpaceId) return;
     setGrantSaving(true);
@@ -297,6 +309,13 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
 
       <Tabs.Panel keepMounted value="spaces" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
         <Stack gap="md">
+          {/* [P81-B] As the campaign list's: archived spaces are listed only when asked for, each with a Restore. */}
+          <Switch
+            size="sm"
+            label={t('admin_include_archived', 'Include archived')}
+            checked={includeArchived}
+            onChange={(checked) => setIncludeArchived(checked)}
+          />
           {spacesLoading ? (
             <Center paddingBlock="md"><Loader size="sm" /></Center>
           ) : (
@@ -310,7 +329,36 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
-                {spaces.filter((s) => !s.archived).map((space) => (
+                {spaces.filter((s) => includeArchived || !s.archived).map((space) => space.archived ? (
+                  // An archived space is listed to be restored, not chosen: the other tabs act on active spaces.
+                  <Table.Tr key={space.id} data-archived="">
+                    <Table.Td>
+                      <Group gap="xs">
+                        <Text size="sm" tone="muted">{space.name}</Text>
+                        <Badge tone="default" size="xs" variant="light">{t('admin_status_archived', 'Archived')}</Badge>
+                      </Group>
+                    </Table.Td>
+                    <Table.Td><Text size="sm" tone="muted">{space.slug}</Text></Table.Td>
+                    <Table.Td>
+                      <Badge size="xs" tone="default" variant="outline">
+                        {t(`admin_space_mode_${space.isolationMode}`, space.isolationMode)}
+                      </Badge>
+                    </Table.Td>
+                    <Table.Td>
+                      <Tooltip label={t('admin_space_restore_tt', 'Restore space')}>
+                        <ActionIcon
+                          variant="subtle"
+                          tone="default"
+                          size="sm"
+                          onClick={() => void handleRestoreSpace(space.id, space.name)}
+                          aria-label={t('admin_space_restore_aria', 'Restore {{name}}', { name: space.name })}
+                        >
+                          <IconArchiveOff size={14} />
+                        </ActionIcon>
+                      </Tooltip>
+                    </Table.Td>
+                  </Table.Tr>
+                ) : (
                   // [P81-B] The name is the control, so the keyboard can choose a space; a click anywhere on the row
                   // still chooses it. The chosen row takes the selected-row rail rather than Mantine's blue ground.
                   <Table.Tr
@@ -339,15 +387,17 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
                     </Table.Td>
                     <Table.Td>
                       {!space.isDefault && (
+                        // [P81-B] Neutral with the archive-box glyph (designer, 2026-11-05): an archived space can be
+                        // restored, so archiving is not a delete, and red is for what destroys or fails (rule 22).
                         <Tooltip label={t('admin_space_archive_tt', 'Archive space')}>
                           <ActionIcon
                             variant="subtle"
-                            tone="danger"
+                            tone="default"
                             size="sm"
                             onClick={(e) => { e.stopPropagation(); void handleArchiveSpace(space.id, space.name); }}
                             aria-label={t('admin_space_archive_aria', 'Archive {{name}}', { name: space.name })}
                           >
-                            <IconTrash size={14} />
+                            <IconArchive size={14} />
                           </ActionIcon>
                         </Tooltip>
                       )}

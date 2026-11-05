@@ -263,9 +263,11 @@ test('a space is chosen from the keyboard, and the chosen row takes the selected
   const row = harbour.locator('xpath=ancestor::tr[1]');
   const groundBefore = await row.evaluate((tr) => getComputedStyle(tr).backgroundColor);
 
-  // The tab, its panel (a tab stop), then each space's name in turn.
+  // The tab, its panel (a tab stop), the Include archived switch, then each space's name in turn.
   await dialog.getByRole('tab', { name: 'Spaces' }).focus();
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('switch', { name: 'Include archived' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(dialog.getByRole('button', { name: 'Default', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
@@ -273,6 +275,21 @@ test('a space is chosen from the keyboard, and the chosen row takes the selected
   const { reach, cut } = await ringCut(harbour);
   expect(reach, 'the ring was found').toBeGreaterThan(0);
   expect(cut, 'the ring is whole').toEqual([]);
+  // Designer, 2026-11-05: padded 2px by 4px so the ring clears the glyphs, and pulled back so the name stays put.
+  const name = await harbour.evaluate((button) => {
+    const cs = getComputedStyle(button);
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    const cell = button.closest('td')!;
+    const ccs = getComputedStyle(cell);
+    return {
+      padding: `${cs.paddingTop} ${cs.paddingLeft}`,
+      textLeft: range.getBoundingClientRect().left,
+      cellStart: cell.getBoundingClientRect().left + parseFloat(ccs.borderLeftWidth) + parseFloat(ccs.paddingLeft),
+    };
+  });
+  expect(name.padding).toBe('2px 4px');
+  expect(Math.abs(name.textLeft - name.cellStart), 'the name starts where the cell\'s content does').toBeLessThan(1);
 
   await expect(dialog.getByRole('tab', { name: 'Settings' })).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Enter');
@@ -300,4 +317,42 @@ test('a space is chosen from the keyboard, and the chosen row takes the selected
   expect(drawn.rail, 'a 3px rail in primary-stroke').toBe(`${drawn.stroke} 3px 0px 0px 0px inset`);
   expect(drawn.name, 'the name in primary-text').toBe(drawn.primaryText);
   expect(drawn.ground, 'the ground is the row\'s own').toBe(groundBefore);
+});
+
+// [P81-B] Designer, 2026-11-05: Archive was a red bin, and nothing could undo it. An archived space is now listed under
+// "Include archived" with a Restore, which brings it back as a space that can be chosen.
+test('an archived space is listed under Include archived, and restoring it brings it back', async ({ page }) => {
+  const space = (id: number, name: string, isDefault = false) => ({
+    id, slug: name.toLowerCase().replace(/\s+/g, '-'), name, isolationMode: 'open', isDefault, archived: false,
+    grantCount: 0, effectiveLevel: 'owner', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+  });
+  const spaces = [space(1, 'Default', true), space(2, 'Harbour'), space(3, 'Old town')];
+  await page.route('**/wp-json/mullion-gallery/v1/spaces**', async (route) => {
+    const url = new URL(route.request().url());
+    const method = route.request().method();
+    const restore = /\/spaces\/(\d+)\/restore$/.exec(url.pathname);
+    const item = /\/spaces\/(\d+)$/.exec(url.pathname);
+    if (method === 'POST' && restore) {
+      spaces.find((s) => s.id === Number(restore[1]))!.archived = false;
+      return json(spaces.find((s) => s.id === Number(restore[1])))(route);
+    }
+    if (method === 'DELETE' && item) {
+      spaces.find((s) => s.id === Number(item[1]))!.archived = true;
+      return json({ deleted: true, archived: true })(route);
+    }
+    const all = url.searchParams.get('include_archived') === '1';
+    return json(spaces.filter((s) => all || !s.archived))(route);
+  });
+  await openAdminPanel(page);
+  await page.getByRole('button', { name: 'Manage spaces' }).click();
+  const dialog = page.getByRole('dialog', { name: /Manage spaces/ });
+  await dialog.getByRole('button', { name: 'Archive Harbour' }).click();
+  await expect(dialog.getByRole('button', { name: 'Harbour', exact: true })).toHaveCount(0);
+
+  await dialog.getByRole('switch', { name: 'Include archived' }).click();
+  const archived = dialog.getByRole('row').filter({ hasText: 'harbour' });
+  await expect(archived).toContainText('Archived');
+  await archived.getByRole('button', { name: 'Restore Harbour' }).click();
+  await expect(dialog.getByRole('button', { name: 'Harbour', exact: true }), 'chosen like any space again').toBeVisible();
+  await expect(dialog.getByRole('row').filter({ hasText: 'harbour' })).not.toContainText('Archived');
 });

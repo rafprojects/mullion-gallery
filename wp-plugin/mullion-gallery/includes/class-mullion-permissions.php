@@ -33,6 +33,7 @@ if (!defined('ABSPATH')) {
  *   require_campaign_space_move manage_mullion + space — manage_mullion + access to BOTH source & target space
  *   require_space_member        grant         — any access level in the space (read)
  *   require_space_admin         manage_mullion + space — per-space management/access, scoped to the space
+ *   require_archived_space_admin manage_mullion + space: require_space_admin for an archived space (restore, P81-B)
  *
  * ── P52-A staging ─────────────────────────────────────────────────────────
  * A1 (this commit) wires the map to the *current* gates verbatim — a provable
@@ -166,6 +167,7 @@ final class Mullion_Permissions {
         'space.read'                       => 'require_space_member',       // GET    /spaces/{id}
         'space.update'                     => 'require_space_admin',        // PUT    /spaces/{id}
         'space.delete'                     => 'require_space_admin',        // DELETE /spaces/{id}
+        'space.restore'                    => 'require_archived_space_admin', // POST /spaces/{id}/restore
         'space.access.list'                => 'require_space_admin',        // GET    /spaces/{id}/access
         'space.access.grant'               => 'require_space_admin',        // POST   /spaces/{id}/access
         'space.access.revoke'              => 'require_space_admin',        // DELETE /spaces/{id}/access/{userId}

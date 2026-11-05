@@ -10786,3 +10786,15 @@ msgstr "Миниатюра"
 
 msgid "default"
 msgstr "по умолчанию"
+
+msgid "Restore space"
+msgstr "Восстановить пространство"
+
+msgid "Restore {{name}}"
+msgstr "Восстановить {{name}}"
+
+msgid "Space \"{{name}}\" restored"
+msgstr "Пространство «{{name}}» восстановлено"
+
+msgid "Failed to restore space"
+msgstr "Не удалось восстановить пространство"

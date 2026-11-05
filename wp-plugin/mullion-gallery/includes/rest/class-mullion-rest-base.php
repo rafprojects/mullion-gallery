@@ -520,6 +520,26 @@ abstract class Mullion_REST_Base {
     }
 
     /**
+     * P81-B: restoring an archived space. Whoever could archive it can restore it, so
+     * this is require_space_admin's check without can_access_space(), which refuses
+     * every archived space and would refuse every restore.
+     */
+    public static function require_archived_space_admin(WP_REST_Request $request): bool {
+        if (!self::verify_admin_auth()) {
+            return false;
+        }
+        $user_id = get_current_user_id();
+        if ($user_id <= 0 || !Mullion_Permissions::actor_has_tier(Mullion_Permissions::TIER_EDITOR)) {
+            return false;
+        }
+        $space_id = intval($request->get_param('id'));
+        if ($space_id <= 0) {
+            return false;
+        }
+        return self::get_effective_space_level($user_id, $space_id) !== '';
+    }
+
+    /**
      * P50-A / P53-D2: Permission callback for cross-space campaign moves —
      * requires manage_mullion AND access to BOTH the campaign's current space and
      * the target space. manage_options resolves to access everywhere; an

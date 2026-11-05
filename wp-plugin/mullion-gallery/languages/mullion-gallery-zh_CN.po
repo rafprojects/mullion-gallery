@@ -10786,3 +10786,15 @@ msgstr "缩略图"
 
 msgid "default"
 msgstr "默认"
+
+msgid "Restore space"
+msgstr "恢复空间"
+
+msgid "Restore {{name}}"
+msgstr "恢复 {{name}}"
+
+msgid "Space \"{{name}}\" restored"
+msgstr "已恢复空间“{{name}}”"
+
+msgid "Failed to restore space"
+msgstr "无法恢复空间"

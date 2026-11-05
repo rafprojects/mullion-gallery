@@ -34,6 +34,14 @@ const ASSET_A = { id: 'ov-uuid-1', url: 'https://ex.com/ov1.png', name: 'Asset A
 const ASSET_B = { id: 'ov-uuid-2', url: 'https://ex.com/ov2.png', name: 'Asset Beta', isUniversal: false, tags: [], uploadedAt: '2025-01-01' };
 const FONT_A = { id: 'fo-uuid-1', url: 'https://ex.com/fa.woff2', name: 'Font Alpha', filename: 'fa.woff2', format: 'woff2', uploadedAt: '2025-01-01' };
 
+const ARCHIVED_SPACE = {
+  ...DELEGATED_SPACE,
+  id: 12,
+  slug: 'old-harbour',
+  name: 'Old Harbour',
+  archived: true,
+};
+
 function createMockApiClient(overrides: Partial<ApiClient> = {}): ApiClient {
   const get = vi.fn().mockImplementation((url: string) => {
     if (/\/spaces\/\d+\/library/.test(url)) {
@@ -43,7 +51,7 @@ function createMockApiClient(overrides: Partial<ApiClient> = {}): ApiClient {
       return Promise.resolve([]);
     }
     if (/\/spaces($|\?)/.test(url) || url.endsWith('/spaces')) {
-      return Promise.resolve([DELEGATED_SPACE, OPEN_SPACE]);
+      return Promise.resolve(url.includes('include_archived=1') ? [DELEGATED_SPACE, OPEN_SPACE, ARCHIVED_SPACE] : [DELEGATED_SPACE, OPEN_SPACE]);
     }
     if (url.includes('/admin/asset-library')) {
       return Promise.resolve([ASSET_A, ASSET_B]);
@@ -160,6 +168,47 @@ describe('SpaceManagementView: choosing a space', () => {
     const row = (await screen.findByText('open-space')).closest('tr')!;
     fireEvent.click(row);
     expect(row.getAttribute('style') ?? '').not.toMatch(/mantine/);
+  });
+});
+
+// [P81-B] Designer, 2026-11-05: Archive was a red bin, which says delete, and nothing could undo it. An archived
+// space can now be restored, so Archive is neutral with the archive-box glyph, and the list can include archived spaces.
+describe('SpaceManagementView: archiving and restoring a space', () => {
+  let apiClient: ReturnType<typeof createMockApiClient>;
+
+  beforeEach(() => {
+    apiClient = createMockApiClient();
+    vi.clearAllMocks();
+  });
+
+  it('draws Archive as a neutral action, not a danger one', async () => {
+    renderView(apiClient);
+    const archive = await screen.findByRole('button', { name: 'Archive Delegated Space' });
+    expect(archive).not.toHaveAttribute('data-mullion-tone', 'danger');
+  });
+
+  it('hides archived spaces until "Include archived" is on, then offers each a Restore', async () => {
+    renderView(apiClient);
+    await screen.findByRole('button', { name: 'Open Space' });
+    expect(screen.queryByText('Old Harbour')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Include archived' }));
+    const name = await screen.findByText('Old Harbour');
+    const row = name.closest('tr')!;
+    expect(row).toHaveTextContent('Archived');
+    expect(screen.queryByRole('button', { name: 'Old Harbour' }), 'an archived space is not chosen').not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Restore Old Harbour' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Archive Old Harbour' })).not.toBeInTheDocument();
+  });
+
+  it('restores a space through its own route, and says so', async () => {
+    const onNotify = vi.fn();
+    render(<SpaceManagementView apiClient={apiClient} onNotify={onNotify} onSpacesChanged={vi.fn()} />);
+    await screen.findByRole('button', { name: 'Open Space' });
+    fireEvent.click(screen.getByRole('switch', { name: 'Include archived' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Restore Old Harbour' }));
+    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith('/wp-json/mullion-gallery/v1/spaces/12/restore', {}));
+    await waitFor(() => expect(onNotify).toHaveBeenCalledWith({ type: 'success', text: 'Space "Old Harbour" restored' }));
   });
 });
 

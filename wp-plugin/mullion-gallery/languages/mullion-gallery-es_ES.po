@@ -10786,3 +10786,15 @@ msgstr "Miniatura"
 
 msgid "default"
 msgstr "predeterminado"
+
+msgid "Restore space"
+msgstr "Restaurar espacio"
+
+msgid "Restore {{name}}"
+msgstr "Restaurar {{name}}"
+
+msgid "Space \"{{name}}\" restored"
+msgstr "Espacio «{{name}}» restaurado"
+
+msgid "Failed to restore space"
+msgstr "Error al restaurar el espacio"

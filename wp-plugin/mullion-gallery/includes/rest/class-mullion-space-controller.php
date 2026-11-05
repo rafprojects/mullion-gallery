@@ -73,6 +73,15 @@ class Mullion_Space_Controller extends Mullion_REST_Base {
             ],
         ]);
 
+        // P81-B: an archived space comes back with its slug, grants and settings.
+        register_rest_route('mullion-gallery/v1', '/spaces/(?P<id>\d+)/restore', [
+            [
+                'methods'             => 'POST',
+                'callback'            => [self::class, 'restore_space'],
+                'permission_callback' => Mullion_Permissions::gate('space.restore'),
+            ],
+        ]);
+
         register_rest_route('mullion-gallery/v1', '/spaces/(?P<id>\d+)/access', [
             [
                 'methods'             => 'GET',
@@ -371,6 +380,31 @@ class Mullion_Space_Controller extends Mullion_REST_Base {
     }
 
     // ── Space access grant management ─────────────────────────────────────────
+
+    /** P81-B: clears `archived`. A space that is not archived is returned unchanged. */
+    public static function restore_space($request) {
+        $space_id = intval($request->get_param('id'));
+        $space    = Mullion_DB::get_space($space_id);
+        if (!$space) {
+            return new WP_Error('mullion_space_not_found', 'Space not found', ['status' => 404]);
+        }
+
+        if (intval($space->archived)) {
+            Mullion_DB::restore_space($space_id);
+            self::add_audit_entry(0, 'space.restored', [], [
+                'scope'          => 'system',
+                'summary'        => "Space restored: {$space->name}",
+                'resource_type'  => 'space',
+                'resource_id'    => (string) $space_id,
+                'resource_label' => $space->name,
+            ]);
+            self::bump_cache_version();
+        }
+
+        $restored   = Mullion_DB::get_space($space_id);
+        $default_id = intval(get_option('mullion_default_space_id', 0));
+        return new WP_REST_Response(self::format_space($restored, $default_id), 200);
+    }
 
     public static function list_access($request) {
         $space_id = intval($request->get_param('id'));

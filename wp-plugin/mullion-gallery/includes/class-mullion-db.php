@@ -1450,6 +1450,18 @@ class Mullion_DB {
         return $result;
     }
 
+    /** P81-B: the reverse of archive_space(); the row, its slug and its grants were kept. */
+    public static function restore_space(int $id): bool {
+        global $wpdb;
+        $result = (bool) $wpdb->update(
+            self::get_spaces_table(),
+            ['archived' => 0, 'updated_at' => gmdate('Y-m-d H:i:s')],
+            ['id' => $id]
+        );
+        unset(self::$space_cache[$id]);
+        return $result;
+    }
+
     public static function delete_space(int $id): bool {
         global $wpdb;
         $result = (bool) $wpdb->delete(self::get_spaces_table(), ['id' => $id]);

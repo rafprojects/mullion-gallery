@@ -130,6 +130,7 @@ class Mullion_P52A_Permission_Matrix_Test extends WP_UnitTestCase {
             'space.read'                            => 'require_space_member',
             'space.update'                          => 'require_space_admin',
             'space.delete'                          => 'require_space_admin',
+            'space.restore'                         => 'require_archived_space_admin',
             'space.access.list'                     => 'require_space_admin',
             'space.access.grant'                    => 'require_space_admin',
             'space.access.revoke'                   => 'require_space_admin',
