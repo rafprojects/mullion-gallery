@@ -319,7 +319,7 @@ describe('LayoutBuilderGallery', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toBeInTheDocument();
-      expect(screen.getByText(/1 media item\(s\) have no slot/)).toBeInTheDocument();
+      expect(screen.getByText(/1 media item has no slot, so it won.t be displayed/)).toBeInTheDocument();
     });
   });
 
@@ -343,7 +343,7 @@ describe('LayoutBuilderGallery', () => {
 
     // Slots still render, but the admin-only warning must not appear publicly.
     await waitFor(() => {
-      expect(screen.queryByText(/have no slot/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/no slot, so/)).not.toBeInTheDocument();
     });
   });
 
@@ -364,7 +364,7 @@ describe('LayoutBuilderGallery', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Empty')).toBeInTheDocument();
-      expect(screen.getByText(/1 slot\(s\) have no media/)).toBeInTheDocument();
+      expect(screen.getByText(/1 slot has no media, so it will appear as a placeholder/)).toBeInTheDocument();
     });
   });
 });

@@ -34,7 +34,7 @@ export function AdminCampaignBulkDeleteModal({
     >
       <Stack gap="sm">
         <Text>
-          {t('admin_bulk_delete_msg', 'This will permanently delete all {{count}} selected campaigns, their media references, and pending access requests. This cannot be undone.', { count })}
+          {t('admin_bulk_delete_msg', 'This will permanently delete {{count}} selected campaign, its media references, and pending access requests. This cannot be undone.', { count })}
         </Text>
         <Checkbox
           checked={purgeAnalytics}

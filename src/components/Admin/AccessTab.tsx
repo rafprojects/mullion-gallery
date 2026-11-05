@@ -227,7 +227,7 @@ export function AccessTab({
                   checked={showExpiredGrants}
                   onChange={(checked) => onShowExpiredGrantsChange(checked)}
                 />
-                <Badge tone="default" size="md" variant="light">{t('admin_access_n_users', '{{count}} users', { count: accessEntriesCount })}</Badge>
+                <Badge tone="default" size="md" variant="light">{t('admin_access_n_users', '{{count}} user', { count: accessEntriesCount })}</Badge>
               </Group>
             </Group>
 

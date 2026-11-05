@@ -89,7 +89,7 @@ export function useMediaUpload({
     if (truncated) {
       notify.show({
         title: t('mediaup_batch_limit_title', 'Batch limit reached'),
-        message: t('mediaup_batch_limit_msg', 'Only the first {{count}} files were kept.', { count: maxBatchUploadSize }),
+        message: t('mediaup_batch_limit_msg', 'Only the first file was kept.', { count: maxBatchUploadSize }),
         color: 'yellow',
       });
     }

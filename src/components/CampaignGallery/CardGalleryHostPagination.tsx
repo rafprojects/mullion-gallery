@@ -224,7 +224,7 @@ export function CardGalleryHostPagination({
             variant="light"
             size="md"
             onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_SIZE)}
-            aria-label={t('cardpg_load_aria', 'Load {{count}} more campaigns', { count: filteredCampaigns.length - visibleCount })}
+            aria-label={t('cardpg_load_aria', 'Load {{count}} more campaign', { count: filteredCampaigns.length - visibleCount })}
           >
             {t('cardpg_load_more', 'Load more ({{count}} remaining)', { count: filteredCampaigns.length - visibleCount })}
           </Button>

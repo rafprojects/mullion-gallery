@@ -240,8 +240,8 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
 
                 {settings?.showCardMediaCounts !== false && (
                   <Group gap="xs" style={{ marginTop: 'auto' }} {...(styles.mediaStats ? { className: styles.mediaStats } : {})}>
-                    <span className={styles.mediaStat} style={cardMediaCountsStyle}>{t('campcard_videos', '🎬 {{count}} videos', { count: campaign.videos.length })}</span>
-                    <span className={styles.mediaStat} style={cardMediaCountsStyle}>{t('campcard_images', '🖼️ {{count}} images', { count: campaign.images.length })}</span>
+                    <span className={styles.mediaStat} style={cardMediaCountsStyle}>{t('campcard_videos', '🎬 {{count}} video', { count: campaign.videos.length })}</span>
+                    <span className={styles.mediaStat} style={cardMediaCountsStyle}>{t('campcard_images', '🖼️ {{count}} image', { count: campaign.images.length })}</span>
                   </Group>
                 )}
               </Stack>

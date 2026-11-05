@@ -116,7 +116,7 @@ export function PresetGalleryModal({
             </Text>
             <Group gap="3xs" style={{ marginTop: uiRem(0.25) }} justify="center">
               <Badge tone="default" size="xs" variant="light">
-                {t('lb_preset_n_slots', '{{count}} slots', { count: preset.slots.length })}
+                {t('lb_preset_n_slots', '{{count}} slot', { count: preset.slots.length })}
               </Badge>
               {preset.tags.slice(0, 2).map((tag) => (
                 <Badge tone="default" key={tag} size="xs" variant="outline">

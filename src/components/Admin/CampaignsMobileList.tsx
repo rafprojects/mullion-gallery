@@ -116,7 +116,7 @@ export function CampaignsMobileList({
               )}
               {summary !== undefined && (
                 <Tooltip label={t('admin_grant_count', '{{count}} grant', { count: summary.grantCount })}>
-                  <Badge tone="default" size="xs" variant="light">{t('admin_grants_badge', '{{count}} grants', { count: summary.grantCount })}</Badge>
+                  <Badge tone="default" size="xs" variant="light">{t('admin_grants_badge', '{{count}} grant', { count: summary.grantCount })}</Badge>
                 </Tooltip>
               )}
             </Group>
@@ -147,7 +147,7 @@ export function CampaignsMobileList({
       <Stack gap="sm">{cards}</Stack>
       {totalPages > 1 && (
         <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
-          <Text size="sm" tone="muted">{t('admin_campaign_count', '{{count}} campaigns', { count: total })}</Text>
+          <Text size="sm" tone="muted">{t('admin_campaign_count', '{{count}} campaign', { count: total })}</Text>
           <Pagination value={page} onChange={onPageChange} total={totalPages} size="sm" />
         </Group>
       )}

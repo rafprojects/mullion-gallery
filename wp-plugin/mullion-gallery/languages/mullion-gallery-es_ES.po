@@ -348,13 +348,7 @@ msgstr "Introduce tu contraseña"
 msgid "Enter a valid email"
 msgstr "Introduce un correo electrónico válido"
 
-#: includes/i18n/class-mullion-frontend-strings.php:64
-msgid "Password must be at least {{count}} character"
-msgstr "La contraseña debe tener al menos {{count}} carácter"
 
-#: includes/i18n/class-mullion-frontend-strings.php:65
-msgid "Password must be at least {{count}} characters"
-msgstr "La contraseña debe tener al menos {{count}} caracteres"
 
 #: includes/i18n/class-mullion-frontend-strings.php:66
 #: includes/i18n/class-mullion-frontend-strings.php:1732
@@ -586,13 +580,7 @@ msgstr "Ver {{title}} en el visor"
 msgid "media"
 msgstr "medios"
 
-#: includes/i18n/class-mullion-frontend-strings.php:120
-msgid "{{count}} media item(s) have no slot — they won't be displayed."
-msgstr "{{count}} elemento(s) multimedia no tienen espacio — no se mostrarán."
 
-#: includes/i18n/class-mullion-frontend-strings.php:121
-msgid "{{count}} slot(s) have no media — they'll appear as placeholders."
-msgstr "{{count}} espacio(s) no tienen medios — aparecerán como marcadores de posición."
 
 #: includes/i18n/class-mullion-frontend-strings.php:122
 msgid "Slot assignment info"
@@ -714,9 +702,6 @@ msgstr "Ocultar filtros"
 msgid "Filters"
 msgstr "Filtros"
 
-#: includes/i18n/class-mullion-frontend-strings.php:153
-msgid "Filters ({{count}})"
-msgstr "Filtros ({{count}})"
 
 #: includes/i18n/class-mullion-frontend-strings.php:155
 msgid "Tag"
@@ -809,13 +794,7 @@ msgstr "Añadir medios — {{title}}"
 msgid "Clear selection"
 msgstr "Borrar selección"
 
-#: includes/i18n/class-mullion-frontend-strings.php:184
-msgid "{{count}} campaign selected"
-msgstr "{{count}} campaña seleccionada"
 
-#: includes/i18n/class-mullion-frontend-strings.php:185
-msgid "{{count}} campaigns selected"
-msgstr "{{count}} campañas seleccionadas"
 
 #: includes/i18n/class-mullion-frontend-strings.php:187
 #: includes/i18n/class-mullion-frontend-strings.php:2601
@@ -867,17 +846,8 @@ msgstr "¿Restaurar esta campaña? Volverá a estar activa y se reactivarán las
 msgid "Restore campaign {{title}}"
 msgstr "Restaurar la campaña {{title}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:196
-msgid "Archive {{count}} campaign?"
-msgstr "¿Archivar {{count}} campaña?"
 
-#: includes/i18n/class-mullion-frontend-strings.php:197
-msgid "Archive {{count}} campaigns?"
-msgstr "¿Archivar {{count}} campañas?"
 
-#: includes/i18n/class-mullion-frontend-strings.php:198
-msgid "This will mark all {{count}} selected campaigns as archived. Archived campaigns are hidden from the gallery but can be restored at any time."
-msgstr "Esto marcará las {{count}} campañas seleccionadas como archivadas. Las campañas archivadas se ocultan de la galería, pero se pueden restaurar en cualquier momento."
 
 #: includes/i18n/class-mullion-frontend-strings.php:199
 msgid "Archive {{count}} campaign"
@@ -887,25 +857,10 @@ msgstr "Archivar {{count}} campaña"
 msgid "Archive {{count}} campaigns"
 msgstr "Archivar {{count}} campañas"
 
-#: includes/i18n/class-mullion-frontend-strings.php:201
-msgid "Restore {{count}} campaign?"
-msgstr "¿Restaurar {{count}} campaña?"
 
-#: includes/i18n/class-mullion-frontend-strings.php:202
-msgid "Restore {{count}} campaigns?"
-msgstr "¿Restaurar {{count}} campañas?"
 
-#: includes/i18n/class-mullion-frontend-strings.php:203
-msgid "This will restore all {{count}} selected campaigns and make them active again. Any associated access grants will be re-enabled."
-msgstr "Esto restaurará las {{count}} campañas seleccionadas y volverán a estar activas. Se reactivarán las concesiones de acceso asociadas."
 
-#: includes/i18n/class-mullion-frontend-strings.php:204
-msgid "Restore {{count}} campaign"
-msgstr "Restaurar {{count}} campaña"
 
-#: includes/i18n/class-mullion-frontend-strings.php:205
-msgid "Restore {{count}} campaigns"
-msgstr "Restaurar {{count}} campañas"
 
 #: includes/i18n/class-mullion-frontend-strings.php:206
 msgid "Delete campaign"
@@ -940,29 +895,14 @@ msgstr "Eliminar la campaña {{title}}"
 msgid "Delete permanently"
 msgstr "Eliminar permanentemente"
 
-#: includes/i18n/class-mullion-frontend-strings.php:214
-msgid "Delete {{count}} campaign?"
-msgstr "¿Eliminar {{count}} campaña?"
 
-#: includes/i18n/class-mullion-frontend-strings.php:215
-msgid "Delete {{count}} campaigns?"
-msgstr "¿Eliminar {{count}} campañas?"
 
-#: includes/i18n/class-mullion-frontend-strings.php:216
-msgid "This will permanently delete all {{count}} selected campaigns, their media references, and pending access requests. This cannot be undone."
-msgstr "Esto eliminará permanentemente las {{count}} campañas seleccionadas, sus referencias de medios y las solicitudes de acceso pendientes. Esta acción no se puede deshacer."
 
 #: includes/i18n/class-mullion-frontend-strings.php:217
 msgid "Also purge all analytics data for these campaigns"
 msgstr "Purgar también todos los datos de analíticas de estas campañas"
 
-#: includes/i18n/class-mullion-frontend-strings.php:218
-msgid "Delete {{count}} campaign"
-msgstr "Eliminar {{count}} campaña"
 
-#: includes/i18n/class-mullion-frontend-strings.php:219
-msgid "Delete {{count}} campaigns"
-msgstr "Eliminar {{count}} campañas"
 
 #: includes/i18n/class-mullion-frontend-strings.php:220
 msgid "Duplicate Campaign"
@@ -1109,10 +1049,6 @@ msgstr "Categorías"
 msgid "Actions"
 msgstr "Acciones"
 
-#: includes/i18n/class-mullion-frontend-strings.php:254
-#: includes/i18n/class-mullion-frontend-strings.php:437
-msgid "{{count}} campaigns"
-msgstr "{{count}} campañas"
 
 #: includes/i18n/class-mullion-frontend-strings.php:255
 msgid "Import Campaign"
@@ -1134,13 +1070,7 @@ msgstr "Seleccionar archivo .json o .zip"
 msgid "Ready to import:"
 msgstr "Listo para importar:"
 
-#: includes/i18n/class-mullion-frontend-strings.php:260
-msgid " ({{count}} media reference)"
-msgstr " ({{count}} referencia de medios)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:261
-msgid " ({{count}} media references)"
-msgstr " ({{count}} referencias de medios)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:262
 msgid "Invalid export file: missing version or campaign key."
@@ -1222,21 +1152,9 @@ msgstr "Error al actualizar la visibilidad."
 msgid "Failed to update company."
 msgstr "Error al actualizar la empresa."
 
-#: includes/i18n/class-mullion-frontend-strings.php:284
-msgid "{{count}} active grant"
-msgstr "{{count}} concesión activa"
 
-#: includes/i18n/class-mullion-frontend-strings.php:285
-msgid "{{count}} active grants"
-msgstr "{{count}} concesiones activas"
 
-#: includes/i18n/class-mullion-frontend-strings.php:286
-msgid "{{count}} pending request"
-msgstr "{{count}} solicitud pendiente"
 
-#: includes/i18n/class-mullion-frontend-strings.php:287
-msgid "{{count}} pending requests"
-msgstr "{{count}} solicitudes pendientes"
 
 #: includes/i18n/class-mullion-frontend-strings.php:288
 msgid "nested overrides"
@@ -1247,14 +1165,7 @@ msgstr "anulaciones anidadas"
 msgid "Custom gallery overrides"
 msgstr "Anulaciones de galería personalizadas"
 
-#: includes/i18n/class-mullion-frontend-strings.php:290
-msgid "{{count}} grant"
-msgstr "{{count}} concesión"
 
-#: includes/i18n/class-mullion-frontend-strings.php:291
-#: includes/i18n/class-mullion-frontend-strings.php:292
-msgid "{{count}} grants"
-msgstr "{{count}} concesiones"
 
 #: includes/i18n/class-mullion-frontend-strings.php:293
 #: includes/i18n/class-mullion-frontend-strings.php:446
@@ -1521,9 +1432,6 @@ msgstr "Asigne una plantilla de diseño para usar el adaptador Constructor de di
 msgid "None (use default adapter)"
 msgstr "Ninguno (usar el adaptador predeterminado)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:365
-msgid "{{name}} ({{count}} slots)"
-msgstr "{{name}} ({{count}} ranuras)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:366
 msgid "Edit Layout"
@@ -1610,9 +1518,6 @@ msgstr "Subir un nuevo archivo"
 msgid "Uploading..."
 msgstr "Subiendo…"
 
-#: includes/i18n/class-mullion-frontend-strings.php:389
-msgid "Choose up to {{count}} files"
-msgstr "Elija hasta {{count}} archivos"
 
 #: includes/i18n/class-mullion-frontend-strings.php:390
 msgid "Uploaded files use their filenames as captions in this modal."
@@ -1756,13 +1661,7 @@ msgstr "Quitar de la campaña"
 msgid "Remove this item from the campaign? The file stays in your media library and can be added to other campaigns."
 msgstr "¿Quitar este elemento de la campaña? El archivo permanece en su biblioteca de medios y se puede añadir a otras campañas."
 
-#: includes/i18n/class-mullion-frontend-strings.php:428
-msgid " It is currently used in {{count}} other campaign — those associations are not affected."
-msgstr " Actualmente se usa en {{count}} otra campaña — esas asociaciones no se ven afectadas."
 
-#: includes/i18n/class-mullion-frontend-strings.php:429
-msgid " It is currently used in {{count}} other campaigns — those associations are not affected."
-msgstr " Actualmente se usa en {{count}} otras campañas — esas asociaciones no se ven afectadas."
 
 #: includes/i18n/class-mullion-frontend-strings.php:430
 #: includes/i18n/class-mullion-frontend-strings.php:2206
@@ -1789,9 +1688,6 @@ msgstr "Error al cargar el detalle de uso"
 msgid "Unused"
 msgstr "Sin usar"
 
-#: includes/i18n/class-mullion-frontend-strings.php:436
-msgid "{{count}} campaign"
-msgstr "{{count}} campaña"
 
 #: includes/i18n/class-mullion-frontend-strings.php:438
 msgid "Media used in {{label}}"
@@ -1891,13 +1787,7 @@ msgstr "Suelte los archivos aquí"
 msgid "or drag & drop files here"
 msgstr "o arrastre y suelte archivos aquí"
 
-#: includes/i18n/class-mullion-frontend-strings.php:468
-msgid "{{count}} file queued"
-msgstr "{{count}} archivo en cola"
 
-#: includes/i18n/class-mullion-frontend-strings.php:469
-msgid "{{count}} files queued"
-msgstr "{{count}} archivos en cola"
 
 #: includes/i18n/class-mullion-frontend-strings.php:470
 #: includes/i18n/class-mullion-frontend-strings.php:1854
@@ -1916,25 +1806,10 @@ msgstr "Introduzca una leyenda o descripción (opcional)"
 msgid "When uploading multiple files, each item uses its filename as the default caption."
 msgstr "Al subir varios archivos, cada elemento usa su nombre de archivo como leyenda predeterminada."
 
-#: includes/i18n/class-mullion-frontend-strings.php:475
-msgid "Upload {{count}} files"
-msgstr "Subir {{count}} archivos"
 
-#: includes/i18n/class-mullion-frontend-strings.php:476
-msgid "{{count}} file uploaded successfully"
-msgstr "{{count}} archivo subido correctamente"
 
-#: includes/i18n/class-mullion-frontend-strings.php:477
-msgid "{{count}} files uploaded successfully"
-msgstr "{{count}} archivos subidos correctamente"
 
-#: includes/i18n/class-mullion-frontend-strings.php:478
-msgid "Uploading {{count}} file…"
-msgstr "Subiendo {{count}} archivo…"
 
-#: includes/i18n/class-mullion-frontend-strings.php:479
-msgid "Uploading {{count}} files…"
-msgstr "Subiendo {{count}} archivos…"
 
 #: includes/i18n/class-mullion-frontend-strings.php:480
 msgid "External URL"
@@ -1974,33 +1849,15 @@ msgstr "Vista previa del medio externo"
 msgid "General library (all campaigns)"
 msgstr "Biblioteca general (todas las campañas)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:489
-msgid "{{count}} file added"
-msgstr "{{count}} archivo añadido"
 
-#: includes/i18n/class-mullion-frontend-strings.php:490
-msgid "{{count}} files added"
-msgstr "{{count}} archivos añadidos"
 
-#: includes/i18n/class-mullion-frontend-strings.php:491
-msgid "{{count}} file added to the asset library"
-msgstr "{{count}} archivo añadido a la biblioteca de recursos"
 
-#: includes/i18n/class-mullion-frontend-strings.php:492
-msgid "{{count}} files added to the asset library"
-msgstr "{{count}} archivos añadidos a la biblioteca de recursos"
 
 #: includes/i18n/class-mullion-frontend-strings.php:493
 msgid "Some uploads failed"
 msgstr "Algunas subidas fallaron"
 
-#: includes/i18n/class-mullion-frontend-strings.php:494
-msgid "{{failures}} of {{total}} file could not be uploaded."
-msgstr "No se pudo subir {{failures}} de {{total}} archivo."
 
-#: includes/i18n/class-mullion-frontend-strings.php:495
-msgid "{{failures}} of {{total}} files could not be uploaded."
-msgstr "No se pudieron subir {{failures}} de {{total}} archivos."
 
 #: includes/i18n/class-mullion-frontend-strings.php:496
 #: includes/i18n/class-mullion-frontend-strings.php:2884
@@ -5615,21 +5472,12 @@ msgstr "Campaña archivada - concesiones inactivas"
 msgid "Total users:"
 msgstr "Total de usuarios:"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1632
-msgid "Access {{count}}"
-msgstr "Acceso {{count}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1633
 msgid "Campaigns:"
 msgstr "Campañas:"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1634
-msgid "{{count}} active"
-msgstr "{{count}} activa"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1635
-msgid "{{count}} archived"
-msgstr "{{count}} archivada"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1636
 msgid "Archive All Campaigns"
@@ -5659,9 +5507,6 @@ msgstr "Todos los accesos (empresa + campañas)"
 msgid "Show expired"
 msgstr "Mostrar caducados"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1643
-msgid "{{count}} users"
-msgstr "{{count}} usuarios"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1644
 #: includes/i18n/class-mullion-frontend-strings.php:1798
@@ -5823,9 +5668,6 @@ msgstr "Seleccione una campaña para ver las solicitudes de acceso."
 msgid "Access Requests"
 msgstr "Solicitudes de acceso"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1682
-msgid "{{count}} pending"
-msgstr "{{count}} pendiente"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1683
 msgid "No access requests for this campaign."
@@ -6284,21 +6126,9 @@ msgstr "No hay fuentes en la biblioteca global."
 msgid "Archive all company campaigns"
 msgstr "Archivar todas las campañas de la empresa"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1829
-msgid "Archive {{count}} Campaign"
-msgstr "Archivar {{count}} campaña"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1830
-msgid "Archive {{count}} Campaigns"
-msgstr "Archivar {{count}} campañas"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1831
-msgid "Archive {{count}} campaign for {{name}}"
-msgstr "Archivar {{count}} campaña de {{name}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1832
-msgid "Archive {{count}} campaigns for {{name}}"
-msgstr "Archivar {{count}} campañas de {{name}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1833
 msgid "company"
@@ -6344,13 +6174,7 @@ msgstr "Subir recurso a la biblioteca"
 msgid "Asset is in use"
 msgstr "El recurso está en uso"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1847
-msgid "\"{{name}}\" is associated with {{count}} space. Removing it will unlink it from all spaces. Delete anyway?"
-msgstr "«{{name}}» está asociado a {{count}} espacio. Al quitarlo se desvinculará de todos los espacios. ¿Eliminar de todos modos?"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1848
-msgid "\"{{name}}\" is associated with {{count}} spaces. Removing it will unlink it from all spaces. Delete anyway?"
-msgstr "«{{name}}» está asociado a {{count}} espacios. Al quitarlo se desvinculará de todos los espacios. ¿Eliminar de todos modos?"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1849
 #: includes/i18n/class-mullion-frontend-strings.php:1973
@@ -6631,13 +6455,7 @@ msgstr "Descripción (opcional)"
 msgid "e.g. Our standard wedding campaign layout"
 msgstr "p. ej. Nuestro diseño estándar de campaña de bodas"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1928
-msgid "{{count}} character"
-msgstr "{{count}} carácter"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1929
-msgid "{{count}} characters"
-msgstr "{{count}} caracteres"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1930
 msgid "Copy settings from campaign (optional)"
@@ -6728,16 +6546,7 @@ msgstr "Aspecto"
 msgid "Updated"
 msgstr "Actualizado"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1958
-#: includes/i18n/class-mullion-frontend-strings.php:2608
-msgid "{{count}} slot"
-msgstr "{{count}} ranura"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1959
-#: includes/i18n/class-mullion-frontend-strings.php:2586
-#: includes/i18n/class-mullion-frontend-strings.php:2609
-msgid "{{count}} slots"
-msgstr "{{count}} ranuras"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1961
 msgid "Edit {{name}}"
@@ -6767,13 +6576,7 @@ msgstr "¿Seguro que desea eliminar «{{name}}»? Esta acción no se puede desha
 msgid "Template in use"
 msgstr "Plantilla en uso"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1971
-msgid "\"{{name}}\" is in use by {{count}} campaign. Deleting it will unbind those campaigns. Delete anyway?"
-msgstr "«{{name}}» está en uso por {{count}} campaña. Al eliminarlo se desvincularán esas campañas. ¿Eliminar de todos modos?"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1972
-msgid "\"{{name}}\" is in use by {{count}} campaigns. Deleting it will unbind those campaigns. Delete anyway?"
-msgstr "«{{name}}» está en uso por {{count}} campañas. Al eliminarlo se desvincularán esas campañas. ¿Eliminar de todos modos?"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1974
 msgid "Edit layout {{name}}"
@@ -7791,13 +7594,7 @@ msgstr "Ventana {{bp}}"
 msgid "canvas"
 msgstr "lienzo"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2306
-msgid "Fit {{count}} slot into the {{where}}"
-msgstr "Ajustar {{count}} ranura en {{where}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2307
-msgid "Fit {{count}} slots into the {{where}}"
-msgstr "Ajustar {{count}} ranuras en {{where}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2308
 msgid "Slots already fit the {{where}}"
@@ -8221,13 +8018,7 @@ msgstr "Margen (%)"
 msgid "Replace existing slots"
 msgstr "Reemplazar las ranuras existentes"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2455
-msgid "Preview ({{count}} slot)"
-msgstr "Vista previa ({{count}} ranura)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2456
-msgid "Preview ({{count}} slots)"
-msgstr "Vista previa ({{count}} ranuras)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2457
 msgid "These settings leave no room for cells — reduce the gap or margin."
@@ -8322,9 +8113,6 @@ msgstr "Aún no hay historial."
 msgid "Make a change to see the history."
 msgstr "Realice un cambio para ver el historial."
 
-#: includes/i18n/class-mullion-frontend-strings.php:2490
-msgid "History ({{count}})"
-msgstr "Historial ({{count}})"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2491
 #: includes/i18n/class-mullion-frontend-strings.php:2539
@@ -8374,45 +8162,18 @@ msgstr "Error al guardar"
 msgid "Guide deleted"
 msgstr "Guía eliminada"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2507
-msgid "{{count}} slot deleted"
-msgstr "{{count}} ranura eliminada"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2508
-msgid "{{count}} slots deleted"
-msgstr "{{count}} ranuras eliminadas"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2509
-msgid "{{count}} slot duplicated"
-msgstr "{{count}} ranura duplicada"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2510
-msgid "{{count}} slots duplicated"
-msgstr "{{count}} ranuras duplicadas"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2511
-msgid "Group created ({{count}} slots)"
-msgstr "Grupo creado ({{count}} ranuras)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2512
 msgid "Ungrouped"
 msgstr "Desagrupado"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2513
-msgid "{{count}} media item assigned"
-msgstr "{{count}} elemento multimedia asignado"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2514
-msgid "{{count}} media items assigned"
-msgstr "{{count}} elementos multimedia asignados"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2515
-msgid "Generated {{count}} slot"
-msgstr "{{count}} ranura generada"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2516
-msgid "Generated {{count}} slots"
-msgstr "{{count}} ranuras generadas"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2534
 msgid "Something went wrong in the Layout Editor"
@@ -8586,15 +8347,7 @@ msgstr "Sistema y administración"
 msgid "just now"
 msgstr "justo ahora"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2597
-#: includes/i18n/class-mullion-frontend-strings.php:2816
-msgid "{{count}} minute ago"
-msgstr "hace {{count}} minuto"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2598
-#: includes/i18n/class-mullion-frontend-strings.php:2817
-msgid "{{count}} minutes ago"
-msgstr "hace {{count}} minutos"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2599
 msgid "Unsaved settings found"
@@ -8628,9 +8381,6 @@ msgstr "Haga doble clic para añadir una ranura"
 msgid "or drag media from the panel"
 msgstr "o arrastre un medio desde el panel"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2613
-msgid "Media ({{count}})"
-msgstr "Medios ({{count}})"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2614
 msgid "Archive Campaign"
@@ -9450,9 +9200,6 @@ msgstr "Original:"
 msgid "Identical content"
 msgstr "Contenido idéntico"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2661
-msgid "{{count}}/64 bits different"
-msgstr "{{count}}/64 bits diferentes"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2662
 msgid "Use the existing image to avoid duplicates, or upload this file anyway."
@@ -9478,9 +9225,6 @@ msgstr "Usada en: {{a}}"
 msgid "Used in: {{a}}, {{b}}"
 msgstr "Usada en: {{a}}, {{b}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2668
-msgid "Used in: {{a}}, {{b}} and {{count}} more"
-msgstr "Usada en: {{a}}, {{b}} y {{count}} más"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2669
 msgid "Search or add company…"
@@ -9642,13 +9386,7 @@ msgstr "Abrir la campaña {{title}}"
 msgid "Campaign {{title}} is locked"
 msgstr "La campaña {{title}} está bloqueada"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2723
-msgid "🎬 {{count}} videos"
-msgstr "🎬 {{count}} vídeos"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2724
-msgid "🖼️ {{count}} images"
-msgstr "🖼️ {{count}} imágenes"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2725
 msgid "Failed to submit request. Please try again."
@@ -9686,13 +9424,7 @@ msgstr "Página siguiente"
 msgid "Page {{current}} of {{total}}"
 msgstr "Página {{current}} de {{total}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2735
-msgid "Load {{count}} more campaigns"
-msgstr "Cargar {{count}} campañas más"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2736
-msgid "Load more ({{count}} remaining)"
-msgstr "Cargar más ({{count}} restantes)"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2737
 msgid "No campaigns match your search."
@@ -9779,13 +9511,7 @@ msgstr "Buscar campañas por título, descripción o etiquetas"
 msgid "Access mode active"
 msgstr "Modo de acceso activo"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2764
-msgid "{{count}} campaign hidden by access mode."
-msgstr "{{count}} campaña oculta por el modo de acceso."
 
-#: includes/i18n/class-mullion-frontend-strings.php:2765
-msgid "{{count}} campaigns hidden by access mode."
-msgstr "{{count}} campañas ocultas por el modo de acceso."
 
 #: includes/i18n/class-mullion-frontend-strings.php:2766
 msgid "Failed to save settings."
@@ -9887,29 +9613,11 @@ msgstr "Guardar configuración de galería de campaña"
 msgid "Preview Inherited Gallery Settings"
 msgstr "Previsualizar los ajustes de galería heredados"
 
-#: includes/i18n/class-mullion-frontend-strings.php:178
-msgid "Imported {{count}} media item."
-msgstr "{{count}} elemento multimedia importado."
 
-#: includes/i18n/class-mullion-frontend-strings.php:179
-msgid "Imported {{count}} media items."
-msgstr "{{count}} elementos multimedia importados."
 
-#: includes/i18n/class-mullion-frontend-strings.php:180
-msgid "Imported {{count}} media item ({{skipped}} skipped)."
-msgstr "{{count}} elemento multimedia importado ({{skipped}} omitido)."
 
-#: includes/i18n/class-mullion-frontend-strings.php:181
-msgid "Imported {{count}} media items ({{skipped}} skipped)."
-msgstr "{{count}} elementos multimedia importados ({{skipped}} omitidos)."
 
-#: includes/i18n/class-mullion-frontend-strings.php:1827
-msgid "Archive all campaigns for <strong>{{name}}</strong>? This will archive {{count}} active campaign."
-msgstr "¿Archivar todas las campañas de <strong>{{name}}</strong>? Esto archivará {{count}} campaña activa."
 
-#: includes/i18n/class-mullion-frontend-strings.php:1828
-msgid "Archive all campaigns for <strong>{{name}}</strong>? This will archive {{count}} active campaigns."
-msgstr "¿Archivar todas las campañas de <strong>{{name}}</strong>? Esto archivará {{count}} campañas activas."
 
 #: includes/i18n/class-mullion-frontend-strings.php:2801
 msgid "Pro feature"
@@ -10169,37 +9877,16 @@ msgstr "No se pudieron reanalizar los tipos de medios."
 msgid "Some files were skipped"
 msgstr "Se omitieron algunos archivos"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2874
-msgid "{{count}} non-media file was ignored."
-msgstr "Se ignoró {{count}} archivo que no es multimedia."
 
-#: includes/i18n/class-mullion-frontend-strings.php:2875
-msgid "{{count}} non-media files were ignored."
-msgstr "Se ignoraron {{count}} archivos que no son multimedia."
 
 #: includes/i18n/class-mullion-frontend-strings.php:2876
 msgid "Batch limit reached"
 msgstr "Se alcanzó el límite del lote"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2877
-msgid "Only the first {{count}} files were kept."
-msgstr "Solo se conservaron los primeros {{count}} archivos."
 
-#: includes/i18n/class-mullion-frontend-strings.php:2878
-msgid "{{uploaded}} of {{total}} file uploaded successfully."
-msgstr "{{uploaded}} de {{total}} archivo subido correctamente."
 
-#: includes/i18n/class-mullion-frontend-strings.php:2879
-msgid "{{uploaded}} of {{total}} files uploaded successfully."
-msgstr "{{uploaded}} de {{total}} archivos subidos correctamente."
 
-#: includes/i18n/class-mullion-frontend-strings.php:2880
-msgid "{{count}} file could not be added to the campaign."
-msgstr "No se pudo añadir {{count}} archivo a la campaña."
 
-#: includes/i18n/class-mullion-frontend-strings.php:2881
-msgid "{{count}} files could not be added to the campaign."
-msgstr "No se pudieron añadir {{count}} archivos a la campaña."
 
 #: includes/i18n/class-mullion-frontend-strings.php:2882
 msgid "Upload complete with issues"
@@ -10301,21 +9988,9 @@ msgstr "Traído adelante"
 msgid "Sent backward"
 msgstr "Enviado atrás"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2524
-msgid "Copied {{count}} slot"
-msgstr "{{count}} ranura copiada"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2525
-msgid "Copied {{count}} slots"
-msgstr "{{count}} ranuras copiadas"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2526
-msgid "Pasted {{count}} slot"
-msgstr "{{count}} ranura pegada"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2527
-msgid "Pasted {{count}} slots"
-msgstr "{{count}} ranuras pegadas"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2528
 msgid "Group wrapped in parent group"
@@ -10487,17 +10162,9 @@ msgstr "Unidad"
 msgid "Skip to admin menu"
 msgstr "Saltar al menú de administración"
 
-msgid "Retry {{count}} file"
-msgstr "Reintentar {{count}} archivo"
 
-msgid "Retry {{count}} files"
-msgstr "Reintentar {{count}} archivos"
 
-msgid "{{count}} file not uploaded"
-msgstr "{{count}} archivo no subido"
 
-msgid "{{count}} files not uploaded"
-msgstr "{{count}} archivos no subidos"
 
 msgid "The connection dropped before the upload finished."
 msgstr "La conexión se cortó antes de que terminara la subida."
@@ -10511,8 +10178,6 @@ msgstr "{{value}} · tema"
 msgid "Theme text"
 msgstr "Texto del tema"
 
-msgid "{{count}} set"
-msgstr "definidos: {{count}}"
 
 msgid "Harbour at dusk"
 msgstr "Puerto al anochecer"
@@ -10577,8 +10242,6 @@ msgstr "{{current}} de {{total}}"
 msgid "{{caption}}, {{position}}"
 msgstr "{{caption}}, {{position}}"
 
-msgid "Archive {{count}}"
-msgstr "Archivar {{count}}"
 
 msgid "Archive and revoke"
 msgstr "Archivar y revocar"
@@ -10795,3 +10458,348 @@ msgstr "{{role}} (solo lectura)"
 
 msgid "Unsaved"
 msgstr "Sin guardar"
+
+msgid "Password must be at least {{count}} character"
+msgid_plural "Password must be at least {{count}} characters"
+msgstr[0] "La contraseña debe tener al menos {{count}} carácter"
+msgstr[1] "La contraseña debe tener al menos {{count}} caracteres"
+
+msgid "{{count}} media item has no slot, so it won't be displayed."
+msgid_plural "{{count}} media items have no slot, so they won't be displayed."
+msgstr[0] "{{count}} elemento multimedia no tiene espacio, por lo que no se mostrará."
+msgstr[1] "{{count}} elementos multimedia no tienen espacio, por lo que no se mostrarán."
+
+msgid "{{count}} slot has no media, so it will appear as a placeholder."
+msgid_plural "{{count}} slots have no media, so they will appear as placeholders."
+msgstr[0] "{{count}} espacio no tiene medios, por lo que aparecerá como marcador de posición."
+msgstr[1] "{{count}} espacios no tienen medios, por lo que aparecerán como marcadores de posición."
+
+msgid "Filters ({{count}})"
+msgid_plural "Filters ({{count}})"
+msgstr[0] "Filtros ({{count}})"
+msgstr[1] "Filtros ({{count}})"
+
+msgid "Imported {{count}} media item."
+msgid_plural "Imported {{count}} media items."
+msgstr[0] "{{count}} elemento multimedia importado."
+msgstr[1] "{{count}} elementos multimedia importados."
+
+msgid "Imported {{count}} media item ({{skipped}} skipped)."
+msgid_plural "Imported {{count}} media items ({{skipped}} skipped)."
+msgstr[0] "{{count}} elemento multimedia importado ({{skipped}} omitido)."
+msgstr[1] "{{count}} elementos multimedia importados ({{skipped}} omitidos)."
+
+msgid "{{count}} campaign selected"
+msgid_plural "{{count}} campaigns selected"
+msgstr[0] "{{count}} campaña seleccionada"
+msgstr[1] "{{count}} campañas seleccionadas"
+
+msgid "Archive {{count}} campaign?"
+msgid_plural "Archive {{count}} campaigns?"
+msgstr[0] "¿Archivar {{count}} campaña?"
+msgstr[1] "¿Archivar {{count}} campañas?"
+
+msgid "This will mark {{count}} selected campaign as archived. Archived campaigns are hidden from the gallery but can be restored at any time."
+msgid_plural "This will mark all {{count}} selected campaigns as archived. Archived campaigns are hidden from the gallery but can be restored at any time."
+msgstr[0] "Esto marcará {{count}} campaña seleccionada como archivada. Las campañas archivadas se ocultan de la galería, pero se pueden restaurar en cualquier momento."
+msgstr[1] "Esto marcará las {{count}} campañas seleccionadas como archivadas. Las campañas archivadas se ocultan de la galería, pero se pueden restaurar en cualquier momento."
+
+msgid "Archive {{count}}"
+msgid_plural "Archive {{count}}"
+msgstr[0] "Archivar {{count}}"
+msgstr[1] "Archivar {{count}}"
+
+msgid "Restore {{count}} campaign?"
+msgid_plural "Restore {{count}} campaigns?"
+msgstr[0] "¿Restaurar {{count}} campaña?"
+msgstr[1] "¿Restaurar {{count}} campañas?"
+
+msgid "This will restore {{count}} selected campaign and make it active again. Any associated access grants will be re-enabled."
+msgid_plural "This will restore all {{count}} selected campaigns and make them active again. Any associated access grants will be re-enabled."
+msgstr[0] "Esto restaurará {{count}} campaña seleccionada y volverá a estar activa. Se reactivarán las concesiones de acceso asociadas."
+msgstr[1] "Esto restaurará las {{count}} campañas seleccionadas y volverán a estar activas. Se reactivarán las concesiones de acceso asociadas."
+
+msgid "Restore {{count}} campaign"
+msgid_plural "Restore {{count}} campaigns"
+msgstr[0] "Restaurar {{count}} campaña"
+msgstr[1] "Restaurar {{count}} campañas"
+
+msgid "Delete {{count}} campaign?"
+msgid_plural "Delete {{count}} campaigns?"
+msgstr[0] "¿Eliminar {{count}} campaña?"
+msgstr[1] "¿Eliminar {{count}} campañas?"
+
+msgid "This will permanently delete {{count}} selected campaign, its media references, and pending access requests. This cannot be undone."
+msgid_plural "This will permanently delete all {{count}} selected campaigns, their media references, and pending access requests. This cannot be undone."
+msgstr[0] "Esto eliminará permanentemente {{count}} campaña seleccionada, sus referencias de medios y las solicitudes de acceso pendientes. Esta acción no se puede deshacer."
+msgstr[1] "Esto eliminará permanentemente las {{count}} campañas seleccionadas, sus referencias de medios y las solicitudes de acceso pendientes. Esta acción no se puede deshacer."
+
+msgid "Delete {{count}} campaign"
+msgid_plural "Delete {{count}} campaigns"
+msgstr[0] "Eliminar {{count}} campaña"
+msgstr[1] "Eliminar {{count}} campañas"
+
+msgid "{{count}} campaign"
+msgid_plural "{{count}} campaigns"
+msgstr[0] "{{count}} campaña"
+msgstr[1] "{{count}} campañas"
+
+msgid " ({{count}} media reference)"
+msgid_plural " ({{count}} media references)"
+msgstr[0] " ({{count}} referencia de medios)"
+msgstr[1] " ({{count}} referencias de medios)"
+
+msgid "{{count}} active grant"
+msgid_plural "{{count}} active grants"
+msgstr[0] "{{count}} concesión activa"
+msgstr[1] "{{count}} concesiones activas"
+
+msgid "{{count}} pending request"
+msgid_plural "{{count}} pending requests"
+msgstr[0] "{{count}} solicitud pendiente"
+msgstr[1] "{{count}} solicitudes pendientes"
+
+msgid "{{count}} grant"
+msgid_plural "{{count}} grants"
+msgstr[0] "{{count}} concesión"
+msgstr[1] "{{count}} concesiones"
+
+msgid "{{name}} ({{count}} slot)"
+msgid_plural "{{name}} ({{count}} slots)"
+msgstr[0] "{{name}} ({{count}} ranura)"
+msgstr[1] "{{name}} ({{count}} ranuras)"
+
+msgid "Choose up to {{count}} file"
+msgid_plural "Choose up to {{count}} files"
+msgstr[0] "Elija hasta {{count}} archivo"
+msgstr[1] "Elija hasta {{count}} archivos"
+
+msgid " It is currently used in {{count}} other campaign — those associations are not affected."
+msgid_plural " It is currently used in {{count}} other campaigns — those associations are not affected."
+msgstr[0] " Actualmente se usa en {{count}} otra campaña — esas asociaciones no se ven afectadas."
+msgstr[1] " Actualmente se usa en {{count}} otras campañas — esas asociaciones no se ven afectadas."
+
+msgid "{{count}} file queued"
+msgid_plural "{{count}} files queued"
+msgstr[0] "{{count}} archivo en cola"
+msgstr[1] "{{count}} archivos en cola"
+
+msgid "Upload {{count}} file"
+msgid_plural "Upload {{count}} files"
+msgstr[0] "Subir {{count}} archivo"
+msgstr[1] "Subir {{count}} archivos"
+
+msgid "Retry {{count}} file"
+msgid_plural "Retry {{count}} files"
+msgstr[0] "Reintentar {{count}} archivo"
+msgstr[1] "Reintentar {{count}} archivos"
+
+msgid "{{count}} file not uploaded"
+msgid_plural "{{count}} files not uploaded"
+msgstr[0] "{{count}} archivo no subido"
+msgstr[1] "{{count}} archivos no subidos"
+
+msgid "{{count}} file uploaded successfully"
+msgid_plural "{{count}} files uploaded successfully"
+msgstr[0] "{{count}} archivo subido correctamente"
+msgstr[1] "{{count}} archivos subidos correctamente"
+
+msgid "Uploading {{count}} file…"
+msgid_plural "Uploading {{count}} files…"
+msgstr[0] "Subiendo {{count}} archivo…"
+msgstr[1] "Subiendo {{count}} archivos…"
+
+msgid "{{count}} file added"
+msgid_plural "{{count}} files added"
+msgstr[0] "{{count}} archivo añadido"
+msgstr[1] "{{count}} archivos añadidos"
+
+msgid "{{count}} file added to the asset library"
+msgid_plural "{{count}} files added to the asset library"
+msgstr[0] "{{count}} archivo añadido a la biblioteca de recursos"
+msgstr[1] "{{count}} archivos añadidos a la biblioteca de recursos"
+
+msgid "{{failures}} of {{total}} file could not be uploaded."
+msgid_plural "{{failures}} of {{total}} files could not be uploaded."
+msgstr[0] "No se pudo subir {{failures}} de {{total}} archivo."
+msgstr[1] "No se pudieron subir {{failures}} de {{total}} archivos."
+
+msgid "Access {{count}}"
+msgid_plural "Access {{count}}"
+msgstr[0] "Acceso {{count}}"
+msgstr[1] "Acceso {{count}}"
+
+msgid "{{count}} active"
+msgid_plural "{{count}} active"
+msgstr[0] "{{count}} activa"
+msgstr[1] "{{count}} activas"
+
+msgid "{{count}} archived"
+msgid_plural "{{count}} archived"
+msgstr[0] "{{count}} archivada"
+msgstr[1] "{{count}} archivadas"
+
+msgid "{{count}} user"
+msgid_plural "{{count}} users"
+msgstr[0] "{{count}} usuario"
+msgstr[1] "{{count}} usuarios"
+
+msgid "{{count}} pending"
+msgid_plural "{{count}} pending"
+msgstr[0] "{{count}} pendiente"
+msgstr[1] "{{count}} pendientes"
+
+msgid "Archive all campaigns for <strong>{{name}}</strong>? This will archive {{count}} active campaign."
+msgid_plural "Archive all campaigns for <strong>{{name}}</strong>? This will archive {{count}} active campaigns."
+msgstr[0] "¿Archivar todas las campañas de <strong>{{name}}</strong>? Esto archivará {{count}} campaña activa."
+msgstr[1] "¿Archivar todas las campañas de <strong>{{name}}</strong>? Esto archivará {{count}} campañas activas."
+
+msgid "Archive {{count}} Campaign"
+msgid_plural "Archive {{count}} Campaigns"
+msgstr[0] "Archivar {{count}} campaña"
+msgstr[1] "Archivar {{count}} campañas"
+
+msgid "Archive {{count}} campaign for {{name}}"
+msgid_plural "Archive {{count}} campaigns for {{name}}"
+msgstr[0] "Archivar {{count}} campaña de {{name}}"
+msgstr[1] "Archivar {{count}} campañas de {{name}}"
+
+msgid "\"{{name}}\" is associated with {{count}} space. Removing it will unlink it from all spaces. Delete anyway?"
+msgid_plural "\"{{name}}\" is associated with {{count}} spaces. Removing it will unlink it from all spaces. Delete anyway?"
+msgstr[0] "«{{name}}» está asociado a {{count}} espacio. Al quitarlo se desvinculará de todos los espacios. ¿Eliminar de todos modos?"
+msgstr[1] "«{{name}}» está asociado a {{count}} espacios. Al quitarlo se desvinculará de todos los espacios. ¿Eliminar de todos modos?"
+
+msgid "{{count}} character"
+msgid_plural "{{count}} characters"
+msgstr[0] "{{count}} carácter"
+msgstr[1] "{{count}} caracteres"
+
+msgid "{{count}} slot"
+msgid_plural "{{count}} slots"
+msgstr[0] "{{count}} ranura"
+msgstr[1] "{{count}} ranuras"
+
+msgid "\"{{name}}\" is in use by {{count}} campaign. Deleting it will unbind those campaigns. Delete anyway?"
+msgid_plural "\"{{name}}\" is in use by {{count}} campaigns. Deleting it will unbind those campaigns. Delete anyway?"
+msgstr[0] "«{{name}}» está en uso por {{count}} campaña. Al eliminarlo se desvincularán esas campañas. ¿Eliminar de todos modos?"
+msgstr[1] "«{{name}}» está en uso por {{count}} campañas. Al eliminarlo se desvincularán esas campañas. ¿Eliminar de todos modos?"
+
+msgid "Fit {{count}} slot into the {{where}}"
+msgid_plural "Fit {{count}} slots into the {{where}}"
+msgstr[0] "Ajustar {{count}} ranura en {{where}}"
+msgstr[1] "Ajustar {{count}} ranuras en {{where}}"
+
+msgid "Preview ({{count}} slot)"
+msgid_plural "Preview ({{count}} slots)"
+msgstr[0] "Vista previa ({{count}} ranura)"
+msgstr[1] "Vista previa ({{count}} ranuras)"
+
+msgid "History ({{count}})"
+msgid_plural "History ({{count}})"
+msgstr[0] "Historial ({{count}})"
+msgstr[1] "Historial ({{count}})"
+
+msgid "{{count}} slot deleted"
+msgid_plural "{{count}} slots deleted"
+msgstr[0] "{{count}} ranura eliminada"
+msgstr[1] "{{count}} ranuras eliminadas"
+
+msgid "{{count}} slot duplicated"
+msgid_plural "{{count}} slots duplicated"
+msgstr[0] "{{count}} ranura duplicada"
+msgstr[1] "{{count}} ranuras duplicadas"
+
+msgid "Group created ({{count}} slot)"
+msgid_plural "Group created ({{count}} slots)"
+msgstr[0] "Grupo creado ({{count}} ranura)"
+msgstr[1] "Grupo creado ({{count}} ranuras)"
+
+msgid "{{count}} media item assigned"
+msgid_plural "{{count}} media items assigned"
+msgstr[0] "{{count}} elemento multimedia asignado"
+msgstr[1] "{{count}} elementos multimedia asignados"
+
+msgid "Generated {{count}} slot"
+msgid_plural "Generated {{count}} slots"
+msgstr[0] "{{count}} ranura generada"
+msgstr[1] "{{count}} ranuras generadas"
+
+msgid "Copied {{count}} slot"
+msgid_plural "Copied {{count}} slots"
+msgstr[0] "{{count}} ranura copiada"
+msgstr[1] "{{count}} ranuras copiadas"
+
+msgid "Pasted {{count}} slot"
+msgid_plural "Pasted {{count}} slots"
+msgstr[0] "{{count}} ranura pegada"
+msgstr[1] "{{count}} ranuras pegadas"
+
+msgid "{{count}} minute ago"
+msgid_plural "{{count}} minutes ago"
+msgstr[0] "hace {{count}} minuto"
+msgstr[1] "hace {{count}} minutos"
+
+msgid "Media ({{count}})"
+msgid_plural "Media ({{count}})"
+msgstr[0] "Medios ({{count}})"
+msgstr[1] "Medios ({{count}})"
+
+msgid "{{count}}/64 bits different"
+msgid_plural "{{count}}/64 bits different"
+msgstr[0] "{{count}}/64 bits diferentes"
+msgstr[1] "{{count}}/64 bits diferentes"
+
+msgid "Used in: {{a}}, {{b}} and {{count}} more"
+msgid_plural "Used in: {{a}}, {{b}} and {{count}} more"
+msgstr[0] "Usada en: {{a}}, {{b}} y {{count}} más"
+msgstr[1] "Usada en: {{a}}, {{b}} y {{count}} más"
+
+msgid "{{count}} set"
+msgid_plural "{{count}} set"
+msgstr[0] "definidos: {{count}}"
+msgstr[1] "definidos: {{count}}"
+
+msgid "🎬 {{count}} video"
+msgid_plural "🎬 {{count}} videos"
+msgstr[0] "🎬 {{count}} vídeo"
+msgstr[1] "🎬 {{count}} vídeos"
+
+msgid "🖼️ {{count}} image"
+msgid_plural "🖼️ {{count}} images"
+msgstr[0] "🖼️ {{count}} imagen"
+msgstr[1] "🖼️ {{count}} imágenes"
+
+msgid "Load {{count}} more campaign"
+msgid_plural "Load {{count}} more campaigns"
+msgstr[0] "Cargar {{count}} campaña más"
+msgstr[1] "Cargar {{count}} campañas más"
+
+msgid "Load more ({{count}} remaining)"
+msgid_plural "Load more ({{count}} remaining)"
+msgstr[0] "Cargar más ({{count}} restante)"
+msgstr[1] "Cargar más ({{count}} restantes)"
+
+msgid "{{count}} campaign hidden by access mode."
+msgid_plural "{{count}} campaigns hidden by access mode."
+msgstr[0] "{{count}} campaña oculta por el modo de acceso."
+msgstr[1] "{{count}} campañas ocultas por el modo de acceso."
+
+msgid "{{count}} non-media file was ignored."
+msgid_plural "{{count}} non-media files were ignored."
+msgstr[0] "Se ignoró {{count}} archivo que no es multimedia."
+msgstr[1] "Se ignoraron {{count}} archivos que no son multimedia."
+
+msgid "Only the first file was kept."
+msgid_plural "Only the first {{count}} files were kept."
+msgstr[0] "Solo se conservó el primer archivo."
+msgstr[1] "Solo se conservaron los primeros {{count}} archivos."
+
+msgid "{{uploaded}} of {{total}} file uploaded successfully."
+msgid_plural "{{uploaded}} of {{total}} files uploaded successfully."
+msgstr[0] "{{uploaded}} de {{total}} archivo subido correctamente."
+msgstr[1] "{{uploaded}} de {{total}} archivos subidos correctamente."
+
+msgid "{{count}} file could not be added to the campaign."
+msgid_plural "{{count}} files could not be added to the campaign."
+msgstr[0] "No se pudo añadir {{count}} archivo a la campaña."
+msgstr[1] "No se pudieron añadir {{count}} archivos a la campaña."

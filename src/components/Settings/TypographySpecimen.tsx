@@ -38,7 +38,7 @@ const SPECIMENS: Record<string, Specimen> = {
     ),
   cardMediaCounts: (style, t) => (
       <span className={cardStyles.mediaStat} style={style} {...SPECIMEN_TARGET}>
-        {t('campcard_images', '🖼️ {{count}} images', { count: 12 })}
+        {t('campcard_images', '🖼️ {{count}} image', { count: 12 })}
       </span>
     ),
   // CampaignViewer.

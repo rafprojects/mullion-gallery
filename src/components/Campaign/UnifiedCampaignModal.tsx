@@ -519,7 +519,7 @@ const UnifiedCampaignSettingsPanel: NamedComponent<UnifiedCampaignSettingsPanelP
                 clearable
                 data={layoutTemplates.map((lt) => ({
                   value: lt.id,
-                  label: t('admin_camp_layout_option', '{{name}} ({{count}} slots)', { name: lt.name, count: lt.slots.length }),
+                  label: t('admin_camp_layout_option', '{{name}} ({{count}} slot)', { name: lt.name, count: lt.slots.length }),
                 }))}
                 value={formState.layoutTemplateId || null}
                 onChange={(v) => updateForm({ ...formState, layoutTemplateId: v ?? '' })}
@@ -893,7 +893,7 @@ function MediaTabContent({
           <FileButton onChange={(files) => files && void onUploadFile(files)} accept="image/*,video/*" multiple>
             {(props) => (
               <Button {...props} variant="light" fullWidth disabled={uploadLoading}>
-                {uploadLoading ? t('admin_camp_uploading', 'Uploading...') : t('admin_camp_choose_files', 'Choose up to {{count}} files', { count: maxBatchUploadSize })}
+                {uploadLoading ? t('admin_camp_uploading', 'Uploading...') : t('admin_camp_choose_files', 'Choose up to {{count}} file', { count: maxBatchUploadSize })}
               </Button>
             )}
           </FileButton>

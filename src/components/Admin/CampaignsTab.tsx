@@ -119,7 +119,7 @@ export function CampaignsTab({
 
       {totalPages > 1 && (
         <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
-          <Text size="sm" tone="muted">{t('admin_campaign_count', '{{count}} campaigns', { count: total })}</Text>
+          <Text size="sm" tone="muted">{t('admin_campaign_count', '{{count}} campaign', { count: total })}</Text>
           <Pagination value={page} onChange={onPageChange} total={totalPages} size="sm" />
         </Group>
       )}

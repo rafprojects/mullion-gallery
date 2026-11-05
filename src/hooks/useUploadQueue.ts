@@ -110,7 +110,7 @@ export function uploadAction(state: UploadQueueState): UploadAction {
 export function uploadActionLabel(action: UploadAction, t: TFunction): string {
   if (action.kind === 'retry') return t('upload_retry_n', 'Retry {{count}} file', { count: action.count });
   if (action.kind === 'done') return t('upload_done', 'Done');
-  return action.count > 1 ? t('admin_media_upload_n', 'Upload {{count}} files', { count: action.count }) : t('admin_media_upload', 'Upload');
+  return action.count > 1 ? t('admin_media_upload_n', 'Upload {{count}} file', { count: action.count }) : t('admin_media_upload', 'Upload');
 }
 
 export function useUploadQueue() {

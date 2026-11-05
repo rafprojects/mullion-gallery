@@ -364,8 +364,8 @@ export function LayoutBuilderModal({
     const ids = [...builder.selectedSlotIds];
     if (ids.length < 2) return;
     builder.createGroup(ids);
-    announce(tr('lb_mod_group_created', 'Group created ({{count}} slots)', { count: ids.length }));
-    notify.show({ message: tr('lb_mod_group_created', 'Group created ({{count}} slots)', { count: ids.length }), color: 'blue', autoClose: 2500 });
+    announce(tr('lb_mod_group_created', 'Group created ({{count}} slot)', { count: ids.length }));
+    notify.show({ message: tr('lb_mod_group_created', 'Group created ({{count}} slot)', { count: ids.length }), color: 'blue', autoClose: 2500 });
   }, [builder, announce, tr]);
 
   // The toolbar always resolves the target group before calling this and passes

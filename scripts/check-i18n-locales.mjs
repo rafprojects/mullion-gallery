@@ -12,8 +12,10 @@
  *
  * For every front-end source string (a value in i18n-strings.en.json) this
  * asserts each reference locale's .po contains that msgid with a non-empty,
- * non-fuzzy msgstr. It reads the committed .po files directly (the .mo/.l10n.php
- * are compiled from them), so it catches the gap before the binaries are built.
+ * non-fuzzy msgstr. A plural pair (`key` and `key_other`, P81-B) is one entry with
+ * `msgid_plural`, and needs every form the locale's Plural-Forms header counts.
+ * It reads the committed .po files directly (the .mo/.l10n.php are compiled from
+ * them), so it catches the gap before the binaries are built.
  *
  * Exit code: 0 = every locale complete; 1 = at least one missing/untranslated
  * string (details printed). Run via `npm run i18n:check:locales`.
@@ -43,17 +45,20 @@ function unescapePo(s) {
 }
 
 /**
- * Parse a .po file into { map: msgid -> { msgstr, fuzzy } }.
- * Handles multi-line strings and plural entries (singular msgid keyed to
- * msgstr[0]). The header entry (empty msgid) is skipped.
+ * Parse a .po file into { map: msgid -> { msgstr, plural, forms, fuzzy }, nplurals }.
+ * Handles multi-line strings. A plural entry keeps its `msgid_plural` and every
+ * `msgstr[n]` in `forms`, with `msgstr` the first. The header entry (empty msgid)
+ * gives `nplurals`.
  */
 function parsePo(text) {
   const map = new Map();
+  let nplurals = 1;
   const blocks = text.split(/\r?\n[ \t]*\r?\n/);
   for (const block of blocks) {
-    let cur = null; // 'msgid' | 'msgstr' | 'ignore'
+    let cur = null; // 'msgid' | 'plural' | a form index
     let msgid = '';
-    let msgstr = '';
+    let plural = null;
+    const forms = [];
     let sawMsgid = false;
     let fuzzy = false;
     for (const raw of block.split(/\r?\n/)) {
@@ -68,31 +73,49 @@ function parsePo(text) {
         cur = 'msgid';
         msgid = m[1];
         sawMsgid = true;
-      } else if (/^msgid_plural\s+"/.test(line)) {
-        cur = 'ignore';
-      } else if ((m = line.match(/^msgstr(?:\[0\])?\s+"(.*)"$/s))) {
-        cur = 'msgstr';
-        msgstr = m[1];
-      } else if (/^msgstr\[\d+\]\s+"/.test(line)) {
-        cur = 'ignore';
+      } else if ((m = line.match(/^msgid_plural\s+"(.*)"$/s))) {
+        cur = 'plural';
+        plural = m[1];
+      } else if ((m = line.match(/^msgstr(?:\[(\d+)\])?\s+"(.*)"$/s))) {
+        cur = Number(m[1] ?? 0);
+        forms[cur] = m[2];
       } else if ((m = line.match(/^"(.*)"$/s))) {
         if (cur === 'msgid') msgid += m[1];
-        else if (cur === 'msgstr') msgstr += m[1];
+        else if (cur === 'plural') plural += m[1];
+        else if (typeof cur === 'number') forms[cur] += m[1];
       }
     }
-    if (sawMsgid && msgid !== '') {
-      map.set(unescapePo(msgid), { msgstr: unescapePo(msgstr), fuzzy });
+    if (sawMsgid && msgid === '') {
+      const header = unescapePo(forms[0] ?? '');
+      const n = header.match(/nplurals\s*=\s*(\d+)/);
+      if (n) nplurals = Number(n[1]);
+    } else if (sawMsgid) {
+      const all = Array.from(forms, (f) => unescapePo(f ?? ''));
+      map.set(unescapePo(msgid), {
+        msgstr: all[0] ?? '',
+        plural: plural === null ? null : unescapePo(plural),
+        forms: all,
+        fuzzy,
+      });
     }
   }
-  return map;
+  return { map, nplurals };
 }
 
 function main() {
   const en = JSON.parse(fs.readFileSync(EN_JSON, 'utf8'));
   // Front-end source strings = the English values. Dedup (shared strings map to
-  // one msgid) and drop empties (e.g. an intentionally blank value).
+  // one msgid) and drop empties (e.g. an intentionally blank value). A plural
+  // pair's `_other` is its singular's msgid_plural, not a msgid of its own.
+  const pluralOf = new Map();
+  for (const [key, value] of Object.entries(en)) {
+    if (!key.endsWith('_other') && typeof en[`${key}_other`] === 'string') pluralOf.set(value, en[`${key}_other`]);
+  }
+  const plurals = new Set(pluralOf.values());
   const sources = [...new Set(
-    Object.values(en).filter((v) => typeof v === 'string' && v !== ''),
+    Object.entries(en)
+      .filter(([key, v]) => typeof v === 'string' && v !== '' && !(key.endsWith('_other') && plurals.has(v) && !pluralOf.has(v)))
+      .map(([, v]) => v),
   )];
 
   let failed = false;
@@ -105,15 +128,20 @@ function main() {
       summary.push(`${loc}: MISSING .po file (${poPath})`);
       continue;
     }
-    const po = parsePo(fs.readFileSync(poPath, 'utf8'));
+    const { map: po, nplurals } = parsePo(fs.readFileSync(poPath, 'utf8'));
     const missing = [];
     const untranslated = [];
     const fuzzy = [];
     for (const src of sources) {
       const entry = po.get(src);
-      if (!entry) missing.push(src);
+      const plural = pluralOf.get(src);
+      if (!entry || (plural !== undefined && entry.plural !== plural)) missing.push(src);
       else if (entry.fuzzy) fuzzy.push(src);
-      else if (entry.msgstr.trim() === '') untranslated.push(src);
+      else if (plural !== undefined) {
+        // Every form the locale counts, each filled.
+        const filled = entry.forms.filter((f) => f.trim() !== '').length;
+        if (entry.forms.length !== nplurals || filled !== nplurals) untranslated.push(`${src} (${filled} of ${nplurals} plural forms)`);
+      } else if (entry.msgstr.trim() === '') untranslated.push(src);
     }
     const bad = missing.length + untranslated.length + fuzzy.length;
     if (bad === 0) {

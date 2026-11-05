@@ -752,8 +752,8 @@ function LayoutBuilderGalleryInner({
         >
           <IconAlertTriangle size={16} />
           {mediaCount > slotCount
-            ? t('layout_media_overflow', '{{count}} media item(s) have no slot — they won\'t be displayed.', { count: mediaCount - slotCount })
-            : t('layout_slot_overflow', '{{count}} slot(s) have no media — they\'ll appear as placeholders.', { count: slotCount - mediaCount })}
+            ? t('layout_media_overflow', '{{count}} media item has no slot, so it won\'t be displayed.', { count: mediaCount - slotCount })
+            : t('layout_slot_overflow', '{{count}} slot has no media, so it will appear as a placeholder.', { count: slotCount - mediaCount })}
         </Box>
       )}
 

@@ -131,7 +131,7 @@ export function useLayoutBuilderKeyboardHandlers({
             announce(t('lbkbd_group_selected', 'Group selected'));
           } else if (ids.length >= 2) {
             builder.createGroup(ids);
-            announce(t('lb_mod_group_created', 'Group created ({{count}} slots)', { count: ids.length }));
+            announce(t('lb_mod_group_created', 'Group created ({{count}} slot)', { count: ids.length }));
           }
         }
         e.preventDefault();
