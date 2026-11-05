@@ -195,7 +195,7 @@ function renderModal(props: Partial<Parameters<typeof LayoutBuilderModal>[0]> = 
 /** Fire a keydown on the builder keyboard-handler div (rendered in a Mantine portal). */
 function pressKey(
   key: string,
-  options: { ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean; altKey?: boolean } = {},
+  options: { ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean; altKey?: boolean; code?: string } = {},
 ) {
   const builderDiv = document.body.querySelector('[data-testid="builder-keyboard-handler"]') as Element | null;
   if (!builderDiv) throw new Error('builder-keyboard-handler not found in document.body');
@@ -274,10 +274,19 @@ describe('LayoutBuilderModal — keyboard shortcuts (P19-A)', () => {
     expect(mockUndo).toHaveBeenCalledOnce();
   });
 
+  // [P81-B] As a browser reports them: with Shift or Caps Lock the letter arrives as a capital.
   it('Ctrl+Shift+Z calls builder.redo()', () => {
     renderModal();
-    pressKey('z', { ctrlKey: true, shiftKey: true });
+    pressKey('Z', { ctrlKey: true, shiftKey: true, code: 'KeyZ' });
     expect(mockRedo).toHaveBeenCalledOnce();
+    expect(mockUndo).not.toHaveBeenCalled();
+  });
+
+  it('Ctrl+Z with Caps Lock on still calls builder.undo()', () => {
+    renderModal();
+    pressKey('Z', { ctrlKey: true, code: 'KeyZ' });
+    expect(mockUndo).toHaveBeenCalledOnce();
+    expect(mockRedo).not.toHaveBeenCalled();
   });
 
   it('Ctrl+S calls handleSave and calls apiClient.createLayoutTemplate', async () => {
@@ -526,7 +535,7 @@ describe('LayoutBuilderModal — keyboard shortcuts (P19-A)', () => {
   it('Shift+] calls bringToFront for selected slots', () => {
     mockSelectedSlotIds.add('slot-1');
     renderModal();
-    pressKey(']', { shiftKey: true });
+    pressKey('}', { shiftKey: true, code: 'BracketRight' });
     expect(mockBringToFront).toHaveBeenCalledWith(['slot-1']);
     mockSelectedSlotIds.delete('slot-1');
   });
@@ -534,7 +543,7 @@ describe('LayoutBuilderModal — keyboard shortcuts (P19-A)', () => {
   it('Shift+[ calls sendToBack for selected slots', () => {
     mockSelectedSlotIds.add('slot-1');
     renderModal();
-    pressKey('[', { shiftKey: true });
+    pressKey('{', { shiftKey: true, code: 'BracketLeft' });
     expect(mockSendToBack).toHaveBeenCalledWith(['slot-1']);
     mockSelectedSlotIds.delete('slot-1');
   });

@@ -58,6 +58,9 @@ export function useLayoutBuilderKeyboardHandlers({
     (e: KeyboardEvent) => {
       // Typing in a field is the field's, wherever the field is (P80 follow-on, P81-A).
       const origin = keyOrigin(e);
+      // [P81-B] With Shift or Caps Lock a browser reports the capital, so Ctrl+Shift+Z arrived as "Z" and never redid.
+      // Letters compare in lower case; Shift's bracket shortcuts match "}" and "{", or the bracket keys themselves.
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       if (origin?.closest(EDITABLE) || (origin instanceof HTMLElement && origin.isContentEditable)) return;
       if (e.key.startsWith('Arrow') && origin?.closest(ARROW_WIDGETS)) return;
       // [P81-B] A plain key in an open menu is the menu's (its typeahead, or Delete or Escape meant for it): N in Edit
@@ -70,25 +73,25 @@ export function useLayoutBuilderKeyboardHandlers({
         handleDeleteSelected();
         e.preventDefault();
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.shiftKey) {
+      if ((e.metaKey || e.ctrlKey) && key === 'z' && !e.shiftKey) {
         builder.undo();
         e.preventDefault();
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'z' && e.shiftKey) {
+      if ((e.metaKey || e.ctrlKey) && key === 'z' && e.shiftKey) {
         builder.redo();
         e.preventDefault();
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'd') {
+      if ((e.metaKey || e.ctrlKey) && key === 'd') {
         handleDuplicateSelected();
         e.preventDefault();
       }
       // Clipboard (P58-A): copy/paste through an in-memory app clipboard.
-      if ((e.metaKey || e.ctrlKey) && e.key === 'c' && !e.shiftKey && !builder.isPreview) {
+      if ((e.metaKey || e.ctrlKey) && key === 'c' && !e.shiftKey && !builder.isPreview) {
         const n = builder.copySlots([...builder.selectedSlotIds]);
         if (n > 0) announce(t('lbkbd_copied', 'Copied {{count}} slot', { count: n }));
         e.preventDefault();
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'v' && !e.shiftKey && !builder.isPreview) {
+      if ((e.metaKey || e.ctrlKey) && key === 'v' && !e.shiftKey && !builder.isPreview) {
         const pastedIds = builder.pasteSlots();
         if (pastedIds.length > 0) {
           setSelectedOverlayId(null);
@@ -98,7 +101,7 @@ export function useLayoutBuilderKeyboardHandlers({
         e.preventDefault();
       }
       // Group / wrap-in-group / select-in-group (P30-G)
-      if ((e.metaKey || e.ctrlKey) && e.key === 'g' && !e.shiftKey) {
+      if ((e.metaKey || e.ctrlKey) && key === 'g' && !e.shiftKey) {
         const ids = [...builder.selectedSlotIds];
         const groups = builder.template.groups ?? [];
         const groupMap = buildGroupMap(groups);
@@ -133,7 +136,7 @@ export function useLayoutBuilderKeyboardHandlers({
         }
         e.preventDefault();
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'g' && e.shiftKey) {
+      if ((e.metaKey || e.ctrlKey) && key === 'g' && e.shiftKey) {
         const groups = builder.template.groups ?? [];
         const selectedIds = builder.selectedSlotIds;
         if (groups.length > 0 && selectedIds.size > 0) {
@@ -171,7 +174,7 @@ export function useLayoutBuilderKeyboardHandlers({
         }
       }
 
-      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+      if ((e.metaKey || e.ctrlKey) && key === 's') {
         e.preventDefault();
         void handleSave();
       }
@@ -180,7 +183,7 @@ export function useLayoutBuilderKeyboardHandlers({
         setBuilderShortcutsOpen(true);
       }
 
-      if (e.key === 'n' && !e.ctrlKey && !e.metaKey && !builder.isPreview) {
+      if (key === 'n' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !builder.isPreview) {
         const id = builder.addSlot();
         builder.selectSlot(id);
         setSelectedOverlayId(null);
@@ -192,7 +195,7 @@ export function useLayoutBuilderKeyboardHandlers({
       // Z-index shortcuts (P15-G): ] = forward, [ = backward, Shift+] = front, Shift+[ = back
       const ids = Array.from(builder.selectedSlotIds);
       if (ids.length > 0) {
-        if (e.key === ']' && e.shiftKey) {
+        if (e.shiftKey && (e.key === '}' || e.code === 'BracketRight')) {
           builder.bringToFront(ids);
           announce(t('lbkbd_brought_front', 'Brought to front'));
           e.preventDefault();
@@ -200,7 +203,7 @@ export function useLayoutBuilderKeyboardHandlers({
           builder.bringForward(ids);
           announce(t('lb_mod_ann_brought_forward', 'Brought forward'));
           e.preventDefault();
-        } else if (e.key === '[' && e.shiftKey) {
+        } else if (e.shiftKey && (e.key === '{' || e.code === 'BracketLeft')) {
           builder.sendToBack(ids);
           announce(t('lbkbd_sent_back', 'Sent to back'));
           e.preventDefault();
