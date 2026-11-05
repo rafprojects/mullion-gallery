@@ -514,11 +514,8 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
                             ? t('admin_space_role_viewer_tip', 'Can view this space')
                             : t('admin_space_role_legacy_tip', 'Legacy grant level — treated as view-only. Managing comes from the Gallery Editor role.')}
                         >
-                          <Badge
-                            variant="light"
-                            size="md" tone="default"
-                            aria-label={t('admin_space_role_for', 'Role for {{name}}', { name: grant.user?.displayName ?? t('admin_space_user_lc', 'user {{id}}', { id: grant.userId }) })}
-                          >
+                          {/* [P81-B] No aria-label: a badge is a span, which may not carry one; the Role header names the cell. */}
+                          <Badge variant="light" size="md" tone="default">
                             {spaceRoleLabel(grant.access_level ?? 'viewer')}
                             <VisuallyHidden>
                               {`: ${(grant.access_level ?? 'viewer') === 'viewer'

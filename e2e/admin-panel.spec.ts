@@ -366,3 +366,16 @@ test('an archived space is listed under Include archived, and restoring it bring
   await expect(dialog.getByRole('button', { name: 'Harbour', exact: true }), 'chosen like any space again').toBeVisible();
   await expect(dialog.getByRole('row').filter({ hasText: 'harbour' })).not.toContainText('Archived');
 });
+
+// [P81-B] On a phone, New Campaign and Import sit in the Actions menu, disabled while every space is shown, with no
+// reason given there: the desktop's "Pick a space first" line was not in the menu. A note above them says why.
+test('on a phone, the Actions menu says why New Campaign is off', async ({ page }) => {
+  await openAdminPanel(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Actions menu' }).click();
+  const menu = page.getByRole('menu');
+  await expect(menu.getByText('Pick a space first')).toBeVisible();
+  const create = menu.getByRole('menuitem', { name: 'New Campaign' });
+  await expect(create).toHaveAttribute('aria-disabled', 'true');
+  await expect(create).toHaveAccessibleDescription('Pick a space first');
+});

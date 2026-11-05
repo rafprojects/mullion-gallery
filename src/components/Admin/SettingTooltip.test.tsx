@@ -17,4 +17,12 @@ describe('SettingTooltip', () => {
     expect(screen.getByText('My Setting')).toBeDefined();
     expect(screen.getByRole('button')).toBeDefined();
   });
+
+  // [P81-B] Seven settings had no catalogue entry and rendered a focusable info button with no name. Each already has
+  // a visible description, so with no text there is no button.
+  it('renders only the label when the setting has no tooltip text', () => {
+    render(<SettingTooltip label="My Setting" tooltip="" enabled={true} />);
+    expect(screen.getByText('My Setting')).toBeDefined();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });

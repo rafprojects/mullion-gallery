@@ -56,20 +56,21 @@ function renderDropdown(
 // ── Tests ────────────────────────────────────────────────────────────────────
 
 describe('BuilderHistoryDropdown (P30-E)', () => {
-  it('renders the trigger button', () => {
+  // [P81-B] The count was only in the tooltip, which assistive technology never gets; the name carries it now.
+  it('names the trigger with the entry count', () => {
     renderDropdown();
-    expect(screen.getByRole('button', { name: /open history/i })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'History (3)' })).toBeDefined();
   });
 
   it('trigger button shows aria-expanded=false when popover is closed', () => {
     renderDropdown();
-    const btn = screen.getByRole('button', { name: /open history/i });
+    const btn = screen.getByRole('button', { name: /^History \(/ });
     expect(btn.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('clicking the trigger sets aria-expanded to true', () => {
     renderDropdown();
-    const btn = screen.getByRole('button', { name: /open history/i });
+    const btn = screen.getByRole('button', { name: /^History \(/ });
     fireEvent.click(btn);
     expect(btn.getAttribute('aria-expanded')).toBe('true');
   });
@@ -124,7 +125,7 @@ describe('BuilderHistoryDropdown (P30-E)', () => {
     const onJump = vi.fn();
     renderDropdown({ onJump });
     // Open first via the trigger
-    const triggerBtn = screen.getByRole('button', { name: /open history/i });
+    const triggerBtn = screen.getByRole('button', { name: /^History \(/ });
     fireEvent.click(triggerBtn);
     expect(triggerBtn.getAttribute('aria-expanded')).toBe('true');
     // Click an entry via data-testid (dropdown is aria-hidden in jsdom)
@@ -147,7 +148,7 @@ describe('BuilderHistoryDropdown (P30-E)', () => {
 describe('BuilderHistoryDropdown — the header\'s rules (P81-B)', () => {
   it('draws its trigger neutral, since Save is the header\'s one primary', () => {
     renderDropdown();
-    expect(screen.getByRole('button', { name: /open history/i })).toHaveAttribute('data-mullion-tone', 'default');
+    expect(screen.getByRole('button', { name: /^History \(/ })).toHaveAttribute('data-mullion-tone', 'default');
   });
 
   it('reports the current entry with the shared rows', () => {

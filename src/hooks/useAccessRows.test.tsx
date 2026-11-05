@@ -43,7 +43,11 @@ const baseEntry: CompanyAccessGrant = {
   user: { displayName: 'Alice', email: 'alice@example.com' },
 };
 
-const roleBadge = (name = 'Alice') => screen.getByLabelText(`Role for ${name}`);
+/** The role badge in a user's row, found by its role word: it carries no name of its own (P81-B). */
+const roleBadge = (name = 'Alice') =>
+  [...screen.getByText(name).closest('tr')!.querySelectorAll<HTMLElement>('.mullion-badge')].find((b) =>
+    /Viewer|Editor|Owner/.test(b.textContent ?? ''),
+  )!;
 
 // P75-I: the role column is a read-only badge. P51-H shipped an editable
 // dropdown here, but P53-D had already reduced every grant endpoint's
@@ -72,9 +76,12 @@ describe('useAccessRows — P75-I read-only role badge', () => {
     expect(roleBadge()).toHaveTextContent(/viewer/i);
   });
 
-  it('exposes an accessible label per row', () => {
+  // [P81-B] A badge is a plain span, which ARIA does not let carry an aria-label; where a reader honoured it, "Role for
+  // Alice" replaced the role and its explanation. The Role column's header names the cell.
+  it('reads the role and its meaning from the badge, with no aria-label', () => {
     render(<TestRows entries={[{ ...baseEntry, access_level: 'viewer' }]} />);
-    expect(roleBadge()).toBeInTheDocument();
+    expect(roleBadge()).not.toHaveAttribute('aria-label');
+    expect(roleBadge()).toHaveTextContent(/Viewer: Can read campaign content only/);
   });
 
   it('offers no role control to change — the level is not selectable', () => {

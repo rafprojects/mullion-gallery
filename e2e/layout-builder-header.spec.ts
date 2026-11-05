@@ -71,8 +71,9 @@ test('Save is the header\'s one primary, and the rest of it is neutral, in previ
     const { text, buttons } = await headerButtons(page);
     expect(buttons.find((b) => b.name === 'Save')?.variant, state).toBe('filled');
     const others = buttons.filter((b) => b.name !== 'Save');
-    const expected = ['Undo', 'Open history', 'File', 'Edit', 'View', 'Options', 'Close', 'Preview'];
-    expect(others.map((b) => b.name), state).toEqual(expect.arrayContaining(expected));
+    // History's name carries its entry count (P81-B), which differs by state.
+    const expected = ['Undo', 'History', 'File', 'Edit', 'View', 'Options', 'Close', 'Preview'];
+    expect(others.map((b) => b.name.replace(/^History \(\d+\)$/, 'History')), state).toEqual(expect.arrayContaining(expected));
     for (const b of others) {
       expect(b.variant, `${state}: ${b.name}`).not.toBe('filled');
       // Preview's on state is the checked chip's primary wash, whose icon keeps the tone (control.css, the icon exception).

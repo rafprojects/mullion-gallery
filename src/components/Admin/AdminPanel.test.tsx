@@ -161,6 +161,17 @@ describe('AdminPanel', () => {
     expect(await screen.findByText('Load failed')).toBeInTheDocument();
   });
 
+  // [P81-B] A disabled button takes neither focus nor hover, so its tooltip never showed the reason. The visible reason
+  // describes both buttons, so a screen reader reading the disabled button hears why.
+  it('describes the disabled New Campaign and Import buttons with the reason they are off', async () => {
+    const apiClient = withDefaults({ get: vi.fn().mockResolvedValue({ items: [] }) });
+    render(<AdminPanel apiClient={apiClient} onClose={vi.fn()} onCampaignsUpdated={vi.fn()} onNotify={vi.fn()} />);
+    const create = await screen.findByRole('button', { name: 'Create new campaign' });
+    expect(create).toBeDisabled();
+    expect(create).toHaveAccessibleDescription('Pick a space first');
+    expect(screen.getByRole('button', { name: 'Import campaigns' })).toHaveAccessibleDescription('Pick a space first');
+  });
+
   it('creates a new campaign and notifies', async () => {
     // P47-F: campaign creation is gated to a concrete space — "New campaign" is
     // disabled in the default "All spaces" view. Pre-select a space (persisted

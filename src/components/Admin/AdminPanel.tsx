@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { ApiClient, CampaignTemplate } from '@/services/apiClient';
@@ -147,6 +147,9 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
 
   const { spaces, spacesLoading } = useSpaces(apiClient);
   const isAllSpaces = selectedSpaceId === 'all';
+  // [P81-B] Why New Campaign and Import are off, as text that describes them: a disabled control shows no tooltip.
+  const pickSpaceId = useId();
+  const pickSpaceDescribed = isAllSpaces ? { 'aria-describedby': pickSpaceId } : {};
 
   const { campaigns, pagination: campaignPagination, campaignsLoading: isLoading, campaignsError: error, mutateCampaigns } = useAdminCampaigns(apiClient, selectedSpaceId, campaignPage, CAMPAIGNS_PER_PAGE, campaignFilters);
   const { data: accessSummaryData } = useAccessSummary(apiClient, 1, 200, isSystemAdmin);
@@ -265,11 +268,12 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
                   <IconDotsVertical size={18} />
                 </Menu.Trigger>
               <Menu.Content width={200} side="bottom" align="end">
-                <Menu.Item leftSection={<IconPlus size={14} />} onClick={campaignActions.handleCreate} disabled={isAllSpaces}>
+                {isAllSpaces && <Menu.Note id={pickSpaceId}>{t('admin_pick_space_first', 'Pick a space first')}</Menu.Note>}
+                <Menu.Item leftSection={<IconPlus size={14} />} onClick={campaignActions.handleCreate} disabled={isAllSpaces} {...pickSpaceDescribed}>
                   {t('admin_new_campaign', 'New Campaign')}
                 </Menu.Item>
                 {isSystemAdmin && (
-                  <Menu.Item leftSection={<IconFileImport size={14} />} onClick={() => campaignActions.setImportModalOpen(true)} disabled={isAllSpaces}>
+                  <Menu.Item leftSection={<IconFileImport size={14} />} onClick={() => campaignActions.setImportModalOpen(true)} disabled={isAllSpaces} {...pickSpaceDescribed}>
                     {t('admin_import', 'Import')}
                   </Menu.Item>
                 )}
@@ -285,20 +289,20 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
             </Menu>
           ) : (
             <>
-              <Tooltip label={isAllSpaces ? t('admin_pick_space_first', 'Pick a space first') : t('admin_create_new_campaign', 'Create new campaign')}>
-                <Button leftSection={<IconPlus />} onClick={campaignActions.handleCreate} size="sm" aria-label={t('admin_create_new_campaign', 'Create new campaign')} disabled={isAllSpaces}>
+              <Tooltip label={t('admin_create_new_campaign', 'Create new campaign')}>
+                <Button leftSection={<IconPlus />} onClick={campaignActions.handleCreate} size="sm" aria-label={t('admin_create_new_campaign', 'Create new campaign')} disabled={isAllSpaces} {...pickSpaceDescribed}>
                   {t('admin_new_campaign', 'New Campaign')}
                 </Button>
               </Tooltip>
               {isSystemAdmin && (
-                <Tooltip label={isAllSpaces ? t('admin_pick_space_first', 'Pick a space first') : t('admin_import_campaigns', 'Import campaigns')}>
-                  <Button variant="outline" leftSection={<IconFileImport size={16} />} onClick={() => campaignActions.setImportModalOpen(true)} size="sm" disabled={isAllSpaces} aria-label={t('admin_import_campaigns', 'Import campaigns')}>
+                <Tooltip label={t('admin_import_campaigns', 'Import campaigns')}>
+                  <Button variant="outline" leftSection={<IconFileImport size={16} />} onClick={() => campaignActions.setImportModalOpen(true)} size="sm" disabled={isAllSpaces} aria-label={t('admin_import_campaigns', 'Import campaigns')} {...pickSpaceDescribed}>
                     {t('admin_import', 'Import')}
                   </Button>
                 </Tooltip>
               )}
               {/* A disabled button takes neither focus nor hover, so its reason is text (P81-A). */}
-              {isAllSpaces && <Text size="xs" tone="muted">{t('admin_pick_space_first', 'Pick a space first')}</Text>}
+              {isAllSpaces && <Text size="xs" tone="muted" id={pickSpaceId}>{t('admin_pick_space_first', 'Pick a space first')}</Text>}
               <Tooltip label={t('admin_manage_spaces', 'Manage spaces')}>
                 <ActionIcon variant="subtle" size="lg" onClick={() => setSpaceManagementOpen(true)} aria-label={t('admin_manage_spaces', 'Manage spaces')}>
                   <IconStack2 size={18} />

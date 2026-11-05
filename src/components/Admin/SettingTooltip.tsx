@@ -10,7 +10,8 @@ interface SettingTooltipProps {
 }
 
 export function SettingTooltip({ label, tooltip, enabled }: SettingTooltipProps) {
-  if (!enabled) return <>{label}</>;
+  // [P81-B] With no text there is nothing to tell, and an info button with no name is a stop that says nothing.
+  if (!enabled || !tooltip) return <>{label}</>;
   return (
     <Group gap="3xs" render={<span />} wrap="nowrap" style={{ display: 'inline-flex' }}>
       {label}

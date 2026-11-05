@@ -6229,9 +6229,6 @@ msgstr "用户 #{{id}}"
 msgid "user {{id}}"
 msgstr "用户 {{id}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1803
-msgid "Role for {{name}}"
-msgstr "{{name}} 的角色"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1804
 #: includes/i18n/class-mullion-frontend-strings.php:1805
@@ -8358,9 +8355,6 @@ msgstr "最早状态"
 msgid "Initial state"
 msgstr "初始状态"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2499
-msgid "Open history"
-msgstr "打开历史记录"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2501
 msgid "You have unsaved changes. Discard them?"

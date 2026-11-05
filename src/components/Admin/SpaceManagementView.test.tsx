@@ -350,8 +350,11 @@ describe('SpaceManagementView — Access tab role display (P75-I)', () => {
     await selectSpace('Delegated Space');
     await clickTab('Access');
 
-    const badge = await screen.findByLabelText('Role for Dana');
+    // [P81-B] Found by its role word: a badge is a span, which may not carry the aria-label it had.
+    const row = (await screen.findByText('Dana')).closest('tr')!;
+    const badge = [...row.querySelectorAll('.mullion-badge')].find((b) => /Viewer|Editor|Owner/.test(b.textContent ?? ''))!;
     expect(badge).toHaveTextContent(/viewer/i);
+    expect(badge).not.toHaveAttribute('aria-label');
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
   });
 
@@ -360,7 +363,10 @@ describe('SpaceManagementView — Access tab role display (P75-I)', () => {
     await selectSpace('Delegated Space');
     await clickTab('Access');
 
-    expect(await screen.findByLabelText('Role for Dana')).toHaveTextContent(/owner/i);
+    const row = (await screen.findByText('Dana')).closest('tr')!;
+    const badge = [...row.querySelectorAll('.mullion-badge')].find((b) => /Viewer|Editor|Owner/.test(b.textContent ?? ''))!;
+    expect(badge).toHaveTextContent(/owner/i);
+    expect(badge).toHaveTextContent(/treated as view-only/);
   });
 
   it('grants at the viewer level — the only one the server accepts', async () => {

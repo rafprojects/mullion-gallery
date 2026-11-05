@@ -6229,9 +6229,6 @@ msgstr "Usuario n.º {{id}}"
 msgid "user {{id}}"
 msgstr "usuario {{id}}"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1803
-msgid "Role for {{name}}"
-msgstr "Rol para {{name}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1804
 #: includes/i18n/class-mullion-frontend-strings.php:1805
@@ -8358,9 +8355,6 @@ msgstr "Estado más antiguo"
 msgid "Initial state"
 msgstr "Estado inicial"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2499
-msgid "Open history"
-msgstr "Abrir historial"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2501
 msgid "You have unsaved changes. Discard them?"

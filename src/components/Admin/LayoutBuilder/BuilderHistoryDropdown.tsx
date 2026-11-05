@@ -64,9 +64,10 @@ export function BuilderHistoryDropdown({
 
   return (
     <Popover opened={opened} onChange={setOpened} keepMounted>
-      {/* The trigger toggles the popover and reports its state itself (P81-A). */}
+      {/* The trigger toggles the popover and reports its state itself (P81-A). Its name carries the count, which only
+          its tooltip did (P81-B). */}
       <Tooltip label={t('lb_hist_title', 'History ({{count}})', { count })}>
-        <Popover.Trigger render={<ActionIcon variant="subtle" tone="default" aria-label={t('lb_histd_open', 'Open history')} />}>
+        <Popover.Trigger render={<ActionIcon variant="subtle" tone="default" aria-label={t('lb_hist_title', 'History ({{count}})', { count })} />}>
           <IconClockHour4 size={18} />
         </Popover.Trigger>
       </Tooltip>

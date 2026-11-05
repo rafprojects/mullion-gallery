@@ -127,11 +127,8 @@ export function useAccessRows({ accessEntries, accessViewMode, onRevokeAccess }:
           <Table.Td>
             <Group gap="xs" wrap="nowrap">
               <Tooltip label={cfg.tip}>
-                <Badge
-                  variant="light"
-                  size="md" tone="default"
-                  aria-label={t('admin_space_role_for', 'Role for {{name}}', { name: a.user?.displayName ?? t('accessrow_user_short', 'user {{id}}', { id: a.userId }) })}
-                >
+                {/* [P81-B] No aria-label: a badge is a span, which may not carry one; the Role header names the cell. */}
+                <Badge variant="light" size="md" tone="default">
                   {cfg.label}
                   <VisuallyHidden>{`: ${cfg.tip}`}</VisuallyHidden>
                 </Badge>

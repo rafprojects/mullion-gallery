@@ -32,7 +32,7 @@ test.describe('the Layout Builder\'s scroll areas', () => {
   test('the history list, given only a maximum height, scrolls to its oldest entry', async ({ page }) => {
     await openBuilder(page);
     await addSlots(page, 16);
-    await page.getByRole('button', { name: 'Open history' }).click();
+    await page.getByRole('button', { name: /^History \(/ }).click();
     const oldest = page.getByTestId('history-dropdown-entry-0');
     await expect(oldest).toBeAttached();
     expect(await shown(oldest), 'the oldest entry already shows, so the list does not overflow').toBe(false);
@@ -45,7 +45,7 @@ test.describe('the Layout Builder\'s scroll areas', () => {
   test('the history list draws its own scrollbar while it overflows, not the browser\'s', async ({ page }) => {
     await openBuilder(page);
     await addSlots(page, 16);
-    await page.getByRole('button', { name: 'Open history' }).click();
+    await page.getByRole('button', { name: /^History \(/ }).click();
     const viewport = page.getByTestId('history-dropdown-entry-0').locator('xpath=ancestor::*[contains(@class, "mullion-scroll-area-viewport")]');
     await expect(viewport).toBeAttached();
     // Base UI hides the native bar with a class whose stylesheet must reach the shadow root.
