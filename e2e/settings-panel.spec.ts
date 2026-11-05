@@ -181,3 +181,19 @@ test('no Settings section outside Typography drags its number labels', async ({ 
   }
   expect(numbers, 'the walk met number fields').toBeGreaterThan(0);
 });
+
+// [P81-B] The info buttons' texts were English in every language: they lived outside the string catalogue. Each is
+// now a `set_tip_` entry, so a locale's translation, injected by WordPress as for every string, reaches the button.
+test('a setting\'s info button reads its text in the site\'s language', async ({ page }) => {
+  const german = 'Maximale Dateigröße (MB) für einen einzelnen Medien-Upload.';
+  await page.addInitScript((text) => {
+    (window as Window & { __MULLION_I18N__?: unknown }).__MULLION_I18N__ = { locale: 'de_DE', strings: { set_tip_uploadMaxSizeMb: text } };
+  }, german);
+  await admin(page);
+  await page.route('**/wp-json/mullion-gallery/v1/permissions', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ campaignIds: [], isAdmin: true, isSystemAdmin: true }) }));
+  const dialog = await openSettings(page);
+  await dialog.getByRole('tab', { name: 'System & Admin' }).click();
+  await openSection(dialog, 'Upload / Media');
+  await expect(dialog.getByRole('button', { name: german })).toBeVisible();
+});

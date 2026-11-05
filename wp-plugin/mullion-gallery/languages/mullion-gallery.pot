@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-05T22:28:42+00:00\n"
+"POT-Creation-Date: 2026-11-05T22:50:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mullion-gallery\n"
@@ -10643,6 +10643,234 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:3130
 msgid "Manage media"
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3131
+msgid "Controls whether classic galleries can overrun the viewport, are restrained to the visible screen, or use a manually entered CSS height."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3132
+msgid "Manual CSS height for classic galleries. Accepts units such as px, em, rem, vh, dvh, vw, or %."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3133
+msgid "Maximum file size (MB) allowed for a single media upload."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3134
+msgid "Maximum number of files/items allowed in a single batch upload or batch media-add request."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3135
+msgid "Comma-separated MIME patterns for accepted upload types (e.g. image/*,video/*)."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3136
+msgid "Number of items per page in the media library picker."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3137
+msgid "Number of items per page in the media list view."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3138
+msgid "Height (px) of compact media cards in list or grid view."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3139
+msgid "Height (px) of small media cards."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3140
+msgid "Height (px) of medium media cards."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3141
+msgid "Height (px) of large media cards."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3142
+msgid "Minimum viewport width (px) before the media list collapses to compact mode."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3143
+msgid "How long (ms) success/error notifications stay visible before dismissing."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3144
+msgid "Automatically resize and compress uploaded images to reduce storage and load times."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3145
+msgid "Maximum width (px) to resize uploaded images down to."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3146
+msgid "Maximum height (px) to resize uploaded images down to."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3147
+msgid "JPEG/WebP compression quality (1–100). Lower = smaller files, more artifacts."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3148
+msgid "Generate WebP copies alongside originals for browsers that support it."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3149
+msgid "How long (seconds) externally-fetched thumbnails are cached before re-fetching."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3150
+msgid "Opacity of the dark overlay that appears when hovering a gallery tile."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3151
+msgid "Scale factor applied to tiles on hover (1 = no scale, 1.05 = subtle bounce)."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3152
+msgid "Scale factor applied to tiles when clicked/tapped."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3153
+msgid "Duration (ms) of the bounce animation on tile hover/active."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3154
+msgid "Base CSS transition duration (ms) for tile state changes."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3155
+msgid "Duration (ms) of the tile appearance/disappearance transition."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3156
+msgid "Vertical overlap between hexagonal tile rows (0 = no overlap, 0.25 = standard)."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3157
+msgid "Vertical overlap between diamond tile rows."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3158
+msgid "CSS clip-path polygon for hexagonal tiles. Change to alter the hex shape."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3159
+msgid "CSS clip-path polygon for diamond tiles."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3160
+msgid "Default number of tiles per row in shaped gallery adapters."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3161
+msgid "Comma-separated width:columns pairs controlling masonry column count."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3162
+msgid "CSS box-shadow applied to compact grid cards on hover."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3163
+msgid "CSS box-shadow applied to compact grid cards at rest."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3164
+msgid "Scale factor for compact grid cards on hover."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3165
+msgid "Duration (ms) of the lightbox open/close animation."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3166
+msgid "Background color of the lightbox backdrop (default: dark semi-transparent)."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3167
+msgid "Initial scale of the image when the lightbox opens (animates to 1)."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3168
+msgid "Maximum width (px) of videos inside the lightbox."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3169
+msgid "Height (px) of the video player inside the lightbox."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3170
+msgid "CSS max-height of media inside the lightbox (e.g. 85vh)."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3171
+msgid "z-index of the lightbox overlay. Increase if it appears behind other elements."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3172
+msgid "Maximum number of pagination dots shown before truncation."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3173
+msgid "Distance (px) of navigation arrows from the carousel edge."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3174
+msgid "Minimum touch/click target size (px) for navigation arrows (accessibility)."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3175
+msgid "Duration (ms) of the arrow fade-in/fade-out animation."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3176
+msgid "Duration (ms) of the arrow scale transition on hover."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3177
+msgid "Fraction of the viewport height used for the carousel on mobile."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3178
+msgid "Fraction of the viewport height used for the carousel on tablet."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3179
+msgid "Minimum width (px) of the campaign search input field."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3180
+msgid "Maximum width (px) of the campaign search input field."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3181
+msgid "Delay (ms) after the last keystroke before firing a search query."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3182
+msgid "Minimum password length enforced on the login form."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3183
+msgid "Maximum width (px) of the login form container."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3184
+msgid "Keep all campaigns, templates, analytics, and uploads when the plugin is removed."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3185
+msgid "Archived campaigns older than this many days are moved to trash. 0 = never auto-purge."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3186
+msgid "Trashed campaigns are permanently deleted after this many days."
+msgstr ""
+
+#: includes/i18n/class-mullion-frontend-strings.php:3187
+msgid "Analytics events older than this many days are purged. 0 = keep indefinitely."
 msgstr ""
 
 #: includes/settings/class-mullion-settings-core-fields.php:23

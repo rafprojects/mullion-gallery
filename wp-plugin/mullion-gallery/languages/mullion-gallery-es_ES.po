@@ -10803,3 +10803,174 @@ msgid "{{count}} file could not be added to the campaign."
 msgid_plural "{{count}} files could not be added to the campaign."
 msgstr[0] "No se pudo añadir {{count}} archivo a la campaña."
 msgstr[1] "No se pudieron añadir {{count}} archivos a la campaña."
+
+msgid "Controls whether classic galleries can overrun the viewport, are restrained to the visible screen, or use a manually entered CSS height."
+msgstr "Controla si las galerías clásicas pueden sobrepasar la ventana, se limitan a la pantalla visible o usan una altura CSS introducida manualmente."
+
+msgid "Manual CSS height for classic galleries. Accepts units such as px, em, rem, vh, dvh, vw, or %."
+msgstr "Altura CSS manual para las galerías clásicas. Admite unidades como px, em, rem, vh, dvh, vw o %."
+
+msgid "Maximum file size (MB) allowed for a single media upload."
+msgstr "Tamaño máximo de archivo (MB) permitido en una sola subida de medios."
+
+msgid "Maximum number of files/items allowed in a single batch upload or batch media-add request."
+msgstr "Número máximo de archivos o elementos permitidos en una sola subida por lotes o adición de medios por lotes."
+
+msgid "Comma-separated MIME patterns for accepted upload types (e.g. image/*,video/*)."
+msgstr "Patrones MIME separados por comas de los tipos de subida aceptados (p. ej., image/*,video/*)."
+
+msgid "Number of items per page in the media library picker."
+msgstr "Número de elementos por página en el selector de la biblioteca de medios."
+
+msgid "Number of items per page in the media list view."
+msgstr "Número de elementos por página en la vista de lista de medios."
+
+msgid "Height (px) of compact media cards in list or grid view."
+msgstr "Altura (px) de las tarjetas de medios compactas en la vista de lista o de cuadrícula."
+
+msgid "Height (px) of small media cards."
+msgstr "Altura (px) de las tarjetas de medios pequeñas."
+
+msgid "Height (px) of medium media cards."
+msgstr "Altura (px) de las tarjetas de medios medianas."
+
+msgid "Height (px) of large media cards."
+msgstr "Altura (px) de las tarjetas de medios grandes."
+
+msgid "Minimum viewport width (px) before the media list collapses to compact mode."
+msgstr "Ancho mínimo de la ventana (px) antes de que la lista de medios pase al modo compacto."
+
+msgid "How long (ms) success/error notifications stay visible before dismissing."
+msgstr "Tiempo (ms) que las notificaciones de éxito o error permanecen visibles antes de cerrarse."
+
+msgid "Automatically resize and compress uploaded images to reduce storage and load times."
+msgstr "Redimensiona y comprime automáticamente las imágenes subidas para reducir el almacenamiento y los tiempos de carga."
+
+msgid "Maximum width (px) to resize uploaded images down to."
+msgstr "Ancho máximo (px) al que se reducen las imágenes subidas."
+
+msgid "Maximum height (px) to resize uploaded images down to."
+msgstr "Altura máxima (px) a la que se reducen las imágenes subidas."
+
+msgid "JPEG/WebP compression quality (1–100). Lower = smaller files, more artifacts."
+msgstr "Calidad de compresión JPEG/WebP (1–100). Más baja = archivos más pequeños, más artefactos."
+
+msgid "Generate WebP copies alongside originals for browsers that support it."
+msgstr "Genera copias WebP junto a los originales para los navegadores compatibles."
+
+msgid "How long (seconds) externally-fetched thumbnails are cached before re-fetching."
+msgstr "Tiempo (segundos) que las miniaturas obtenidas de fuentes externas se guardan en caché antes de volver a obtenerse."
+
+msgid "Opacity of the dark overlay that appears when hovering a gallery tile."
+msgstr "Opacidad de la capa oscura que aparece al pasar el cursor sobre un mosaico de la galería."
+
+msgid "Scale factor applied to tiles on hover (1 = no scale, 1.05 = subtle bounce)."
+msgstr "Factor de escala de los mosaicos al pasar el cursor (1 = sin escala, 1,05 = rebote sutil)."
+
+msgid "Scale factor applied to tiles when clicked/tapped."
+msgstr "Factor de escala de los mosaicos al hacer clic o tocarlos."
+
+msgid "Duration (ms) of the bounce animation on tile hover/active."
+msgstr "Duración (ms) de la animación de rebote al pasar el cursor o activar un mosaico."
+
+msgid "Base CSS transition duration (ms) for tile state changes."
+msgstr "Duración base (ms) de la transición CSS para los cambios de estado de los mosaicos."
+
+msgid "Duration (ms) of the tile appearance/disappearance transition."
+msgstr "Duración (ms) de la transición al aparecer o desaparecer un mosaico."
+
+msgid "Vertical overlap between hexagonal tile rows (0 = no overlap, 0.25 = standard)."
+msgstr "Superposición vertical entre filas de mosaicos hexagonales (0 = sin superposición, 0,25 = estándar)."
+
+msgid "Vertical overlap between diamond tile rows."
+msgstr "Superposición vertical entre filas de mosaicos en rombo."
+
+msgid "CSS clip-path polygon for hexagonal tiles. Change to alter the hex shape."
+msgstr "Polígono clip-path de CSS para los mosaicos hexagonales. Cámbielo para modificar la forma del hexágono."
+
+msgid "CSS clip-path polygon for diamond tiles."
+msgstr "Polígono clip-path de CSS para los mosaicos en rombo."
+
+msgid "Default number of tiles per row in shaped gallery adapters."
+msgstr "Número predeterminado de mosaicos por fila en los adaptadores de galería con formas."
+
+msgid "Comma-separated width:columns pairs controlling masonry column count."
+msgstr "Pares ancho:columnas separados por comas que controlan el número de columnas del mosaico."
+
+msgid "CSS box-shadow applied to compact grid cards on hover."
+msgstr "box-shadow de CSS aplicada a las tarjetas de la cuadrícula compacta al pasar el cursor."
+
+msgid "CSS box-shadow applied to compact grid cards at rest."
+msgstr "box-shadow de CSS aplicada a las tarjetas de la cuadrícula compacta en reposo."
+
+msgid "Scale factor for compact grid cards on hover."
+msgstr "Factor de escala de las tarjetas de la cuadrícula compacta al pasar el cursor."
+
+msgid "Duration (ms) of the lightbox open/close animation."
+msgstr "Duración (ms) de la animación de apertura y cierre del visor."
+
+msgid "Background color of the lightbox backdrop (default: dark semi-transparent)."
+msgstr "Color de fondo del velo del visor (predeterminado: oscuro semitransparente)."
+
+msgid "Initial scale of the image when the lightbox opens (animates to 1)."
+msgstr "Escala inicial de la imagen al abrir el visor (se anima hasta 1)."
+
+msgid "Maximum width (px) of videos inside the lightbox."
+msgstr "Ancho máximo (px) de los vídeos dentro del visor."
+
+msgid "Height (px) of the video player inside the lightbox."
+msgstr "Altura (px) del reproductor de vídeo dentro del visor."
+
+msgid "CSS max-height of media inside the lightbox (e.g. 85vh)."
+msgstr "max-height de CSS de los medios dentro del visor (p. ej., 85vh)."
+
+msgid "z-index of the lightbox overlay. Increase if it appears behind other elements."
+msgstr "z-index de la capa del visor. Auméntelo si el visor aparece detrás de otros elementos."
+
+msgid "Maximum number of pagination dots shown before truncation."
+msgstr "Número máximo de puntos de paginación visibles antes de recortarlos."
+
+msgid "Distance (px) of navigation arrows from the carousel edge."
+msgstr "Distancia (px) de las flechas de navegación al borde del carrusel."
+
+msgid "Minimum touch/click target size (px) for navigation arrows (accessibility)."
+msgstr "Tamaño mínimo del área táctil o de clic (px) de las flechas de navegación (accesibilidad)."
+
+msgid "Duration (ms) of the arrow fade-in/fade-out animation."
+msgstr "Duración (ms) de la animación de aparición y desaparición gradual de las flechas."
+
+msgid "Duration (ms) of the arrow scale transition on hover."
+msgstr "Duración (ms) de la transición de escala de las flechas al pasar el cursor."
+
+msgid "Fraction of the viewport height used for the carousel on mobile."
+msgstr "Fracción de la altura de la ventana que ocupa el carrusel en móviles."
+
+msgid "Fraction of the viewport height used for the carousel on tablet."
+msgstr "Fracción de la altura de la ventana que ocupa el carrusel en tabletas."
+
+msgid "Minimum width (px) of the campaign search input field."
+msgstr "Ancho mínimo (px) del campo de búsqueda de campañas."
+
+msgid "Maximum width (px) of the campaign search input field."
+msgstr "Ancho máximo (px) del campo de búsqueda de campañas."
+
+msgid "Delay (ms) after the last keystroke before firing a search query."
+msgstr "Retraso (ms) tras la última pulsación antes de lanzar una búsqueda."
+
+msgid "Minimum password length enforced on the login form."
+msgstr "Longitud mínima de contraseña exigida en el formulario de inicio de sesión."
+
+msgid "Maximum width (px) of the login form container."
+msgstr "Ancho máximo (px) del contenedor del formulario de inicio de sesión."
+
+msgid "Keep all campaigns, templates, analytics, and uploads when the plugin is removed."
+msgstr "Conserva todas las campañas, plantillas, analíticas y subidas al eliminar el plugin."
+
+msgid "Archived campaigns older than this many days are moved to trash. 0 = never auto-purge."
+msgstr "Las campañas archivadas con más de estos días se mueven a la papelera. 0 = no purgar nunca automáticamente."
+
+msgid "Trashed campaigns are permanently deleted after this many days."
+msgstr "Las campañas en la papelera se eliminan definitivamente tras este número de días."
+
+msgid "Analytics events older than this many days are purged. 0 = keep indefinitely."
+msgstr "Los eventos de analíticas con más de estos días se eliminan. 0 = conservar indefinidamente."

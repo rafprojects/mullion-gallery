@@ -54,7 +54,7 @@ import {
 } from '@/utils/galleryConfig';
 import { normalizeCardConfigSettings } from '@/utils/cardConfig';
 import { useGetSettings, useUpdateSettings, SETTINGS_QUERY_KEY, getSettingsQueryKey, normalizeSettingsResponse } from '@/services/settingsQuery';
-import { SETTING_TOOLTIPS } from '@/data/settingTooltips';
+import { settingTooltipText } from '@/data/settingTooltips';
 import { toCss } from '@mullion/shared-utils';
 import { resolveSettingsPanelTransition } from './settingsPanelTransition';
 
@@ -533,9 +533,9 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
   // P36-A2: Restore scroll position per-tab in the settings panel body.
   const scrollBodyRef = useScrollRestore('settings', activeTab);
 
-  /** Shorthand: wrap a label with an info tooltip when tooltips are enabled. */
+  /** Shorthand: wrap a label with an info tooltip, in the current language, when tooltips are enabled. */
   const tt = (label: string, key: string) => (
-    <SettingTooltip label={label} tooltip={SETTING_TOOLTIPS[key] ?? ''} enabled={settings.showSettingsTooltips} />
+    <SettingTooltip label={label} tooltip={settingTooltipText(key, t)} enabled={settings.showSettingsTooltips} />
   );
 
   /** Update a single element's typography override. */

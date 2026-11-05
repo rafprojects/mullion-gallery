@@ -1,37 +1,12 @@
 /**
  * Tooltip text catalog for SettingsPanel controls.
  * Keyed by a human-readable identifier matching the setting.
- * Keeping tooltips in a separate file simplifies future i18n.
+ *
+ * The English here is the source; each entry is translated under `set_tip_<key>` in the string catalogue, as the
+ * adapter settings' labels are under `set_sg_`, and `settingTooltips.test.ts` keeps the two together (P81-B).
  */
 export const SETTING_TOOLTIPS: Record<string, string> = {
-  // ── Card Appearance (advanced) ──
-  cardLockedOpacity: 'Opacity of locked campaign cards. 0 = invisible, 1 = fully visible.',
-  cardGradientStartOpacity: 'Opacity at the start (top) of the card gradient overlay.',
-  cardGradientEndOpacity: 'Opacity at the end (bottom) of the card gradient overlay.',
-  cardLockIconSize: 'Size in pixels of the lock icon shown on private campaign cards.',
-  cardAccessIconSize: 'Size in pixels of the access badge icon on campaign cards.',
-  cardBadgeOffsetY: 'Vertical offset in pixels for the access badge from the card top.',
-  cardCompanyBadgeMaxWidth: 'Maximum width in pixels for the company name badge.',
-  cardThumbnailHoverTransitionMs: 'Duration (ms) of the zoom effect when hovering a card thumbnail.',
-  cardPageTransitionOpacity: 'Opacity of cards during page-change transitions.',
-  cardAutoColumnsBreakpoints: 'Comma-separated width:columns pairs. Cards adapt column count to viewport width.',
-
-  // ── Gallery Text (advanced) ──
-  galleryTitleText: 'Main heading shown above the campaign card gallery.',
-  gallerySubtitleText: 'Subtitle text displayed beneath the gallery title.',
-  campaignAboutHeadingText: 'The heading for the "About" section inside the campaign viewer.',
-
   // ── Modal / Viewer (advanced) ──
-  modalCoverMobileRatio: 'Height ratio of the campaign cover image on mobile screens.',
-  modalCoverTabletRatio: 'Height ratio of the campaign cover image on tablet screens.',
-  modalCloseButtonSize: 'Size in pixels of the modal close (×) button.',
-  modalCloseButtonBgColor: 'Background color of the close button pill.',
-  modalContentMaxWidth: 'Maximum width (px) of the content area inside the campaign modal.',
-  campaignDescriptionLineHeight: 'Line height multiplier for the campaign description text.',
-  modalMobileBreakpoint: 'Viewport width (px) below which the modal enters mobile layout.',
-  modalGalleryMaxWidth: 'Maximum width of the image/video galleries inside the campaign modal. 0 = full responsive width.',
-  modalGalleryGap: 'Vertical gap (px) between gallery sections (images, videos) inside the modal.',
-  modalGalleryMargin: 'Horizontal margin (px) from the modal edges for gallery content.',
   gallerySizingMode: 'Controls whether classic galleries can overrun the viewport, are restrained to the visible screen, or use a manually entered CSS height.',
   galleryManualHeight: 'Manual CSS height for classic galleries. Accepts units such as px, em, rem, vh, dvh, vw, or %.',
 
@@ -66,7 +41,6 @@ export const SETTING_TOOLTIPS: Record<string, string> = {
   hexClipPath: 'CSS clip-path polygon for hexagonal tiles. Change to alter the hex shape.',
   diamondClipPath: 'CSS clip-path polygon for diamond tiles.',
   tileDefaultPerRow: 'Default number of tiles per row in shaped gallery adapters.',
-  photoNormalizeHeight: 'Target height (px) for normalizing photo aspect ratios in the justified gallery.',
   masonryAutoColumnBreakpoints: 'Comma-separated width:columns pairs controlling masonry column count.',
   gridCardHoverShadow: 'CSS box-shadow applied to compact grid cards on hover.',
   gridCardDefaultShadow: 'CSS box-shadow applied to compact grid cards at rest.',
@@ -96,8 +70,6 @@ export const SETTING_TOOLTIPS: Record<string, string> = {
   adminSearchDebounceMs: 'Delay (ms) after the last keystroke before firing a search query.',
   loginMinPasswordLength: 'Minimum password length enforced on the login form.',
   loginFormMaxWidth: 'Maximum width (px) of the login form container.',
-  authBarBackdropBlur: 'Blur radius (px) of the auth bar backdrop. 0 disables the blur effect.',
-  authBarMobileBreakpoint: 'Viewport width (px) below which the auth bar switches to mobile layout.',
   preserveDataOnUninstall: 'Keep all campaigns, templates, analytics, and uploads when the plugin is removed.',
 
   // ── Data Maintenance ──
@@ -105,3 +77,9 @@ export const SETTING_TOOLTIPS: Record<string, string> = {
   archivePurgeGraceDays: 'Trashed campaigns are permanently deleted after this many days.',
   analyticsRetentionDays: 'Analytics events older than this many days are purged. 0 = keep indefinitely.',
 };
+
+/** A setting's info-button text in the current language, or '' for a setting that has none (P81-B). */
+export function settingTooltipText(key: string, t: (key: string, fallback: string) => string): string {
+  const english = SETTING_TOOLTIPS[key];
+  return english ? t(`set_tip_${key}`, english) : '';
+}

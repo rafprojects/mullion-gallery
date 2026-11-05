@@ -10734,3 +10734,174 @@ msgstr[0] "{{total}} 个文件中已成功上传 {{uploaded}} 个。"
 msgid "{{count}} file could not be added to the campaign."
 msgid_plural "{{count}} files could not be added to the campaign."
 msgstr[0] "{{count}} 个文件无法添加到活动。"
+
+msgid "Controls whether classic galleries can overrun the viewport, are restrained to the visible screen, or use a manually entered CSS height."
+msgstr "控制经典图库是否可以超出视口、限制在可见屏幕内，或使用手动输入的 CSS 高度。"
+
+msgid "Manual CSS height for classic galleries. Accepts units such as px, em, rem, vh, dvh, vw, or %."
+msgstr "经典图库的手动 CSS 高度。可使用 px、em、rem、vh、dvh、vw 或 % 等单位。"
+
+msgid "Maximum file size (MB) allowed for a single media upload."
+msgstr "单次媒体上传允许的最大文件大小 (MB)。"
+
+msgid "Maximum number of files/items allowed in a single batch upload or batch media-add request."
+msgstr "单次批量上传或批量添加媒体允许的最大文件或项目数。"
+
+msgid "Comma-separated MIME patterns for accepted upload types (e.g. image/*,video/*)."
+msgstr "以逗号分隔的允许上传类型的 MIME 模式（例如 image/*,video/*）。"
+
+msgid "Number of items per page in the media library picker."
+msgstr "媒体库选择器中每页的项目数。"
+
+msgid "Number of items per page in the media list view."
+msgstr "媒体列表视图中每页的项目数。"
+
+msgid "Height (px) of compact media cards in list or grid view."
+msgstr "列表或网格视图中紧凑媒体卡片的高度 (px)。"
+
+msgid "Height (px) of small media cards."
+msgstr "小号媒体卡片的高度 (px)。"
+
+msgid "Height (px) of medium media cards."
+msgstr "中号媒体卡片的高度 (px)。"
+
+msgid "Height (px) of large media cards."
+msgstr "大号媒体卡片的高度 (px)。"
+
+msgid "Minimum viewport width (px) before the media list collapses to compact mode."
+msgstr "媒体列表切换为紧凑模式前的最小视口宽度 (px)。"
+
+msgid "How long (ms) success/error notifications stay visible before dismissing."
+msgstr "成功或错误通知在自动关闭前保持可见的时长 (ms)。"
+
+msgid "Automatically resize and compress uploaded images to reduce storage and load times."
+msgstr "自动缩放并压缩上传的图片，以减少存储空间和加载时间。"
+
+msgid "Maximum width (px) to resize uploaded images down to."
+msgstr "上传图片缩小到的最大宽度 (px)。"
+
+msgid "Maximum height (px) to resize uploaded images down to."
+msgstr "上传图片缩小到的最大高度 (px)。"
+
+msgid "JPEG/WebP compression quality (1–100). Lower = smaller files, more artifacts."
+msgstr "JPEG/WebP 压缩质量（1–100）。越低文件越小，但伪影越多。"
+
+msgid "Generate WebP copies alongside originals for browsers that support it."
+msgstr "为支持 WebP 的浏览器在原图之外生成 WebP 副本。"
+
+msgid "How long (seconds) externally-fetched thumbnails are cached before re-fetching."
+msgstr "外部获取的缩略图在重新获取前的缓存时长（秒）。"
+
+msgid "Opacity of the dark overlay that appears when hovering a gallery tile."
+msgstr "鼠标悬停在图库图块上时出现的深色遮罩的不透明度。"
+
+msgid "Scale factor applied to tiles on hover (1 = no scale, 1.05 = subtle bounce)."
+msgstr "鼠标悬停时图块的缩放系数（1 = 不缩放，1.05 = 轻微弹跳）。"
+
+msgid "Scale factor applied to tiles when clicked/tapped."
+msgstr "点击或轻触时图块的缩放系数。"
+
+msgid "Duration (ms) of the bounce animation on tile hover/active."
+msgstr "图块悬停或激活时弹跳动画的时长 (ms)。"
+
+msgid "Base CSS transition duration (ms) for tile state changes."
+msgstr "图块状态变化的基础 CSS 过渡时长 (ms)。"
+
+msgid "Duration (ms) of the tile appearance/disappearance transition."
+msgstr "图块出现和消失过渡的时长 (ms)。"
+
+msgid "Vertical overlap between hexagonal tile rows (0 = no overlap, 0.25 = standard)."
+msgstr "六边形图块行之间的垂直重叠（0 = 不重叠，0.25 = 标准）。"
+
+msgid "Vertical overlap between diamond tile rows."
+msgstr "菱形图块行之间的垂直重叠。"
+
+msgid "CSS clip-path polygon for hexagonal tiles. Change to alter the hex shape."
+msgstr "六边形图块的 CSS clip-path 多边形。修改它可改变六边形的形状。"
+
+msgid "CSS clip-path polygon for diamond tiles."
+msgstr "菱形图块的 CSS clip-path 多边形。"
+
+msgid "Default number of tiles per row in shaped gallery adapters."
+msgstr "异形图库适配器中每行的默认图块数。"
+
+msgid "Comma-separated width:columns pairs controlling masonry column count."
+msgstr "以逗号分隔的“宽度:列数”对，用于控制瀑布流的列数。"
+
+msgid "CSS box-shadow applied to compact grid cards on hover."
+msgstr "紧凑网格卡片悬停时应用的 CSS box-shadow。"
+
+msgid "CSS box-shadow applied to compact grid cards at rest."
+msgstr "紧凑网格卡片静止时应用的 CSS box-shadow。"
+
+msgid "Scale factor for compact grid cards on hover."
+msgstr "紧凑网格卡片悬停时的缩放系数。"
+
+msgid "Duration (ms) of the lightbox open/close animation."
+msgstr "灯箱打开和关闭动画的时长 (ms)。"
+
+msgid "Background color of the lightbox backdrop (default: dark semi-transparent)."
+msgstr "灯箱背景遮罩的颜色（默认：深色半透明）。"
+
+msgid "Initial scale of the image when the lightbox opens (animates to 1)."
+msgstr "灯箱打开时图片的初始缩放（动画过渡到 1）。"
+
+msgid "Maximum width (px) of videos inside the lightbox."
+msgstr "灯箱中视频的最大宽度 (px)。"
+
+msgid "Height (px) of the video player inside the lightbox."
+msgstr "灯箱中视频播放器的高度 (px)。"
+
+msgid "CSS max-height of media inside the lightbox (e.g. 85vh)."
+msgstr "灯箱中媒体的 CSS max-height（例如 85vh）。"
+
+msgid "z-index of the lightbox overlay. Increase if it appears behind other elements."
+msgstr "灯箱遮罩层的 z-index。如果灯箱显示在其他元素之后，请调高此值。"
+
+msgid "Maximum number of pagination dots shown before truncation."
+msgstr "截断前显示的分页圆点最大数量。"
+
+msgid "Distance (px) of navigation arrows from the carousel edge."
+msgstr "导航箭头与轮播边缘的距离 (px)。"
+
+msgid "Minimum touch/click target size (px) for navigation arrows (accessibility)."
+msgstr "导航箭头的最小触控或点击区域 (px)（无障碍）。"
+
+msgid "Duration (ms) of the arrow fade-in/fade-out animation."
+msgstr "箭头淡入淡出动画的时长 (ms)。"
+
+msgid "Duration (ms) of the arrow scale transition on hover."
+msgstr "箭头悬停时缩放过渡的时长 (ms)。"
+
+msgid "Fraction of the viewport height used for the carousel on mobile."
+msgstr "移动设备上轮播占视口高度的比例。"
+
+msgid "Fraction of the viewport height used for the carousel on tablet."
+msgstr "平板设备上轮播占视口高度的比例。"
+
+msgid "Minimum width (px) of the campaign search input field."
+msgstr "活动搜索输入框的最小宽度 (px)。"
+
+msgid "Maximum width (px) of the campaign search input field."
+msgstr "活动搜索输入框的最大宽度 (px)。"
+
+msgid "Delay (ms) after the last keystroke before firing a search query."
+msgstr "最后一次按键后到触发搜索前的延迟 (ms)。"
+
+msgid "Minimum password length enforced on the login form."
+msgstr "登录表单要求的最小密码长度。"
+
+msgid "Maximum width (px) of the login form container."
+msgstr "登录表单容器的最大宽度 (px)。"
+
+msgid "Keep all campaigns, templates, analytics, and uploads when the plugin is removed."
+msgstr "移除插件时保留所有活动、模板、分析数据和上传内容。"
+
+msgid "Archived campaigns older than this many days are moved to trash. 0 = never auto-purge."
+msgstr "归档时间超过此天数的活动将被移至回收站。0 = 从不自动清除。"
+
+msgid "Trashed campaigns are permanently deleted after this many days."
+msgstr "回收站中的活动在此天数后将被永久删除。"
+
+msgid "Analytics events older than this many days are purged. 0 = keep indefinitely."
+msgstr "超过此天数的分析事件将被清除。0 = 永久保留。"

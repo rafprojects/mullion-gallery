@@ -10872,3 +10872,174 @@ msgid_plural "{{count}} files could not be added to the campaign."
 msgstr[0] "{{count}} файл не удалось добавить в кампанию."
 msgstr[1] "{{count}} файла не удалось добавить в кампанию."
 msgstr[2] "{{count}} файлов не удалось добавить в кампанию."
+
+msgid "Controls whether classic galleries can overrun the viewport, are restrained to the visible screen, or use a manually entered CSS height."
+msgstr "Определяет, могут ли классические галереи выходить за пределы области просмотра, ограничиваются видимым экраном или используют заданную вручную высоту CSS."
+
+msgid "Manual CSS height for classic galleries. Accepts units such as px, em, rem, vh, dvh, vw, or %."
+msgstr "Высота CSS для классических галерей, заданная вручную. Допускаются единицы px, em, rem, vh, dvh, vw или %."
+
+msgid "Maximum file size (MB) allowed for a single media upload."
+msgstr "Максимальный размер файла (МБ) для одной загрузки медиа."
+
+msgid "Maximum number of files/items allowed in a single batch upload or batch media-add request."
+msgstr "Максимальное число файлов или элементов в одной пакетной загрузке или пакетном добавлении медиа."
+
+msgid "Comma-separated MIME patterns for accepted upload types (e.g. image/*,video/*)."
+msgstr "Шаблоны MIME допустимых типов загрузки через запятую (например, image/*,video/*)."
+
+msgid "Number of items per page in the media library picker."
+msgstr "Число элементов на странице в окне выбора из библиотеки медиа."
+
+msgid "Number of items per page in the media list view."
+msgstr "Число элементов на странице в списке медиа."
+
+msgid "Height (px) of compact media cards in list or grid view."
+msgstr "Высота (px) компактных карточек медиа в виде списка или сетки."
+
+msgid "Height (px) of small media cards."
+msgstr "Высота (px) маленьких карточек медиа."
+
+msgid "Height (px) of medium media cards."
+msgstr "Высота (px) средних карточек медиа."
+
+msgid "Height (px) of large media cards."
+msgstr "Высота (px) больших карточек медиа."
+
+msgid "Minimum viewport width (px) before the media list collapses to compact mode."
+msgstr "Минимальная ширина области просмотра (px), ниже которой список медиа переходит в компактный режим."
+
+msgid "How long (ms) success/error notifications stay visible before dismissing."
+msgstr "Сколько времени (мс) уведомления об успехе или ошибке остаются на экране, прежде чем скрыться."
+
+msgid "Automatically resize and compress uploaded images to reduce storage and load times."
+msgstr "Автоматически уменьшать и сжимать загруженные изображения, чтобы сократить объём хранения и время загрузки."
+
+msgid "Maximum width (px) to resize uploaded images down to."
+msgstr "Максимальная ширина (px), до которой уменьшаются загруженные изображения."
+
+msgid "Maximum height (px) to resize uploaded images down to."
+msgstr "Максимальная высота (px), до которой уменьшаются загруженные изображения."
+
+msgid "JPEG/WebP compression quality (1–100). Lower = smaller files, more artifacts."
+msgstr "Качество сжатия JPEG/WebP (1–100). Ниже = файлы меньше, больше артефактов."
+
+msgid "Generate WebP copies alongside originals for browsers that support it."
+msgstr "Создавать копии в формате WebP рядом с оригиналами для браузеров, которые его поддерживают."
+
+msgid "How long (seconds) externally-fetched thumbnails are cached before re-fetching."
+msgstr "Сколько времени (в секундах) миниатюры, полученные извне, хранятся в кеше до повторной загрузки."
+
+msgid "Opacity of the dark overlay that appears when hovering a gallery tile."
+msgstr "Непрозрачность тёмного слоя, появляющегося при наведении на плитку галереи."
+
+msgid "Scale factor applied to tiles on hover (1 = no scale, 1.05 = subtle bounce)."
+msgstr "Коэффициент масштаба плиток при наведении (1 = без масштаба, 1,05 = лёгкий отскок)."
+
+msgid "Scale factor applied to tiles when clicked/tapped."
+msgstr "Коэффициент масштаба плиток при щелчке или касании."
+
+msgid "Duration (ms) of the bounce animation on tile hover/active."
+msgstr "Длительность (мс) анимации отскока при наведении на плитку или её активации."
+
+msgid "Base CSS transition duration (ms) for tile state changes."
+msgstr "Базовая длительность (мс) перехода CSS при смене состояния плиток."
+
+msgid "Duration (ms) of the tile appearance/disappearance transition."
+msgstr "Длительность (мс) перехода при появлении и исчезновении плиток."
+
+msgid "Vertical overlap between hexagonal tile rows (0 = no overlap, 0.25 = standard)."
+msgstr "Вертикальное перекрытие рядов шестиугольных плиток (0 = без перекрытия, 0,25 = стандартное)."
+
+msgid "Vertical overlap between diamond tile rows."
+msgstr "Вертикальное перекрытие рядов ромбовидных плиток."
+
+msgid "CSS clip-path polygon for hexagonal tiles. Change to alter the hex shape."
+msgstr "Многоугольник CSS clip-path для шестиугольных плиток. Измените его, чтобы поменять форму шестиугольника."
+
+msgid "CSS clip-path polygon for diamond tiles."
+msgstr "Многоугольник CSS clip-path для ромбовидных плиток."
+
+msgid "Default number of tiles per row in shaped gallery adapters."
+msgstr "Число плиток в ряду по умолчанию в адаптерах галереи с фигурными плитками."
+
+msgid "Comma-separated width:columns pairs controlling masonry column count."
+msgstr "Пары ширина:колонки через запятую, задающие число колонок в кладке."
+
+msgid "CSS box-shadow applied to compact grid cards on hover."
+msgstr "CSS box-shadow для карточек компактной сетки при наведении."
+
+msgid "CSS box-shadow applied to compact grid cards at rest."
+msgstr "CSS box-shadow для карточек компактной сетки в обычном состоянии."
+
+msgid "Scale factor for compact grid cards on hover."
+msgstr "Коэффициент масштаба карточек компактной сетки при наведении."
+
+msgid "Duration (ms) of the lightbox open/close animation."
+msgstr "Длительность (мс) анимации открытия и закрытия лайтбокса."
+
+msgid "Background color of the lightbox backdrop (default: dark semi-transparent)."
+msgstr "Цвет фона подложки лайтбокса (по умолчанию: тёмный полупрозрачный)."
+
+msgid "Initial scale of the image when the lightbox opens (animates to 1)."
+msgstr "Начальный масштаб изображения при открытии лайтбокса (анимируется до 1)."
+
+msgid "Maximum width (px) of videos inside the lightbox."
+msgstr "Максимальная ширина (px) видео в лайтбоксе."
+
+msgid "Height (px) of the video player inside the lightbox."
+msgstr "Высота (px) видеоплеера в лайтбоксе."
+
+msgid "CSS max-height of media inside the lightbox (e.g. 85vh)."
+msgstr "CSS max-height для медиа в лайтбоксе (например, 85vh)."
+
+msgid "z-index of the lightbox overlay. Increase if it appears behind other elements."
+msgstr "z-index слоя лайтбокса. Увеличьте его, если лайтбокс оказывается позади других элементов."
+
+msgid "Maximum number of pagination dots shown before truncation."
+msgstr "Максимальное число точек пагинации до сокращения."
+
+msgid "Distance (px) of navigation arrows from the carousel edge."
+msgstr "Отступ (px) стрелок навигации от края карусели."
+
+msgid "Minimum touch/click target size (px) for navigation arrows (accessibility)."
+msgstr "Минимальный размер области касания или щелчка (px) для стрелок навигации (доступность)."
+
+msgid "Duration (ms) of the arrow fade-in/fade-out animation."
+msgstr "Длительность (мс) анимации плавного появления и исчезновения стрелок."
+
+msgid "Duration (ms) of the arrow scale transition on hover."
+msgstr "Длительность (мс) перехода масштаба стрелок при наведении."
+
+msgid "Fraction of the viewport height used for the carousel on mobile."
+msgstr "Доля высоты области просмотра, которую занимает карусель на мобильных устройствах."
+
+msgid "Fraction of the viewport height used for the carousel on tablet."
+msgstr "Доля высоты области просмотра, которую занимает карусель на планшетах."
+
+msgid "Minimum width (px) of the campaign search input field."
+msgstr "Минимальная ширина (px) поля поиска кампаний."
+
+msgid "Maximum width (px) of the campaign search input field."
+msgstr "Максимальная ширина (px) поля поиска кампаний."
+
+msgid "Delay (ms) after the last keystroke before firing a search query."
+msgstr "Задержка (мс) после последнего нажатия клавиши перед запуском поиска."
+
+msgid "Minimum password length enforced on the login form."
+msgstr "Минимальная длина пароля в форме входа."
+
+msgid "Maximum width (px) of the login form container."
+msgstr "Максимальная ширина (px) контейнера формы входа."
+
+msgid "Keep all campaigns, templates, analytics, and uploads when the plugin is removed."
+msgstr "Сохранять все кампании, шаблоны, аналитику и загрузки при удалении плагина."
+
+msgid "Archived campaigns older than this many days are moved to trash. 0 = never auto-purge."
+msgstr "Архивные кампании старше указанного числа дней перемещаются в корзину. 0 = никогда не очищать автоматически."
+
+msgid "Trashed campaigns are permanently deleted after this many days."
+msgstr "Кампании в корзине удаляются навсегда по прошествии указанного числа дней."
+
+msgid "Analytics events older than this many days are purged. 0 = keep indefinitely."
+msgstr "События аналитики старше указанного числа дней удаляются. 0 = хранить бессрочно."
