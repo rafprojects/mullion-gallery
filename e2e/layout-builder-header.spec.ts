@@ -130,28 +130,41 @@ for (const [scheme, settings] of [
   ['dark', {}],
   ['light', { theme: 'default-light', applyThemeEverywhere: true }],
 ] as const) {
-  test(`the unsaved dot has words and clears 3:1 on the ${scheme} header`, async ({ page }) => {
+  // [P81-B] Designer, 2026-11-05: the words the builder pass asked for were only in the dot's tooltip, which a keyboard
+  // never opens. The dot and "Unsaved", in the warning text ink, follow the template's name.
+  test(`the unsaved mark is a dot and a word after the name, each clearing its contrast on the ${scheme} header`, async ({ page }) => {
     await openBuilder(page, { settings });
     const header = page.locator('[data-lb-header]');
-    const dot = header.getByRole('img', { name: 'Unsaved changes' });
-    await expect(dot).toHaveCount(0);
+    const word = header.getByText('Unsaved', { exact: true });
+    await expect(word).toHaveCount(0);
     await page.getByRole('button', { name: 'Add Slot' }).last().click();
-    await expect(dot).toBeVisible();
+    await expect(word).toBeVisible();
+    const dot = header.locator('[data-lb-unsaved]');
+    await expect(dot).toHaveAttribute('aria-hidden', 'true');
+    const name = (await header.getByRole('textbox', { name: 'Template name' }).boundingBox())!;
+    const [d, w] = [(await dot.boundingBox())!, (await word.boundingBox())!];
+    expect(d.x, 'the dot follows the name').toBeGreaterThanOrEqual(name.x + name.width - 1);
+    expect(w.x, 'the word follows the dot').toBeGreaterThan(d.x + d.width);
 
-    await dot.hover();
-    await expect(page.locator('.mullion-tooltip', { hasText: 'Unsaved changes' })).toBeVisible();
-    await page.mouse.move(700, 600);
-    await expect(page.locator('.mullion-tooltip', { hasText: 'Unsaved changes' })).toHaveCount(0);
-
-    const box = (await dot.boundingBox())!;
     const [ink, ground] = await pixels(page, [
-      [box.x + box.width / 2, box.y + box.height / 2],
-      [box.x + box.width / 2, box.y - 4],
+      [d.x + d.width / 2, d.y + d.height / 2],
+      [d.x + d.width / 2, d.y - 4],
     ]);
     // The theme under test, so a light run cannot pass by measuring the dark header.
     if (scheme === 'light') expect(luminance(ground!), 'the header is light').toBeGreaterThan(0.6);
     else expect(luminance(ground!), 'the header is dark').toBeLessThan(0.1);
     expect(ratio(ink!, ground!), `dot ${ink} on ${ground}`).toBeGreaterThanOrEqual(3);
+    const wordInk = await word.evaluate((el) => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--mullion-warning-text)';
+      el.parentElement!.appendChild(probe);
+      const want = getComputedStyle(probe).color;
+      probe.remove();
+      return { color: getComputedStyle(el).color, want };
+    });
+    expect(wordInk.color, 'the word in the warning text ink').toBe(wordInk.want);
+    const rgb = wordInk.color.match(/\d+/g)!.slice(0, 3).map(Number);
+    expect(ratio(rgb, ground!), `word ${wordInk.color} on ${ground}`).toBeGreaterThanOrEqual(4.5);
   });
 }
 

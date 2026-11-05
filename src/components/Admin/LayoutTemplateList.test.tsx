@@ -82,6 +82,14 @@ describe('LayoutTemplateList', () => {
     expect(screen.getByText('My Template')).toBeInTheDocument();
   });
 
+  // [P81-B] Designer, 2026-11-05: an icon button's name begins with its tooltip's words (2.5.3), then says which.
+  it('names the export by its tooltip, "Export as JSON", and the template', async () => {
+    const { container } = render(<LayoutTemplateList apiClient={makeApiClient()} onNotify={vi.fn()} />);
+    await screen.findByText('My Template');
+    fireEvent.click(container.querySelector<HTMLInputElement>('input[value="list"]')!);
+    expect(await screen.findByRole('button', { name: 'Export as JSON: My Template' })).toBeInTheDocument();
+  });
+
   it('duplicates a template and notifies', async () => {
     const apiClient = makeApiClient();
     const onNotify = vi.fn();

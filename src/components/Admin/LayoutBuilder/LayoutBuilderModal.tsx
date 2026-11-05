@@ -636,13 +636,21 @@ export function LayoutBuilderModal({
             {/* Left: name + undo/redo */}
             <Group gap="sm" wrap="nowrap">
               <Group gap="3xs" wrap="nowrap" align="center">
+                <TextInput
+                  value={builder.template.name}
+                  onChange={(e) => builder.setTemplateField('name', e.currentTarget.value)}
+                  variant="bare"
+                  // Edited in place, so it keeps the title's type style at an ordinary field's height.
+                  style={{ fontWeight: 600, '--mullion-field-fz': 'var(--mullion-font-size-lg)' }}
+                  aria-label={tr('lb_mod_template_name', 'Template name')}
+                />
                 {builder.isDirty && (
                   // [P81-B] The `warning` text rung, which clears the surfaces where yellow measured 1.56:1 on light,
-                  // and words as well as colour (designer, 2026-11-03, the builder pass §4.8).
-                  <Tooltip label={tr('lb_mod_unsaved', 'Unsaved changes')}>
+                  // and words as well as colour (designer, 2026-11-03, the builder pass §4.8). The words were only in a
+                  // tooltip, so the dot is followed by "Unsaved", after the name (designer, 2026-11-05).
+                  <Group gap="3xs" wrap="nowrap" align="center">
                     <Box
-                      role="img"
-                      aria-label={tr('lb_mod_unsaved', 'Unsaved changes')}
+                      aria-hidden
                       data-lb-unsaved=""
                       style={{
                         width: 8,
@@ -652,16 +660,11 @@ export function LayoutBuilderModal({
                         flexShrink: 0,
                       }}
                     />
-                  </Tooltip>
+                    <Text size="sm" weight={500} style={{ color: 'var(--mullion-warning-text)', whiteSpace: 'nowrap' }}>
+                      {tr('lb_mod_unsaved_short', 'Unsaved')}
+                    </Text>
+                  </Group>
                 )}
-                <TextInput
-                  value={builder.template.name}
-                  onChange={(e) => builder.setTemplateField('name', e.currentTarget.value)}
-                  variant="bare"
-                  // Edited in place, so it keeps the title's type style at an ordinary field's height.
-                  style={{ fontWeight: 600, '--mullion-field-fz': 'var(--mullion-font-size-lg)' }}
-                  aria-label={tr('lb_mod_template_name', 'Template name')}
-                />
               </Group>
               <Divider orientation="vertical" />
               <Tooltip label={tr('lb_mod_undo_tt', 'Undo (Ctrl+Z)')}>

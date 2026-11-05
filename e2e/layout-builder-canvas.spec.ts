@@ -43,7 +43,7 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     expect(inside((await slot.boundingBox())!, view), 'the new slot is outside the canvas view').toBe(true);
 
     // At 100% the artboard is wider than its view and the slot at X 0 is off its left edge.
-    await page.getByRole('button', { name: /^Zoom \d+%, click to reset$/ }).click();
+    await page.getByRole('button', { name: /^\d+%, reset zoom to 100%$/ }).click();
     await expect.poll(async () => inside((await slot.boundingBox())!, view)).toBe(false);
     // The slot is still selected: choosing it again from the Layers panel must still reveal it.
     // Dockview's tabs are not exposed as tabs: a finding for the builder batch.
@@ -99,7 +99,7 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     await openBuilder(page);
     await page.getByRole('button', { name: 'Add Slot' }).last().click();
     await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeVisible();
-    const zoom = page.getByRole('button', { name: /^Zoom \d+%, click to reset$/ });
+    const zoom = page.getByRole('button', { name: /^\d+%, reset zoom to 100%$/ });
     expect(await settledZoom(page), 'the fitted zoom').toBeLessThan(80);
     const fitted = await chromeSizes(page);
     // Fitted, the chip above the artboard is inside the canvas's view, not cut off by its top edge.

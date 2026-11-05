@@ -181,12 +181,14 @@ describe('CampaignsMobileList — interactions', () => {
     expect(card.style.borderColor).toBe('var(--mullion-color-primary-stroke)');
   });
 
-  // [P81-B] Designer, 2026-11-03: the custom-gallery icon is an annotation, so it is quiet (`textMuted`), and its
-  // name, which the tooltip repeats, is how someone who wonders finds out.
-  it('draws the custom-gallery icon in textMuted, named as its tooltip is', () => {
+  // [P81-B] Designer, 2026-11-05: the card says what a campaign is in badges, so a custom gallery is one more, neutral,
+  // in the badge row; the icon at the card's corner, whose summary was only in a tooltip, goes.
+  it('shows a custom gallery as a neutral badge in the badge row, with its summary for a screen reader', () => {
     render(<CampaignsMobileList {...defaultProps} campaigns={[makeCampaign({ galleryOverrides: { mode: 'unified' } } as Partial<AdminCampaign>)]} />);
-    const icon = screen.getByRole('img', { name: 'Custom gallery (Mode: unified)' });
-    expect(icon.querySelector('svg')?.getAttribute('stroke')).toBe('var(--mullion-color-text-muted)');
+    expect(screen.queryByRole('img', { name: /^Custom gallery/ })).not.toBeInTheDocument();
+    const badge = screen.getByText('Custom gallery').closest('.mullion-badge') as HTMLElement;
+    expect(badge).toHaveAttribute('data-mullion-tone', 'default');
+    expect(badge).toHaveTextContent('Custom gallery (Mode: unified)');
   });
 
   it('always shows checkbox without needing a select mode toggle', () => {

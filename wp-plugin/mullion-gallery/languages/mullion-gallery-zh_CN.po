@@ -743,9 +743,6 @@ msgstr "包含已归档"
 msgid "Manage categories & tags"
 msgstr "管理分类和标签"
 
-#: includes/i18n/class-mullion-frontend-strings.php:163
-msgid "Manage taxonomy"
-msgstr "管理分类法"
 
 #: includes/i18n/class-mullion-frontend-strings.php:164
 msgid "Export ZIP"
@@ -6751,12 +6748,12 @@ msgid "Duplicate {{name}}"
 msgstr "复制 {{name}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1964
-msgid "Export JSON"
-msgstr "导出 JSON"
+msgid "Export as JSON"
+msgstr "导出为 JSON"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1965
-msgid "Export {{name}}"
-msgstr "导出 {{name}}"
+msgid "Export as JSON: {{name}}"
+msgstr "导出为 JSON：{{name}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1968
 msgid "Delete layout template?"
@@ -7861,8 +7858,8 @@ msgid "Reset zoom to 100%"
 msgstr "将缩放重置为 100%"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2340
-msgid "Zoom {{pct}}%, click to reset"
-msgstr "缩放 {{pct}}%，单击以重置"
+msgid "{{pct}}%, reset zoom to 100%"
+msgstr "{{pct}}%，将缩放重置为 100%"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2341
 msgid "Preview:"
@@ -8429,9 +8426,6 @@ msgstr "发生了意外错误。请关闭编辑器并重试。"
 msgid "Close Editor"
 msgstr "关闭编辑器"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2537
-msgid "Unsaved changes"
-msgstr "未保存的更改"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2544
 msgid "Preview mode"
@@ -10792,3 +10786,12 @@ msgstr "已恢复空间“{{name}}”"
 
 msgid "Failed to restore space"
 msgstr "无法恢复空间"
+
+msgid "Custom gallery"
+msgstr "自定义图库"
+
+msgid "{{role}} (view-only)"
+msgstr "{{role}}（仅查看）"
+
+msgid "Unsaved"
+msgstr "未保存"

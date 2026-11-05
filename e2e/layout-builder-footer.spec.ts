@@ -29,7 +29,7 @@ test('the footer is one row: the breakpoint at the left, the hand tool, Fit and 
   const breakpoint = (await bar.getByText('Breakpoint:', { exact: true }).boundingBox())!;
   const hand = bar.getByRole('button', { name: 'Hand tool' });
   const fit = bar.getByRole('button', { name: 'Fit', exact: true });
-  const zoom = (await bar.getByRole('button', { name: /^Zoom \d+%/ }).boundingBox())!;
+  const zoom = (await bar.getByRole('button', { name: /^\d+%, reset zoom/ }).boundingBox())!;
   expect(breakpoint.x - box.x, 'the breakpoint at the left').toBeLessThan(40);
   expect(box.x + box.width - (zoom.x + zoom.width), 'zoom at the right').toBeLessThan(40);
   expect((await hand.boundingBox())!.x, 'the hand tool with zoom').toBeGreaterThan(box.x + box.width / 2);
@@ -145,7 +145,7 @@ test('the fit and zoom of the preview bar are neutral, and the fit is the one Fi
   await page.locator('[data-lb-header]').getByRole('button', { name: 'Preview' }).click();
   const bar = page.getByTestId('preview-preset-bar');
   const fit = bar.getByRole('button', { name: 'Fit', exact: true });
-  const zoom = bar.getByRole('button', { name: /^Zoom \d+%/ });
+  const zoom = bar.getByRole('button', { name: /^\d+%, reset zoom/ });
   await expect(fit).toHaveAttribute('aria-keyshortcuts', 'F');
   const text = await tokenColor(bar, '--mullion-color-text');
   for (const control of [fit, zoom]) {

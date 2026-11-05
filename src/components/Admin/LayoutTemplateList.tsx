@@ -503,8 +503,8 @@ export function LayoutTemplateList({ apiClient, onNotify, initialTemplateId, spa
                           <IconCopy size={16} />
                         </ActionIcon>
                       </Tooltip>
-                      <Tooltip label={tr('admin_lt_export_json', 'Export JSON')}>
-                        <ActionIcon variant="subtle" size="sm" onClick={() => handleExport(t)} aria-label={tr('admin_lt_export_name', 'Export {{name}}', { name: t.name })}>
+                      <Tooltip label={tr('admin_lt_export_json', 'Export as JSON')}>
+                        <ActionIcon variant="subtle" size="sm" onClick={() => handleExport(t)} aria-label={tr('admin_lt_export_name', 'Export as JSON: {{name}}', { name: t.name })}>
                           <IconDownload size={16} />
                         </ActionIcon>
                       </Tooltip>
@@ -670,7 +670,7 @@ function TemplateGridCard({ template, onEdit, onDuplicate, onDelete, onExport }:
               {tr('admin_lt_duplicate', 'Duplicate')}
             </Menu.Item>
             <Menu.Item leftSection={<IconDownload size={14} />} onClick={() => onExport(t)}>
-              {tr('admin_lt_export_json', 'Export JSON')}
+              {tr('admin_lt_export_json', 'Export as JSON')}
             </Menu.Item>
             <Menu.Divider />
             <Menu.Item leftSection={<IconTrash size={14} />} tone="danger" onClick={() => onDelete(t)}>

@@ -509,21 +509,18 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
                       {/* P75-I: read-only — grants are viewer-only (P53-D). A legacy
                           editor/owner grant still shows its own stored level. */}
                       <Table.Td>
-                        <Tooltip
-                          label={(grant.access_level ?? 'viewer') === 'viewer'
-                            ? t('admin_space_role_viewer_tip', 'Can view this space')
-                            : t('admin_space_role_legacy_tip', 'Legacy grant level — treated as view-only. Managing comes from the Gallery Editor role.')}
-                        >
-                          {/* [P81-B] No aria-label: a badge is a span, which may not carry one; the Role header names the cell. */}
-                          <Badge variant="light" size="md" tone="default">
-                            {spaceRoleLabel(grant.access_level ?? 'viewer')}
-                            <VisuallyHidden>
-                              {`: ${(grant.access_level ?? 'viewer') === 'viewer'
-                                ? t('admin_space_role_viewer_tip', 'Can view this space')
-                                : t('admin_space_role_legacy_tip', 'Legacy grant level — treated as view-only. Managing comes from the Gallery Editor role.')}`}
-                            </VisuallyHidden>
-                          </Badge>
-                        </Tooltip>
+                        {/* [P81-B] No aria-label: a badge is a span, which may not carry one; the Role header names the cell.
+                            A legacy level says it is view-only, which only its tooltip did (designer, 2026-11-05). */}
+                        <Badge variant="light" size="md" tone="default">
+                          {(grant.access_level ?? 'viewer') === 'viewer'
+                            ? spaceRoleLabel('viewer')
+                            : t('admin_role_view_only', '{{role}} (view-only)', { role: spaceRoleLabel(grant.access_level ?? 'viewer') })}
+                          <VisuallyHidden>
+                            {`: ${(grant.access_level ?? 'viewer') === 'viewer'
+                              ? t('admin_space_role_viewer_tip', 'Can view this space')
+                              : t('admin_space_role_legacy_tip', 'Legacy grant level — treated as view-only. Managing comes from the Gallery Editor role.')}`}
+                          </VisuallyHidden>
+                        </Badge>
                       </Table.Td>
                       <Table.Td>
                         <Text size="xs" tone="muted">

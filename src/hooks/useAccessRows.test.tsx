@@ -59,9 +59,10 @@ describe('useAccessRows — P75-I read-only role badge', () => {
     expect(roleBadge()).toHaveTextContent(/viewer/i);
   });
 
-  it('still shows a legacy editor-level grant at its stored level', () => {
+  // [P81-B] Designer, 2026-11-05: that a legacy level is treated as view-only was only in a tooltip.
+  it('still shows a legacy editor-level grant at its stored level, marked view-only', () => {
     render(<TestRows entries={[{ ...baseEntry, access_level: 'editor' }]} />);
-    expect(roleBadge()).toHaveTextContent(/editor/i);
+    expect(roleBadge()).toHaveTextContent(/Editor \(view-only\)/);
   });
 
   it('still shows a legacy owner-level grant at its stored level', () => {

@@ -365,7 +365,7 @@ describe('SpaceManagementView — Access tab role display (P75-I)', () => {
 
     const row = (await screen.findByText('Dana')).closest('tr')!;
     const badge = [...row.querySelectorAll('.mullion-badge')].find((b) => /Viewer|Editor|Owner/.test(b.textContent ?? ''))!;
-    expect(badge).toHaveTextContent(/owner/i);
+    expect(badge).toHaveTextContent(/Owner \(view-only\)/);
     expect(badge).toHaveTextContent(/treated as view-only/);
   });
 

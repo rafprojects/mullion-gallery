@@ -326,7 +326,7 @@ test.describe('the Layout Builder at 50% zoom', () => {
     const toolbar = page.getByRole('toolbar', { name: 'Selection actions' });
     await expect(toolbar).toBeVisible();
     // Keys reach the canvas once focus is in its panel; the readout's button puts it there.
-    await page.getByRole('button', { name: /^Zoom \d+%, click to reset$/ }).click();
+    await page.getByRole('button', { name: /^\d+%, reset zoom to 100%$/ }).click();
     // A step can pass 50 by a few points; below it the check is only stricter.
     expect(await zoomUntil(page, '-', (z) => z <= 50), 'zoomed out').toBeGreaterThanOrEqual(30);
     const names = await toolbar.getByRole('button').evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')));

@@ -628,7 +628,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
                     tone="default"
                     onClick={handleResetZoom}
                     style={{ minWidth: 52, fontVariantNumeric: 'tabular-nums' }}
-                    aria-label={tr('lb_canvas_zoom_aria', 'Zoom {{pct}}%, click to reset', { pct: Math.round(scale * 100) })}
+                    aria-label={tr('lb_canvas_zoom_aria', '{{pct}}%, reset zoom to 100%', { pct: Math.round(scale * 100) })}
                   >
                     {Math.round(scale * 100)}%
                   </Button>
@@ -710,7 +710,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
                     tone="default"
                     onClick={handleResetZoom}
                     style={{ minWidth: 52, fontVariantNumeric: 'tabular-nums' }}
-                    aria-label={tr('lb_canvas_zoom_aria', 'Zoom {{pct}}%, click to reset', { pct: Math.round(scale * 100) })}
+                    aria-label={tr('lb_canvas_zoom_aria', '{{pct}}%, reset zoom to 100%', { pct: Math.round(scale * 100) })}
                   >
                     {Math.round(scale * 100)}%
                   </Button>

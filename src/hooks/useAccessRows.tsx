@@ -126,13 +126,12 @@ export function useAccessRows({ accessEntries, accessViewMode, onRevokeAccess }:
               P53-D still show their own level, tooltipped as view-only. */}
           <Table.Td>
             <Group gap="xs" wrap="nowrap">
-              <Tooltip label={cfg.tip}>
-                {/* [P81-B] No aria-label: a badge is a span, which may not carry one; the Role header names the cell. */}
-                <Badge variant="light" size="md" tone="default">
-                  {cfg.label}
-                  <VisuallyHidden>{`: ${cfg.tip}`}</VisuallyHidden>
-                </Badge>
-              </Tooltip>
+              {/* [P81-B] No aria-label: a badge is a span, which may not carry one; the Role header names the cell. A legacy
+                  level says it is view-only, which only its tooltip did (designer, 2026-11-05). */}
+              <Badge variant="light" size="md" tone="default">
+                {level === 'viewer' ? cfg.label : t('admin_role_view_only', '{{role}} (view-only)', { role: cfg.label })}
+                <VisuallyHidden>{`: ${cfg.tip}`}</VisuallyHidden>
+              </Badge>
             </Group>
           </Table.Td>
           <Table.Td>

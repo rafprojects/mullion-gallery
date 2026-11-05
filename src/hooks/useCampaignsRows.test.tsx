@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@/test/test-utils';
-import type { AdminCampaign } from '@/services/adminQuery';
+import type { AccessSummaryItem, AdminCampaign } from '@/services/adminQuery';
 import type { ApiClient } from '@/services/apiClient';
 import type { CampaignActionsHandle } from '@/hooks/useAdminCampaignActions';
 import { useCampaignsRows } from './useCampaignsRows';
 
 const campaign = {
-  id: '7', title: 'Harbour', description: '', companyId: '', status: 'active', visibility: 'public',
+  id: '7', title: 'Harbour', description: 'Harbour photos', companyId: '', status: 'active', visibility: 'public',
   createdAt: '', updatedAt: '', tags: [], publishAt: '', unpublishAt: '', layoutTemplateId: '', categories: [],
   galleryOverrides: { mode: 'unified' },
 } as unknown as AdminCampaign;
@@ -20,25 +20,36 @@ const actions = {
 
 const apiClient = { get: vi.fn().mockResolvedValue([]) } as unknown as ApiClient;
 
-function Rows({ campaigns = [campaign] }: { campaigns?: AdminCampaign[] }) {
-  const rows = useCampaignsRows({ campaigns, campaignActions: actions, apiClient });
+function Rows({ campaigns = [campaign], grantSummary }: { campaigns?: AdminCampaign[]; grantSummary?: Map<number, AccessSummaryItem> }) {
+  const rows = useCampaignsRows({ campaigns, campaignActions: actions, apiClient, grantSummary });
   return <table><tbody>{rows}</tbody></table>;
 }
 
-// [P81-B] Designer, 2026-11-03: the custom-gallery icon is an annotation, quiet in `textMuted`; it was Mantine's
-// violet. Its name and its tooltip are one string, so the table and the phone list say the same thing.
+// [P81-B] Designer, 2026-11-05: what a tooltip on something unfocusable said is visible text. "Custom gallery" goes on
+// the description line in `textMuted`, its summary in the text a screen reader hears; the counts say what they count.
 describe('useCampaignsRows', () => {
-  it('draws the custom-gallery icon in textMuted, named as the phone list names it, its summary in parentheses', () => {
+  it('puts "Custom gallery" on the description line, with its summary for a screen reader', () => {
     render(<Rows />);
-    const icon = screen.getByRole('img', { name: 'Custom gallery (Mode: unified)' });
-    expect(icon.querySelector('svg')?.getAttribute('stroke')).toBe('var(--mullion-color-text-muted)');
+    const line = screen.getByText('Harbour photos', { exact: false });
+    expect(line).toHaveTextContent('Harbour photos · Custom gallery');
+    expect(line).toHaveTextContent('Custom gallery (Mode: unified)');
+    expect(screen.queryByRole('img', { name: /^Custom gallery/ }), 'no icon beside the title').not.toBeInTheDocument();
+    expect(line.querySelector('svg')?.getAttribute('stroke')).toBe('var(--mullion-color-text-muted)');
   });
 
-  // Designer, 2026-11-04: an override the summary cannot describe still names the icon, in the same parentheses. A
-  // unified adapter saved while the mode is not unified is one: the summary reads the scopes the mode uses.
-  it('names a gallery whose overrides the summary cannot describe', () => {
+  // Designer, 2026-11-04: an override the summary cannot describe still has its summary, in the same parentheses.
+  it('describes a gallery whose overrides the summary cannot describe', () => {
     const nested = { ...campaign, galleryOverrides: { breakpoints: { desktop: { unified: { adapterId: 'masonry' } } } } } as unknown as AdminCampaign;
     render(<Rows campaigns={[nested]} />);
-    expect(screen.getByRole('img', { name: 'Custom gallery (nested overrides)' })).toBeInTheDocument();
+    expect(screen.getByText('Harbour photos', { exact: false })).toHaveTextContent('Custom gallery (nested overrides)');
+  });
+
+  it('shows the grant and pending counts as "3 active" and "2 pending"', () => {
+    const summary = new Map([[7, { id: 7, title: 'Harbour', grantCount: 3, pendingRequestCount: 2, capacity: null }]]);
+    render(<Rows grantSummary={summary} />);
+    expect(screen.getByText('3 active')).toBeInTheDocument();
+    expect(screen.getByText('2 pending')).toBeInTheDocument();
+    expect(screen.getByText('3 active grants')).toBeInTheDocument();
+    expect(screen.getByText('2 pending requests')).toBeInTheDocument();
   });
 });

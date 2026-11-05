@@ -161,6 +161,13 @@ describe('AdminPanel', () => {
     expect(await screen.findByText('Load failed')).toBeInTheDocument();
   });
 
+  // [P81-B] Designer, 2026-11-05: the gear's name is its tooltip's words, "taxonomy" being our word, not the user's.
+  it('names the taxonomy gear as its tooltip does', async () => {
+    const apiClient = withDefaults({ get: vi.fn().mockResolvedValue({ items: [] }) });
+    render(<AdminPanel apiClient={apiClient} onClose={vi.fn()} onCampaignsUpdated={vi.fn()} onNotify={vi.fn()} />);
+    expect(await screen.findByRole('button', { name: 'Manage categories & tags' })).toBeInTheDocument();
+  });
+
   // [P81-B] A disabled button takes neither focus nor hover, so its tooltip never showed the reason. The visible reason
   // describes both buttons, so a screen reader reading the disabled button hears why.
   it('describes the disabled New Campaign and Import buttons with the reason they are off', async () => {

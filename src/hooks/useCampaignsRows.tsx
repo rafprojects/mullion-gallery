@@ -9,7 +9,7 @@ import { describeCampaignGalleryOverrides, formatGalleryOverrideSummary, hasCamp
 import { CompanyCombobox } from '@/components/Common/CompanyCombobox';
 import { CampaignRowActions } from '@/components/Admin/CampaignRowActions';
 import type { ApiClient } from '@/services/apiClient';
-import { uiRem, Group, Text, Box, Badge, Checkbox, notify, VisuallyHidden, Tooltip, Select, Table } from '@/ui';
+import { uiRem, Group, Text, Box, Badge, Checkbox, notify, VisuallyHidden, Select, Table } from '@/ui';
 
 function toSlug(name: string): string {
   return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -88,23 +88,23 @@ export function useCampaignsRows({ campaigns, campaignActions, grantSummary, api
           </Table.Td>
           <Table.Td>
             <Box>
-              <Group gap="2xs">
-                <Text weight={600}>{c.title}</Text>
+              <Text weight={600}>{c.title}</Text>
+              {/* [P81-B] A custom gallery is said on the description line, quiet in textMuted; its summary, which only a
+                  tooltip showed, is the text a screen reader hears (designer, 2026-11-05). */}
+              <Text size="xs" tone="muted">
+                {c.description?.slice(0, 120)}
                 {hasCampaignGalleryOverrides(c) && (
-                  <Tooltip label={t('admin_custom_gallery', 'Custom gallery ({{summary}})', { summary: overrideText })}>
-                    {/* An annotation, so quiet; its name is its tooltip, as on the phone list (designer, 2026-11-03). */}
-                    <Box
-                      render={<span />}
-                      role="img"
-                      aria-label={t('admin_custom_gallery', 'Custom gallery ({{summary}})', { summary: overrideText })}
-                      style={{ display: 'inline-flex' }}
-                    >
-                      <IconLayoutGrid size={14} color="var(--mullion-color-text-muted)" aria-hidden="true" />
-                    </Box>
-                  </Tooltip>
+                  <>
+                    {c.description ? <span aria-hidden> · </span> : null}
+                    {/* One unit, so a narrow cell moves it to the next line whole. */}
+                    <span aria-hidden style={{ whiteSpace: 'nowrap' }}>
+                      <IconLayoutGrid size={12} color="var(--mullion-color-text-muted)" style={{ verticalAlign: '-0.1em' }} />
+                      {' '}{t('admin_custom_gallery_label', 'Custom gallery')}
+                    </span>
+                    <VisuallyHidden>{t('admin_custom_gallery', 'Custom gallery ({{summary}})', { summary: overrideText })}</VisuallyHidden>
+                  </>
                 )}
-              </Group>
-              <Text size="xs" tone="muted">{c.description?.slice(0, 120)}</Text>
+              </Text>
             </Box>
           </Table.Td>
           <Table.Td>
@@ -166,19 +166,16 @@ export function useCampaignsRows({ campaigns, campaignActions, grantSummary, api
           <Table.Td>
             {summary !== undefined ? (
               <Group gap="3xs" wrap="nowrap">
-                <Tooltip label={t('admin_camprow_grants_tt', '{{count}} active grant', { count: summary.grantCount })}>
-                  <Badge tone="default" variant="light" size="sm">
-                    <span aria-hidden>{summary.grantCount}</span>
-                    <VisuallyHidden>{t('admin_camprow_grants_tt', '{{count}} active grant', { count: summary.grantCount })}</VisuallyHidden>
-                  </Badge>
-                </Tooltip>
+                {/* [P81-B] Each count says what it counts, which only its tooltip did (designer, 2026-11-05). */}
+                <Badge tone="default" variant="light" size="sm">
+                  <span aria-hidden>{t('admin_access_n_active', '{{count}} active', { count: summary.grantCount })}</span>
+                  <VisuallyHidden>{t('admin_camprow_grants_tt', '{{count}} active grant', { count: summary.grantCount })}</VisuallyHidden>
+                </Badge>
                 {summary.pendingRequestCount > 0 && (
-                  <Tooltip label={t('admin_camprow_pending_tt', '{{count}} pending request', { count: summary.pendingRequestCount })}>
-                    <Badge tone="warning" variant="outline" size="sm">
-                      <span aria-hidden>{summary.pendingRequestCount}</span>
-                      <VisuallyHidden>{t('admin_camprow_pending_tt', '{{count}} pending request', { count: summary.pendingRequestCount })}</VisuallyHidden>
-                    </Badge>
-                  </Tooltip>
+                  <Badge tone="warning" variant="outline" size="sm">
+                    <span aria-hidden>{t('admin_req_n_pending', '{{count}} pending', { count: summary.pendingRequestCount })}</span>
+                    <VisuallyHidden>{t('admin_camprow_pending_tt', '{{count}} pending request', { count: summary.pendingRequestCount })}</VisuallyHidden>
+                  </Badge>
                 )}
               </Group>
             ) : (

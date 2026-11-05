@@ -415,8 +415,9 @@ export function AdminPanel({ apiClient, onClose, onCampaignsUpdated, onNotify, i
                 </Group>
               </Collapse>
             </Box>
+            {/* [P81-B] An icon button's name begins with its tooltip's words (designer, 2026-11-05; 2.5.3). */}
             <Tooltip label={t('admin_manage_taxonomy_tooltip', 'Manage categories & tags')}>
-              <ActionIcon variant="subtle" size="sm" onClick={() => setTaxonomyManagerOpen(true)} aria-label={t('admin_manage_taxonomy', 'Manage taxonomy')}>
+              <ActionIcon variant="subtle" size="sm" onClick={() => setTaxonomyManagerOpen(true)} aria-label={t('admin_manage_taxonomy_tooltip', 'Manage categories & tags')}>
                 <IconSettings size={16} />
               </ActionIcon>
             </Tooltip>

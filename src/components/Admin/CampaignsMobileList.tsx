@@ -1,12 +1,11 @@
 import { useMemo } from 'react';
-import { IconLayoutGrid } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { AccessSummaryItem, AdminCampaign } from '@/services/adminQuery';
 import type { CampaignActionsHandle } from '@/hooks/useAdminCampaignActions';
 import { describeCampaignGalleryOverrides, formatGalleryOverrideSummary, hasCampaignGalleryOverrides } from '@/utils/campaignGalleryOverrides';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { CampaignRowActions } from './CampaignRowActions';
-import { uiRem, Group, Stack, Text, Box, Center, Badge, Card, Checkbox, Tooltip, Loader, Pagination } from '@/ui';
+import { uiRem, Group, Stack, Text, Box, Center, Badge, Card, Checkbox, Tooltip, Loader, Pagination, VisuallyHidden } from '@/ui';
 
 // Returns an i18next key + English default so the caller can translate in render.
 function scheduleLabel(publishAt?: string, unpublishAt?: string): { key: string; text: string; tone: 'info' | 'warning' | 'danger' } | null {
@@ -91,13 +90,6 @@ export function CampaignsMobileList({
                   size="xs"
                 />
                 <Text weight={600} size="sm" truncate style={{ flex: 1 }}>{c.title}</Text>
-                {hasCampaignGalleryOverrides(c) && (
-                  <Tooltip label={customGalleryName}>
-                    <Box render={<span />} role="img" aria-label={customGalleryName} style={{ display: 'inline-flex' }}>
-                      <IconLayoutGrid size={13} color="var(--mullion-color-text-muted)" aria-hidden />
-                    </Box>
-                  </Tooltip>
-                )}
               </Group>
             </Group>
 
@@ -114,6 +106,14 @@ export function CampaignsMobileList({
               <Badge tone="default" size="xs" variant="light">{c.visibility}</Badge>
               {sched && <Badge size="xs" variant="light" tone={sched.tone}>{t(sched.key, sched.text)}</Badge>}
               {c.companyId && <Badge tone="default" size="xs" variant="outline">{c.companyId}</Badge>}
+              {/* [P81-B] The card says what a campaign is in badges, so a custom gallery is one more; its summary, which
+                  only a tooltip on a corner icon showed, is what a screen reader hears (designer, 2026-11-05). */}
+              {hasCampaignGalleryOverrides(c) && (
+                <Badge tone="default" size="xs" variant="light">
+                  <span aria-hidden>{t('admin_custom_gallery_label', 'Custom gallery')}</span>
+                  <VisuallyHidden>{customGalleryName}</VisuallyHidden>
+                </Badge>
+              )}
               {summary !== undefined && (
                 <Tooltip label={t('admin_grant_count', '{{count}} grant', { count: summary.grantCount })}>
                   <Badge tone="default" size="xs" variant="light">{t('admin_grants_badge', '{{count}} grants', { count: summary.grantCount })}</Badge>

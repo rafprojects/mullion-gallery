@@ -743,9 +743,6 @@ msgstr "Archivierte einschließen"
 msgid "Manage categories & tags"
 msgstr "Kategorien und Schlagwörter verwalten"
 
-#: includes/i18n/class-mullion-frontend-strings.php:163
-msgid "Manage taxonomy"
-msgstr "Taxonomie verwalten"
 
 #: includes/i18n/class-mullion-frontend-strings.php:164
 msgid "Export ZIP"
@@ -6751,12 +6748,12 @@ msgid "Duplicate {{name}}"
 msgstr "{{name}} duplizieren"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1964
-msgid "Export JSON"
-msgstr "JSON exportieren"
+msgid "Export as JSON"
+msgstr "Als JSON exportieren"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1965
-msgid "Export {{name}}"
-msgstr "{{name}} exportieren"
+msgid "Export as JSON: {{name}}"
+msgstr "Als JSON exportieren: {{name}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1968
 msgid "Delete layout template?"
@@ -7861,8 +7858,8 @@ msgid "Reset zoom to 100%"
 msgstr "Zoom auf 100 % zurücksetzen"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2340
-msgid "Zoom {{pct}}%, click to reset"
-msgstr "Zoom {{pct}} %, zum Zurücksetzen klicken"
+msgid "{{pct}}%, reset zoom to 100%"
+msgstr "{{pct}} %, Zoom auf 100 % zurücksetzen"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2341
 msgid "Preview:"
@@ -8429,9 +8426,6 @@ msgstr "Ein unerwarteter Fehler ist aufgetreten. Schließen Sie den Editor und v
 msgid "Close Editor"
 msgstr "Editor schließen"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2537
-msgid "Unsaved changes"
-msgstr "Ungespeicherte Änderungen"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2544
 msgid "Preview mode"
@@ -10792,3 +10786,12 @@ msgstr "Bereich „{{name}}“ wiederhergestellt"
 
 msgid "Failed to restore space"
 msgstr "Bereich konnte nicht wiederhergestellt werden"
+
+msgid "Custom gallery"
+msgstr "Benutzerdefinierte Galerie"
+
+msgid "{{role}} (view-only)"
+msgstr "{{role}} (nur Lesezugriff)"
+
+msgid "Unsaved"
+msgstr "Nicht gespeichert"
