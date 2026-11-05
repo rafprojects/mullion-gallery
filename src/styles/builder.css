@@ -48,3 +48,9 @@
   background: var(--mullion-builder-surface);
   color: var(--mullion-builder-text);
 }
+
+/* [P81-B] The template name sizes to its text up to the room the header leaves it; past that it ends in an ellipsis,
+   its full text in the field's title (designer, 2026-11-05). */
+[data-lb-name] .mullion-field-input {
+  text-overflow: ellipsis;
+}

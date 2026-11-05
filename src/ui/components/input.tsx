@@ -75,6 +75,8 @@ export interface TextInputProps extends FieldShellProps, FieldStyleProps {
   autoFocus?: boolean | undefined;
   /** Names the input over its visible label, as Mantine let it. */
   'aria-label'?: string | undefined;
+  /** The full text of a field that may be cut short, such as a title edited in place (P81-B). */
+  title?: string | undefined;
 }
 
 /** A single-line text field. */

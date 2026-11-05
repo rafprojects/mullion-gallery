@@ -28,11 +28,16 @@ function Rows({ campaigns = [campaign], grantSummary }: { campaigns?: AdminCampa
 // [P81-B] Designer, 2026-11-05: what a tooltip on something unfocusable said is visible text. "Custom gallery" goes on
 // the description line in `textMuted`, its summary in the text a screen reader hears; the counts say what they count.
 describe('useCampaignsRows', () => {
-  it('puts "Custom gallery" on the description line, with its summary for a screen reader', () => {
+  // Designer, 2026-11-05 (the second answer): its own line every time, with no separator; a "·" ending the first line
+  // when the cell wrapped read as a typo.
+  it('puts "Custom gallery" on its own muted line below the description, with its summary for a screen reader', () => {
     render(<Rows />);
-    const line = screen.getByText('Harbour photos', { exact: false });
-    expect(line).toHaveTextContent('Harbour photos · Custom gallery');
-    expect(line).toHaveTextContent('Custom gallery (Mode: unified)');
+    const description = screen.getByText('Harbour photos');
+    expect(description).toHaveTextContent(/^Harbour photos$/);
+    const line = screen.getByText('Custom gallery (Mode: unified)').closest('.mullion-text') as HTMLElement;
+    expect(line).not.toBe(description);
+    expect(line).not.toHaveTextContent('·');
+    expect(line).toHaveAttribute('data-mullion-tone', 'muted');
     expect(screen.queryByRole('img', { name: /^Custom gallery/ }), 'no icon beside the title').not.toBeInTheDocument();
     expect(line.querySelector('svg')?.getAttribute('stroke')).toBe('var(--mullion-color-text-muted)');
   });
@@ -41,7 +46,7 @@ describe('useCampaignsRows', () => {
   it('describes a gallery whose overrides the summary cannot describe', () => {
     const nested = { ...campaign, galleryOverrides: { breakpoints: { desktop: { unified: { adapterId: 'masonry' } } } } } as unknown as AdminCampaign;
     render(<Rows campaigns={[nested]} />);
-    expect(screen.getByText('Harbour photos', { exact: false })).toHaveTextContent('Custom gallery (nested overrides)');
+    expect(screen.getByText('Custom gallery (nested overrides)')).toBeInTheDocument();
   });
 
   it('shows the grant and pending counts as "3 active" and "2 pending"', () => {

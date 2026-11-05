@@ -19,7 +19,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useGetSettings } from '@/services/settingsQuery';
 import { AdminChromeProvider } from '@/components/Admin/AdminChromeProvider';
 import { adminChromeAttributes, adminChromeClassNames, adminChromeStyles, resolveChromeThemeId } from '@/themes/chromeTheme';
-import { getThemeEntry, Group, Text, Box, Button, ActionIcon, TextInput, MullionProvider, confirm, notify, Tooltip, Modal, Divider, UI_HOOKS } from '@/ui';
+import { getThemeEntry, Group, Text, Box, Button, ActionIcon, MullionProvider, confirm, notify, Tooltip, Modal, Divider, UI_HOOKS } from '@/ui';
 import { useLatestRef } from '@mullion/shared-utils';
 import { DockviewReact, DockviewDefaultTab, type IDockviewHeaderActionsProps } from 'dockview';
 import { debugGroup, debugLog, debugGroupEnd } from '@/utils/debug';
@@ -42,6 +42,7 @@ import { LayoutBuilderMenuBar } from './LayoutBuilderMenuBar';
 import { AutoGridDialog } from './AutoGridDialog';
 import { BuilderHistoryPanel } from './BuilderHistoryPanel';
 import { BuilderHistoryDropdown } from './BuilderHistoryDropdown';
+import { TemplateNameField } from './TemplateNameField';
 import { useAssetLibrary } from '@/services/layoutTemplateQuery';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { useRootId } from '@mullion/shared-utils';
@@ -634,38 +635,12 @@ export function LayoutBuilderModal({
         >
           <Group justify="space-between" wrap="nowrap">
             {/* Left: name + undo/redo */}
-            <Group gap="sm" wrap="nowrap">
-              <Group gap="3xs" wrap="nowrap" align="center">
-                <TextInput
-                  value={builder.template.name}
-                  onChange={(e) => builder.setTemplateField('name', e.currentTarget.value)}
-                  variant="bare"
-                  // Edited in place, so it keeps the title's type style at an ordinary field's height.
-                  style={{ fontWeight: 600, '--mullion-field-fz': 'var(--mullion-font-size-lg)' }}
-                  aria-label={tr('lb_mod_template_name', 'Template name')}
-                />
-                {builder.isDirty && (
-                  // [P81-B] The `warning` text rung, which clears the surfaces where yellow measured 1.56:1 on light,
-                  // and words as well as colour (designer, 2026-11-03, the builder pass §4.8). The words were only in a
-                  // tooltip, so the dot is followed by "Unsaved", after the name (designer, 2026-11-05).
-                  <Group gap="3xs" wrap="nowrap" align="center">
-                    <Box
-                      aria-hidden
-                      data-lb-unsaved=""
-                      style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: '50%',
-                        background: 'var(--mullion-warning-text)',
-                        flexShrink: 0,
-                      }}
-                    />
-                    <Text size="sm" weight={500} style={{ color: 'var(--mullion-warning-text)', whiteSpace: 'nowrap' }}>
-                      {tr('lb_mod_unsaved_short', 'Unsaved')}
-                    </Text>
-                  </Group>
-                )}
-              </Group>
+            <Group gap="sm" wrap="nowrap" style={{ minInlineSize: 0, flexShrink: 1 }}>
+              <TemplateNameField
+                value={builder.template.name}
+                onChange={(name) => builder.setTemplateField('name', name)}
+                isDirty={builder.isDirty}
+              />
               <Divider orientation="vertical" />
               <Tooltip label={tr('lb_mod_undo_tt', 'Undo (Ctrl+Z)')}>
                 <ActionIcon aria-keyshortcuts="Control+Z Meta+Z"

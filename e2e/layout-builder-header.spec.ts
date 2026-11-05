@@ -168,6 +168,75 @@ for (const [scheme, settings] of [
   });
 }
 
+// [P81-B] Designer, 2026-11-05: the unsaved mark follows the name's text, `xs` after it, so the title field sizes to
+// its content, between about the width of "Untitled Layout" and the room before the divider, truncating past that.
+test('the template name sizes to its text, and the unsaved mark follows it', async ({ page }) => {
+  await openBuilder(page);
+  const header = page.locator('[data-lb-header]');
+  const name = header.getByRole('textbox', { name: 'Template name' });
+  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  const dot = header.locator('[data-lb-unsaved]');
+  await expect(dot).toBeVisible();
+
+  /** Where the name's text ends, from the input's own font, and where the field and the dot are. */
+  const geometry = () => name.evaluate((input: HTMLInputElement) => {
+    const cs = getComputedStyle(input);
+    const probe = document.createElement('span');
+    probe.textContent = input.value;
+    probe.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    input.parentElement!.appendChild(probe);
+    const text = probe.getBoundingClientRect().width;
+    probe.remove();
+    const field = input.closest('.mullion-field')!.getBoundingClientRect();
+    const control = input.closest('.mullion-field-control')!;
+    const ccs = getComputedStyle(control);
+    const halo = Math.max(0, ...Array.from(ccs.boxShadow.matchAll(/(-?\d+(?:\.\d+)?)px(?=\s*(?:,|$))/g), (m) => Number(m[1])));
+    const ringReach = Math.max(halo, ccs.outlineStyle === 'none' ? 0 : parseFloat(ccs.outlineOffset) + parseFloat(ccs.outlineWidth));
+    const box = input.getBoundingClientRect();
+    const host = input.closest('[data-lb-header]')!;
+    const dotBox = host.querySelector('[data-lb-unsaved]')!.getBoundingClientRect();
+    const spacing = getComputedStyle(host).getPropertyValue('--mullion-spacing-xs');
+    const xs = (() => { const s = document.createElement('div'); s.style.width = `var(--mullion-spacing-xs, ${spacing})`; host.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; })();
+    return {
+      textEnd: box.left + parseFloat(cs.paddingLeft) + text,
+      fieldWidth: field.width,
+      fieldRight: field.right,
+      ringRight: control.getBoundingClientRect().right + ringReach,
+      dotLeft: dotBox.left,
+      xs,
+      scrolled: input.scrollWidth > input.clientWidth,
+      title: input.title,
+    };
+  });
+
+  const start = await geometry();
+  // xs after the field, whose end padding and border follow the text, so the mark stays clear of the focus ring.
+  expect(Math.abs(start.dotLeft - start.fieldRight - start.xs), `the dot sits xs (${start.xs}px) after the field`).toBeLessThanOrEqual(1);
+  expect(start.dotLeft - start.textEnd, 'and close to the text').toBeLessThan(28);
+  const minimum = start.fieldWidth;
+
+  await name.fill('Harbour at dusk, the long autumn edit');
+  const longer = await geometry();
+  expect(longer.fieldWidth, 'the field grows with its text').toBeGreaterThan(minimum + 50);
+  expect(Math.abs((longer.dotLeft - longer.textEnd) - (start.dotLeft - start.textEnd)), 'and the dot follows it').toBeLessThanOrEqual(1);
+  // While the name is typed, the field has focus, and the mark shows beside its ring.
+  expect(longer.dotLeft, 'the mark clears the focus ring').toBeGreaterThanOrEqual(longer.ringRight);
+  expect(longer.scrolled, 'the whole name shows').toBe(false);
+
+  await name.fill('A');
+  expect((await geometry()).fieldWidth, 'a short name keeps the minimum').toBeCloseTo(minimum, 0);
+
+  const long = 'A very long template name '.repeat(8).trim();
+  await name.fill(long);
+  await header.getByRole('button', { name: 'Undo' }).focus();
+  const capped = await geometry();
+  const divider = (await header.locator('.mullion-divider').first().boundingBox())!;
+  expect(capped.dotLeft + 80, 'the mark stays before the divider').toBeLessThan(divider.x + 1);
+  expect(capped.scrolled, 'past the room, the name is cut').toBe(true);
+  expect(await name.evaluate((el) => getComputedStyle(el).textOverflow), 'with an ellipsis').toBe('ellipsis');
+  expect(capped.title, 'and its full text in the title').toBe(long);
+});
+
 // [P81-B] Found in part 3c: Escape on a header menu reached the builder's own listener whenever focus was still on
 // the menu's trigger, and with nothing selected that closed the builder. Edit and Options did it every time.
 test('Escape closes a header menu and leaves the builder open', async ({ page }) => {

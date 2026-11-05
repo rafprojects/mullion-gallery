@@ -89,22 +89,16 @@ export function useCampaignsRows({ campaigns, campaignActions, grantSummary, api
           <Table.Td>
             <Box>
               <Text weight={600}>{c.title}</Text>
-              {/* [P81-B] A custom gallery is said on the description line, quiet in textMuted; its summary, which only a
-                  tooltip showed, is the text a screen reader hears (designer, 2026-11-05). */}
-              <Text size="xs" tone="muted">
-                {c.description?.slice(0, 120)}
-                {hasCampaignGalleryOverrides(c) && (
-                  <>
-                    {c.description ? <span aria-hidden> · </span> : null}
-                    {/* One unit, so a narrow cell moves it to the next line whole. */}
-                    <span aria-hidden style={{ whiteSpace: 'nowrap' }}>
-                      <IconLayoutGrid size={12} color="var(--mullion-color-text-muted)" style={{ verticalAlign: '-0.1em' }} />
-                      {' '}{t('admin_custom_gallery_label', 'Custom gallery')}
-                    </span>
-                    <VisuallyHidden>{t('admin_custom_gallery', 'Custom gallery ({{summary}})', { summary: overrideText })}</VisuallyHidden>
-                  </>
-                )}
-              </Text>
+              <Text size="xs" tone="muted">{c.description?.slice(0, 120)}</Text>
+              {/* [P81-B] A custom gallery has its own quiet line, the icon and its name as one unit; its summary, which only
+                  a tooltip showed, is the text a screen reader hears (designer, 2026-11-05). */}
+              {hasCampaignGalleryOverrides(c) && (
+                <Text size="xs" tone="muted" style={{ whiteSpace: 'nowrap' }}>
+                  <IconLayoutGrid size={12} color="var(--mullion-color-text-muted)" aria-hidden="true" style={{ verticalAlign: '-0.1em' }} />
+                  <span aria-hidden> {t('admin_custom_gallery_label', 'Custom gallery')}</span>
+                  <VisuallyHidden>{t('admin_custom_gallery', 'Custom gallery ({{summary}})', { summary: overrideText })}</VisuallyHidden>
+                </Text>
+              )}
             </Box>
           </Table.Td>
           <Table.Td>
