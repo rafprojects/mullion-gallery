@@ -214,8 +214,7 @@ function CampaignViewerCoverHeader({
           // `.cover` sets the responsive height from the three properties above; the image fills it.
           height="100%"
           fit="cover"
-          // It inherits the dialog's radius, which rounds its top into the dialog's corners; its foot meets the text.
-          style={{ borderEndStartRadius: 0, borderEndEndRadius: 0 }}
+          // Square: the dialog's clip rounds its top into the dialog's corners, and its foot meets the text.
           loading="lazy"
         />
 

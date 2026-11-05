@@ -110,13 +110,16 @@ test('the cover keeps its photo whole, with the title and date below it and a 3r
   });
   expect(Math.abs(block.top - (p.y + p.height)), 'the block starts where the photo ends').toBeLessThan(1);
   expect(block.fade, 'the fade overlaps the photo by 3rem').toBe('48px');
-  // The photo takes the dialog's radius, which rounds its top into the dialog's corners; its foot meets the block.
+  // [P81-B] Square, as an image is unless given a radius (designer, 2026-11-04): the dialog's clip rounds its top into
+  // the dialog's corners, and its foot meets the block. `image-radius.spec.ts` measures the corner on pixels.
   const corners = await photo.evaluate((img) => {
     const cs = getComputedStyle(img);
-    return [cs.borderTopLeftRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius];
+    return [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius];
   });
-  expect(corners[0], 'the photo\'s top follows the dialog\'s corner').not.toBe('0px');
-  expect(corners.slice(1), 'the photo\'s foot is square where the block meets it').toEqual(['0px', '0px']);
+  expect(corners, 'the photo draws no corners of its own').toEqual(['0px', '0px', '0px', '0px']);
+  const clip = await dialog.evaluate((d) => ({ overflow: getComputedStyle(d).overflow, radius: getComputedStyle(d).borderTopLeftRadius }));
+  expect(clip.overflow, 'the dialog clips the photo').toBe('hidden');
+  expect(clip.radius, 'to its own rounded corners').not.toBe('0px');
 });
 
 // [P81-B] Designer, 2026-11-03: read the inherited value from the element wherever it is drawn. The title now sits

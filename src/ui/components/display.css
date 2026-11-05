@@ -5,7 +5,13 @@
  * adapter, so a migrated table looks like the one beside it.
  */
 @layer mullion.components {
+  /*
+   * [P81-B] Each resets the radius it reads, as surfaces and controls do: an
+   * image inside the viewer's dialog took its 16px. An image is square unless
+   * given a radius; one that fills a rounded box edge to edge takes the box's clip.
+   */
   .mullion-image {
+    --mullion-radius: initial;
     display: block;
     inline-size: var(--mullion-image-width, 100%);
     block-size: var(--mullion-image-height, auto);
@@ -14,6 +20,7 @@
   }
 
   .mullion-color-swatch {
+    --mullion-radius: initial;
     display: inline-flex;
     box-sizing: border-box;
     align-items: center;

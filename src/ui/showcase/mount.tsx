@@ -309,6 +309,8 @@ function Choices({ prefix }: { prefix: string }) {
   );
 }
 
+const NEST_IMAGE = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="80" height="40" fill="%235a7d9a"/></svg>';
+
 /**
  * P80-B: the two components Base UI does not ship. The picker's surface is
  * pointer-and-rect code of ours, so a browser is the only place its geometry
@@ -358,6 +360,11 @@ function Nesting({ prefix }: { prefix: string }) {
           <span>its own padding</span>
         </Card.Section>
       </Card>
+      <Paper radius="xl" padding="md" withBorder style={{ width: '20rem' }}>
+        <Image src={NEST_IMAGE} alt="" height={40} data-testid={`${prefix}-nest-image`} />
+        <Image src={NEST_IMAGE} alt="" height={40} radius="sm" data-testid={`${prefix}-nest-image-sm`} />
+        <ColorSwatch color="#5a7d9a" data-testid={`${prefix}-nest-swatch`} />
+      </Paper>
       <Group grow gap="sm" data-testid={`${prefix}-nest-grow`} style={{ width: '20rem' }}>
         <span style={{ whiteSpace: 'nowrap' }}>a label far wider than its equal share of the row</span>
         <span>short</span>

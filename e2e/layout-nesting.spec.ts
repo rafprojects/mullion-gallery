@@ -103,5 +103,12 @@ for (const mount of ['shadow', 'light'] as const) {
     const padded = await box('inline-nest-padded-section');
     expect(padded.left).toBeCloseTo(card.left + 1, 0);
     expect(padded.padInline).toBe('10px');
+
+    // [P81-B] Designer, 2026-11-04: an image takes a radius only when it is given one, so one inside a rounded
+    // Paper's padding keeps square corners. A swatch keeps its own circle there too.
+    const radius = (id: string) => page.getByTestId(id).evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+    expect.soft(await radius('inline-nest-image')).toBe('0px');
+    expect.soft(await radius('inline-nest-image-sm')).toBe('4px');
+    expect.soft(await radius('inline-nest-swatch')).toBe('50%');
   });
 }
