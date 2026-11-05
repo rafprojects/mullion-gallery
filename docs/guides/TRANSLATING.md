@@ -107,11 +107,11 @@ customer-facing React front-end, **and the full React admin panel** (campaigns,
 media, settings, access, audit, analytics, spaces, taxonomy, templates, and the
 Layout Builder). Use any `.po` as a worked example.
 
-> **Russian plural nuance.** `ru_RU` ships correct gettext 3-form plurals, but the
-> React i18next plural keys only encode `_one`/`_other`, so counts 2–4 use the
-> `_other` (genitive-plural) form instead of the ideal `_few` form. Full 3-form
-> React correctness needs `_few`/`_many` keys added to `src/i18n-strings.en.json`
-> (a source-layer enhancement); the PHP/gettext side is already correct.
+> **Russian plurals (fixed in P81-B, 2026-11-05).** Until then the manifest gave
+> each plural key one string, and i18next asks Russian for `_few` (2 to 4) and
+> `_many` (5 to 20), never `_other` for a whole number, so every Russian count
+> fell back to the singular. Each plural pair is now one gettext entry with all
+> three Russian forms, and the manifest fills `_few` and `_many` from it.
 
 > These reference locales are AI-authored for QA and a translation head-start;
 > have a native speaker review them before relying on them in production.
@@ -125,9 +125,18 @@ Layout Builder). Use any `.po` as a worked example.
   client-side. Do **not** translate the text inside `{{ }}`.
 - **Shared strings.** Identical English strings share one `msgid` (e.g. "Sign
   in" is used by several keys), so one translation covers all of them.
-- **Plurals.** A few keys come in pairs (`login_password_error` /
-  `login_password_error_other`); i18next chooses between them client-side by
-  `{{count}}`. Translate each variant as an independent string.
+- **Plurals.** Every string shown with a count is a pair in
+  `src/i18n-strings.en.json`: `key`, the English for one, and `key_other`, the
+  English for more, the same where English does not change ("History
+  ({{count}})"). `src/i18nCatalogue.test.ts` fails on a count given to a string
+  that is not a pair. The manifest wraps each pair in `_n()`, so it is one `.po`
+  entry with `msgid`, `msgid_plural` and one `msgstr[n]` for each form the
+  locale's `Plural-Forms` header counts: two for German, Spanish and French,
+  three for Russian (one, few, many), one for Chinese. Fill every form; the
+  coverage check counts them. The manifest gives i18next `key`, `key_few`,
+  `key_many` and `key_other` by calling `_n()` at 1, 3, 5 and 2, numbers in each
+  CLDR category for the five reference locales. A language with `zero` or `two`
+  categories would need more.
 - **Admin panel.** The React **admin panel** strings (`src/components/Admin/**`)
   are fully harvested and translated as of Phase 60 track I (see
   `docs/PHASE60_REPORT.md`). The `i18next/no-literal-string` lint rule is enforced
