@@ -137,6 +137,9 @@ Layout Builder). Use any `.po` as a worked example.
   `key_many` and `key_other` by calling `_n()` at 1, 3, 5 and 2, numbers in each
   CLDR category for the five reference locales. A language with `zero` or `two`
   categories would need more.
+- **Settings info buttons.** Their English is in `src/data/settingTooltips.ts`
+  and each is translated under `set_tip_<key>`, as the adapter settings' labels
+  are under `set_sg_`. `settingTooltips.test.ts` fails if the two drift apart.
 - **Admin panel.** The React **admin panel** strings (`src/components/Admin/**`)
   are fully harvested and translated as of Phase 60 track I (see
   `docs/PHASE60_REPORT.md`). The `i18next/no-literal-string` lint rule is enforced
