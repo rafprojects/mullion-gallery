@@ -119,7 +119,7 @@ test('the cover keeps its photo whole, with the title and date below it and a 3r
   expect(corners, 'the photo draws no corners of its own').toEqual(['0px', '0px', '0px', '0px']);
   const clip = await dialog.evaluate((d) => ({ overflow: getComputedStyle(d).overflow, radius: getComputedStyle(d).borderTopLeftRadius }));
   expect(clip.overflow, 'the dialog clips the photo').toBe('hidden');
-  expect(clip.radius, 'to its own rounded corners').not.toBe('0px');
+  expect(clip.radius, 'to its own corners, the `lg` the viewer gives it').toBe('16px');
 });
 
 // [P81-B] Designer, 2026-11-03: read the inherited value from the element wherever it is drawn. The title now sits

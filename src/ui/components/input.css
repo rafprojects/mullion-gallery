@@ -23,6 +23,8 @@
    * apart and 5px above the input, which lands the input where Mantine's did.
    */
   .mullion-field {
+    /* [P81-B] Its own radius, never its container's: the designer's rule, 2026-11-05. */
+    --mullion-radius: initial;
     --mullion-field-h: var(--mullion-control-height-sm);
     --mullion-field-fz: var(--mullion-font-size-sm);
     --mullion-field-note-fz: var(--mullion-font-size-xs);

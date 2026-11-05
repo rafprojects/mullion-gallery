@@ -38,6 +38,8 @@
   }
 
   .mullion-overlay-popup {
+    /* [P81-B] Its own radius, never its container's: the designer's rule, 2026-11-05. */
+    --mullion-radius: initial;
     position: fixed;
     z-index: var(--mullion-overlay-layer, var(--mullion-layer-modal));
     display: flex;
@@ -289,6 +291,7 @@
   }
 
   .mullion-popover {
+    --mullion-radius: initial;
     inline-size: var(--mullion-popover-width, auto);
     max-inline-size: calc(100vw - 2 * var(--mullion-spacing-md));
     padding-block: var(--mullion-pad-block, var(--mullion-pad, var(--mullion-spacing-sm)));
@@ -314,6 +317,7 @@
   /* ── Menu ────────────────────────────────────────────────────────────── */
 
   .mullion-menu {
+    --mullion-radius: initial;
     inline-size: var(--mullion-menu-width, auto);
     min-inline-size: 10rem;
     max-inline-size: calc(100vw - 2 * var(--mullion-spacing-md));

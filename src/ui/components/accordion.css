@@ -17,6 +17,8 @@
  */
 @layer mullion.components {
   .mullion-accordion {
+    /* [P81-B] Its own radius, never its container's: the designer's rule, 2026-11-05. */
+    --mullion-radius: initial;
     display: flex;
     flex-direction: column;
     min-inline-size: 0;

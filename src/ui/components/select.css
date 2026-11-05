@@ -95,6 +95,8 @@
    * designer's §6, 2026-10-06. A caller's `width` still sets it outright.
    */
   .mullion-select-popup {
+    /* [P81-B] Its own radius, never its container's: the designer's rule, 2026-11-05. */
+    --mullion-radius: initial;
     inline-size: var(--mullion-select-popup-width, max-content);
     min-inline-size: max(8rem, var(--anchor-width, 0px));
     max-inline-size: min(24rem, calc(100vw - 16px));

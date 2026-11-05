@@ -111,4 +111,48 @@ for (const mount of ['shadow', 'light'] as const) {
     expect.soft(await radius('inline-nest-image-sm')).toBe('4px');
     expect.soft(await radius('inline-nest-swatch')).toBe('50%');
   });
+
+  // [P81-B] Designer, 2026-11-05: every control carries its own radius and none inherits one, so a container's radius
+  // can change without changing anything inside it. `md` is 8px and `sm` 4px on this theme.
+  test(`a control keeps its own radius inside a rounded box, and a popup wherever it lands (${mount} mount)`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await serveShowcase(page);
+    await page.goto(`/ui-showcase?mount=${mount}&nesting=1&overlays=1&selects=1`);
+    const controls = page.getByTestId('inline-nest-controls');
+    await controls.waitFor();
+    const corners = await controls.evaluate((paper) => {
+      const read = (selector: string) => getComputedStyle(paper.querySelector(selector)!).borderTopLeftRadius;
+      const fieldOf = (id: string) => paper.querySelector(`[data-testid="${id}"]`)!.closest('.mullion-field')!;
+      const controlOf = (id: string) => getComputedStyle(fieldOf(id).querySelector('.mullion-field-control')!).borderTopLeftRadius;
+      return {
+        text: controlOf('inline-nest-text'),
+        textSm: controlOf('inline-nest-text-sm'),
+        number: controlOf('inline-nest-number'),
+        segmented: read('.mullion-segmented'),
+        segment: read('.mullion-segmented-item'),
+        accordion: read('.mullion-accordion-item'),
+      };
+    });
+    expect.soft(corners).toEqual({ text: '8px', textSm: '4px', number: '8px', segmented: '8px', segment: '4px', accordion: '8px' });
+
+    // Every box a popup can land in carries a radius once the page itself does.
+    await page.evaluate(() => document.documentElement.style.setProperty('--mullion-radius', '30px'));
+    const popupRadius = (id: string) => page.getByTestId(id).evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+    await page.getByTestId('inline-select-trigger').click();
+    const listbox = page.locator('.mullion-select-popup').first();
+    await expect(listbox).toBeVisible();
+    expect.soft(await listbox.evaluate((el) => getComputedStyle(el).borderTopLeftRadius), 'the select list').toBe('8px');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('inline-menu-trigger').click();
+    await expect(page.getByTestId('inline-menu-content')).toBeVisible();
+    expect.soft(await popupRadius('inline-menu-content'), 'the menu').toBe('8px');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('inline-popover-trigger').click();
+    await expect(page.getByTestId('inline-popover-content')).toBeVisible();
+    expect.soft(await popupRadius('inline-popover-content'), 'the popover').toBe('8px');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('inline-modal-trigger').click();
+    await expect(page.getByTestId('inline-modal')).toBeVisible();
+    expect.soft(await popupRadius('inline-modal'), 'the modal').toBe('8px');
+  });
 }

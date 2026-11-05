@@ -365,6 +365,20 @@ function Nesting({ prefix }: { prefix: string }) {
         <Image src={NEST_IMAGE} alt="" height={40} radius="sm" data-testid={`${prefix}-nest-image-sm`} />
         <ColorSwatch color="#5a7d9a" data-testid={`${prefix}-nest-swatch`} />
       </Paper>
+      <Paper radius="xl" padding="md" withBorder data-testid={`${prefix}-nest-controls`} style={{ width: '20rem' }}>
+        <Stack gap="sm">
+          <TextInput aria-label="nested text" data-testid={`${prefix}-nest-text`} />
+          <TextInput aria-label="nested text, sm" radius="sm" data-testid={`${prefix}-nest-text-sm`} />
+          <NumberInput aria-label="nested number" defaultValue={1} data-testid={`${prefix}-nest-number`} />
+          <SegmentedControl aria-label="nested view" data={['one', 'two']} defaultValue="one" />
+          <Accordion defaultValue="a">
+            <Accordion.Item value="a">
+              <Accordion.Control>nested section</Accordion.Control>
+              <Accordion.Panel>nested body</Accordion.Panel>
+            </Accordion.Item>
+          </Accordion>
+        </Stack>
+      </Paper>
       <Group grow gap="sm" data-testid={`${prefix}-nest-grow`} style={{ width: '20rem' }}>
         <span style={{ whiteSpace: 'nowrap' }}>a label far wider than its equal share of the row</span>
         <span>short</span>
