@@ -12,9 +12,10 @@
   color: var(--mullion-primary-text);
 }
 
-// Padded so the ring clears the glyphs, and pulled back by the same so the name does not move (designer, 2026-11-05).
+// Padded so the ring clears the glyphs and the chosen row's rail, and pulled back by the same so the name does not
+// move (designer, 2026-11-05).
 .name {
-  margin: -2px -4px;
-  padding: 2px 4px;
+  margin: -2px;
+  padding: 2px;
   text-align: start;
 }

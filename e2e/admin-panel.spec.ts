@@ -275,7 +275,7 @@ test('a space is chosen from the keyboard, and the chosen row takes the selected
   const { reach, cut } = await ringCut(harbour);
   expect(reach, 'the ring was found').toBeGreaterThan(0);
   expect(cut, 'the ring is whole').toEqual([]);
-  // Designer, 2026-11-05: padded 2px by 4px so the ring clears the glyphs, and pulled back so the name stays put.
+  // Designer, 2026-11-05: padded 2px all round so the ring clears the glyphs, and pulled back so the name stays put.
   const name = await harbour.evaluate((button) => {
     const cs = getComputedStyle(button);
     const range = document.createRange();
@@ -288,12 +288,22 @@ test('a space is chosen from the keyboard, and the chosen row takes the selected
       cellStart: cell.getBoundingClientRect().left + parseFloat(ccs.borderLeftWidth) + parseFloat(ccs.paddingLeft),
     };
   });
-  expect(name.padding).toBe('2px 4px');
+  expect(name.padding).toBe('2px 2px');
   expect(Math.abs(name.textLeft - name.cellStart), 'the name starts where the cell\'s content does').toBeLessThan(1);
 
   await expect(dialog.getByRole('tab', { name: 'Settings' })).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Enter');
   await expect(harbour).toHaveAttribute('aria-current', 'true');
+  // Designer, 2026-11-05: on the chosen row with its name focused, the ring and the rail both show (rule 4). The
+  // ring's core stops short of the rail; its halo, 6px out, still meets the rail's inner half pixel (the letter).
+  const clearance = await harbour.evaluate((button) => {
+    const cs = getComputedStyle(button);
+    const core = parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth);
+    const cell = button.closest('td')!;
+    const railEnd = cell.getBoundingClientRect().left + parseFloat(getComputedStyle(cell).borderLeftWidth) + 3;
+    return button.getBoundingClientRect().left - core - railEnd;
+  });
+  expect(clearance, 'the ring\'s core clears the rail').toBeGreaterThanOrEqual(0);
   await expect(dialog.getByRole('tab', { name: 'Settings' })).not.toHaveAttribute('aria-disabled', 'true');
 
   const drawn = await row.evaluate((tr) => {
