@@ -497,13 +497,10 @@ describe('CardGallery pagination', () => {
     await waitFor(() => screen.getByLabelText(/Card gallery page 2/));
     const container2 = screen.getByLabelText(/Card gallery page 2/);
     fireEvent.keyDown(container2, { key: 'ArrowLeft' });
-    // Wait for pagination indicator to show "Page 1 of 2"
-    await waitFor(() => {
-      const elements = screen.queryAllByText((_, element) => (element?.textContent ?? '').includes('Page 1 of 2'));
-      // Filter to the actual pagination Text element (typically a small div), not containers
-      const paginationElement = elements.find((el) => el.childNodes.length <= 5 && el.className.includes('mantine'));
-      expect(paginationElement || elements[0]).toBeInTheDocument();
-    });
+    // [P81-B] Waits for the page's label, as the ArrowRight step does, then reads the indicator: scanning every
+    // element's text on each poll ran out of waitFor's default second twice in full runs.
+    await waitFor(() => screen.getByLabelText(/Card gallery page 1/));
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
   });
 });
 
