@@ -157,13 +157,16 @@ export function CardGallery({
       if (filter === 'accessible' && !hasAccess(campaign.id, campaign.visibility)) return false;
       if (filter !== 'all' && filter !== 'accessible' && campaign.company.name !== filter) return false;
       if (accessMode === 'hide' && filter !== 'accessible' && !hasAccess(campaign.id, campaign.visibility)) return false;
+      // [P81-B] A locked card at opacity 0 is not rendered: invisible, it still took space, a tab stop and a reading
+      // (designer, 2026-11-06). Above 0 it stays, faded.
+      if (s.cardLockedOpacity === 0 && !hasAccess(campaign.id, campaign.visibility)) return false;
       if (lowerSearch) {
         const haystack = `${campaign.title} ${campaign.description} ${campaign.tags.join(' ')}`.toLowerCase();
         if (!haystack.includes(lowerSearch)) return false;
       }
       return true;
     });
-  }, [accessMode, campaigns, filter, hasAccess, searchQuery]);
+  }, [accessMode, campaigns, filter, hasAccess, searchQuery, s.cardLockedOpacity]);
 
   const accessibleCount = useMemo(() => campaigns.filter((campaign) =>
     hasAccess(campaign.id, campaign.visibility),

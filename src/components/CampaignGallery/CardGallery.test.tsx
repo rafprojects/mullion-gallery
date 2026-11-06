@@ -88,6 +88,32 @@ describe('CardGallery', () => {
     expect(screen.queryByText('Private Campaign')).not.toBeInTheDocument();
   });
 
+  // [P81-B] Designer, 2026-11-06: at a locked opacity of 0 a locked card was invisible but still on the page, taking
+  // space, a tab stop and read out. "0 hides it" now means it: the card is not rendered. Above 0 it stays, faded.
+  it('does not render a locked card whose locked opacity is 0', () => {
+    const campaigns = [buildCampaign('1', 'Public Campaign', 'public'), buildCampaign('2', 'Private Campaign', 'private')];
+    const { unmount } = render(
+      <CardGallery campaigns={campaigns} userPermissions={[]} galleryBehaviorSettings={{ ...DEFAULT_GALLERY_BEHAVIOR_SETTINGS, cardLockedOpacity: 0 }} />,
+    );
+    expect(screen.getByText('Public Campaign')).toBeInTheDocument();
+    expect(screen.queryByText('Private Campaign')).not.toBeInTheDocument();
+    unmount();
+
+    render(<CardGallery campaigns={campaigns} userPermissions={[]} galleryBehaviorSettings={{ ...DEFAULT_GALLERY_BEHAVIOR_SETTINGS, cardLockedOpacity: 0.3 }} />);
+    expect(screen.getByText('Private Campaign')).toBeInTheDocument();
+  });
+
+  it('renders a campaign the visitor can open whatever the locked opacity', () => {
+    render(
+      <CardGallery
+        campaigns={[buildCampaign('2', 'Private Campaign', 'private')]}
+        userPermissions={['2']}
+        galleryBehaviorSettings={{ ...DEFAULT_GALLERY_BEHAVIOR_SETTINGS, cardLockedOpacity: 0 }}
+      />,
+    );
+    expect(screen.getByText('Private Campaign')).toBeInTheDocument();
+  });
+
   it('shows accessible campaigns in My Access filter', () => {
     render(
       <CardGallery
