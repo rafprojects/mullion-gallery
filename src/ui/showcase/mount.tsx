@@ -601,6 +601,8 @@ function Toggles({ prefix }: { prefix: string }) {
         step={0.05}
         label={(v) => `${Math.round(v * 100)}%`}
         marks={[{ value: 0, label: '0' }, { value: 0.5, label: '0.5' }, { value: 1, label: '1' }]}
+        // The one slider here that keeps the bubble over the thumb, so its path stays covered.
+        readout={false}
         data-testid={`${prefix}-slider`}
       />
       <Chip.Group multiple={false} value={filter} onChange={(v) => setFilter((v as string) || 'all')}>

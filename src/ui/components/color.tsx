@@ -329,6 +329,8 @@ export function ColorPicker({
         max={360}
         step={1}
         largeStep={30}
+        // The readout every slider ends in, with the hue's unit (P81-B).
+        label={(h) => `${h}°`}
         onChange={(h) => emit({ ...current, h }, false)}
         onChangeEnd={(h) => emit({ ...current, h }, true)}
       />
@@ -342,6 +344,7 @@ export function ColorPicker({
           max={1}
           step={0.01}
           largeStep={0.1}
+          label={(a) => `${Math.round(a * 100)}%`}
           onChange={(a) => emit({ ...current, a }, false)}
           onChangeEnd={(a) => emit({ ...current, a }, true)}
         />

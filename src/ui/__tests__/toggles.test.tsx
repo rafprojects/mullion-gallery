@@ -137,9 +137,9 @@ describe('Slider', () => {
     await waitFor(() => expect(onChange).toHaveBeenCalledWith(100));
   });
 
-  it('formats its own value label, which is what 38 call sites pass', () => {
+  it('formats its own value label over the thumb when it opts out of the readout', () => {
     const { container } = mount(
-      <Slider aria-label="Centre" value={40} label={(v) => `${v}%`} />,
+      <Slider aria-label="Centre" value={40} label={(v) => `${v}%`} readout={false} />,
     );
     const value = container.querySelector('.mullion-slider-value');
     expect(value?.textContent).toBe('40%');
@@ -171,6 +171,19 @@ describe('Slider', () => {
   it('reads out the bare number when it has no formatter', () => {
     const { container } = mount(<Slider aria-label="Columns" value={3} readout />);
     expect(container.querySelector('.mullion-slider-readout')?.textContent).toBe('3');
+  });
+
+  // [P81-B] Designer, 2026-11-06: every slider ends in its value, so "how strong is the fade now?" never needs a drag.
+  // It is the framework's default, so Settings gets it without a call site asking.
+  it('ends its row in its value by default', () => {
+    const { container } = mount(<Slider aria-label="Opacity" value={0.5} min={0} max={1} step={0.05} />);
+    expect(container.querySelector('.mullion-slider-readout')?.textContent).toBe('0.5');
+    expect(container.querySelector('.mullion-slider')).toHaveAttribute('data-readout');
+  });
+
+  it('reads a fractional value at its step\'s precision', () => {
+    const { container } = mount(<Slider aria-label="Opacity" value={0.35000000000000003} min={0} max={1} step={0.05} />);
+    expect(container.querySelector('.mullion-slider-readout')?.textContent).toBe('0.35');
   });
 
   it('places each mark by its position in the range', () => {

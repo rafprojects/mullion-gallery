@@ -251,7 +251,8 @@ export interface SliderProps extends FieldStyleProps {
   labelAlwaysOn?: boolean | undefined;
   /**
    * Ends the row in the value, formatted by `label`, in place of the bubble over the thumb (P81-B; designer,
-   * 2026-11-03): a value nobody can read cannot be repeated on the next slot.
+   * 2026-11-03): a value nobody can read cannot be repeated on the next slot. On by default (2026-11-06), so every
+   * slider shows its value; `false` keeps the bubble.
    */
   readout?: boolean | undefined;
   marks?: readonly UiSliderMark[] | undefined;
@@ -270,6 +271,12 @@ export interface SliderProps extends FieldStyleProps {
   'aria-labelledby'?: string | undefined;
   /** What the slider does, from an element on the page; on the thumb, as the label is (P81-B). */
   'aria-describedby'?: string | undefined;
+}
+
+/** A value at its step's precision, so 0.35000000000000003 on a 0.05 step reads 0.35. */
+function atStep(value: number, step: number): string {
+  const decimals = (String(step).split('.')[1] ?? '').length;
+  return String(Number(value.toFixed(decimals)));
 }
 
 /**
@@ -293,7 +300,7 @@ export function Slider({
   largeStep,
   label,
   labelAlwaysOn,
-  readout,
+  readout = true,
   marks,
   size = 'sm',
   disabled,
@@ -348,7 +355,7 @@ export function Slider({
       {readout && (
         // The thumb's `aria-valuenow` already carries the value, so this is for the eye only.
         <span className="mullion-slider-readout" aria-hidden>
-          {label ? label(current) : current}
+          {label ? label(current) : atStep(current, step)}
         </span>
       )}
       {marks && marks.length > 0 && (
