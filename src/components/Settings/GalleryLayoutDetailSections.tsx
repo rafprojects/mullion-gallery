@@ -381,7 +381,7 @@ export function GalleryLayoutDetailSections({ settings, updateSetting, mountedPa
             />
             <DimensionInput
               label={t('set_ld_gallery_margin_label', 'Gallery Edge Margin')}
-              description={t('set_ld_gallery_margin_desc', 'Horizontal margin on gallery edges.')}
+              description={t('set_ld_gallery_margin_desc', 'Space between the viewer\'s edges and its galleries, on each side.')}
               value={settings.modalGalleryMargin}
               unit={settings.modalGalleryMarginUnit ?? 'px'}
               onValueChange={(value) => updateSetting('modalGalleryMargin', value)}

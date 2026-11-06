@@ -1,5 +1,5 @@
 
-import { Stack, Text, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion } from '@/ui';
+import { Stack, Switch, NumberInput, TextInput, ColorInput, Select, Accordion } from '@/ui';
 import { useTranslation } from 'react-i18next';
 
 import { GradientEditor } from '@/components/Common/GradientEditor';
@@ -329,61 +329,6 @@ export function CampaignViewerSettingsSection({ settings, updateSetting }: Campa
                   onChange={(value) => updateSetting('modalBgGradient', value)}
                 />
               )}
-            </Stack>
-          ) : null}
-        </Accordion.Panel>
-      </Accordion.Item>
-
-      <Accordion.Item value="cv-cover">
-        <Accordion.Control>{t('set_viewer_cover_title', 'Cover Image & Responsive')}</Accordion.Control>
-        <Accordion.Panel>
-          {mounted.has('cv-cover') ? (
-            <Stack gap="md">
-              <Text size="sm" weight={500}>{t('set_viewer_cover_mobile_ratio', 'Cover Mobile Ratio')}</Text>
-              <Slider
-                value={settings.modalCoverMobileRatio}
-                onChange={(value) => updateSetting('modalCoverMobileRatio', value)}
-                min={0.2}
-                max={1}
-                step={0.05}
-              />
-              <Text size="sm" weight={500}>{t('set_viewer_cover_tablet_ratio', 'Cover Tablet Ratio')}</Text>
-              <Slider
-                value={settings.modalCoverTabletRatio}
-                onChange={(value) => updateSetting('modalCoverTabletRatio', value)}
-                min={0.2}
-                max={1}
-                step={0.05}
-              />
-              <NumberInput
-                label={t('set_viewer_close_size_label', 'Close Button Size (px)')}
-                value={settings.modalCloseButtonSize}
-                onChange={(value) => updateSetting('modalCloseButtonSize', typeof value === 'number' ? value : 36)}
-                min={20}
-                max={64}
-              />
-              <TextInput
-                label={t('set_viewer_close_bg_label', 'Close Button Background')}
-                description={t('set_viewer_close_bg_desc', 'CSS color for the close button background (e.g. rgba(0,0,0,0.5)).')}
-                value={settings.modalCloseButtonBgColor}
-                onChange={(event) => updateSetting('modalCloseButtonBgColor', event.currentTarget.value)}
-              />
-              <NumberInput
-                label={t('set_viewer_mobile_bp_label', 'Mobile Breakpoint (px)')}
-                description={t('set_viewer_mobile_bp_desc', 'Viewport width below which the campaign viewer switches to mobile layout.')}
-                value={settings.modalMobileBreakpoint}
-                onChange={(value) => updateSetting('modalMobileBreakpoint', typeof value === 'number' ? value : 768)}
-                min={320}
-                max={1280}
-              />
-              <Text size="sm" weight={500}>{t('set_viewer_desc_lineheight', 'Description Line Height')}</Text>
-              <Slider
-                value={settings.campaignDescriptionLineHeight}
-                onChange={(value) => updateSetting('campaignDescriptionLineHeight', value)}
-                min={1}
-                max={3}
-                step={0.1}
-              />
             </Stack>
           ) : null}
         </Accordion.Panel>

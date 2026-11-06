@@ -219,3 +219,23 @@ test('the card opacity sliders are named by their labels and say what they do', 
     await expect(dialog.locator(`[id="${description}"]`), `${name}'s description is on screen`).toBeVisible();
   }
 });
+
+// [P81-B] Designer, 2026-11-06: eight settings nothing read are removed. Each was saved and offered, and changed
+// nothing, which teaches a site owner to distrust the panel. Every section of both tabs is opened and searched.
+test('the eight settings that did nothing are gone from the panel', async ({ page }) => {
+  await admin(page);
+  const dialog = await openSettings(page);
+  const gone: Record<string, string[]> = {
+    'Campaign Viewer': ['Cover Mobile Ratio', 'Cover Tablet Ratio', 'Close Button Size (px)', 'Close Button Background', 'Description Line Height', 'Mobile Breakpoint (px)'],
+    Appearance: ['Auth Bar Backdrop Blur (px)', 'Auth Bar Mobile Breakpoint (px)'],
+  };
+  for (const [tab, labels] of Object.entries(gone)) {
+    await dialog.getByRole('tab', { name: tab }).click();
+    let sections = 0;
+    await eachSection(dialog, async () => {
+      sections += 1;
+      for (const label of labels) await expect(dialog.getByText(label, { exact: true }), `${tab}: ${label}`).toHaveCount(0);
+    });
+    expect(sections, `${tab} has sections to open`).toBeGreaterThan(1);
+  }
+});

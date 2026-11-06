@@ -5,6 +5,17 @@ All notable changes to Mullion will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- **Eight settings that had no effect**: nothing in the gallery applied them, so changing one did nothing. A site that saved a value keeps working: the value is ignored, and dropped the next time settings are saved. A settings file that still includes one imports without error. (Phase 81)
+  - Campaign Viewer, Cover Mobile Ratio and Cover Tablet Ratio: the cover's height comes from its three height settings.
+  - Campaign Viewer, Close Button Size and Close Button Background: the close is the viewer's photo control, designed and contrast-checked with the theme.
+  - Campaign Viewer, Description Line Height: type is set in the Typography panel, under Campaign Description.
+  - Campaign Viewer, Mobile Breakpoint, and General, Auth Bar Mobile Breakpoint: the breakpoints are set once, in General.
+  - General, Auth Bar Backdrop Blur: the auth bar sits on the gallery's own theme, without a translucent blurred ground.
+
 ## [0.90.0] - 2026-07-01
 
 Consolidated pre-release covering development Phases 30–59. The version number

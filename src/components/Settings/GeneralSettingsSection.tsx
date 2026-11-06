@@ -227,32 +227,6 @@ export function GeneralSettingsSection({ settings, updateSetting, onThemeChange,
         </Accordion.Panel>
       </Accordion.Item>
 
-      <Accordion.Item value="gen-authbar">
-        <Accordion.Control>{t('set_auth_bar', 'Auth Bar')}</Accordion.Control>
-        <Accordion.Panel>
-          {mounted.has('gen-authbar') ? (
-            <Stack gap="md">
-              <NumberInput
-                label={t('set_authbar_blur', 'Auth Bar Backdrop Blur (px)')}
-                description={t('set_authbar_blur_desc', 'Blur intensity for the auth bar backdrop.')}
-                value={settings.authBarBackdropBlur}
-                onChange={(value) => updateSetting('authBarBackdropBlur', typeof value === 'number' ? value : 8)}
-                min={0}
-                max={24}
-              />
-              <NumberInput
-                label={t('set_authbar_breakpoint', 'Auth Bar Mobile Breakpoint (px)')}
-                description={t('set_authbar_breakpoint_desc', 'Viewport width below which the auth bar uses mobile layout.')}
-                value={settings.authBarMobileBreakpoint}
-                onChange={(value) => updateSetting('authBarMobileBreakpoint', typeof value === 'number' ? value : 768)}
-                min={320}
-                max={1280}
-              />
-            </Stack>
-          ) : null}
-        </Accordion.Panel>
-      </Accordion.Item>
-
       <Accordion.Item value="gen-security">
         <Accordion.Control>{t('set_security_login', 'Security & Login')}</Accordion.Control>
         <Accordion.Panel>

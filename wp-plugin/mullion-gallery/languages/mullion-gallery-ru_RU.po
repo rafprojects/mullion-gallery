@@ -2121,26 +2121,10 @@ msgstr "Показывать границу заголовка"
 msgid "Show border, shadow, and backdrop blur on the sticky gallery header."
 msgstr "Показывать границу, тень и размытие фона на закреплённом заголовке галереи."
 
-#: includes/i18n/class-mullion-frontend-strings.php:556
-#: includes/settings/class-mullion-settings-renderer.php:193
-msgid "Auth Bar"
-msgstr "Панель аутентификации"
 
-#: includes/i18n/class-mullion-frontend-strings.php:557
-msgid "Auth Bar Backdrop Blur (px)"
-msgstr "Размытие фона панели аутентификации (px)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:558
-msgid "Blur intensity for the auth bar backdrop."
-msgstr "Интенсивность размытия для фона панели аутентификации."
 
-#: includes/i18n/class-mullion-frontend-strings.php:559
-msgid "Auth Bar Mobile Breakpoint (px)"
-msgstr "Мобильная контрольная точка панели аутентификации (px)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:560
-msgid "Viewport width below which the auth bar uses mobile layout."
-msgstr "Ширина области просмотра, ниже которой панель аутентификации использует мобильный макет."
 
 #: includes/i18n/class-mullion-frontend-strings.php:561
 msgid "Security & Login"
@@ -3317,8 +3301,8 @@ msgid "Auto Columns Breakpoints"
 msgstr "Контрольные точки авто-столбцов"
 
 #: includes/i18n/class-mullion-frontend-strings.php:840
-msgid "Format: 480:1,768:2,1024:3,1280:4"
-msgstr "Формат: 480:1,768:2,1024:3,1280:4"
+msgid "Viewport width and column count, as width:columns pairs. For example 480:1, 768:2, 1024:3, 1280:4."
+msgstr "Ширина области просмотра и число колонок в виде пар ширина:колонки. Например 480:1, 768:2, 1024:3, 1280:4."
 
 #: includes/i18n/class-mullion-frontend-strings.php:841
 msgid "Campaign Listing"
@@ -3651,41 +3635,14 @@ msgstr "Цвет фона окна"
 msgid "Solid background color for the fullscreen modal"
 msgstr "Сплошной цвет фона для полноэкранного окна"
 
-#: includes/i18n/class-mullion-frontend-strings.php:928
-msgid "Cover Image & Responsive"
-msgstr "Изображение обложки и адаптивность"
 
-#: includes/i18n/class-mullion-frontend-strings.php:929
-msgid "Cover Mobile Ratio"
-msgstr "Соотношение обложки (мобильный)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:930
-msgid "Cover Tablet Ratio"
-msgstr "Соотношение обложки (планшет)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:931
-msgid "Close Button Size (px)"
-msgstr "Размер кнопки закрытия (px)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:932
-msgid "Close Button Background"
-msgstr "Фон кнопки закрытия"
 
-#: includes/i18n/class-mullion-frontend-strings.php:933
-msgid "CSS color for the close button background (e.g. rgba(0,0,0,0.5))."
-msgstr "Цвет CSS для фона кнопки закрытия (например, rgba(0,0,0,0.5))."
 
-#: includes/i18n/class-mullion-frontend-strings.php:934
-msgid "Mobile Breakpoint (px)"
-msgstr "Мобильная контрольная точка (px)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:935
-msgid "Viewport width below which the campaign viewer switches to mobile layout."
-msgstr "Ширина области просмотра, ниже которой просмотрщик кампании переключается на мобильный макет."
 
-#: includes/i18n/class-mullion-frontend-strings.php:936
-msgid "Description Line Height"
-msgstr "Высота строки описания"
 
 #: includes/i18n/class-mullion-frontend-strings.php:937
 msgid "Viewport & Layout"
@@ -4508,8 +4465,8 @@ msgid "Gallery Edge Margin"
 msgstr "Отступ краёв галереи"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1138
-msgid "Horizontal margin on gallery edges."
-msgstr "Горизонтальный отступ по краям галереи."
+msgid "Space between the viewer's edges and its galleries, on each side."
+msgstr "Отступ между краями окна просмотра и его галереями с каждой стороны."
 
 #: includes/i18n/class-mullion-frontend-strings.php:1139
 msgid "Adapter Sizing"

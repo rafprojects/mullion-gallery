@@ -494,6 +494,7 @@ class Mullion_P47_Spaces_Settings_Test extends WP_UnitTestCase {
             'imageViewportHeight'       => 480,
             'viewportHeightMobileRatio' => 0.7,
             'viewportHeightTabletRatio' => 0.85,
+            // P81-B: removed, as nothing read it; a space save that still sends it is accepted without it.
             'modalMobileBreakpoint'     => 640,
         ]);
         $this->assertSame(200, $response->get_status());
@@ -504,7 +505,7 @@ class Mullion_P47_Spaces_Settings_Test extends WP_UnitTestCase {
         $this->assertSame(480, $overrides['image_viewport_height']);
         $this->assertSame(0.7, $overrides['viewport_height_mobile_ratio']);
         $this->assertSame(0.85, $overrides['viewport_height_tablet_ratio']);
-        $this->assertSame(640, $overrides['modal_mobile_breakpoint']);
+        $this->assertArrayNotHasKey('modal_mobile_breakpoint', $overrides);
     }
 
     /**

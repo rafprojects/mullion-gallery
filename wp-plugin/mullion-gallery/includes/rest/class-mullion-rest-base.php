@@ -867,7 +867,9 @@ abstract class Mullion_REST_Base {
         array $audit_extra = []
     ): array {
         $sanitized = Mullion_Settings::sanitize_settings($snake_input);
-        $current   = Mullion_Settings::get_settings();
+        // P81-B: only registered settings are kept, as the classic settings page's sanitizer already keeps them, so a
+        // removed setting's stored value goes on the next save instead of riding along in every merge.
+        $current   = array_intersect_key(Mullion_Settings::get_settings(), Mullion_Settings::get_defaults());
 
         // Which sanitized keys participate in this write.
         $applied = ($mode === 'replace')

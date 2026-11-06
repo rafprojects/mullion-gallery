@@ -649,7 +649,7 @@ export function CampaignCardSettingsSection({ settings, updateSetting, activeBre
             <ResetLink fieldKey="cardPageTransitionOpacity" hasOverride={hasOverride} onReset={handleReset} label={resetLinkLabel} />
             <TextInput
               label={t('set_card_auto_cols_bp', 'Auto Columns Breakpoints')}
-              description={desc(t('set_card_auto_cols_bp_desc', 'Format: 480:1,768:2,1024:3,1280:4'), 'cardAutoColumnsBreakpoints')}
+              description={desc(t('set_card_auto_cols_bp_desc', 'Viewport width and column count, as width:columns pairs. For example 480:1, 768:2, 1024:3, 1280:4.'), 'cardAutoColumnsBreakpoints')}
               value={resolved.cardAutoColumnsBreakpoints}
               onChange={(event) => writeField('cardAutoColumnsBreakpoints', event.currentTarget.value)}
             />

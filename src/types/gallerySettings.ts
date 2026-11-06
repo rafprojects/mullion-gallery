@@ -313,14 +313,8 @@ export interface GalleryBehaviorSettings {
   gallerySubtitleText: string;
   campaignAboutHeadingText: string;
   // P14-B: Modal / Viewer (advanced)
-  modalCoverMobileRatio: number;
-  modalCoverTabletRatio: number;
-  modalCloseButtonSize: number;
-  modalCloseButtonBgColor: string;
   modalContentMaxWidth: number;
   modalContentMaxWidthUnit: import('@mullion/shared-utils').CssWidthUnit;
-  campaignDescriptionLineHeight: number;
-  modalMobileBreakpoint: number;
   cardPageTransitionOpacity: number;
   // P14-B: Upload / Media (advanced)
   uploadMaxSizeMb: number;
@@ -376,8 +370,6 @@ export interface GalleryBehaviorSettings {
   adminSearchDebounceMs: number;
   loginMinPasswordLength: number;
   loginFormMaxWidth: number;
-  authBarBackdropBlur: number;
-  authBarMobileBreakpoint: number;
   cardAutoColumnsBreakpoints: string;
   // P20-K: Session idle timeout (minutes). 0 = disabled.
   sessionIdleTimeoutMinutes: number;
@@ -816,14 +808,8 @@ export const DEFAULT_GALLERY_BEHAVIOR_SETTINGS: GalleryBehaviorSettings = {
   gallerySubtitleText: '',
   campaignAboutHeadingText: 'About',
   // P14-B: Modal / Viewer (advanced)
-  modalCoverMobileRatio: 0.6,
-  modalCoverTabletRatio: 0.75,
-  modalCloseButtonSize: 36,
-  modalCloseButtonBgColor: 'rgba(0,0,0,0.5)',
   modalContentMaxWidth: 900,
   modalContentMaxWidthUnit: 'px',
-  campaignDescriptionLineHeight: 1.6,
-  modalMobileBreakpoint: 768,
   cardPageTransitionOpacity: 0.3,
   // P14-B: Upload / Media (advanced)
   uploadMaxSizeMb: 50,
@@ -879,8 +865,6 @@ export const DEFAULT_GALLERY_BEHAVIOR_SETTINGS: GalleryBehaviorSettings = {
   adminSearchDebounceMs: 300,
   loginMinPasswordLength: 1,
   loginFormMaxWidth: 400,
-  authBarBackdropBlur: 8,
-  authBarMobileBreakpoint: 768,
   cardAutoColumnsBreakpoints: '480:1,768:2,1024:3,1280:4',
   // P56-B: Configurable breakpoint pixel thresholds.
   mobileBreakpointPx: 768,

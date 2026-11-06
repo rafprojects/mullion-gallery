@@ -2121,26 +2121,10 @@ msgstr "Kopfzeilenrahmen anzeigen"
 msgid "Show border, shadow, and backdrop blur on the sticky gallery header."
 msgstr "Rahmen, Schatten und Hintergrundunschärfe auf der fixierten Galerie-Kopfzeile anzeigen."
 
-#: includes/i18n/class-mullion-frontend-strings.php:556
-#: includes/settings/class-mullion-settings-renderer.php:193
-msgid "Auth Bar"
-msgstr "Authentifizierungsleiste"
 
-#: includes/i18n/class-mullion-frontend-strings.php:557
-msgid "Auth Bar Backdrop Blur (px)"
-msgstr "Hintergrundunschärfe der Authentifizierungsleiste (px)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:558
-msgid "Blur intensity for the auth bar backdrop."
-msgstr "Unschärfeintensität für den Hintergrund der Authentifizierungsleiste."
 
-#: includes/i18n/class-mullion-frontend-strings.php:559
-msgid "Auth Bar Mobile Breakpoint (px)"
-msgstr "Mobiler Breakpoint der Authentifizierungsleiste (px)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:560
-msgid "Viewport width below which the auth bar uses mobile layout."
-msgstr "Viewport-Breite, unterhalb derer die Authentifizierungsleiste das mobile Layout verwendet."
 
 #: includes/i18n/class-mullion-frontend-strings.php:561
 msgid "Security & Login"
@@ -3317,8 +3301,8 @@ msgid "Auto Columns Breakpoints"
 msgstr "Breakpoints für automatische Spalten"
 
 #: includes/i18n/class-mullion-frontend-strings.php:840
-msgid "Format: 480:1,768:2,1024:3,1280:4"
-msgstr "Format: 480:1,768:2,1024:3,1280:4"
+msgid "Viewport width and column count, as width:columns pairs. For example 480:1, 768:2, 1024:3, 1280:4."
+msgstr "Viewport-Breite und Spaltenzahl als Paare aus Breite:Spalten. Zum Beispiel 480:1, 768:2, 1024:3, 1280:4."
 
 #: includes/i18n/class-mullion-frontend-strings.php:841
 msgid "Campaign Listing"
@@ -3651,41 +3635,14 @@ msgstr "Fensterhintergrundfarbe"
 msgid "Solid background color for the fullscreen modal"
 msgstr "Volltonhintergrundfarbe für das Vollbildfenster"
 
-#: includes/i18n/class-mullion-frontend-strings.php:928
-msgid "Cover Image & Responsive"
-msgstr "Titelbild und Responsive"
 
-#: includes/i18n/class-mullion-frontend-strings.php:929
-msgid "Cover Mobile Ratio"
-msgstr "Titelbild-Verhältnis (Mobil)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:930
-msgid "Cover Tablet Ratio"
-msgstr "Titelbild-Verhältnis (Tablet)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:931
-msgid "Close Button Size (px)"
-msgstr "Größe der Schließen-Schaltfläche (px)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:932
-msgid "Close Button Background"
-msgstr "Hintergrund der Schließen-Schaltfläche"
 
-#: includes/i18n/class-mullion-frontend-strings.php:933
-msgid "CSS color for the close button background (e.g. rgba(0,0,0,0.5))."
-msgstr "CSS-Farbe für den Hintergrund der Schließen-Schaltfläche (z. B. rgba(0,0,0,0.5))."
 
-#: includes/i18n/class-mullion-frontend-strings.php:934
-msgid "Mobile Breakpoint (px)"
-msgstr "Mobiler Breakpoint (px)"
 
-#: includes/i18n/class-mullion-frontend-strings.php:935
-msgid "Viewport width below which the campaign viewer switches to mobile layout."
-msgstr "Viewport-Breite, unterhalb derer der Kampagnen-Viewer zum mobilen Layout wechselt."
 
-#: includes/i18n/class-mullion-frontend-strings.php:936
-msgid "Description Line Height"
-msgstr "Zeilenhöhe der Beschreibung"
 
 #: includes/i18n/class-mullion-frontend-strings.php:937
 msgid "Viewport & Layout"
@@ -4508,8 +4465,8 @@ msgid "Gallery Edge Margin"
 msgstr "Galerie-Randabstand"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1138
-msgid "Horizontal margin on gallery edges."
-msgstr "Horizontaler Rand an den Galeriekanten."
+msgid "Space between the viewer's edges and its galleries, on each side."
+msgstr "Abstand zwischen den Rändern des Viewers und seinen Galerien, auf jeder Seite."
 
 #: includes/i18n/class-mullion-frontend-strings.php:1139
 msgid "Adapter Sizing"
