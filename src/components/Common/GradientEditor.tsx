@@ -72,7 +72,8 @@ export function GradientEditor({ value, onChange }: GradientEditorProps) {
 
   return (
     <Stack gap="2xs">
-      <Box style={{ height: 28, borderRadius: 4, background: previewCss, border: '1px solid var(--mantine-color-dark-4)' }} />
+      {/* [P81-B] Edged as every swatch is (designer, 2026-10-27): the fill is data on a ground nobody controls. */}
+      <Box style={{ height: 28, borderRadius: 4, background: previewCss, border: '1px solid var(--mullion-color-border-strong)' }} />
 
       <GRow label="Type">
         <SegmentedControl

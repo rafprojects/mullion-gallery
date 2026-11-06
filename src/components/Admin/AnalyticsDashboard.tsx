@@ -313,7 +313,7 @@ export function AnalyticsDashboard({ apiClient, campaigns, isSystemAdmin = false
             <Paper raised elevated padding="md" radius="md">
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--mantine-color-default-border)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--mullion-color-border)" />
                   <XAxis
                     dataKey="date"
                     tick={{ fontSize: 12, fill: 'var(--mantine-color-dimmed)' }}
@@ -326,10 +326,11 @@ export function AnalyticsDashboard({ apiClient, campaigns, isSystemAdmin = false
                     axisLine={false}
                     allowDecimals={false}
                   />
+                  {/* [P81-B] The product's tooltip, by the framework tooltip's own ground and edge. */}
                   <ChartTooltip
                     contentStyle={{
-                      background: 'var(--mantine-color-body)',
-                      border: '1px solid var(--mantine-color-default-border)',
+                      background: 'var(--mullion-tooltip-bg)',
+                      border: '1px solid var(--mullion-tooltip-bd)',
                       borderRadius: 8,
                       fontSize: 13,
                     }}

@@ -160,9 +160,10 @@ function AuthBarFull({
         position: 'sticky',
         top: 'var(--wp-admin--admin-bar--height, 0px)',
         zIndex: 'var(--z-header, 100)',
-        background: 'color-mix(in srgb, var(--mantine-color-body) 92%, transparent)',
+        // [P81-B] The page's ground and divider (rule 13), as the gallery's sticky header: a bar on the page.
+        background: 'color-mix(in srgb, var(--mullion-color-background) 92%, transparent)',
         backdropFilter: 'blur(12px)',
-        borderBottom: '1px solid var(--mantine-color-default-border)',
+        borderBottom: '1px solid var(--mullion-color-border)',
         transform: shouldHide ? 'translateY(-100%)' : 'translateY(0)',
         transition: 'transform 0.3s ease',
       }}

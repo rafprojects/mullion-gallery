@@ -435,7 +435,8 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
                 boxShadow: '0 8px 28px rgba(0,0,0,0.32)',
                 transform: 'rotate(1.5deg)',
                 pointerEvents: 'none',
-                background: 'var(--mantine-color-body)',
+                // [P81-B] The media card it lifts is raised, so the copy under the pointer is too (rule 13).
+                background: 'var(--mullion-color-surface-raised)',
               }}>
                 <img
                   src={activeMediaItem.thumbnail ?? activeMediaItem.url ?? fallbackSrc}
@@ -449,8 +450,8 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
-                    color: 'var(--mantine-color-text)',
-                    borderTop: '1px solid var(--mantine-color-default-border)',
+                    color: 'var(--mullion-color-text)',
+                    borderTop: '1px solid var(--mullion-color-border)',
                   }}>
                     {activeMediaItem.caption}
                   </div>

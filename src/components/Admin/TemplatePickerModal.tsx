@@ -60,7 +60,8 @@ export function TemplatePickerModal({ opened, onClose, apiClient, onSelect }: Pr
             padding="md"
             className={classes.card!}
             data-testid="template-picker-card"
-            style={buildTemplateCardStyle('var(--mantine-color-gray-6)')}
+            // [P81-B] The blank card has no accent, so its hover glow is the theme's neutral stroke, not Mantine's grey.
+            style={buildTemplateCardStyle('var(--mullion-color-border-strong)')}
             onClick={() => pick(null)}
           >
             <Stack gap="3xs">

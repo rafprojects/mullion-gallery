@@ -138,11 +138,13 @@ export function SpaceAssetLibrary({
                 onKeyDown={(e: React.KeyboardEvent) => {
                   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(asset.id, !isOn); }
                 }}
+                // [P81-B] Checked as a checked chip is, in the theme's primary stroke; at rest a divider. Mantine's blue
+                // and grey were neither theme's.
                 style={{
                   position: 'relative',
                   border: isOn
-                    ? '2px solid var(--mantine-color-blue-5)'
-                    : '2px solid var(--mantine-color-default-border)',
+                    ? '2px solid var(--mullion-color-primary-stroke)'
+                    : '2px solid var(--mullion-color-border)',
                   borderRadius: 6,
                   overflow: 'hidden',
                   cursor: 'pointer',
@@ -162,11 +164,11 @@ export function SpaceAssetLibrary({
                   <Box
                     style={{
                       position: 'absolute', top: 3, left: 3, zIndex: 1,
-                      background: 'var(--mantine-color-blue-6)', borderRadius: '50%',
+                      background: 'var(--mullion-color-primary)', borderRadius: '50%',
                       width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}
                   >
-                    <IconCheck size={12} color="white" />
+                    <IconCheck size={12} color="var(--mullion-color-primary-on)" />
                   </Box>
                 )}
 

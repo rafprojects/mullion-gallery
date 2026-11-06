@@ -169,13 +169,15 @@ export function MediaAddModal({
           onDragLeave={handleDragLeave}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
+          // [P81-B] The theme's colours in the zone's own roles: a divider at rest, and while a file is over it the
+          // primary stroke with the `light` variant's wash. Whether the dashed edge stays is with the designer.
           style={{
             cursor: 'pointer',
-            border: `2px dashed ${isDragOver ? 'var(--mantine-color-blue-5)' : 'var(--mantine-color-default-border)'}`,
+            border: `2px dashed ${isDragOver ? 'var(--mullion-color-primary-stroke)' : 'var(--mullion-color-border)'}`,
             borderRadius: 'var(--mantine-radius-md)',
             transition: 'border-color 0.15s ease, background-color 0.15s ease',
             ...(isDragOver && {
-              backgroundColor: 'var(--mantine-color-blue-light)',
+              backgroundColor: 'color-mix(in srgb, var(--mullion-color-primary) 14%, var(--mullion-color-surface-raised))',
             }),
           }}
         >
@@ -234,8 +236,9 @@ export function MediaAddModal({
                           height: 80,
                           borderRadius: 6,
                           overflow: 'hidden',
-                          border: `1px solid ${error ? 'var(--mantine-color-red-5)' : 'var(--mantine-color-default-border)'}`,
-                          background: 'var(--mantine-color-default)',
+                          // [P81-B] A thumbnail waits on a well, edged as a divider, or in the danger draw colour once refused.
+                          border: `1px solid ${error ? 'var(--mullion-error-text)' : 'var(--mullion-color-border)'}`,
+                          background: 'var(--mullion-color-surface2)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',

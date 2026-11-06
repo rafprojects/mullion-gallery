@@ -40,12 +40,11 @@ export function BulkActionsBar({
       padding="xs"
       radius="md"
       raised elevated
+      // [P81-B] Ground and edge are the props' alone: a Mantine grey and blue set here overrode both since March.
       style={{
         position: 'sticky',
         bottom: 12,
         zIndex: 10,
-        background: 'var(--mantine-color-dark-7)',
-        borderColor: 'var(--mantine-color-blue-6)',
       }}
     >
       <Group justify="space-between" wrap="wrap">

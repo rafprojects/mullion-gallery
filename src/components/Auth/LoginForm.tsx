@@ -103,10 +103,12 @@ export function LoginForm({ onSubmit, compact = false, minPasswordLength = 6 }: 
   }
 
   return (
+    // [P81-B] A card on the page went up a rung, so it carries rule 13's edge and its shadow, not a divider.
     <Paper
       padding="xl"
       radius="md"
-      withBorder
+      elevated
+      shadow="sm"
       render={<form onSubmit={handleSubmit} />}
       style={{ maxWidth: uiRem(26), marginInline: 'auto', marginBlock: 'var(--mullion-spacing-xl, var(--mantine-spacing-xl))' }}
     >

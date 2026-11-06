@@ -151,4 +151,15 @@ describe('KeyboardShortcutsModal', () => {
       expect(screen.getByRole('button', { name: /edit shortcuts/i })).toBeInTheDocument();
     });
   });
+
+  // [P81-B] The keycaps are the framework's, on the ladder, rather than a hand-made one on Mantine's tokens.
+  it('draws each key with the framework Kbd', () => {
+    render(<KeyboardShortcutsModal opened onClose={vi.fn()} config={makeConfig()} />);
+    const keys = [...document.querySelectorAll('kbd')];
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      expect(key).toHaveClass('mullion-kbd');
+      expect(key).not.toHaveAttribute('style');
+    }
+  });
 });

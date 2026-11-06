@@ -63,8 +63,9 @@ function SecretReveal({ secret }: { secret: string }) {
   return (
     <Box
       padding="xs"
+      // [P81-B] A read-only well, on an input's fill (rule 13); Mantine's `dark-6` was below `surface` on a dark theme.
       style={{
-        background: 'var(--mantine-color-dark-6, #102530)',
+        background: 'var(--mullion-color-surface2)',
         borderRadius: 4,
         fontFamily: 'monospace',
         fontSize: 12,
@@ -119,8 +120,9 @@ function EndpointRow({
   return (
     <Box
       padding="sm"
+      // [P81-B] A divider between endpoints on the drawer's ground: `border`, not a rung (rule 13).
       style={{
-        border: '1px solid var(--mantine-color-default-border)',
+        border: '1px solid var(--mullion-color-border)',
         borderRadius: 6,
       }}
     >

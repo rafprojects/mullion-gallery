@@ -3,7 +3,7 @@ import { IconEdit, IconCheck, IconX, IconRotateClockwise } from '@tabler/icons-r
 import { useTranslation } from 'react-i18next';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { ACTION_IDS, ACTION_DEFAULTS, type ShortcutActionId, type ShortcutConfigHandle } from '@/hooks/useShortcutConfig';
-import { uiRem, Stack, Group, Text, Badge, Button, ActionIcon, TextInput, Tooltip, Modal, Table, shortcutFromEvent, shortcutKeys } from '@/ui';
+import { uiRem, Stack, Group, Text, Badge, Button, ActionIcon, TextInput, Tooltip, Modal, Table, Kbd, shortcutFromEvent, shortcutKeys } from '@/ui';
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 
@@ -12,22 +12,8 @@ function Keys({ keys }: { keys: string[] }) {
     <Group gap="3xs" wrap="nowrap">
       {keys.map((k, i) => (
         <span key={i}>
-          <kbd
-            style={{
-              display: 'inline-block',
-              padding: '2px 6px',
-              fontSize: 12,
-              lineHeight: '18px',
-              fontFamily: 'var(--mantine-font-family-monospace, monospace)',
-              border: '1px solid var(--mantine-color-default-border)',
-              borderRadius: 4,
-              background: 'var(--mantine-color-default)',
-              boxShadow: '0 1px 2px rgba(0,0,0,.1)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {k}
-          </kbd>
+          {/* [P81-B] The framework's keycap, on the ladder; the hand-made one painted Mantine's tokens. */}
+          <Kbd>{k}</Kbd>
           {i < keys.length - 1 && (
             <Text span size="xs" tone="muted" style={{ marginInline: uiRem(0.125) }}>
               +

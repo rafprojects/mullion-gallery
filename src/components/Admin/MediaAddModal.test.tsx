@@ -56,6 +56,17 @@ describe('MediaAddModal', () => {
     expect(screen.getByText('Drop files here')).toBeInTheDocument();
   });
 
+  // [P81-B] The theme's primary marks a file over the zone, as the rest of the product's targets, not Mantine's blue.
+  it('marks a file over the drop zone in the theme primary', async () => {
+    const dropRef = makeMutableDropRef();
+    render(<MediaAddModal {...defaults} dropRef={dropRef} />);
+    const el = dropRef.current!;
+    expect(el.getAttribute('style')).toContain('var(--mullion-color-border)');
+    await act(async () => { fireEvent.dragEnter(el); });
+    expect(el.getAttribute('style')).toContain('var(--mullion-color-primary-stroke)');
+    expect(el.getAttribute('style')).not.toContain('--mantine-color');
+  });
+
   it('restores default hint after dragleave', async () => {
     const dropRef = makeMutableDropRef();
     render(<MediaAddModal {...defaults} dropRef={dropRef} />);
@@ -190,6 +201,15 @@ describe('MediaAddModal', () => {
       expect(screen.getByRole('button', { name: 'Clear all' })).not.toHaveAttribute('data-mullion-tone', 'danger');
       fireEvent.click(remove);
       expect(onRemoveFile).toHaveBeenCalledWith(1);
+    });
+
+    // [P81-B] A thumbnail waits on a well and is edged in the theme's border; a refused one in the danger draw colour.
+    it('frames each thumbnail on the ladder, and a refused one in danger', () => {
+      render(<MediaAddModal {...defaults} selectedFiles={[harbour, dusk]} uploadErrors={[null, 'File too large']} />);
+      const frame = (name: string) => screen.getAllByAltText(name)[0]!.parentElement!.getAttribute('style') ?? '';
+      expect(frame('harbour.jpg')).toContain('var(--mullion-color-border)');
+      expect(frame('harbour.jpg')).toContain('var(--mullion-color-surface2)');
+      expect(frame('dusk.jpg')).toContain('var(--mullion-error-text)');
     });
 
     it('draws a bar only for a file being sent, matched to its own progress', () => {

@@ -11,16 +11,19 @@ import AxeBuilder from '@axe-core/playwright';
 
 async function installAdmin(
   page: Page,
-  mode: 'floating' | 'minimal' | 'draggable',
-  { galleries = 1, sharedRoot = false }: { galleries?: 1 | 2; sharedRoot?: boolean } = {},
+  mode: 'floating' | 'minimal' | 'draggable' | 'bar',
+  { galleries = 1, sharedRoot = false, theme = 'default-dark' }: { galleries?: 1 | 2; sharedRoot?: boolean; theme?: string } = {},
 ) {
-  await page.addInitScript(({ galleries, sharedRoot }) => {
+  await page.addInitScript(({ galleries, sharedRoot, theme }) => {
     const g = window as Window & {
       __MULLION_AUTH_PROVIDER__?: string;
       __MULLION_API_BASE__?: string;
       __MULLION_CONFIG__?: Record<string, unknown>;
       __MULLION_PAGE_SPACES__?: unknown[];
+      __mullionThemeId?: string;
     };
+    // The page starts on the theme WordPress injects, as the plugin does.
+    g.__mullionThemeId = theme;
     g.__MULLION_AUTH_PROVIDER__ = 'wp-jwt';
     g.__MULLION_API_BASE__ = 'http://127.0.0.1:5173';
     g.__MULLION_CONFIG__ = { enableJwt: true, restNonce: 'test-nonce', sharedRoot };
@@ -46,13 +49,13 @@ async function installAdmin(
       }
       observer.disconnect();
     }).observe(document, { childList: true, subtree: true });
-  }, { galleries, sharedRoot });
+  }, { galleries, sharedRoot, theme });
   const json = (body: unknown) => (route: { fulfill: (r: { status: number; contentType: string; body: string }) => Promise<void> }) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   await page.route('**/wp-json/jwt-auth/v1/token/validate', json({}));
   await page.route('**/wp-json/mullion-gallery/v1/permissions', json({ campaignIds: [], isAdmin: true }));
   await page.route('**/wp-json/mullion-gallery/v1/settings', json({
-    theme: 'default-dark',
+    theme,
     authBarDisplayMode: mode,
     settingsDrawerBlurEnabled: false,
     applyThemeEverywhere: false,
@@ -269,6 +272,45 @@ test('the floating Admin button keeps its shadow and adds the focus halo when fo
   expect(after[0].startsWith(focused.halo), `the halo leads: ${after[0]}`).toBe(true);
   expect(after.slice(1)).toEqual(before);
 });
+
+/** A computed colour as [r, g, b, alpha], from either `rgb()` or the `color(srgb ...)` Chrome gives a mix. */
+function channels(value: string): number[] {
+  const srgb = value.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/);
+  if (srgb) return [...srgb.slice(1, 4).map((c) => Math.round(Number(c) * 255)), Number(srgb[4] ?? 1)];
+  const rgb = value.match(/rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/);
+  if (!rgb) throw new Error(`not a colour: ${value}`);
+  return [...rgb.slice(1, 4).map(Number), Number(rgb[4] ?? 1)];
+}
+
+// [P81-B] Rule 13: a bar on the page sits on the page's ground and is divided from it by `border`, as the
+// gallery's own sticky header is. Mantine's `body` was white on a light theme, a grey between rungs on a dark one.
+for (const mode of ['bar', 'minimal'] as const) {
+  for (const theme of ['default-light', 'default-dark'] as const) {
+    test(`the ${mode} auth bar sits on the page's ground with the theme's divider (${theme})`, async ({ page }) => {
+      await installAdmin(page, mode, { theme });
+      await page.goto('/');
+      const nav = page.getByRole('navigation', { name: 'User navigation' });
+      await expect(nav).toBeVisible();
+      const read = await nav.evaluate((el) => {
+        const token = (name: string) => {
+          const probe = document.createElement('span');
+          probe.style.color = `var(${name})`;
+          el.appendChild(probe);
+          const value = getComputedStyle(probe).color;
+          probe.remove();
+          return value;
+        };
+        const cs = getComputedStyle(el);
+        return { ground: cs.backgroundColor, divider: cs.borderBottomColor, background: token('--mullion-color-background'), border: token('--mullion-color-border') };
+      });
+      const [r, g, b, a] = channels(read.ground);
+      const [br, bg, bb] = channels(read.background);
+      expect([r, g, b], `${read.ground} against the background ${read.background}`).toEqual([br, bg, bb]);
+      expect(a).toBeCloseTo(0.92, 2);
+      expect(read.divider).toBe(read.border);
+    });
+  }
+}
 
 // [P81-B] Since the auth bar batch the button sits beside the dialogs, where the modal stack hid it
 // from assistive technology but left it focusable (axe's aria-hidden-focus). It is now inert there too.

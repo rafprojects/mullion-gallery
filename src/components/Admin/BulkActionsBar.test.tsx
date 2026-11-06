@@ -111,4 +111,14 @@ describe('BulkActionsBar', () => {
     render(<BulkActionsBar {...defaults} isLoading={true} />);
     expect(screen.getByRole('button', { name: /^delete$/i })).toHaveAttribute('data-loading');
   });
+
+  // [P81-B] Rule 13: a bar over a list paints `surfaceRaised` with `raised-bd` (designer, 2026-10-26). An inline
+  // Mantine ground and blue edge overrode both, so the props never showed.
+  it('takes the raised ground and edge from the ladder, with nothing inline over them', () => {
+    render(<BulkActionsBar {...defaults} />);
+    const bar = screen.getByText(/2 campaigns selected/i).closest('.mullion-paper')!;
+    expect(bar).toHaveAttribute('data-raised');
+    expect(bar).toHaveAttribute('data-elevated');
+    expect(bar.getAttribute('style') ?? '').not.toMatch(/background|border/);
+  });
 });
