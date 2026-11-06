@@ -10974,3 +10974,15 @@ msgstr "Les campagnes dans la corbeille sont supprimées définitivement après 
 
 msgid "Analytics events older than this many days are purged. 0 = keep indefinitely."
 msgstr "Les événements statistiques de plus de ce nombre de jours sont purgés. 0 = conserver indéfiniment."
+
+msgid "How visible a card stays when the visitor has no access to its campaign. 0 hides it, 1 shows it fully."
+msgstr "Visibilité d’une carte lorsque le visiteur n’a pas accès à sa campagne. 0 la masque, 1 l’affiche entièrement."
+
+msgid "Strength of the thumbnail fade at the top of the thumbnail. 0 leaves the top clear."
+msgstr "Intensité du fondu de la vignette en haut de la vignette. 0 laisse le haut dégagé."
+
+msgid "Strength of the thumbnail fade at the bottom of the thumbnail, where it meets the card's text."
+msgstr "Intensité du fondu de la vignette en bas de la vignette, là où elle rejoint le texte de la carte."
+
+msgid "How visible the cards stay while the gallery slides to another page. 0 hides them during the slide."
+msgstr "Visibilité des cartes pendant que la galerie glisse vers une autre page. 0 les masque pendant le glissement."

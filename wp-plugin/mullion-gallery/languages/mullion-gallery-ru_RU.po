@@ -11043,3 +11043,15 @@ msgstr "Кампании в корзине удаляются навсегда �
 
 msgid "Analytics events older than this many days are purged. 0 = keep indefinitely."
 msgstr "События аналитики старше указанного числа дней удаляются. 0 = хранить бессрочно."
+
+msgid "How visible a card stays when the visitor has no access to its campaign. 0 hides it, 1 shows it fully."
+msgstr "Насколько видна карточка, если у посетителя нет доступа к её кампании. 0 скрывает её, 1 показывает полностью."
+
+msgid "Strength of the thumbnail fade at the top of the thumbnail. 0 leaves the top clear."
+msgstr "Сила затухания миниатюры в её верхней части. 0 оставляет верх без затухания."
+
+msgid "Strength of the thumbnail fade at the bottom of the thumbnail, where it meets the card's text."
+msgstr "Сила затухания миниатюры в её нижней части, где она переходит в текст карточки."
+
+msgid "How visible the cards stay while the gallery slides to another page. 0 hides them during the slide."
+msgstr "Насколько видны карточки, пока галерея переходит на другую страницу. 0 скрывает их во время перехода."

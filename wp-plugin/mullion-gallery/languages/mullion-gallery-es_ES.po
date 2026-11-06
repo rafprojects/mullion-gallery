@@ -10974,3 +10974,15 @@ msgstr "Las campañas en la papelera se eliminan definitivamente tras este núme
 
 msgid "Analytics events older than this many days are purged. 0 = keep indefinitely."
 msgstr "Los eventos de analíticas con más de estos días se eliminan. 0 = conservar indefinidamente."
+
+msgid "How visible a card stays when the visitor has no access to its campaign. 0 hides it, 1 shows it fully."
+msgstr "Grado de visibilidad de una tarjeta cuando el visitante no tiene acceso a su campaña. 0 la oculta, 1 la muestra por completo."
+
+msgid "Strength of the thumbnail fade at the top of the thumbnail. 0 leaves the top clear."
+msgstr "Intensidad del fundido de la miniatura en la parte superior de la miniatura. 0 deja la parte superior despejada."
+
+msgid "Strength of the thumbnail fade at the bottom of the thumbnail, where it meets the card's text."
+msgstr "Intensidad del fundido de la miniatura en la parte inferior de la miniatura, donde se une con el texto de la tarjeta."
+
+msgid "How visible the cards stay while the gallery slides to another page. 0 hides them during the slide."
+msgstr "Grado de visibilidad de las tarjetas mientras la galería se desliza a otra página. 0 las oculta durante el desplazamiento."

@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Stack, Text, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion, Divider } from '@/ui';
+import { useId, useMemo } from 'react';
+import { Stack, Text, Slider, Switch, NumberInput, TextInput, ColorInput, Select, Accordion, Divider, type SliderProps } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { DimensionInput } from '@/components/Settings/DimensionInput';
 
@@ -41,6 +41,21 @@ function ResetLink({ fieldKey, unitKey, hasOverride, onReset, label }: ResetLink
     >
       {label}
     </Text>
+  );
+}
+
+/**
+ * A slider named by its visible label and described by the line under it, spaced as a field's label and description
+ * are (P81-B). The label was text beside the slider, tied to nothing, so the control had no accessible name.
+ */
+function DescribedSlider({ label, description, ...slider }: Omit<SliderProps, 'label'> & { label: string; description: string }) {
+  const id = useId();
+  return (
+    <Stack gap={0} style={{ gap: 'calc(var(--mullion-spacing-xs) / 2)' }}>
+      <Text size="sm" weight={500} id={`${id}-label`}>{label}</Text>
+      <Text size="xs" tone="muted" id={`${id}-desc`}>{description}</Text>
+      <Slider {...slider} aria-labelledby={`${id}-label`} aria-describedby={`${id}-desc`} />
+    </Stack>
   );
 }
 
@@ -546,8 +561,9 @@ export function CampaignCardSettingsSection({ settings, updateSetting, activeBre
         <Accordion.Control>{t('set_card_internals', 'Card Internals')}</Accordion.Control>
         <Accordion.Panel>
           <Stack gap="md">
-            <Text size="sm" weight={500}>{t('set_card_locked_opacity', 'Locked Card Opacity')}</Text>
-            <Slider
+            <DescribedSlider
+              label={t('set_card_locked_opacity', 'Locked Card Opacity')}
+              description={desc(t('set_card_locked_opacity_desc', 'How visible a card stays when the visitor has no access to its campaign. 0 hides it, 1 shows it fully.'), 'cardLockedOpacity')}
               value={resolved.cardLockedOpacity}
               onChange={(value) => writeField('cardLockedOpacity', value)}
               min={0}
@@ -556,8 +572,9 @@ export function CampaignCardSettingsSection({ settings, updateSetting, activeBre
               marks={[{ value: 0, label: '0' }, { value: 0.5, label: '0.5' }, { value: 1, label: '1' }]}
             />
             <ResetLink fieldKey="cardLockedOpacity" hasOverride={hasOverride} onReset={handleReset} label={resetLinkLabel} />
-            <Text size="sm" weight={500}>{t('set_card_grad_start', 'Gradient Start Opacity')}</Text>
-            <Slider
+            <DescribedSlider
+              label={t('set_card_grad_start', 'Gradient Start Opacity')}
+              description={desc(t('set_card_grad_start_desc', 'Strength of the thumbnail fade at the top of the thumbnail. 0 leaves the top clear.'), 'cardGradientStartOpacity')}
               value={resolved.cardGradientStartOpacity}
               onChange={(value) => writeField('cardGradientStartOpacity', value)}
               min={0}
@@ -565,8 +582,9 @@ export function CampaignCardSettingsSection({ settings, updateSetting, activeBre
               step={0.05}
             />
             <ResetLink fieldKey="cardGradientStartOpacity" hasOverride={hasOverride} onReset={handleReset} label={resetLinkLabel} />
-            <Text size="sm" weight={500}>{t('set_card_grad_end', 'Gradient End Opacity')}</Text>
-            <Slider
+            <DescribedSlider
+              label={t('set_card_grad_end', 'Gradient End Opacity')}
+              description={desc(t('set_card_grad_end_desc', 'Strength of the thumbnail fade at the bottom of the thumbnail, where it meets the card\'s text.'), 'cardGradientEndOpacity')}
               value={resolved.cardGradientEndOpacity}
               onChange={(value) => writeField('cardGradientEndOpacity', value)}
               min={0}
@@ -619,8 +637,9 @@ export function CampaignCardSettingsSection({ settings, updateSetting, activeBre
               max={1000}
             />
             <ResetLink fieldKey="cardThumbnailHoverTransitionMs" hasOverride={hasOverride} onReset={handleReset} label={resetLinkLabel} />
-            <Text size="sm" weight={500}>{t('set_card_page_opacity', 'Page Transition Opacity')}</Text>
-            <Slider
+            <DescribedSlider
+              label={t('set_card_page_opacity', 'Page Transition Opacity')}
+              description={desc(t('set_card_page_opacity_desc', 'How visible the cards stay while the gallery slides to another page. 0 hides them during the slide.'), 'cardPageTransitionOpacity')}
               value={resolved.cardPageTransitionOpacity}
               onChange={(value) => writeField('cardPageTransitionOpacity', value)}
               min={0}

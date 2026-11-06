@@ -10905,3 +10905,15 @@ msgstr "回收站中的活动在此天数后将被永久删除。"
 
 msgid "Analytics events older than this many days are purged. 0 = keep indefinitely."
 msgstr "超过此天数的分析事件将被清除。0 = 永久保留。"
+
+msgid "How visible a card stays when the visitor has no access to its campaign. 0 hides it, 1 shows it fully."
+msgstr "访客无权访问其活动时卡片的可见程度。0 为隐藏，1 为完全显示。"
+
+msgid "Strength of the thumbnail fade at the top of the thumbnail. 0 leaves the top clear."
+msgstr "缩略图顶部渐变的强度。0 表示顶部不加渐变。"
+
+msgid "Strength of the thumbnail fade at the bottom of the thumbnail, where it meets the card's text."
+msgstr "缩略图底部（与卡片文字相接处）渐变的强度。"
+
+msgid "How visible the cards stay while the gallery slides to another page. 0 hides them during the slide."
+msgstr "图库滑动到另一页时卡片的可见程度。0 表示滑动期间隐藏。"

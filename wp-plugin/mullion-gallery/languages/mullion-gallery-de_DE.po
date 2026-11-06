@@ -10974,3 +10974,15 @@ msgstr "Kampagnen im Papierkorb werden nach dieser Anzahl von Tagen endgültig g
 
 msgid "Analytics events older than this many days are purged. 0 = keep indefinitely."
 msgstr "Statistikereignisse, die älter als diese Anzahl von Tagen sind, werden gelöscht. 0 = unbegrenzt aufbewahren."
+
+msgid "How visible a card stays when the visitor has no access to its campaign. 0 hides it, 1 shows it fully."
+msgstr "Wie sichtbar eine Karte bleibt, wenn der Besucher keinen Zugriff auf ihre Kampagne hat. 0 blendet sie aus, 1 zeigt sie vollständig."
+
+msgid "Strength of the thumbnail fade at the top of the thumbnail. 0 leaves the top clear."
+msgstr "Stärke der Miniaturbild-Überblendung am oberen Rand des Miniaturbilds. 0 lässt den oberen Rand frei."
+
+msgid "Strength of the thumbnail fade at the bottom of the thumbnail, where it meets the card's text."
+msgstr "Stärke der Miniaturbild-Überblendung am unteren Rand des Miniaturbilds, wo es auf den Text der Karte trifft."
+
+msgid "How visible the cards stay while the gallery slides to another page. 0 hides them during the slide."
+msgstr "Wie sichtbar die Karten bleiben, während die Galerie zu einer anderen Seite gleitet. 0 blendet sie währenddessen aus."

@@ -197,3 +197,25 @@ test('a setting\'s info button reads its text in the site\'s language', async ({
   await openSection(dialog, 'Upload / Media');
   await expect(dialog.getByRole('button', { name: german })).toBeVisible();
 });
+
+// [P81-B] Designer, 2026-11-06: the settings that lost their info buttons in April get their explanation back where
+// the label leaves a question. In Card Internals the explanation is a visible description, as its neighbours'
+// are, and the four sliders had no accessible name either: their labels were text beside them, tied to nothing.
+test('the card opacity sliders are named by their labels and say what they do', async ({ page }) => {
+  await admin(page);
+  const dialog = await openSettings(page);
+  await dialog.getByRole('tab', { name: 'Cards' }).click();
+  await openSection(dialog, 'Card Internals');
+  for (const [name, says] of [
+    ['Locked Card Opacity', /no access to its campaign/],
+    ['Gradient Start Opacity', /top of the thumbnail/],
+    ['Gradient End Opacity', /bottom of the thumbnail/],
+    ['Page Transition Opacity', /slides to another page/],
+  ] as const) {
+    const slider = dialog.getByRole('slider', { name });
+    await expect(slider, name).toHaveCount(1);
+    await expect(slider).toHaveAccessibleDescription(says);
+    const description = (await slider.getAttribute('aria-describedby'))!;
+    await expect(dialog.locator(`[id="${description}"]`), `${name}'s description is on screen`).toBeVisible();
+  }
+});

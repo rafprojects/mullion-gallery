@@ -95,6 +95,19 @@ describe('Slider', () => {
     expect(thumb.getAttribute('step')).toBe('0.05');
   });
 
+  // [P81-B] A slider in Settings has a visible label and, now, a line saying what it does; both reach the control.
+  it('is named and described by the elements it points at', () => {
+    mount(
+      <>
+        <span id="op-label">Locked Card Opacity</span>
+        <span id="op-desc">How visible a card stays when the visitor has no access to its campaign.</span>
+        <Slider aria-labelledby="op-label" aria-describedby="op-desc" value={0.5} min={0} max={1} step={0.05} />
+      </>,
+    );
+    const thumb = screen.getByRole('slider', { name: 'Locked Card Opacity' });
+    expect(thumb).toHaveAccessibleDescription('How visible a card stays when the visitor has no access to its campaign.');
+  });
+
   it('hands onChange the value and steps with the arrow keys', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

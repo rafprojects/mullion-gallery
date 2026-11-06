@@ -268,6 +268,8 @@ export interface SliderProps extends FieldStyleProps {
    */
   'aria-label'?: string | undefined;
   'aria-labelledby'?: string | undefined;
+  /** What the slider does, from an element on the page; on the thumb, as the label is (P81-B). */
+  'aria-describedby'?: string | undefined;
 }
 
 /**
@@ -300,6 +302,7 @@ export function Slider({
   style,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
   ...rest
 }: SliderProps) {
   const current = value ?? defaultValue ?? min;
@@ -331,6 +334,7 @@ export function Slider({
             className="mullion-slider-thumb"
             {...(ariaLabel !== undefined ? { 'aria-label': ariaLabel } : {})}
             {...(ariaLabelledBy !== undefined ? { 'aria-labelledby': ariaLabelledBy } : {})}
+            {...(ariaDescribedBy !== undefined ? { 'aria-describedby': ariaDescribedBy } : {})}
             {...focusableWithin}
           >
             {label && !readout && (

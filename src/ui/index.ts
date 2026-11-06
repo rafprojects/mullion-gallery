@@ -85,6 +85,7 @@ export {
   type DrawerProps,
   type ModalProps,
   type SelectProps,
+  type SliderProps,
   type UiRenderOption,
   type UiSelectData,
   type UiSelectOption,
