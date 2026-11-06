@@ -113,8 +113,9 @@ Layout Builder). Use any `.po` as a worked example.
 > fell back to the singular. Each plural pair is now one gettext entry with all
 > three Russian forms, and the manifest fills `_few` and `_many` from it.
 
-> These reference locales are AI-authored for QA and a translation head-start;
-> have a native speaker review them before relying on them in production.
+> These reference locales are AI-authored for QA and a translation head-start.
+> Before every release a native speaker reviews each language's new and changed
+> strings, a named and logged step: [`RELEASE_TRANSLATION_REVIEW.md`](../testing/RELEASE_TRANSLATION_REVIEW.md).
 
 ---
 
