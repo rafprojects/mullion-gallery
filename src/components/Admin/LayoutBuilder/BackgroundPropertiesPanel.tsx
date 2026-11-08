@@ -1,7 +1,7 @@
 import { cloneElement, isValidElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BuilderColorInput as ColorInput } from './BuilderColorInput';
-import { IconTrash } from '@tabler/icons-react';
+import { IconArrowDown, IconArrowDownRight, IconArrowRight, IconArrowUpRight, IconTrash, type TablerIcon } from '@tabler/icons-react';
 import type {
   GradientStop,
   GradientDirection,
@@ -45,11 +45,12 @@ function SectionHeader({ label }: { label: string }) {
 }
 setMullionDebugDisplayName(SectionHeader, 'LayoutBuilder:SectionHeader');
 
-const GRADIENT_DIRECTIONS: Array<{ value: GradientDirection; icon: string; label: string }> = [
-  { value: 'horizontal', icon: '→', label: 'Horizontal (90°)' },
-  { value: 'vertical', icon: '↓', label: 'Vertical (180°)' },
-  { value: 'diagonal-right', icon: '↗', label: '45° right' },
-  { value: 'diagonal-left', icon: '↘', label: '135° left' },
+// [P81-B] The icon set's arrows, where characters were: two of them are drawn by some platforms as emoji.
+const GRADIENT_DIRECTIONS: Array<{ value: GradientDirection; icon: TablerIcon; label: string }> = [
+  { value: 'horizontal', icon: IconArrowRight, label: 'Horizontal (90°)' },
+  { value: 'vertical', icon: IconArrowDown, label: 'Vertical (180°)' },
+  { value: 'diagonal-right', icon: IconArrowUpRight, label: '45° right' },
+  { value: 'diagonal-left', icon: IconArrowDownRight, label: '135° left' },
 ];
 
 const RADIAL_SIZES: Array<{ value: RadialSize; label: string }> = [
@@ -219,7 +220,7 @@ function BackgroundModeControls({
                       onClick={() => { builder.setTemplateField('backgroundGradientDirection', d.value); builder.setTemplateField('backgroundGradientAngle', undefined); }}
                       aria-label={t(`lb_bg_dir_${d.value}`, d.label)}
                     >
-                      <Text size="xs" weight={600}>{d.icon}</Text>
+                      <d.icon size={14} aria-hidden="true" />
                     </ActionIcon>
                   </Tooltip>
                 ))}

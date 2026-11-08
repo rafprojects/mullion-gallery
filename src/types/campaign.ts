@@ -16,6 +16,8 @@ export interface Company {
 export interface Campaign {
   id: string;
   companyId: string;
+  /** The company's name, as the server sends it. */
+  companyName?: string | undefined;
   company: Company;
   title: string;
   description: string;

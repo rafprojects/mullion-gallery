@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { IconArrowDown, IconArrowDownRight, IconArrowRight, IconArrowUpRight, type TablerIcon } from '@tabler/icons-react';
 import {
   Stack,
   Group,
@@ -30,11 +31,12 @@ function GRow({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-const GRADIENT_DIRECTIONS: Array<{ value: GradientDirection; icon: string; label: string }> = [
-  { value: 'horizontal', icon: '→', label: 'Horizontal (90°)' },
-  { value: 'vertical', icon: '↓', label: 'Vertical (180°)' },
-  { value: 'diagonal-right', icon: '↗', label: '45° right' },
-  { value: 'diagonal-left', icon: '↘', label: '135° left' },
+// [P81-B] The icon set's arrows, where characters were: two of them are drawn by some platforms as emoji.
+const GRADIENT_DIRECTIONS: Array<{ value: GradientDirection; icon: TablerIcon; label: string }> = [
+  { value: 'horizontal', icon: IconArrowRight, label: 'Horizontal (90°)' },
+  { value: 'vertical', icon: IconArrowDown, label: 'Vertical (180°)' },
+  { value: 'diagonal-right', icon: IconArrowUpRight, label: '45° right' },
+  { value: 'diagonal-left', icon: IconArrowDownRight, label: '135° left' },
 ];
 
 const RADIAL_SIZES: Array<{ value: RadialSize; label: string }> = [
@@ -102,7 +104,7 @@ export function GradientEditor({ value, onChange }: GradientEditorProps) {
                     onClick={() => update({ direction: d.value, angle: undefined })}
                     aria-label={d.label}
                   >
-                    <Text size="xs" weight={600}>{d.icon}</Text>
+                    <d.icon size={14} aria-hidden="true" />
                   </ActionIcon>
                 </Tooltip>
               ))}

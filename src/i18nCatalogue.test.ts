@@ -9,6 +9,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
+import ts from 'typescript';
 import catalogue from './i18n-strings.en.json';
 
 const SRC = path.resolve(__dirname);
@@ -57,6 +58,32 @@ describe('the string catalogue', () => {
   it('holds no emoji or picture character in any interface string', () => {
     const pictorial = /[\p{Extended_Pictographic}\u2600-\u27BF\u2B00-\u2BFF\u25A0-\u25FF]|\uFE0F/u;
     const found = Object.entries(catalogue as Record<string, string>).filter(([, text]) => pictorial.test(text));
+    expect(found).toEqual([]);
+  });
+
+  // [P81-B] Found on the dev site (2026-11-08): the catalogue check passed while the viewer drew a label emoji before
+  // "Unknown" and a globe, written in the components themselves. Every string and JSX text in the product is read,
+  // comments aside; the stories and the developer showcase are not the product.
+  it('holds no emoji or picture character in any string a component draws', () => {
+    const pictorial = /[\p{Extended_Pictographic}\u2600-\u27BF\u2B00-\u2BFF\u25A0-\u25FF]|\uFE0F/u;
+    const found: string[] = [];
+    let read = 0;
+    for (const { file, text } of SOURCES) {
+      if (/\.stories\.tsx?$/.test(file) || file.includes(`${path.sep}showcase${path.sep}`)) continue;
+      const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+      const visit = (node: ts.Node) => {
+        if (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node) || ts.isJsxText(node)) {
+          read += 1;
+          if (pictorial.test(node.text)) {
+            const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
+            found.push(`${path.relative(SRC, file)}:${line + 1} ${node.text.trim().slice(0, 40)}`);
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(source);
+    }
+    expect(read).toBeGreaterThan(10000);
     expect(found).toEqual([]);
   });
 

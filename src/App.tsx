@@ -18,8 +18,8 @@ import { useLayoutTemplates } from './services/layoutTemplateQuery';
 import { getWpNonce, setWpNonce, WP_NONCE_PATH } from './services/wpNonce';
 import type { AuthProvider as AuthProviderInterface } from './services/auth/AuthProvider';
 import { permissionsDigest } from './services/auth/AuthProvider';
-import type { Campaign, Company, MediaItem, GalleryBehaviorSettings } from './types';
-import { getCompanyById } from './data/mockData';
+import type { Campaign, MediaItem, GalleryBehaviorSettings } from './types';
+import { buildCompany } from '@/utils/company';
 import { useFallbackImageSrc, withFallbackImages } from './utils/fallback';
 import { buildCampaignGalleryOverrideEditorValue } from './utils/campaignGalleryOverrides';
 import { sortByOrder } from '@mullion/shared-utils';
@@ -72,22 +72,6 @@ interface ApiCampaignResponse {
   total?: number;
   totalPages?: number;
 }
-
-const titleCase = (value: string) =>
-  value.split(/[-_\s]+/).filter(Boolean).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
-
-const stringToColor = (value: string) => {
-  let hash = 0;
-  for (let i = 0; i < value.length; i += 1) hash = value.charCodeAt(i) + ((hash << 5) - hash);
-  return `hsl(${Math.abs(hash) % 360}, 60%, 45%)`;
-};
-
-const buildCompany = (companyId: string): Company => {
-  const key = companyId?.toLowerCase() || 'unknown';
-  const company = getCompanyById(key);
-  if (company) return company;
-  return { id: key, name: key === 'unknown' ? 'Unknown' : titleCase(companyId), logo: '🏷️', brandColor: stringToColor(key) };
-};
 
 const ACCESS_MODE_STORAGE_KEY = 'mullion_access_mode';
 
@@ -275,7 +259,7 @@ function AppContent({
         ...m, thumbnail: m.thumbnail || (m.type === 'image' ? m.url : thumbnail), caption: m.caption || 'Campaign media',
       }));
       return {
-        ...item, companyId: item.companyId, company: buildCompany(item.companyId), thumbnail, coverImage, galleryOverrides,
+        ...item, companyId: item.companyId, company: buildCompany(item.companyId, item.companyName), thumbnail, coverImage, galleryOverrides,
         videos: orderedMedia.filter((m) => m.type === 'video'), images: orderedMedia.filter((m) => m.type === 'image')
       } as Campaign;
     });

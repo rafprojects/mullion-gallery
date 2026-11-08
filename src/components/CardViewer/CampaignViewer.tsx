@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isFallbackImageSrc } from '@/utils/fallback';
-import { IconAdjustments, IconArchive, IconCalendar, IconDots, IconPencil, IconPhoto, IconTag } from '@tabler/icons-react';
+import { IconAdjustments, IconArchive, IconCalendar, IconDots, IconLock, IconPencil, IconPhoto, IconTag, IconWorld } from '@tabler/icons-react';
 import type { Campaign, GalleryBehaviorSettings, GalleryConfig } from '@/types';
 import type { ApiClient } from '@/services/apiClient';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
@@ -364,8 +364,11 @@ function CampaignViewerStatsSection({
           <Text size="sm" tone="muted" style={campaignStatsLabelStyle}>{t('cv_tags', 'Tags')}</Text>
         </Paper>
         <Paper padding="md" radius="md" withBorder style={{ textAlign: 'center' }}>
+          {/* [P81-B] The icon set's glyph in the value's ink, where an emoji was (found on the dev site, 2026-11-08). */}
           <Text size="xl" weight={600} style={campaignStatsValueStyle}>
-            {displayedCampaign.visibility === 'public' ? '🌐' : '🔒'}
+            {displayedCampaign.visibility === 'public'
+              ? <IconWorld size="1em" aria-hidden="true" />
+              : <IconLock size="1em" aria-hidden="true" />}
           </Text>
           <Text size="sm" tone="muted" style={campaignStatsLabelStyle}>
             {displayedCampaign.visibility === 'public' ? t('cv_public', 'Public') : t('cv_private', 'Private')}

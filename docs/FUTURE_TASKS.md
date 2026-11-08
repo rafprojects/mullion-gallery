@@ -300,6 +300,18 @@ The backend is the part with no seam at all: 32 PHP classes, about 11,000 lines,
 
 ---
 
+### The Gradient Editor's Labels in Every Language
+
+**Origin:** found 2026-11-08 while moving the gradient direction buttons onto the icon set ([PHASE81_REPORT.md](PHASE81_REPORT.md) P81-B, "The runbook on the dev site").
+
+**Context:** `src/components/Common/GradientEditor.tsx`, which the Settings panel's General and Campaign Viewer sections use for gradient grounds, writes its labels in English in every locale: the row labels ("Type", "Dir", "Angle", "Shape", "Size", "Ctr X", "Ctr Y"), the types (Linear, Radial, Conic), the four directions ("Horizontal (90°)", "45° right" and the rest), the shapes and the four radial sizes. `i18next/no-literal-string` reads JSX text, not attributes or object literals, so the Phase 61 sweep and the lint pass did not see them. The Layout Builder's copy of the same controls, `BackgroundPropertiesPanel`, already translates its direction names (`lb_bg_dir_*`).
+
+**What to implement:** Move the strings into the catalogue and the five locales, sharing the builder's keys where the words are the same. Ask the designer whether "Dir" and "Ctr X" should be spelled out while they are being moved. Consider a check that also reads attribute and object-literal strings in the components.
+
+**Effort:** Small | **Impact:** Low-Medium: an admin surface, but every non-English site sees it.
+
+---
+
 ## Accessibility
 
 ### Focus Return After Closing Portaled Chrome Lands on `body`

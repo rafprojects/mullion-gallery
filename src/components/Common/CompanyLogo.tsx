@@ -10,6 +10,7 @@ interface CompanyLogoProps {
 const URL_PATTERN = /^(https?:\/\/|\/|data:)/i;
 
 export function CompanyLogo({ logo, companyName, size = 20 }: CompanyLogoProps) {
+  if (!logo) return null;
   if (URL_PATTERN.test(logo)) {
     return <Image src={logo} alt={companyName} width={size} height={size} fit="contain" />;
   }

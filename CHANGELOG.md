@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Labels with an ampersand no longer show "&#038;" on block themes.** On a theme such as Twenty Twenty-Five, the gallery's labels that contain "&" ("Viewport & Layout", "Security & Login" and others) showed the character's code instead. (Phase 81)
 
+- **A campaign's company badge shows the company's own name, with no emoji.** The badge spelled the company out from its slug and put a label emoji before it, and a company whose slug matched one of the developers' sample companies took that sample's emoji and colour. The campaign viewer's Public and Private statistic draws an icon in place of an emoji. (Phase 81)
+
 ### Removed
 
 - **Eight settings that had no effect**: nothing in the gallery applied them, so changing one did nothing. A site that saved a value keeps working: the value is ignored, and dropped the next time settings are saved. A settings file that still includes one imports without error. (Phase 81)

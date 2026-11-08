@@ -445,3 +445,33 @@ describe('CampaignViewer, with no cover to show', () => {
     expect(close().closest('[data-cv-header-row]')).not.toBeNull();
   });
 });
+
+// [P81-B] Found on the dev site (2026-11-08): the statistics' visibility tile was a globe or a lock emoji, drawn by the
+// platform outside the theme. It is the icon set's glyph, in the value's ink, beside the word that names it.
+describe('CampaignViewer, the visibility statistic', () => {
+  function renderViewer(visibility: Campaign['visibility']) {
+    return render(
+      <CampaignContextProvider>
+        <CampaignViewer
+          campaign={{ ...campaign, company: { ...company, logo: '' }, visibility }}
+          opened
+          hasAccess
+          galleryBehaviorSettings={DEFAULT_GALLERY_BEHAVIOR_SETTINGS}
+          // The statistics are an admin's by default.
+          isAdmin
+          onClose={() => undefined}
+        />
+      </CampaignContextProvider>,
+    );
+  }
+
+  it.each([['public', 'Public'], ['private', 'Private']] as const)('draws a %s campaign\'s glyph, not an emoji', (visibility, word) => {
+    renderViewer(visibility);
+    const tile = screen.getByText(word, { exact: true }).parentElement!;
+    expect(tile.textContent).not.toMatch(/[\p{Extended_Pictographic}]|\uFE0F/u);
+    const glyph = tile.querySelector('svg');
+    expect(glyph).not.toBeNull();
+    expect(glyph).toHaveAttribute('aria-hidden', 'true');
+    expect(glyph).toHaveAttribute('stroke', 'currentColor');
+  });
+});
