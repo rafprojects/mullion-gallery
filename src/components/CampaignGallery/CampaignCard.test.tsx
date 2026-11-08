@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@/test/test-utils';
 import { CampaignCard } from './CampaignCard';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS, type Campaign, type GalleryBehaviorSettings } from '@/types';
+import type { ApiClient } from '@/services/apiClient';
 
 const campaign: Campaign = {
   id: '1',
@@ -53,5 +54,54 @@ describe('CampaignCard typography', () => {
       expect(style.color, text).not.toBe(red);
       expect(style.fontWeight, text).toBe('300');
     }
+  });
+});
+
+/** The product of every inline opacity from `el` up, which is what a locked card used to fade the form by. */
+function inlineOpacity(el: Element | null): number {
+  let product = 1;
+  for (let n = el as HTMLElement | null; n; n = n.parentElement) {
+    if (n.style?.opacity) product *= Number(n.style.opacity);
+  }
+  return product;
+}
+
+// [P81-B] Designer, 2026-11-08: Locked Card Opacity fades the card's content, its photo, title and text, and nothing
+// a visitor acts on. The whole card was faded, so the request form measured 2.06:1 on default-light.
+describe('CampaignCard locked', () => {
+  const settings: GalleryBehaviorSettings = { ...DEFAULT_GALLERY_BEHAVIOR_SETTINGS, cardLockedOpacity: 0.4 };
+  const apiClient = { submitAccessRequest: vi.fn() } as unknown as ApiClient;
+
+  it('fades the photo, title and badge but keeps the request form at full strength', () => {
+    render(<CampaignCard campaign={campaign} hasAccess={false} settings={settings} apiClient={apiClient} />);
+    const form = screen.getByRole('button', { name: /request access/i }).closest('form');
+    expect(inlineOpacity(form)).toBe(1);
+    expect(inlineOpacity(screen.getByRole('img', { name: 'Harbour Walk' }))).toBeCloseTo(0.4);
+    const title = screen.getAllByText('Harbour Walk').find((el) => !el.closest('form'));
+    expect(inlineOpacity(title!)).toBeCloseTo(0.4);
+    expect(inlineOpacity(screen.getByText('Acme'))).toBeCloseTo(0.4);
+  });
+
+  it('does not put the request form inside a button', () => {
+    render(<CampaignCard campaign={campaign} hasAccess={false} settings={settings} apiClient={apiClient} />);
+    const form = screen.getByRole('button', { name: /request access/i }).closest('form');
+    expect(form?.parentElement?.closest('button')).toBeNull();
+    expect(screen.getByRole('group', { name: 'Campaign Harbour Walk is locked' })).toContainElement(form);
+  });
+
+  it('draws the lock chip opaque, with the floating edge, at full strength', () => {
+    const { container } = render(<CampaignCard campaign={campaign} hasAccess={false} settings={settings} />);
+    const chip = container.querySelector<HTMLElement>('[data-lock-chip]');
+    expect(chip).not.toBeNull();
+    expect(chip!.style.background).toBe('var(--mullion-color-surface)');
+    expect(chip!.style.border).toBe('1px solid var(--mullion-floating-bd)');
+    expect(inlineOpacity(chip)).toBe(1);
+  });
+
+  it('still opens an accessible card as a button', () => {
+    const onClick = vi.fn();
+    render(<CampaignCard campaign={campaign} hasAccess onClick={onClick} settings={settings} />);
+    screen.getByRole('button', { name: 'Open campaign Harbour Walk' }).click();
+    expect(onClick).toHaveBeenCalledOnce();
   });
 });

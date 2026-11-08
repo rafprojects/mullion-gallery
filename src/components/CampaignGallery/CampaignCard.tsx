@@ -76,24 +76,10 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
     const cardMediaCountsStyle = useTypographyStyle('cardMediaCounts', safeSettings);
     const accessBadgeTextStyle = fixedGroundStyle(useTypographyStyle('accessBadgeText', safeSettings));
     const thumbnailFade = `linear-gradient(to top, color-mix(in srgb, var(--mullion-color-background) ${Math.round(gradientEndOpacity * 100)}%, transparent) 0%, color-mix(in srgb, var(--mullion-color-background) ${Math.round(gradientStartOpacity * 100)}%, transparent) 100%)`;
-    return (
-      <UnstyledButton
-        ref={ref}
-        onClick={hasAccess ? onClick : undefined}
-        disabled={!hasAccess}
-        aria-label={
-          hasAccess
-            ? t('campcard_open_aria', 'Open campaign {{title}}', { title: campaign.title })
-            : t('campcard_locked_aria', 'Campaign {{title}} is locked', { title: campaign.title })
-        }
-        {...(styles.card ? { className: styles.card } : {})}
-        style={{
-          cursor: hasAccess ? 'pointer' : 'not-allowed',
-          opacity: hasAccess ? 1 : lockedOpacity,
-          width: '100%',
-          ...(maxWidth ? { maxWidth: toCss(maxWidth, maxWidthUnit) } : {}),
-        }}
-      >
+    // [P81-B] Locked Card Opacity fades the card's content, its photo, title and text, never what a visitor acts on
+    // (designer, 2026-11-08): faded as a whole, the request form measured 2.06:1 on default-light.
+    const fade = hasAccess ? undefined : lockedOpacity;
+    const card = (
         <Card
           padding={0}
           radius={toCssOrNumber(borderRadius, borderRadiusUnit)}
@@ -134,6 +120,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
               loading="lazy"
               style={{
                 filter: hasAccess ? 'none' : 'grayscale(100%)',
+                opacity: fade,
                 transition: `transform ${thumbnailHoverTransitionMs}ms ease`
               }}
               {...(styles.thumbnailImage ? { className: styles.thumbnailImage } : {})}
@@ -144,6 +131,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
               <Box
                 style={{ position: 'absolute', inset: '0',
                   background: thumbnailFade,
+                  opacity: fade,
                   pointerEvents: 'none'
                 }}
               />
@@ -168,9 +156,12 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
                   />
                 ) : (
                   <Box
+                    data-lock-chip=""
                     padding="lg"
+                    // [P81-B] Opaque, with the floating edge, as the request panel (designer, 2026-11-08).
                     style={{
-                      background: 'color-mix(in srgb, var(--mullion-color-surface) 90%, transparent)',
+                      background: 'var(--mullion-color-surface)',
+                      border: '1px solid var(--mullion-floating-bd)',
                       borderRadius: '9999px',
                       display: 'flex',
                       alignItems: 'center',
@@ -196,7 +187,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
             {/* Company badge */}
             {settings?.showCardCompanyName !== false && (
               <Badge tone="default" variant="filled" size="md"
-                style={{ position: 'absolute', top: uiRem(badgeOffsetY / 16), left: uiRem(0.75), maxWidth: uiRem(companyBadgeMaxWidth / 16), backgroundColor: campaign.company.brandColor, color: inkOn(campaign.company.brandColor), overflow: 'hidden', textOverflow: 'ellipsis' }}
+                style={{ position: 'absolute', top: uiRem(badgeOffsetY / 16), left: uiRem(0.75), maxWidth: uiRem(companyBadgeMaxWidth / 16), backgroundColor: campaign.company.brandColor, color: inkOn(campaign.company.brandColor), overflow: 'hidden', textOverflow: 'ellipsis', opacity: fade }}
               >
                 <Group gap="2xs">
                   <CompanyLogo logo={campaign.company.logo} companyName={campaign.company.name} />
@@ -208,7 +199,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
 
           {/* Content Section */}
           {showInfo && (
-            <Card.Section padding="md">
+            <Card.Section padding="md" style={{ opacity: fade }}>
               <Stack gap="sm">
                 {settings?.showCardTitle !== false && (
                   <Text weight={600} size="lg" lineClamp={1} style={cardTitleStyle}>
@@ -261,7 +252,32 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
             />
           )}
         </Card>
+    );
+    const outerStyle = {
+      cursor: hasAccess ? 'pointer' : 'not-allowed',
+      width: '100%',
+      ...(maxWidth ? { maxWidth: toCss(maxWidth, maxWidthUnit) } : {}),
+    };
+    // A locked card opens nothing, and it holds the request form, which a button may not contain: it is a named group.
+    return hasAccess ? (
+      <UnstyledButton
+        ref={ref}
+        onClick={onClick}
+        aria-label={t('campcard_open_aria', 'Open campaign {{title}}', { title: campaign.title })}
+        {...(styles.card ? { className: styles.card } : {})}
+        style={outerStyle}
+      >
+        {card}
       </UnstyledButton>
+    ) : (
+      <Box
+        role="group"
+        aria-label={t('campcard_locked_aria', 'Campaign {{title}} is locked', { title: campaign.title })}
+        {...(styles.card ? { className: styles.card } : {})}
+        style={outerStyle}
+      >
+        {card}
+      </Box>
     );
   },
 );
