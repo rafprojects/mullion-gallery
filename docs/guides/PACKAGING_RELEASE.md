@@ -302,7 +302,7 @@ For manual releases, use this checklist:
 - [ ] CHANGELOG updated with release notes
 - [ ] `docs/guides/VERSIONING.md` updated with the release summary
 - [ ] Manual QA completed (see TESTING_QA.md)
-- [ ] Release device checks run on real devices and logged in [`docs/testing/RELEASE_DEVICE_CHECKS.md`](../testing/RELEASE_DEVICE_CHECKS.md), with the device, who checked and the date (D1: resize a builder slot by touch)
+- [ ] Release device checks run on real devices and logged in [`docs/testing/RELEASE_DEVICE_CHECKS.md`](../testing/RELEASE_DEVICE_CHECKS.md), with the device, who checked and the date (D1: resize a builder slot by touch; D2: request access from a locked card in Firefox)
 - [ ] Native review of each language's new and changed strings, logged in [`docs/testing/RELEASE_TRANSLATION_REVIEW.md`](../testing/RELEASE_TRANSLATION_REVIEW.md) with the reviewer and the date (T1)
 
 ### Build

@@ -50,6 +50,9 @@ the company archive uses while revoking.
 paragraph on the 44px band under a coarse pointer. Rule 20's lightbox black is opaque, not 0.93;
 rule 22 adds the admin panel's Archive and the bulk confirm; rule 23's close cross takes a 22px box.
 
+**2026-11-08, last: rule 20 extended again.** From `designer-answers-locked-card-2026-11-08.md`: a locked
+card's words take muted inks rather than opacity, and its brand edge fades. No other rule's text changed.
+
 **2026-11-08, later: rule 28 added; rule 20 extended.** From `designer-answers-rule28-2026-11-08.md`: the
 neutral `light` button's ground, and the lock chip and Locked Card Opacity under rule 20. No other rule's text
 changed.
@@ -524,13 +527,16 @@ its own ground.* Dialogs and drawers, which have a backdrop, are unchanged. A li
 ground and edge and keep their role rail, and the skip link follows. A panel over a photo (the
 request-access panel on a locked card, and the lock chip where there is no panel) is opaque `surface`
 with the same edge: the dimmed photo under it is tinted by the page colour, and a bright photo can
-lift it close to `surface`. It sits at full strength above anything a setting fades: Locked Card
-Opacity fades a card's content, its photo, title and text, and nothing a visitor acts on. A drop zone
+lift it close to `surface`. It sits at full strength above anything a setting fades. Locked Card
+Opacity fades a locked card's imagery and marks only (the photo and its fade, the company badge and the
+brand edge); its words take inks instead, the title and description `textMuted` and the tags and counts
+their muted ink, so every word stays at 4.5:1, and nothing a visitor acts on fades. A drop zone
 is not a floating surface but a place where something can land: it stays on the ground it sits on,
 with 2px dashes in `borderStrong`, and `primaryStroke` dashes on the primary wash while a file is over
 it. *(Designer, 2026-11-08, in
 [`designer-answers-ladder-2026-11-08.md`](correspondences/designer-answers-ladder-2026-11-08.md), the lock chip and the
-faded card in [`designer-answers-rule28-2026-11-08.md`](correspondences/designer-answers-rule28-2026-11-08.md).)*
+faded card in [`designer-answers-rule28-2026-11-08.md`](correspondences/designer-answers-rule28-2026-11-08.md)
+and [`designer-answers-locked-card-2026-11-08.md`](correspondences/designer-answers-locked-card-2026-11-08.md).)*
 
 > **Engineering note, 2026-11-08.** The edge is the component token `floating-bd`, and `menu-bd` and
 > `tooltip-bd` derive from it, so a theme may still override either. The menu's divider is `border`,
