@@ -43,8 +43,10 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
     const thumbnailHoverTransitionMs = settings?.cardThumbnailHoverTransitionMs ?? 300;
     const gradientStartOpacity = settings?.cardGradientStartOpacity ?? 0;
     const gradientEndOpacity = settings?.cardGradientEndOpacity ?? 0.85;
-    // Resolve border color based on mode
-    let resolvedBorderColor = campaign.company.brandColor;
+    // Resolve border color based on mode. [P81-B] A campaign with no company has no brand edge, so in the company's
+    // mode it keeps the card's own outline (designer, 2026-11-08).
+    const hasCompany = Boolean(campaign.companyId);
+    let resolvedBorderColor: string | undefined = hasCompany ? campaign.company.brandColor : undefined;
     if (borderMode === 'single') {
       resolvedBorderColor = settings?.cardBorderColor ?? '#1ad1c4';
     } else if (borderMode === 'individual' && campaign.borderColor) {
@@ -80,7 +82,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
     // (designer, 2026-11-08): faded whole, the form measured 2.06:1 and the title 3.27:1 on default-light.
     const fade = hasAccess ? undefined : lockedOpacity;
     const lockedInk = hasAccess ? undefined : 'var(--mullion-color-text-muted)';
-    const edgeColor = hasAccess
+    const edgeColor = !resolvedBorderColor || hasAccess
       ? resolvedBorderColor
       : `color-mix(in srgb, ${resolvedBorderColor} ${Math.round(lockedOpacity * 100)}%, transparent)`;
     const card = (
@@ -93,7 +95,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            ...(showBorder ? { borderLeft: `${borderWidth}px solid ${edgeColor}` } : {}),
+            ...(showBorder && edgeColor ? { borderLeft: `${borderWidth}px solid ${edgeColor}` } : {}),
             boxShadow: cardShadow,
             ...(settings?.cardAspectRatio && settings.cardAspectRatio !== 'auto' ? { aspectRatio: settings.cardAspectRatio.replace(':', ' / ') } : {}),
             ...(scaledMinHeight ? { minHeight: toCss(scaledMinHeight, minHeightUnit) } : {}),
@@ -189,7 +191,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
             )}
 
             {/* Company badge */}
-            {settings?.showCardCompanyName !== false && (
+            {settings?.showCardCompanyName !== false && hasCompany && (
               <Badge tone="default" variant="filled" size="md"
                 style={{ position: 'absolute', top: uiRem(badgeOffsetY / 16), left: uiRem(0.75), maxWidth: uiRem(companyBadgeMaxWidth / 16), backgroundColor: campaign.company.brandColor, color: inkOn(campaign.company.brandColor), overflow: 'hidden', textOverflow: 'ellipsis', opacity: fade }}
               >
@@ -238,7 +240,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
           )}
 
           {/* Hover border effect */}
-          {hasAccess && showBorder && (
+          {hasAccess && showBorder && resolvedBorderColor && (
             <div
               style={{
                 position: 'absolute',

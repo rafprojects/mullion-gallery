@@ -16,7 +16,9 @@ const stringToColor = (value: string) => {
 };
 
 export function buildCompany(companyId: string, companyName?: string): Company {
-  const key = companyId?.toLowerCase() || 'unknown';
-  const name = companyName?.trim() || (key === 'unknown' ? 'Unknown' : titleCase(companyId));
-  return { id: key, name, logo: '', brandColor: stringToColor(key) };
+  // [P81-B] No company is no company: no name, no colour, nothing for a badge or a brand edge to draw (designer,
+  // 2026-11-08). It used to be one called "Unknown", with a colour of its own.
+  if (!companyId) return { id: '', name: '', logo: '', brandColor: '' };
+  const key = companyId.toLowerCase();
+  return { id: key, name: companyName?.trim() || titleCase(companyId), logo: '', brandColor: stringToColor(key) };
 }

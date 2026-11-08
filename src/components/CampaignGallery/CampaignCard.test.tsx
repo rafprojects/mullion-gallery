@@ -145,3 +145,31 @@ describe('CampaignCard locked', () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 });
+
+// [P81-B] Designer, 2026-11-08 (`designer-answers-runbook-2026-11-08.md`): a campaign with no company shows no company
+// badge, which read "Unknown", and no brand edge, the colour of a company that does not exist. The card keeps its
+// ordinary outline.
+describe('CampaignCard with no company', () => {
+  const loose: Campaign = { ...campaign, companyId: '', company: { id: '', name: '', logo: '', brandColor: '' } };
+
+  it('shows no company badge', () => {
+    render(<CampaignCard campaign={loose} hasAccess onClick={vi.fn()} settings={DEFAULT_GALLERY_BEHAVIOR_SETTINGS} />);
+    expect(screen.queryByText('Unknown')).toBeNull();
+    // The Access badge stays; there is no other.
+    const badges = Array.from(document.querySelectorAll('.mullion-badge')).map((b) => (b.textContent ?? '').trim());
+    expect(badges.filter((text) => !/^Access$/i.test(text))).toEqual([]);
+  });
+
+  it('draws no brand edge, only the card\'s own outline', () => {
+    const { container } = render(<CampaignCard campaign={loose} hasAccess onClick={vi.fn()} settings={DEFAULT_GALLERY_BEHAVIOR_SETTINGS} />);
+    const styled = Array.from(container.querySelectorAll<HTMLElement>('[style]')).map((el) => el.getAttribute('style') ?? '');
+    expect(styled.filter((s) => /border-left:|border: 2px solid/.test(s))).toEqual([]);
+  });
+
+  it('keeps a company\'s badge and edge', () => {
+    const { container } = render(<CampaignCard campaign={campaign} hasAccess onClick={vi.fn()} settings={DEFAULT_GALLERY_BEHAVIOR_SETTINGS} />);
+    expect(screen.getByText('Acme')).toBeInTheDocument();
+    const styled = Array.from(container.querySelectorAll<HTMLElement>('[style]')).map((el) => el.getAttribute('style') ?? '');
+    expect(styled.some((s) => /border-left:/.test(s))).toBe(true);
+  });
+});

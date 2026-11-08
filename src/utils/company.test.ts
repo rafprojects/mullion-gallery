@@ -11,9 +11,13 @@ describe('buildCompany', () => {
     expect(buildCompany('nike', 'Nike Running Club')).toMatchObject({ id: 'nike', name: 'Nike Running Club', logo: '' });
   });
 
-  it('falls back to the slug in title case, then to Unknown', () => {
+  it('falls back to the slug in title case', () => {
     expect(buildCompany('harbour-lights')).toMatchObject({ name: 'Harbour Lights', logo: '' });
-    expect(buildCompany('')).toMatchObject({ id: 'unknown', name: 'Unknown', logo: '' });
+  });
+
+  // [P81-B] Designer, 2026-11-08: no company is no company, not one called "Unknown" with a colour of its own.
+  it('builds no name and no colour for a campaign with no company', () => {
+    expect(buildCompany('')).toEqual({ id: '', name: '', logo: '', brandColor: '' });
   });
 
   it('gives each company one colour of its own, the same every time', () => {

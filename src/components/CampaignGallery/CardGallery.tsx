@@ -145,7 +145,8 @@ export function CardGallery({
     : resolveAdapter(listingAdapterId);
 
   // ── Filter / access helpers ────────────────────────────────────────────────
-  const companies = useMemo(() => [...new Set(campaigns.map((c) => c.company.name))], [campaigns]);
+  // [P81-B] A campaign with no company adds no filter; there was an "Unknown" one (designer, 2026-11-08).
+  const companies = useMemo(() => [...new Set(campaigns.filter((c) => c.companyId).map((c) => c.company.name))], [campaigns]);
 
   const hasAccess = useCallback((campaignId: string, visibility: 'public' | 'private') => {
     return visibility === 'public' || userPermissions.includes(campaignId);

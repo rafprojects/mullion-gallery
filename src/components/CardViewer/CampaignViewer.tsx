@@ -149,7 +149,8 @@ function CampaignViewerCoverHeader({
   const [titleInherited, onTitleInherited] = useInheritedTypography();
   const badgeAndGear = (
     <>
-      {settings.showCampaignCompanyName !== false && (
+      {/* [P81-B] No badge for a campaign with no company (designer, 2026-11-08). */}
+      {settings.showCampaignCompanyName !== false && Boolean(displayedCampaign.companyId) && (
         <Badge tone="default" variant="filled"
           style={{ backgroundColor: displayedCampaign.company.brandColor, color: inkOn(displayedCampaign.company.brandColor) }}
           size="lg"
