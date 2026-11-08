@@ -20,7 +20,7 @@ import {
 } from '@/types';
 import { useLazyAccordion } from '@mullion/shared-utils';
 import { cloneGalleryConfig } from '@/utils/galleryConfig';
-import { ConfirmModal } from '@/components/Common/ConfirmModal';
+import { DiscardChangesConfirm } from '@/components/Common/DiscardChangesConfirm';
 
 import {
   GALLERY_BREAKPOINTS,
@@ -924,14 +924,10 @@ export function GalleryConfigEditorModal({
 
       </Stack>
     </Drawer>
-    <ConfirmModal
+    <DiscardChangesConfirm
       opened={confirmingDiscard}
-      onClose={() => setConfirmingDiscard(false)}
-      onConfirm={() => { setConfirmingDiscard(false); onClose(); }}
-      title={t('admin_discard_title', 'Discard changes?')}
-      message={t('admin_discard_msg', 'You have unsaved changes. Are you sure you want to discard them?')}
-      confirmLabel={t('admin_discard', 'Discard')}
-      confirmTone="danger"
+      onKeepEditing={() => setConfirmingDiscard(false)}
+      onDiscard={() => { setConfirmingDiscard(false); onClose(); }}
     />
     </ChromeScope>
   );

@@ -19,7 +19,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useGetSettings } from '@/services/settingsQuery';
 import { AdminChromeProvider } from '@/components/Admin/AdminChromeProvider';
 import { adminChromeAttributes, adminChromeClassNames, adminChromeStyles, resolveChromeThemeId } from '@/themes/chromeTheme';
-import { getThemeEntry, Group, Text, Box, Button, ActionIcon, MullionProvider, confirm, notify, Tooltip, Modal, Divider, UI_HOOKS } from '@/ui';
+import { getThemeEntry, Group, Text, Box, Button, ActionIcon, MullionProvider, notify, Tooltip, Modal, Divider, UI_HOOKS } from '@/ui';
 import { useLatestRef } from '@mullion/shared-utils';
 import { DockviewReact, DockviewDefaultTab, type IDockviewHeaderActionsProps } from 'dockview';
 import { debugGroup, debugLog, debugGroupEnd } from '@/utils/debug';
@@ -55,6 +55,7 @@ import { useLayoutBuilderFileIO } from '@/hooks/useLayoutBuilderFileIO';
 import { useLayoutBuilderAssets } from '@/hooks/useLayoutBuilderAssets';
 import { useLayoutBuilderKeyboardHandlers } from '@/hooks/useLayoutBuilderKeyboardHandlers';
 import { useBuilderDockLayout } from '@/hooks/useBuilderDockLayout';
+import { DiscardChangesConfirm } from '@/components/Common/DiscardChangesConfirm';
 
 // ── Dockview panel components (stable reference outside component) ──────────
 
@@ -255,24 +256,17 @@ export function LayoutBuilderModal({
   }, []);
 
   // ── Close with dirty guard ──
+  // [P81-B] The editors' one discard question (designer, 2026-11-08), rendered below the builder.
+  const [askingDiscard, setAskingDiscard] = useState(false);
   const handleClose = useCallback(() => {
     if (builder.isDirty) {
-      void confirm({
-        title: tr('lb_mod_discard_title', 'Discard changes?'),
-        children: <Text size="sm">{tr('lb_mod_discard_body', 'You have unsaved changes. Discard them?')}</Text>,
-        labels: {
-          confirm: tr('lb_mod_discard', 'Discard'),
-          cancel: tr('lb_mod_keep_editing', 'Keep editing'),
-        },
-        confirmProps: { color: 'red' },
-        onConfirm: () => { builder.clearDraft(); onClose(); },
-      });
+      setAskingDiscard(true);
       return;
     }
 
     builder.clearDraft();
     onClose();
-  }, [builder, onClose, tr]);
+  }, [builder, onClose]);
 
   // ── Save ──
   const handleSave = useCallback(async () => {
@@ -810,6 +804,11 @@ export function LayoutBuilderModal({
       </div>
       </ErrorBoundary>
       </Modal>
+      <DiscardChangesConfirm
+        opened={askingDiscard}
+        onKeepEditing={() => setAskingDiscard(false)}
+        onDiscard={() => { setAskingDiscard(false); builder.clearDraft(); onClose(); }}
+      />
       </MullionProvider>
     </AdminChromeProvider>
   );

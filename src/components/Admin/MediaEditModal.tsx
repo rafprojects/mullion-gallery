@@ -2,7 +2,7 @@
 import { Group, Stack, Button, TextInput, Textarea, Modal } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { useDirtyGuard } from '@mullion/shared-utils';
-import { ConfirmModal } from '@/components/Common/ConfirmModal';
+import { DiscardChangesConfirm } from '@/components/Common/DiscardChangesConfirm';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
 interface MediaEditModalProps {
@@ -113,15 +113,7 @@ export function MediaEditModal({
         />
       </Modal>
 
-      <ConfirmModal
-        opened={confirmOpen}
-        onClose={cancelDiscard}
-        onConfirm={confirmDiscard}
-        title={t('admin_discard_title', 'Discard changes?')}
-        message={t('admin_discard_msg', 'You have unsaved changes. Are you sure you want to discard them?')}
-        confirmLabel={t('admin_discard', 'Discard')}
-        confirmTone="danger"
-      />
+      <DiscardChangesConfirm opened={confirmOpen} onKeepEditing={cancelDiscard} onDiscard={confirmDiscard} />
     </>
   );
 }

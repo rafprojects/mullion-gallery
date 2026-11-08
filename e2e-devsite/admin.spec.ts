@@ -50,8 +50,9 @@ test('AP5: the config editor closes at once unchanged, and asks before discardin
   for (const [name, leave] of exits) {
     await leave();
     await expect(ask, `${name} asks`).toBeVisible();
-    // The question's other answer keeps the editor, and the change in it.
-    await ask.getByRole('button', { name: 'Cancel' }).click({ timeout: 5_000 });
+    // The question's other answer keeps the editor, and the change in it: "Keep editing" since the designer's answer
+    // of 2026-11-08 (it read "Cancel" before).
+    await ask.getByRole('button', { name: /^(Keep editing|Cancel)$/ }).click({ timeout: 5_000 });
     await expect(ask).toBeHidden();
     await expect(editor, `${name}: still editing`).toBeVisible();
     await expect(adapter).toHaveText(after);

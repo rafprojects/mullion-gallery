@@ -9,7 +9,7 @@ import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS, type GalleryBehaviorSettings, type L
 import { isFallbackImageSrc, useFallbackImageSrc } from '@/utils/fallback';
 import { MissingGlyph, NotFound } from '@/components/Common/MissingFile';
 import { useDirtyGuard, useLatestRef } from '@mullion/shared-utils';
-import { ConfirmModal } from '@/components/Common/ConfirmModal';
+import { DiscardChangesConfirm } from '@/components/Common/DiscardChangesConfirm';
 import { GalleryConfigEditorLoader } from '@/components/Common/GalleryConfigEditorLoader';
 import { MediaLibraryPicker } from '@/components/Campaign/MediaLibraryPicker';
 import { getAdapterSelectOptions } from '@/components/Galleries/Adapters/adapterRegistry';
@@ -739,15 +739,7 @@ export function UnifiedCampaignModal({
         </Tabs>
       </Modal>
 
-      <ConfirmModal
-        opened={confirmOpen}
-        onClose={cancelDiscard}
-        onConfirm={confirmDiscard}
-        title={t('admin_discard_title', 'Discard changes?')}
-        message={t('admin_discard_msg', 'You have unsaved changes. Are you sure you want to discard them?')}
-        confirmLabel={t('admin_discard', 'Discard')}
-        confirmTone="danger"
-      />
+      <DiscardChangesConfirm opened={confirmOpen} onKeepEditing={cancelDiscard} onDiscard={confirmDiscard} />
 
       {galleryConfigEditorOpen && (
         <Suspense fallback={<GalleryConfigEditorLoader />}>
