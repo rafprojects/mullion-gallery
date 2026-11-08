@@ -107,3 +107,22 @@ test('WP1: the Settings drawer, a list inside it and a dialog from inside it, un
   await page.mouse.click(Math.max(box.x - 200, 300), 600);
   await expect(drawer).toBeHidden();
 });
+
+test('WP1: the Asset Library mounts in a shadow root of its own, out of reach of WordPress\'s rules', async ({ page }) => {
+  await page.goto('/wp-admin/edit.php?post_type=mullion_campaign&page=mullion-assets');
+  const host = page.locator('#mullion-assets-admin');
+  await expect(host).toBeAttached({ timeout: 30_000 });
+  await expect.poll(() => host.evaluate((el) => el.shadowRoot?.childElementCount ?? 0), { timeout: 30_000 }).toBeGreaterThan(0);
+  const leaks = await host.evaluate((el) => {
+    const found: string[] = [];
+    for (const node of Array.from(el.shadowRoot!.querySelectorAll('h1, h2, h3, h4, p'))) {
+      const cs = getComputedStyle(node);
+      const what = `${node.tagName.toLowerCase()} "${(node.textContent ?? '').trim().slice(0, 24)}"`;
+      if (cs.color === 'rgb(29, 35, 39)') found.push(`${what}: WordPress's heading ink`);
+      if (parseFloat(cs.marginTop) > 0) found.push(`${what}: a ${cs.marginTop} top margin`);
+    }
+    return found.slice(0, 8);
+  });
+  expect(leaks).toEqual([]);
+  await page.screenshot({ path: `${shotsDir()}/WP1-asset-library.png` });
+});

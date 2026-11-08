@@ -52,7 +52,8 @@ test('the Access tab on live data, as the designer read it', async ({ page }) =>
   const [b, c] = [(await badge.boundingBox())!, (await cell.boundingBox())!];
   expect(b.width, 'the source badge sizes to its word').toBeLessThan(c.width * 0.6);
 
-  const resolved = (email: string) => page.getByRole('row').filter({ hasText: email }).locator('.mullion-badge').first();
+  // The request's row, not the grant's: the approved requester holds a grant too.
+  const resolved = (email: string) => page.getByRole('row').filter({ hasText: email }).filter({ hasText: /approved|denied/i }).locator('.mullion-badge').first();
   await expect(resolved('mullion-qa-editor-no-grant@example.invalid')).toHaveAttribute('data-mullion-tone', 'success');
   await expect(resolved('qa-denied@example.invalid')).toHaveAttribute('data-mullion-tone', 'danger');
   await expect(page.getByRole('row').filter({ hasText: 'qa-pending@example.invalid' })).toHaveCount(1);
