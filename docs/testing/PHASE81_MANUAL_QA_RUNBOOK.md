@@ -43,11 +43,11 @@ It makes its own test data once and reuses it: pages titled "Mullion QA: ...", c
 |---|---|---|---|
 | AC1 | A screen reader announces a select's active option on the shadow-mounted gallery | Acceptance criteria | Open |
 | AC2 | The "Template updated in another tab" warning stays until it is dismissed | Acceptance criteria | ✔ 2026-11-08, build 3a4a7d02, by the browser (`builder.spec.ts`): still up after 12 seconds, gone on its close |
-| AC3 | On a page with two galleries, one toast and one confirm dialog | Acceptance criteria | ✘ 2026-11-08, build 3a4a7d02: the restore question could not be answered. Fixed in d811e07f; run again on a build that has it |
+| AC3 | On a page with two galleries, one toast and one confirm dialog | Acceptance criteria | ✔ 2026-11-08, build a03a0800, by the browser (`two-galleries.spec.ts`): one question, Restore restores once, one toast. Failed first on build 3a4a7d02 (below) |
 | WP1 | The wp-admin apps: dialogs, drawers and selects, with WordPress's styles present | P77-B's pass, criterion C10 | ✘ 2026-11-08, build 3a4a7d02, by the browser (`wp-admin.spec.ts`): WordPress's heading ink and margins reach the drawer; the title named the space by number (fixed in 1c48c471). The overlays, Escape, the outside click and focus return pass |
 | AB1 | Two galleries on one page in a real theme: one Admin button and the skip link | Auth bar follow-up | ✔ 2026-11-08, build 3a4a7d02, by the browser (`two-galleries.spec.ts`), every part |
 | AB2 | A screen reader on the Admin menu's "Signed in as" line and its space items | Auth bar follow-up | Open |
-| ST1 | The Settings panel in a real theme, at desktop and phone widths | Settings batch | ✘ 2026-11-08, build 3a4a7d02: no section header showed a focus ring. Fixed in 13eda796; run `settings-walk.spec.ts` again on a build that has it |
+| ST1 | The Settings panel in a real theme, at desktop and phone widths | Settings batch | ✔ 2026-11-08, build a03a0800, by the browser (`settings-walk.spec.ts`) at both widths: nothing cut off, no sideways scroll, every ring inside its clip. Failed first on build 3a4a7d02 (below); the phone header with a change is with the designer |
 | ST2 | A screen reader on the unit list | Settings batch | Open |
 | TY1 | The Typography panel with a saved theme and with none | Settings follow-up | Open |
 | TY2 | A screen reader on an element's "N set" count and its Reset | Settings follow-up | Open |
@@ -86,7 +86,7 @@ It makes its own test data once and reuses it: pages titled "Mullion QA: ...", c
 | LD2 | Floating edges, the drop zone, the request panel, the adapter list and the auth bar's buttons, after the designer's answers | The ladder answers | Open; captures on the review sheets (2026-11-08, build 3a4a7d02) for a person to look at |
 | LD3 | A settings save keeps a value this build does not know | The ladder answers | ✔ 2026-11-08, build 3a4a7d02, by the browser (`settings.spec.ts`) |
 | LD4 | The neutral light button on three themes, and a locked card's request form in a second browser | The rule 28 answers | Open; the bulk bar on the review sheets (2026-11-08, build 3a4a7d02); the locked card in Firefox and the reader half to come |
-| G1 | A setting from a newer version survives a save on the dev site | P81-G | ✘ 2026-11-08, build 3a4a7d02: the classic page sent a known theme back. Fixed in bfa2b969; run `settings.spec.ts` again on a build that has it |
+| G1 | A setting from a newer version survives a save on the dev site | P81-G | ✔ 2026-11-08, build a03a0800, by the browser (`settings.spec.ts`), the panel and the classic page. Failed first on build 3a4a7d02 (below) |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ### What is left for a person, by sitting
