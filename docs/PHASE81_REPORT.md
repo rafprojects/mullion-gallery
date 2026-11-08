@@ -1,6 +1,6 @@
 # Phase 81 - Consumer migration and Mantine removal
 
-**Status:** In progress (P81-A, P81-F and P81-G done; P81-B built, closing on the manual checks; P81-H built, confirmed on the dev site with the next deploy; P81-C, P81-D and P81-E Planned)
+**Status:** In progress (P81-A, P81-F and P81-G done; P81-B built, closing on the manual checks; P81-H done; P81-C, P81-D and P81-E Planned)
 **Created:** 2026-09-10
 **Last updated:** 2026-11-08, P81-B's runbook on the dev site (a browser suite for the checks it can reach; ten defects found and eight fixed; the designer's Access tab answer built; WP1 open with the user, the phone header with the designer). Earlier, P81-G (a save keeps what this build does not know; the last colours' answers and the count icons built before it). Earlier, closing (P81-B built: the last colour reads, Mantine's fallbacks gone, the acceptance criteria checked and the carried rows settled; it closes on the designer's three colour answers and the checks by hand). Earlier the same day: the locked card's words in muted inks and its brand edge faded; Firefox a release step. Earlier the same day: rule 28, the lock chip and the faded request form built; P81-G's configuration reset marked for before release by the designer. 2026-11-08, later (the designer's ladder answers built; P81-G filed for the settings save path). 2026-11-08 (paused after P81-B's ladder row). 2026-11-03 (P81-B's Admin panel follow-up: the close set apart, Delete in a group of its own, the last two Mantine colours in the rows. Earlier, the third Typography batch: the rename, the badges' ink, the cover's fade ended above the title. Earlier, the Admin panel batch, and a manual checks runbook for the phase, `testing/PHASE81_MANUAL_QA_RUNBOOK.md`. Earlier, P81-B's Settings batch: the unit field onto the framework, the clipping measured and held, the theme selector's snapshot exact. Earlier, the auth bar batch: the four auth files moved and the floating Admin control into the overlay root; earlier the same day P81-A closed). 2026-10-25 (P81-E added from Phase 80's audit). 2026-10-02 (P80-F settled the manager hosts and the tooltip rule, and placed the 22 tooltips that break it into B; earlier the same day Phase 80's follow-ons were placed into B and D, including `useBroadcastStaleness` and the notification and confirm migration; the Settings panel clipping defect added to B on 2026-09-14)
 **Manual checks:** [PHASE81_MANUAL_QA_RUNBOOK.md](testing/PHASE81_MANUAL_QA_RUNBOOK.md) lists every check this phase needs by hand, with its status. Each batch adds its own.
@@ -38,7 +38,7 @@
 | P81-E | Small defects found during Phase 80's audit: an escaped ampersand in every interface string, a flickering admin menu at 320px, alt text lost on export, a broken CLI, and three layout faults | Planned | Small-Medium |
 | P81-F | The size basis: one token step is the same physical size on every host, whatever the host's root font size | Done | Small-Medium |
 | P81-G | Settings keep what this build does not know: an unknown key or value passes through a save, and only a retired key goes | Done 2026-11-08 | Medium |
-| P81-H | The wp-admin apps in a shadow root: WordPress's admin styles no longer reach Gallery Spaces or the Asset Library (criterion C10) | Built 2026-11-08; confirmed on the dev site once deployed | Small-Medium |
+| P81-H | The wp-admin apps in a shadow root: WordPress's admin styles no longer reach Gallery Spaces or the Asset Library (criterion C10) | Done 2026-11-08, confirmed on the dev site | Small-Medium |
 
 ---
 
@@ -1974,6 +1974,16 @@ Tests: `i18nCatalogue.test.ts` gains a check that reads every string literal, te
 
 **Tests.** `AccessTab.test.tsx` checks the label reads "Total users: 1"; `PendingRequestsPanel.test.tsx` each status's tone and glyph; `useAccessRows.test.tsx` the deleted user and the id; `admin-panel.spec.ts` that the CAMPAIGN and VIEWER badges are no wider than their word, which measured 212px for an 89px word before. Each failed first. `e2e-devsite/access.spec.ts` checks all four on the dev site's live data, once the build is deployed.
 
+### The runbook answers (2026-11-08)
+
+**Designer, 2026-11-08 (`designer-answers-runbook-2026-11-08.md`):** the Access tab and the runbook's fixes approved; the review sheets pass LD1, LD2, LD4 (Chrome) and TY5 on all four themes; the shadow mount for wp-admin agreed, its overlays styled and the admin-bar placement check kept under it; and three answers. The lowercase "cat" under the skip link they asked about is the dev site's own test data, the default space's gallery subtitle setting. Built:
+- **No company, no badge and no brand edge.** "Unknown" told a visitor nothing, and the violet edge was the colour of a company that does not exist. `buildCompany` builds no name and no colour for a campaign with no company; the card draws no company badge, no thick left edge and no brand outline, keeping its own; the viewer draws no badge; and the gallery's filters gain no "Unknown" chip. The admin's Company column already showed an empty field.
+- **One "Discard changes?", answered "Keep editing" and "Discard".** "Cancel" could mean cancel the edit, the opposite of what it did. `DiscardChangesConfirm` (new, `src/components/Common`) is the one question: "Keep editing" neutral and focused on open, so Enter is the safe answer; "Discard" danger (rule 22); the close, Escape and a click outside keep editing. The campaign editor, the media editor, the gallery config editor and the Layout Builder all ask it; the builder's own `confirm()` call is gone.
+- **The dialog header in two rows when one does not fit.** Measured, not a breakpoint (`useHeaderRows` in `overlay.tsx`): the title at its natural width, the actions, the close and the gaps against the header's room, rechecked on a resize and when the title's words change. When they do not fit, the header becomes a grid: the title and the close on the first row, the title never covered; the actions on the second, at the end, in their order, without the divider, which only parts them from the close on one row. Every dialog with header actions takes it; at 1280px Settings keeps its one row. Captures: `research/p81b-devsite/header-after-{390,360,1280}.png`.
+- **The placement check kept under the new mount.** wp-admin makes the admin bar's room with the root element's padding, not a margin; `wp-admin-apps.spec.ts` sets that padding and checks a select's list in the Settings drawer opens below its trigger, and WP1 on the dev site checks the same.
+
+**Tests.** `CampaignCard.test.tsx` checks no badge and no brand edge for a campaign with no company, and both kept for one with a company; `company.test.ts` the empty company; both failed first. `DiscardChangesConfirm.test.tsx` the two answers, their tones and the focus. `settings-panel.spec.ts` makes a change at 390px and checks the close is on the screen, the title unsqueezed, the actions on a second row with Save last and the close on the title's row, and one row at 1280px; at 390px it failed first, the close ending at 404px.
+
 ### Acceptance criteria
 
 - ✔ **Every migrated dropdown is operable by keyboard on a shadow mount**, verified in a browser rather than jsdom: arrow keys move the highlight, Enter selects, and a screen reader announces the active option. **Met 2026-11-08:** every product dropdown is the framework's select family (`HELD_ON_MANTINE` is empty), and `e2e/ui-keyboard.spec.ts` and `e2e/ui-selects.spec.ts` drive it on shadow and light mounts: Space and the arrows open it with DOM focus on a named `option`, which is what a screen reader announces, Enter picks, Escape returns focus.
@@ -1986,7 +1996,7 @@ Tests: `i18nCatalogue.test.ts` gains a check that reads every string literal, te
 - ✔ The allow-list shrinks with every batch and never grows. **Held** by its ratchet (`maxFiles`, now 18; what remains is the theme adapter, the providers, `main.tsx` and the test utilities, P81-C's and P81-D's).
 - ✔ `packages/shared-ui` is gone, its eight modules rehomed, and the allow-list paths updated to match before the first surface batch (2026-10-26).
 - ✔ Per batch: full suites green, axe gate green, and a keyboard pass on any surface whose interaction changed. **Held** per batch, each section's Validation.
-- The wp-admin apps work with WordPress styles present and without a global reset, which is the P77-E criterion C10. **By hand:** WP1 in the manual QA runbook, which needs the dev site; the one criterion not checked by a test.
+- The wp-admin apps work with WordPress styles present and without a global reset, which is the P77-E criterion C10. **Met 2026-11-08 by P81-H:** WP1 run by the browser on the dev site, and `wp-admin-apps.spec.ts`.
 
 ### Validation
 
@@ -2211,7 +2221,7 @@ Runbook WP1, run on the dev site on 2026-11-08 (P81-B, "The runbook on the dev s
 
 ### Acceptance criteria
 
-- The wp-admin apps render in a shadow root, and no WordPress admin rule reaches them or their overlays. **Met locally 2026-11-08**; on the dev site with the next deploy.
+- The wp-admin apps render in a shadow root, and no WordPress admin rule reaches them or their overlays. **Met 2026-11-08,** locally and on the dev site (build eff93815: WP1 passes on Gallery Spaces and the Asset Library).
 - WP1's other parts still pass: the drawer clears the admin bar and menu, a list and a dialog open above it, Escape and an outside click dismiss each, and focus returns.
 
 ### Validation

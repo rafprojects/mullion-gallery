@@ -306,3 +306,37 @@ test('the restore question over a reopened Settings panel can be answered', asyn
   await expect(dialog).toBeVisible();
   await expect(page.locator('.mullion-toast').filter({ hasText: 'Unsaved settings discarded.' })).toHaveCount(1);
 });
+
+// [P81-B] Designer, 2026-11-08 (`designer-answers-runbook-2026-11-08.md`): once a change brings in Reset, the header
+// no longer fits a phone's row; the title went behind Cancel and the close half off the screen. It becomes two rows,
+// by measured width: the title, its badge and the close on the first, the actions on the second, at the end.
+for (const width of [390, 1280]) {
+  test(`at ${width}px with a change made, the header ${width === 390 ? 'takes two rows' : 'keeps one row'}, hiding nothing`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await admin(page);
+    const dialog = await openSettings(page);
+    const items = dialog.getByRole('textbox', { name: 'Items Per Page' });
+    await items.fill((await items.inputValue()) === '12' ? '13' : '12');
+    const reset = dialog.getByRole('button', { name: 'Reset' });
+    await expect(reset).toBeVisible();
+    // Measured once the drawer has finished sliding in: under a full run's load it can still be on its way.
+    await dialog.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+    const box = async (name: string) => (await dialog.getByRole('button', { name, exact: true }).boundingBox())!;
+    const [cancel, save, close] = [await box('Cancel'), await box('Save Changes'), await box('Close')];
+    const title = (await dialog.locator('.mullion-overlay-title').boundingBox())!;
+    const natural = await dialog.locator('.mullion-overlay-title').evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().width;
+    });
+    expect(close.x + close.width, 'the close on the screen').toBeLessThanOrEqual(width);
+    expect(title.width, 'the title is not squeezed').toBeGreaterThanOrEqual(natural - 1);
+    expect(save.x, 'Save last').toBeGreaterThan(cancel.x);
+    if (width === 390) {
+      expect(cancel.y, 'the actions on a second row').toBeGreaterThanOrEqual(title.y + title.height - 1);
+      expect(Math.abs(close.y + close.height / 2 - (title.y + title.height / 2)), 'the close on the title\'s row').toBeLessThan(12);
+    } else {
+      expect(Math.abs(cancel.y + cancel.height / 2 - (title.y + title.height / 2)), 'one row').toBeLessThan(12);
+    }
+  });
+}

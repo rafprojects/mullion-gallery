@@ -16,8 +16,12 @@ const SPACE = {
   settings_overrides: {}, access_grants: [], created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
 };
 
-/** WordPress's admin rules that reach a light-DOM app: `common.css` and `forms.css`, as measured on the dev site. */
+/**
+ * WordPress's admin rules that reached the light-DOM app, as measured on the dev site, and the admin bar's room, which
+ * wp-admin makes with `padding-top` on the root element.
+ */
 const WP_ADMIN_CSS = `
+  html { padding-top: 32px; }
   h1, h2, h3, h4 { color: #1d2327; margin: 1em 0; font-size: 1.3em; }
   p { margin: 1em 0; font-size: 13px; line-height: 1.5; }
 `;
@@ -73,4 +77,21 @@ test('WordPress\'s heading and paragraph rules do not reach the Settings drawer'
     return Array.from(new Set(found)).slice(0, 8);
   });
   expect(leaks).toEqual([]);
+});
+
+// [P81-B] Designer, 2026-11-08: the admin bar once put every popup 32px out of place (P81-B's runbook section); keep
+// that check under the new mount. Here the bar's room is the root element's padding, as wp-admin makes it.
+test('under the admin bar\'s room, a select\'s list in the Settings drawer opens below its trigger', async ({ page }) => {
+  await openSpacesPage(page);
+  await page.getByRole('button', { name: 'Harbour', exact: true }).click();
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Configure display settings' }).click();
+  const drawer = page.getByRole('dialog', { name: /^Settings/ });
+  const select = drawer.getByRole('combobox').first();
+  await select.click();
+  const list = page.getByRole('listbox');
+  await expect(list).toBeVisible();
+  await list.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+  const [l, s] = [(await list.boundingBox())!, (await select.boundingBox())!];
+  expect(l.y, 'the list starts below its select, not over it').toBeGreaterThanOrEqual(s.y + s.height);
 });

@@ -77,6 +77,10 @@ test('WP1: the Settings drawer, a list inside it and a dialog from inside it, un
   const list = page.getByRole('listbox');
   await expect(list).toBeVisible();
   await expect.poll(() => onTop(list.getByRole('option').first()), { message: 'the list over the drawer', timeout: 5_000 }).toBe(true);
+  // Placed beside its trigger under the admin bar (designer, 2026-11-08: keep the admin-bar check under the new mount).
+  await list.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+  const [l, t] = [(await list.boundingBox())!, (await select.boundingBox())!];
+  expect(l.y >= t.y + t.height - 1 || l.y + l.height <= t.y + 1, 'the list beside its select, not over it').toBe(true);
   await page.screenshot({ path: `${shotsDir()}/WP1-list.png` });
   await page.keyboard.press('Escape');
   await expect(list).toBeHidden();

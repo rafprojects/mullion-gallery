@@ -44,7 +44,7 @@ It makes its own test data once and reuses it: pages titled "Mullion QA: ...", c
 | AC1 | A screen reader announces a select's active option on the shadow-mounted gallery | Acceptance criteria | Open |
 | AC2 | The "Template updated in another tab" warning stays until it is dismissed | Acceptance criteria | ✔ 2026-11-08, build 3a4a7d02, by the browser (`builder.spec.ts`): still up after 12 seconds, gone on its close |
 | AC3 | On a page with two galleries, one toast and one confirm dialog | Acceptance criteria | ✔ 2026-11-08, build a03a0800, by the browser (`two-galleries.spec.ts`): one question, Restore restores once, one toast. Failed first on build 3a4a7d02 (below) |
-| WP1 | The wp-admin apps: dialogs, drawers and selects, with WordPress's styles present | P77-B's pass, criterion C10 | ✘ 2026-11-08, build 3a4a7d02, by the browser (`wp-admin.spec.ts`): WordPress's heading ink and margins reach the drawer; the title named the space by number (fixed in 1c48c471). The overlays, Escape, the outside click and focus return pass |
+| WP1 | The wp-admin apps: dialogs, drawers and selects, with WordPress's styles present | P77-B's pass, criterion C10 | ✔ 2026-11-08, build eff93815, by the browser (`wp-admin.spec.ts`) on Gallery Spaces and the Asset Library, after P81-H. Failed first on build 3a4a7d02 (below) |
 | AB1 | Two galleries on one page in a real theme: one Admin button and the skip link | Auth bar follow-up | ✔ 2026-11-08, build 3a4a7d02, by the browser (`two-galleries.spec.ts`), every part |
 | AB2 | A screen reader on the Admin menu's "Signed in as" line and its space items | Auth bar follow-up | Open |
 | ST1 | The Settings panel in a real theme, at desktop and phone widths | Settings batch | ✔ 2026-11-08, build a03a0800, by the browser (`settings-walk.spec.ts`) at both widths: nothing cut off, no sideways scroll, every ring inside its clip. Failed first on build 3a4a7d02 (below); the phone header with a change is with the designer |
@@ -53,7 +53,7 @@ It makes its own test data once and reuses it: pages titled "Mullion QA: ...", c
 | TY2 | A screen reader on an element's "N set" count and its Reset | Settings follow-up | Open |
 | TY3 | A touch screen: a vertical swipe on a number label scrolls, a sideways drag changes the value | Settings and Typography follow-ups | Open |
 | TY4 | Real Chrome: a click on a number label shows no "Press Esc" bubble | Typography follow-up | Open |
-| TY5 | The viewer's cover with real photos: the photo whole, title and date below it on surface | Third and fourth Typography batches | Open; the cover over a real photo on the review sheets (2026-11-08, build 3a4a7d02) |
+| TY5 | The viewer's cover with real photos: the photo whole, title and date below it on surface | Third and fourth Typography batches | ✔ 2026-11-08, build 1f951631: the designer, from the review sheets on four themes |
 | TY6 | A screen reader on the badges' note under Color | Third Typography batch | Open |
 | TY7 | The three gear popovers: the typography closed under its row, fields one a row, clear of the bar | Third and fourth Typography batches | Open |
 | TY8 | A placeholder converts when its field's unit changes, in Settings and a popover | Fourth Typography batch | Settings half ✔ 2026-11-08, build 3a4a7d02, by the browser (`typography.spec.ts`); the gear popover half Open |
@@ -82,10 +82,10 @@ It makes its own test data once and reuses it: pages titled "Mullion QA: ...", c
 | IR1 | The viewer's slides follow the site's Image Border Radius, and the picker's thumbnails | The image-radius row | Slides and thumbnails ✔ 2026-11-08, build 3a4a7d02, by the browser (`viewer.spec.ts`); the cover's corners are on the review sheet |
 | SP1 | Choosing a space by keyboard on the wp-admin Spaces page, with a screen reader | The Spaces row | Open |
 | SP2 | Archiving and restoring a space on the real site, as a system admin and as a granted editor | The Spaces answers | ✔ 2026-11-08, build 3a4a7d02, by the browser (`spaces.spec.ts`), every part |
-| LD1 | The surfaces moved onto the ladder, on a light theme and a dark one, in a real theme | The ladder row | Open; captures on the review sheets (2026-11-08, build 3a4a7d02) for a person to look at |
-| LD2 | Floating edges, the drop zone, the request panel, the adapter list and the auth bar's buttons, after the designer's answers | The ladder answers | Open; captures on the review sheets (2026-11-08, build 3a4a7d02) for a person to look at |
+| LD1 | The surfaces moved onto the ladder, on a light theme and a dark one, in a real theme | The ladder row | ✔ 2026-11-08, build 1f951631: the designer, from the review sheets on four themes |
+| LD2 | Floating edges, the drop zone, the request panel, the adapter list and the auth bar's buttons, after the designer's answers | The ladder answers | ✔ 2026-11-08, build 1f951631: the designer, from the review sheets on four themes |
 | LD3 | A settings save keeps a value this build does not know | The ladder answers | ✔ 2026-11-08, build 3a4a7d02, by the browser (`settings.spec.ts`) |
-| LD4 | The neutral light button on three themes, and a locked card's request form in a second browser | The rule 28 answers | Open; the bulk bar on the review sheets (2026-11-08, build 3a4a7d02); the locked card in Firefox and the reader half to come |
+| LD4 | The neutral light button on three themes, and a locked card's request form in a second browser | The rule 28 answers | Chrome ✔ 2026-11-08, build 1f951631: the designer, from the review sheets; the locked card in Firefox and the reader half Open |
 | G1 | A setting from a newer version survives a save on the dev site | P81-G | ✔ 2026-11-08, build a03a0800, by the browser (`settings.spec.ts`), the panel and the classic page. Failed first on build 3a4a7d02 (below) |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
@@ -179,7 +179,7 @@ The four dialogs: the Admin panel's Media tab (Add Media), a campaign row's Add 
 
 **AP5. The config editor's question.** Open a gallery config editor (a campaign viewer's More actions, Edit campaign gallery), and close it without changing anything: it closes at once. Change one field, then try each way out (Cancel, the close, Escape, a click outside): each asks "Discard changes?". Keep editing returns to the editor with the change; Discard closes it and the change is gone.
 
-*2026-11-08:* the question's other answer reads "Cancel" here and in the campaign editor; "Keep editing" is the Layout Builder's own question. Asked of the designer whether they should read the same.
+*2026-11-08:* the question's other answer read "Cancel" here and in the campaign editor, "Keep editing" in the Layout Builder. The designer's answer: "Keep editing" and "Discard" everywhere, one shared question; built.
 
 **AP6. Headers and the row menu.** On a phone, open the campaign editor, Settings and Keyboard Shortcuts: the buttons and the close fit on the header's row, with the divider between them, and Save is not hard against the close. With a screen reader, the divider is not announced. Open a row's More actions: Delete is in a group of its own, after a separator, and the separators are not read as items.
 

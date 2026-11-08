@@ -32,6 +32,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type HTMLAttributes,
   type MouseEventHandler,
@@ -233,6 +234,59 @@ export interface ModalProps extends DialogCommonProps {
 }
 
 /**
+ * [P81-B] Whether a dialog header's one row fits (designer, 2026-11-08): the title at its natural width, the actions,
+ * the close and the gaps, measured against the room the header has, not a breakpoint, so a long translated title
+ * breaks the row too. When they do not fit, the header takes two rows (`data-wrapped`, `overlay.css`). The sum is the
+ * one-row layout's in either layout, so the answer cannot flip back and forth.
+ */
+function useHeaderRows(): [(header: HTMLDivElement | null) => void, boolean] {
+  const [wrapped, setWrapped] = useState(false);
+  const cleanup = useRef<(() => void) | null>(null);
+  // The divider beside the close, which the two-row layout drops: read in one row, kept for the sum in two.
+  const divider = useRef(0);
+  const ref = useCallback((header: HTMLDivElement | null) => {
+    cleanup.current?.();
+    cleanup.current = null;
+    if (!header) return;
+    const measure = () => {
+      const title = header.querySelector<HTMLElement>(':scope > .mullion-overlay-title');
+      const actions = header.querySelector<HTMLElement>(':scope > .mullion-overlay-actions');
+      if (!title || !actions) {
+        setWrapped(false);
+        return;
+      }
+      const close = header.querySelector<HTMLElement>(':scope > .mullion-close-button');
+      const cs = getComputedStyle(header);
+      const room = header.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const gap = parseFloat(cs.columnGap) || 0;
+      // The title at its natural width, set for a moment and put back before anything paints.
+      const before = title.style.cssText;
+      title.style.cssText = `${before};flex:none;inline-size:max-content;max-inline-size:none`;
+      const titleWidth = title.getBoundingClientRect().width;
+      title.style.cssText = before;
+      const as = getComputedStyle(actions);
+      if (!header.hasAttribute('data-wrapped')) {
+        divider.current = parseFloat(as.paddingRight) + parseFloat(as.borderRightWidth) + parseFloat(as.marginRight);
+      }
+      const actionsWidth = actions.getBoundingClientRect().width - parseFloat(as.paddingRight) - parseFloat(as.borderRightWidth);
+      const need = titleWidth + actionsWidth + divider.current + (close ? close.getBoundingClientRect().width + gap : 0) + gap;
+      setWrapped(need > room + 0.5);
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(header);
+    const actions = header.querySelector(':scope > .mullion-overlay-actions');
+    if (actions) resize.observe(actions);
+    // A title whose words change (a space's name arriving) changes its width without resizing the header.
+    const mutation = new MutationObserver(measure);
+    const title = header.querySelector(':scope > .mullion-overlay-title');
+    if (title) mutation.observe(title, { childList: true, subtree: true, characterData: true });
+    cleanup.current = () => { resize.disconnect(); mutation.disconnect(); };
+  }, []);
+  return [ref, wrapped];
+}
+
+/**
  * The shared body of both dialogs. Modal and Drawer differ by their class and
  * their sizing custom property, so the parts, the dismissal wiring and the
  * heading composition are written once.
@@ -274,6 +328,7 @@ function DialogShell({
 }) {
   const target = usePortalContainer(container);
   const [scrolled, setScrolled] = useState(false);
+  const [headerRef, headerWrapped] = useHeaderRows();
   const duration = customProperties({
     '--mullion-dialog-duration': transitionDuration !== undefined ? `${transitionDuration}ms` : undefined,
   });
@@ -337,7 +392,12 @@ function DialogShell({
           {(title !== undefined || headerActions !== undefined || withCloseButton) && (
             // A div, not a <header>: outside a sectioning element that is a banner
             // landmark, and a screen reader announced one inside every dialog (P80-D).
-            <div className="mullion-overlay-header" {...(scrolled ? { 'data-scrolled': '' } : {})}>
+            <div
+              ref={headerRef}
+              className="mullion-overlay-header"
+              {...(scrolled ? { 'data-scrolled': '' } : {})}
+              {...(headerWrapped ? { 'data-wrapped': '' } : {})}
+            >
               {title !== undefined ? (
                 <Dialog.Title className="mullion-overlay-title">{title}</Dialog.Title>
               ) : (

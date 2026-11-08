@@ -101,6 +101,32 @@
     border-inline-end: 1px solid var(--mullion-color-border);
   }
 
+  /* [P81-B] Two rows when the one does not fit, measured (`useHeaderRows`; designer, 2026-11-08): the title and the
+     close on the first, the title never covered; the actions on the second, at the end and in their order, without
+     the divider, which only parts them from the close on one row. */
+  .mullion-overlay-header[data-wrapped] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'title close' 'actions actions';
+    align-items: center;
+  }
+
+  .mullion-overlay-header[data-wrapped] > .mullion-overlay-title {
+    grid-area: title;
+  }
+
+  .mullion-overlay-header[data-wrapped] > .mullion-close-button {
+    grid-area: close;
+  }
+
+  .mullion-overlay-header[data-wrapped] > .mullion-overlay-actions {
+    grid-area: actions;
+    justify-self: end;
+    padding-inline-end: 0;
+    margin-inline-end: 0;
+    border-inline-end: 0;
+  }
+
   /* `scrollBody={false}`: the content scrolls itself, so the body is a column that clips. */
   .mullion-overlay-body[data-static] {
     display: flex;
