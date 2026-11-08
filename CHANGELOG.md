@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Saving settings no longer loses what this version does not recognise.** One value from a newer version (a new adapter, theme or option) used to make the Settings panel reset the whole gallery layout configuration to its defaults, and the next save stored that reset. Now a value this version cannot read is kept as it is, and the gallery uses the default in its place until a version that knows it is installed. Downgrading and upgrading again loses nothing. The classic settings page keeps such a value too: its list shows it, marked as not available in this version, so a save sends it back. (Phase 81)
 
+- **Labels with an ampersand no longer show "&#038;" on block themes.** On a theme such as Twenty Twenty-Five, the gallery's labels that contain "&" ("Viewport & Layout", "Security & Login" and others) showed the character's code instead. (Phase 81)
+
 ### Removed
 
 - **Eight settings that had no effect**: nothing in the gallery applied them, so changing one did nothing. A site that saved a value keeps working: the value is ignored, and dropped the next time settings are saved. A settings file that still includes one imports without error. (Phase 81)

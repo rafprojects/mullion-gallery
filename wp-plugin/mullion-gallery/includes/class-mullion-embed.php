@@ -117,10 +117,14 @@ class Mullion_Embed {
             ),
         ];
 
-        return 'window.__MULLION_CONFIG__ = ' . wp_json_encode($config) . ';'
-            . 'window.__MULLION_AUTH_PROVIDER__ = ' . wp_json_encode($auth_provider) . ';'
-            . 'window.__MULLION_API_BASE__ = ' . wp_json_encode($api_base) . ';'
-            . 'window.__MULLION_I18N__ = ' . wp_json_encode($i18n) . ';';
+        // [P81-B] A block theme runs wptexturize over the rendered template, this script included. A bare `<` in a
+        // string ("Mobile (< 768px)") read as a tag, the filter lost track of the script, and every later `&` became
+        // `&#038;`. Escaped, the JSON holds no `<`, `>` or `&` for it to touch, and decodes the same.
+        $flags = JSON_HEX_TAG | JSON_HEX_AMP;
+        return 'window.__MULLION_CONFIG__ = ' . wp_json_encode($config, $flags) . ';'
+            . 'window.__MULLION_AUTH_PROVIDER__ = ' . wp_json_encode($auth_provider, $flags) . ';'
+            . 'window.__MULLION_API_BASE__ = ' . wp_json_encode($api_base, $flags) . ';'
+            . 'window.__MULLION_I18N__ = ' . wp_json_encode($i18n, $flags) . ';';
     }
 
     /**

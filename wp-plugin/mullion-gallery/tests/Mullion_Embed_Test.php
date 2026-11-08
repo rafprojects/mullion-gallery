@@ -54,6 +54,27 @@ class Mullion_Embed_Test extends WP_UnitTestCase {
     }
 
     /**
+     * P81-B, found on the dev site (2026-11-08): a block theme runs `wptexturize` over the whole rendered template,
+     * this shortcode's inline config script included. One string's bare `<` ("Mobile (< 768px)") read as a tag, so
+     * the filter lost track of the script and turned every later `&` into `&#038;`, which the panel then showed.
+     */
+    public function test_the_config_script_survives_a_block_theme_texturizing_the_template() {
+        $output      = Mullion_Embed::render_shortcode();
+        $texturized  = wptexturize( $output );
+        $this->assertSame( 0, substr_count( $texturized, '&#038;' ), 'no ampersand encoded' );
+        $this->assertTrue( $output === $texturized, 'the inline config passes through wptexturize unchanged' );
+
+        // The first `};` after the assignment at which the JSON decodes is its end.
+        $start = strpos( $texturized, 'window.__MULLION_I18N__ = ' ) + strlen( 'window.__MULLION_I18N__ = ' );
+        $i18n  = null;
+        for ( $end = strpos( $texturized, '};', $start ); $end !== false && $i18n === null; $end = strpos( $texturized, '};', $end + 1 ) ) {
+            $i18n = json_decode( substr( $texturized, $start, $end + 1 - $start ), true );
+        }
+        $this->assertSame( 'Viewport & Layout', $i18n['strings']['set_md_viewport_title'] ?? null );
+        $this->assertStringContainsString( '(< 768px)', $i18n['strings']['set_fullbleed_mobile'] ?? '' );
+    }
+
+    /**
      * P79-C: the WordPress admin bar is `position: fixed` at `z-index: 99999`
      * and covered the Settings drawer header for every logged-in admin on the
      * front end. The framework's layer scale is
