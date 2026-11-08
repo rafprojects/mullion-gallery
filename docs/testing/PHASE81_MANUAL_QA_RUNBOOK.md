@@ -72,6 +72,7 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | LD1 | The surfaces moved onto the ladder, on a light theme and a dark one, in a real theme | The ladder row | Open |
 | LD2 | Floating edges, the drop zone, the request panel, the adapter list and the auth bar's buttons, after the designer's answers | The ladder answers | Open |
 | LD3 | A settings save keeps a value this build does not know | The ladder answers | Open |
+| LD4 | The neutral light button on three themes, and a locked card's request form in a second browser | The rule 28 answers | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -195,6 +196,8 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **LD2. The ladder answers.** On the dev site, on default-light, default-dark and solarized-light. Open the floating Admin menu, a select list inside a raised card (Admin panel, Access, Select Campaign), and hover any icon with a tooltip: on a light theme each has a thin darker hairline; on a dark theme each has the divider-coloured edge, and the list opened over the raised card is still clearly separated from it. Raise a toast (change a setting, close Settings without saving, reopen it and choose Discard): it is the raised ground (white on default-light) with the same edge and its coloured rail on the left. Press Tab on a gallery page as an admin: the skip link is the raised ground with that edge. Open Add Media: the drop zone is on the dialog's own ground, with darker grey dashes; drag a file over it and the dashes and ground take the primary. Sign out and open a page with a private campaign: the request-access panel on its card is solid, not see-through, with the edge. In Settings, Gallery Layout, open an adapter select: the names sit on the list's ground with no darker chip. With the auth bar in Bar mode, hover Admin Panel and Settings: they behave like any other neutral button, with no lift and no coloured edge.
 
 **LD3. A save keeps what this build does not know.** On the dev site, with WP-CLI: `wp option patch insert mullion_settings a_future_setting kept`. In the Settings panel change one setting and save. `wp option pluck mullion_settings a_future_setting` still prints `kept`. Then `wp option patch insert mullion_settings modal_close_button_size 40`, save again, and `wp option pluck mullion_settings modal_close_button_size` prints nothing: a retired setting goes.
+
+**LD4. Rule 28 and the locked card.** On the dev site, on default-light, solarized-light and darcula: select a campaign in the Admin panel; the bulk bar's Archive has a visible ground of its own, and hovering it moves further from the bar, never back toward it. Then sign out, or use a subscriber, on a page with a private campaign, in Firefox as well as Chrome: the request form on the locked card is at full strength while the card's photo and text are faded; click the email field, type an address and press Request Access; the confirmation replaces the form. With a screen reader, the card is announced as a group, "Campaign ... is locked", and the email field and the button are reachable inside it.
 
 ## Carried from P81-E
 

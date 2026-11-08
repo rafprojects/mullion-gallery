@@ -50,6 +50,10 @@ the company archive uses while revoking.
 paragraph on the 44px band under a coarse pointer. Rule 20's lightbox black is opaque, not 0.93;
 rule 22 adds the admin panel's Archive and the bulk confirm; rule 23's close cross takes a 22px box.
 
+**2026-11-08, later: rule 28 added; rule 20 extended.** From `designer-answers-rule28-2026-11-08.md`: the
+neutral `light` button's ground, and the lock chip and Locked Card Opacity under rule 20. No other rule's text
+changed.
+
 **2026-11-08: rule 20 amended.** From `designer-answers-ladder-2026-11-08.md`: a floating surface
 without a backdrop carries `raised-bd` on light themes and `border` on dark ones, with toasts, the
 skip link, a panel on a photo and the drop zone placed by it. No other rule's text changed.
@@ -518,12 +522,15 @@ its own ground.* Dialogs and drawers, which have a backdrop, are unchanged. A li
 `surfaceRaised` card on a dark theme is ΔE00 0 from its own ground, where the shadow alone fails;
 `border` is held ΔE00 3.5 from every ground by rule 14, so it always separates. Toasts take this
 ground and edge and keep their role rail, and the skip link follows. A panel over a photo (the
-request-access panel on a locked card) is opaque `surface` with the same edge: the dimmed photo
-under it is tinted by the page colour, and a bright photo can lift it close to `surface`. A drop zone
+request-access panel on a locked card, and the lock chip where there is no panel) is opaque `surface`
+with the same edge: the dimmed photo under it is tinted by the page colour, and a bright photo can
+lift it close to `surface`. It sits at full strength above anything a setting fades: Locked Card
+Opacity fades a card's content, its photo, title and text, and nothing a visitor acts on. A drop zone
 is not a floating surface but a place where something can land: it stays on the ground it sits on,
 with 2px dashes in `borderStrong`, and `primaryStroke` dashes on the primary wash while a file is over
 it. *(Designer, 2026-11-08, in
-[`designer-answers-ladder-2026-11-08.md`](correspondences/designer-answers-ladder-2026-11-08.md).)*
+[`designer-answers-ladder-2026-11-08.md`](correspondences/designer-answers-ladder-2026-11-08.md), the lock chip and the
+faded card in [`designer-answers-rule28-2026-11-08.md`](correspondences/designer-answers-rule28-2026-11-08.md).)*
 
 > **Engineering note, 2026-11-08.** The edge is the component token `floating-bd`, and `menu-bd` and
 > `tooltip-bd` derive from it, so a theme may still override either. The menu's divider is `border`,
@@ -608,6 +615,21 @@ smart guides' edge, centre and spacing, dashed for a locked guide, the marquee a
 takes its halo outside, as the selection ring does; a drop target takes it inside, because the slot
 clips anything outside. Labels sit on a `primaryFill` pill with `primaryOnFill` figures. *(Designer,
 2026-11-03 and 2026-11-04, in the same answer.)*
+
+**28. A neutral `light` button's ground sits at least ΔE00 2.0 from `surface` and `surfaceRaised`, on
+every theme, and the engine steps it when a value does not.** The side-by-side threshold this spec
+already uses. The step moves its lightness away from the grounds, darker on light themes and lighter
+on dark, holding hue, and stops before the button's label falls under 4.5:1. A control's fill is not
+a rung, so on a dark theme it may sit above `surfaceRaised`: the ceiling is about containers, and a
+button contains nothing. The hover moves the same way, at least ΔE00 2.0 further on, under the same
+stop, so a hover always moves away from the panel. Both are their own tokens, `neutral-wash` and
+`neutral-wash-strong`, so the other uses of `surface2` and `surface3` stay. If there is no room, CI
+fails and names the theme. *(Designer, 2026-11-08, in
+[`designer-answers-ladder-2026-11-08.md`](correspondences/designer-answers-ladder-2026-11-08.md) and
+[`designer-answers-rule28-2026-11-08.md`](correspondences/designer-answers-rule28-2026-11-08.md). Measured before
+building: under 2.0 on two light themes and ten of fourteen dark ones, darcula the worst at 0.99. Built, the
+bundled themes clear it with labels at 4.52:1 or better; on seven of the ten dark themes the step stops between
+`surface` and `surfaceRaised`, and only darcula, nord and solarized-dark sit above the top rung.)*
 
 ---
 
