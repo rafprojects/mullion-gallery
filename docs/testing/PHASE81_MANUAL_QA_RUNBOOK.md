@@ -22,6 +22,19 @@
 
 The gallery mounts in a shadow root, so its styles are not in `document.styleSheets`; see §0 of [ACCESSIBILITY_MANUAL_AUDIT.md](../guides/ACCESSIBILITY_MANUAL_AUDIT.md) before inspecting anything.
 
+### What a browser checks on the dev site
+
+Much of a check here can be run by a browser against the dev site itself, in its real theme, so a person is left with what only a person can do: hear a screen reader, use a touch screen, look. `e2e-devsite/` holds those parts (P81-B, "The runbook on the dev site"). It is not part of `npm run test:e2e`; it needs a build deployed to the dev site.
+
+```bash
+export MULLION_DEVSITE_USER=... MULLION_DEVSITE_PASSWORD=... MULLION_DEVSITE_WP_PATH=...   # the /see-wp skill has them
+export DEVSITE_OUT=~/projects/mullion-gallery-work/research/p81b-devsite/shots            # screenshots for review
+npx playwright test -c playwright.devsite.config.ts                       # every check, Chromium
+npx playwright test -c playwright.devsite.config.ts --project=firefox     # LD4's second browser (D2)
+```
+
+It makes its own test data once and reuses it: pages titled "Mullion QA: ...", campaigns of the same name, the "Mullion QA Archive" space, a layout template, and two users, `mullion-qa-editor` (granted that space) and `mullion-qa-editor-no-grant`, whose passwords it resets on every run. Whatever a check changes (the settings, a space's overrides, the template) it puts back exactly. A check's status below says which part the browser settled; the rest of the check is still a person's.
+
 ---
 
 ## Status
@@ -29,30 +42,30 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | ID | Check | From | Status |
 |---|---|---|---|
 | AC1 | A screen reader announces a select's active option on the shadow-mounted gallery | Acceptance criteria | Open |
-| AC2 | The "Template updated in another tab" warning stays until it is dismissed | Acceptance criteria | Open |
-| AC3 | On a page with two galleries, one toast and one confirm dialog | Acceptance criteria | Open |
-| WP1 | The wp-admin apps: dialogs, drawers and selects, with WordPress's styles present | P77-B's pass, criterion C10 | Open |
-| AB1 | Two galleries on one page in a real theme: one Admin button and the skip link | Auth bar follow-up | Open |
+| AC2 | The "Template updated in another tab" warning stays until it is dismissed | Acceptance criteria | ✔ 2026-11-08, build 3a4a7d02, by the browser (`builder.spec.ts`): still up after 12 seconds, gone on its close |
+| AC3 | On a page with two galleries, one toast and one confirm dialog | Acceptance criteria | ✘ 2026-11-08, build 3a4a7d02: the restore question could not be answered. Fixed in d811e07f; run again on a build that has it |
+| WP1 | The wp-admin apps: dialogs, drawers and selects, with WordPress's styles present | P77-B's pass, criterion C10 | ✘ 2026-11-08, build 3a4a7d02, by the browser (`wp-admin.spec.ts`): WordPress's heading ink and margins reach the drawer; the title named the space by number (fixed in 1c48c471). The overlays, Escape, the outside click and focus return pass |
+| AB1 | Two galleries on one page in a real theme: one Admin button and the skip link | Auth bar follow-up | ✔ 2026-11-08, build 3a4a7d02, by the browser (`two-galleries.spec.ts`), every part |
 | AB2 | A screen reader on the Admin menu's "Signed in as" line and its space items | Auth bar follow-up | Open |
-| ST1 | The Settings panel in a real theme, at desktop and phone widths | Settings batch | Open |
+| ST1 | The Settings panel in a real theme, at desktop and phone widths | Settings batch | ✘ 2026-11-08, build 3a4a7d02: no section header showed a focus ring. Fixed in 13eda796; run `settings-walk.spec.ts` again on a build that has it |
 | ST2 | A screen reader on the unit list | Settings batch | Open |
 | TY1 | The Typography panel with a saved theme and with none | Settings follow-up | Open |
 | TY2 | A screen reader on an element's "N set" count and its Reset | Settings follow-up | Open |
 | TY3 | A touch screen: a vertical swipe on a number label scrolls, a sideways drag changes the value | Settings and Typography follow-ups | Open |
 | TY4 | Real Chrome: a click on a number label shows no "Press Esc" bubble | Typography follow-up | Open |
-| TY5 | The viewer's cover with real photos: the photo whole, title and date below it on surface | Third and fourth Typography batches | Open |
+| TY5 | The viewer's cover with real photos: the photo whole, title and date below it on surface | Third and fourth Typography batches | Open; the cover over a real photo on the review sheets (2026-11-08, build 3a4a7d02) |
 | TY6 | A screen reader on the badges' note under Color | Third Typography batch | Open |
 | TY7 | The three gear popovers: the typography closed under its row, fields one a row, clear of the bar | Third and fourth Typography batches | Open |
-| TY8 | A placeholder converts when its field's unit changes, in Settings and a popover | Fourth Typography batch | Open |
+| TY8 | A placeholder converts when its field's unit changes, in Settings and a popover | Fourth Typography batch | Settings half ✔ 2026-11-08, build 3a4a7d02, by the browser (`typography.spec.ts`); the gear popover half Open |
 | TY9 | A screen reader on the custom-gallery icon's name, with its parentheses | Fourth Typography follow-up | Open |
-| UP1 | Each upload dialog when the connection really drops | Upload dialogs batch | Open |
+| UP1 | Each upload dialog when the connection really drops | Upload dialogs batch | The row's Add media ✔ 2026-11-08, build 3a4a7d02, by the browser (`uploads.spec.ts`); the other three dialogs Open |
 | UP2 | Each upload dialog closed mid-upload over a slow connection | Upload follow-up | Open |
 | UP3 | A screen reader on the reason line and the toast's Open | Upload dialogs and follow-up | Open |
 | AP1 | A kept upload list stays with its campaign, in all four places | Admin panel batch | Open |
 | AP2 | Keyboard and screen reader on a campaign row's Edit and More actions | Admin panel batch | Open |
 | AP3 | Dialogs are announced by their title alone | Admin panel batch | Open |
-| AP4 | The campaign list on a phone | Admin panel batch | Open |
-| AP5 | The gallery config editor asks before discarding a change | Admin panel follow-up | Open |
+| AP4 | The campaign list on a phone | Admin panel batch | Layout ✔ 2026-11-08, build 3a4a7d02, by the browser (`admin.spec.ts`); tapping on a real phone Open |
+| AP5 | The gallery config editor asks before discarding a change | Admin panel follow-up | ✔ 2026-11-08, build 3a4a7d02, by the browser (`admin.spec.ts`); its other answer reads "Cancel", not "Keep editing" (see the check) |
 | AP6 | The four dialog headers and the row menu on a phone and with a screen reader | Admin panel follow-up | Open |
 | BC1 | The builder's chrome at every zoom, with a mouse and on a touch screen | Builder batch, part 1 | Open |
 | BC2 | Resizing and rotating a slot from its screen-sized handles | Builder batch, part 1 | Open |
@@ -66,15 +79,27 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | BF5 | The Layers treegrid and the dock's tablists with a screen reader, and a row's actions on touch | Builder batch 3d | Open |
 | BF6 | Guides by keyboard with a screen reader, and the focus ring along a guide on a light and a dark layout | Builder batch 3d, the Layers answers | Open |
 | FB1 | The gallery's fallback image on the real site, on a light and a dark theme | The fallback image row | Open |
-| IR1 | The viewer's slides follow the site's Image Border Radius, and the picker's thumbnails | The image-radius row | Open |
+| IR1 | The viewer's slides follow the site's Image Border Radius, and the picker's thumbnails | The image-radius row | Slides and thumbnails ✔ 2026-11-08, build 3a4a7d02, by the browser (`viewer.spec.ts`); the cover's corners are on the review sheet |
 | SP1 | Choosing a space by keyboard on the wp-admin Spaces page, with a screen reader | The Spaces row | Open |
-| SP2 | Archiving and restoring a space on the real site, as a system admin and as a granted editor | The Spaces answers | Open |
-| LD1 | The surfaces moved onto the ladder, on a light theme and a dark one, in a real theme | The ladder row | Open |
-| LD2 | Floating edges, the drop zone, the request panel, the adapter list and the auth bar's buttons, after the designer's answers | The ladder answers | Open |
-| LD3 | A settings save keeps a value this build does not know | The ladder answers | Open |
-| LD4 | The neutral light button on three themes, and a locked card's request form in a second browser | The rule 28 answers | Open |
-| G1 | A setting from a newer version survives a save on the dev site | P81-G | Open |
+| SP2 | Archiving and restoring a space on the real site, as a system admin and as a granted editor | The Spaces answers | ✔ 2026-11-08, build 3a4a7d02, by the browser (`spaces.spec.ts`), every part |
+| LD1 | The surfaces moved onto the ladder, on a light theme and a dark one, in a real theme | The ladder row | Open; captures on the review sheets (2026-11-08, build 3a4a7d02) for a person to look at |
+| LD2 | Floating edges, the drop zone, the request panel, the adapter list and the auth bar's buttons, after the designer's answers | The ladder answers | Open; captures on the review sheets (2026-11-08, build 3a4a7d02) for a person to look at |
+| LD3 | A settings save keeps a value this build does not know | The ladder answers | ✔ 2026-11-08, build 3a4a7d02, by the browser (`settings.spec.ts`) |
+| LD4 | The neutral light button on three themes, and a locked card's request form in a second browser | The rule 28 answers | Open; the bulk bar on the review sheets (2026-11-08, build 3a4a7d02); the locked card in Firefox and the reader half to come |
+| G1 | A setting from a newer version survives a save on the dev site | P81-G | ✘ 2026-11-08, build 3a4a7d02: the classic page sent a known theme back. Fixed in bfa2b969; run `settings.spec.ts` again on a build that has it |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
+
+### What is left for a person, by sitting
+
+With the browser's parts done, the rest falls into a few sittings, each needing one thing set up once.
+
+| Sitting | Needs | Checks, or the part of them still open |
+|---|---|---|
+| A screen reader | NVDA with Firefox or Chrome | AC1, AB2, ST2, TY2, TY6, TY9, UP3, AP2, AP3, AP6's reader half, BP1, BF1 to BF6's reader halves, SP1, LD4's reader half, E1 |
+| A touch screen | a phone or tablet on the dev site | TY3, AP4's tapping, AP6 on a phone, the touch halves of BC1, BC2, BP2 and BF5 |
+| Real Chrome | a desktop window | TY4 |
+| The review sheet | the screenshots in `DEVSITE_OUT`, laid out with `compose-sheet.py` | LD1, LD2 and LD4 on their themes, TY5, IR1's cover corners, ST1's tabs at both widths |
+| Not yet given to the browser | the dev site | TY1, TY7, the other three dialogs of UP1, UP2, AP1, FB1, and the builder's BC1 to BC3, BP2 and BF2 to BF6 by mouse: each could be, in a later session |
 
 ---
 
@@ -86,9 +111,13 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 
 **AC3. One toast and one dialog on a two-gallery page.** On the page with two galleries, raise a toast (archive a campaign from its viewer: "Campaign archived."). Then raise a confirmation: open Settings, change a field, reload the page without saving, and open Settings again, which asks "Unsaved settings found". Expected: one toast and one dialog, not one per gallery, and Restore restores once.
 
+*2026-11-08, build 3a4a7d02:* "Unsaved settings found" opened under the Settings drawer, which the modal stack made inert, so neither Restore nor Discard could be pressed. The panel now asks before its drawer opens (d811e07f, P81-B "The runbook on the dev site").
+
 ## The wp-admin apps
 
 **WP1. Dialogs, drawers and selects under WordPress's styles.** In wp-admin, open Gallery Spaces and the Asset Library. Exercise P77-B's list: a drawer over the admin menu, a modal opened from inside the drawer, a select's list inside the drawer, and Escape and a click outside to dismiss each. Expected: nothing is covered by the admin bar or menu, every list opens above its dialog, focus returns to what opened it, and WordPress's form styles do not leak into ours. Repeat after any batch that changes the framework's dialogs; the Admin panel batch did (the header's actions slot), so check that the dialogs' titles and buttons still sit as before.
+
+*2026-11-08, build 3a4a7d02:* on Gallery Spaces the wp-admin apps are not in a shadow root, and WordPress's unlayered admin rules beat the framework's layered ones. Inside the Settings drawer every `h2` and `h3` takes WordPress's ink, #1d2327, on the drawer's dark ground (about 1.2:1, the title and section names unreadable), and its 1em heading and paragraph margins. The title also read "Settings Space 15", now the space's name (1c48c471). How to keep WordPress's rules out is a decision with the user (P81-B "The runbook on the dev site").
 
 ## The auth bar
 
@@ -99,6 +128,8 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 ## Settings
 
 **ST1. The panel in a real theme.** On the dev site, open Settings and walk every tab and every section, at a desktop width and at a phone width. Expected: nothing cut off at any edge, no sideways scrolling, and every focus ring whole. The suite measures this in its hostile-host fixture; a real theme can bring rules the fixture lacks.
+
+*2026-11-08, build 3a4a7d02:* no section header showed a focus ring: the separated accordion item clips, and the control's outset ring lay wholly outside it, so focusing one changed no pixel. The control takes the inset ring now (13eda796). The tab strip scrolls sideways by design and is not counted.
 
 **ST2. The unit list with a screen reader.** Tab to a unit field's unit slot and open it. Expected: the units are read as options, and the chosen unit when the list closes.
 
@@ -147,6 +178,8 @@ The four dialogs: the Admin panel's Media tab (Add Media), a campaign row's Add 
 **AP4. The campaign list on a phone.** On a phone, open the Admin panel. Each campaign's card shows Edit and the dots button, the menu fits on screen, and every item can be tapped without hitting its neighbour.
 
 **AP5. The config editor's question.** Open a gallery config editor (a campaign viewer's More actions, Edit campaign gallery), and close it without changing anything: it closes at once. Change one field, then try each way out (Cancel, the close, Escape, a click outside): each asks "Discard changes?". Keep editing returns to the editor with the change; Discard closes it and the change is gone.
+
+*2026-11-08:* the question's other answer reads "Cancel" here and in the campaign editor; "Keep editing" is the Layout Builder's own question. Asked of the designer whether they should read the same.
 
 **AP6. Headers and the row menu.** On a phone, open the campaign editor, Settings and Keyboard Shortcuts: the buttons and the close fit on the header's row, with the divider between them, and Save is not hard against the close. With a screen reader, the divider is not announced. Open a row's More actions: Delete is in a group of its own, after a separator, and the separators are not read as items.
 
@@ -201,6 +234,8 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **LD4. Rule 28 and the locked card.** On the dev site, on default-light, solarized-light and darcula: select a campaign in the Admin panel; the bulk bar's Archive has a visible ground of its own, and hovering it moves further from the bar, never back toward it. Then sign out, or use a subscriber, on a page with a private campaign, in Firefox as well as Chrome (Firefox is also release step D2): the request form on the locked card is at full strength; the photo, company badge and brand edge are faded, and the title, description, tags and counts are muted but plainly readable, not see-through; click the email field, type an address and press Request Access; the confirmation replaces the form. With a screen reader, the card is announced as a group, "Campaign ... is locked", and the email field and the button are reachable inside it.
 
 **G1. A newer version's settings survive a save.** On the dev site, with WP-CLI, give the gallery a theme and an adapter this version does not have: `wp option patch update mullion_settings theme a-newer-theme`, and `wp option patch update mullion_settings gallery_config breakpoints tablet image adapterId a-newer-adapter`. Open the gallery: it draws with the default theme, and at tablet width with the classic adapter, with no error (`getTheme` and `resolveAdapter` fall back). Open Settings, change any one setting and save, then `wp option get mullion_settings --format=json` still shows `a-newer-theme` and `a-newer-adapter`. Save once more from the classic settings page (Settings, Mullion in wp-admin) and check again.
+
+*2026-11-08, build 3a4a7d02:* the panel's save kept both values; the classic page's save did not, since its theme list had no option for the stored one and the browser sent the first. Each of its lists now offers the stored value (bfa2b969).
 
 ## Carried from P81-E
 
