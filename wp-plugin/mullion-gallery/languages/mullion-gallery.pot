@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-08T15:17:53+00:00\n"
+"POT-Creation-Date: 2026-11-08T16:39:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mullion-gallery\n"
@@ -18,7 +18,7 @@ msgstr ""
 #. Author of the plugin
 #: mullion-gallery.php
 #: includes/class-mullion-cpt.php:74
-#: includes/settings/class-mullion-settings-core-fields.php:193
+#: includes/settings/class-mullion-settings-core-fields.php:215
 msgid "Mullion"
 msgstr ""
 
@@ -2304,28 +2304,28 @@ msgid "Default Layout"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:599
-#: includes/settings/class-mullion-settings-core-fields.php:328
+#: includes/settings/class-mullion-settings-core-fields.php:352
 msgid "Default layout for displaying gallery items."
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:600
 #: includes/i18n/class-mullion-frontend-strings.php:1256
 #: includes/i18n/class-mullion-frontend-strings.php:2413
-#: includes/settings/class-mullion-settings-core-fields.php:315
+#: includes/settings/class-mullion-settings-core-fields.php:338
 msgid "Grid"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:601
 #: includes/i18n/class-mullion-frontend-strings.php:1649
 #: includes/i18n/class-mullion-frontend-strings.php:1688
-#: includes/settings/class-mullion-settings-core-fields.php:316
+#: includes/settings/class-mullion-settings-core-fields.php:339
 msgid "Masonry"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:602
 #: includes/i18n/class-mullion-frontend-strings.php:1257
 #: includes/i18n/class-mullion-frontend-strings.php:1685
-#: includes/settings/class-mullion-settings-core-fields.php:317
+#: includes/settings/class-mullion-settings-core-fields.php:340
 msgid "Carousel"
 msgstr ""
 
@@ -2335,7 +2335,7 @@ msgid "Items Per Page"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:604
-#: includes/settings/class-mullion-settings-core-fields.php:350
+#: includes/settings/class-mullion-settings-core-fields.php:374
 msgid "Number of items to display per page (1-100)."
 msgstr ""
 
@@ -4045,7 +4045,7 @@ msgid "Enable Lightbox"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:1016
-#: includes/settings/class-mullion-settings-core-fields.php:372
+#: includes/settings/class-mullion-settings-core-fields.php:396
 msgid "Enable fullscreen lightbox when clicking gallery items."
 msgstr ""
 
@@ -5904,7 +5904,7 @@ msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:1639
 #: includes/i18n/class-mullion-frontend-strings.php:1642
-#: includes/settings/class-mullion-settings-core-fields.php:200
+#: includes/settings/class-mullion-settings-core-fields.php:222
 msgid "Classic"
 msgstr ""
 
@@ -9826,7 +9826,7 @@ msgid "{{value}} · theme"
 msgstr ""
 
 #: includes/i18n/class-mullion-frontend-strings.php:2883
-#: includes/settings/class-mullion-settings-core-fields.php:192
+#: includes/settings/class-mullion-settings-core-fields.php:214
 #: includes/settings/class-mullion-settings-renderer.php:262
 msgid "Default"
 msgstr ""
@@ -10806,283 +10806,289 @@ msgstr ""
 msgid "Analytics events older than this many days are purged. 0 = keep indefinitely."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:23
+#. translators: %s: a stored setting value this version of the plugin does not offer.
+#: includes/settings/class-mullion-settings-core-fields.php:33
+#, php-format
+msgid "%s (not available in this version)"
+msgstr ""
+
+#: includes/settings/class-mullion-settings-core-fields.php:43
 msgid "Configure how the gallery authenticates with the WordPress REST API."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:32
+#: includes/settings/class-mullion-settings-core-fields.php:52
 msgid "Configure default display settings for galleries."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:41
+#: includes/settings/class-mullion-settings-core-fields.php:61
 msgid "Global auth bar appearance. Override per-page with the auth_bar_mode shortcode attribute."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:52
+#: includes/settings/class-mullion-settings-core-fields.php:72
 msgid "Floating (circular icon, bottom-right)"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:53
+#: includes/settings/class-mullion-settings-core-fields.php:73
 msgid "Draggable (movable floating icon)"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:54
+#: includes/settings/class-mullion-settings-core-fields.php:74
 msgid "Bar (full-width sticky bar)"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:55
+#: includes/settings/class-mullion-settings-core-fields.php:75
 msgid "Auto-hide (bar hides on scroll)"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:56
+#: includes/settings/class-mullion-settings-core-fields.php:76
 msgid "Minimal (thin strip, ≤32px)"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:67
+#: includes/settings/class-mullion-settings-core-fields.php:88
 msgid "How the authentication bar appears on all gallery pages. Use the auth_bar_mode shortcode attribute to override on a specific page."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:88
+#: includes/settings/class-mullion-settings-core-fields.php:109
 msgid "Minimum distance from viewport edges when dragging (draggable mode only)."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:99
+#: includes/settings/class-mullion-settings-core-fields.php:120
 msgid "Configure caching and performance settings."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:110
+#: includes/settings/class-mullion-settings-core-fields.php:131
 msgid "WordPress JWT (Recommended)"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:111
+#: includes/settings/class-mullion-settings-core-fields.php:132
 msgid "None (Public Access Only)"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:122
+#: includes/settings/class-mullion-settings-core-fields.php:144
 msgid "Select the authentication method for REST API access."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:126
+#: includes/settings/class-mullion-settings-core-fields.php:148
 msgid "Test Connection"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:148
+#: includes/settings/class-mullion-settings-core-fields.php:170
 msgid "Leave empty to use the current site URL. Only change this for multi-site or headless setups."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:194
+#: includes/settings/class-mullion-settings-core-fields.php:216
 msgid "Mullion Light"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:196
+#: includes/settings/class-mullion-settings-core-fields.php:218
 msgid "Material"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:197
+#: includes/settings/class-mullion-settings-core-fields.php:219
 msgid "Material Dark"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:198
+#: includes/settings/class-mullion-settings-core-fields.php:220
 msgid "Material Light"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:201
+#: includes/settings/class-mullion-settings-core-fields.php:223
 msgid "Darcula"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:202
+#: includes/settings/class-mullion-settings-core-fields.php:224
 msgid "Nord"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:204
+#: includes/settings/class-mullion-settings-core-fields.php:226
 msgid "Solarized"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:205
+#: includes/settings/class-mullion-settings-core-fields.php:227
 msgid "Solarized Dark"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:206
+#: includes/settings/class-mullion-settings-core-fields.php:228
 msgid "Solarized Light"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:208
+#: includes/settings/class-mullion-settings-core-fields.php:230
 msgid "Accessibility"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:209
+#: includes/settings/class-mullion-settings-core-fields.php:231
 msgid "High Contrast"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:211
+#: includes/settings/class-mullion-settings-core-fields.php:233
 msgid "Community"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:212
+#: includes/settings/class-mullion-settings-core-fields.php:234
 msgid "Catppuccin Mocha"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:213
+#: includes/settings/class-mullion-settings-core-fields.php:235
 msgid "Catppuccin Latte"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:214
+#: includes/settings/class-mullion-settings-core-fields.php:236
 msgid "Tokyo Night"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:215
+#: includes/settings/class-mullion-settings-core-fields.php:237
 msgid "Gruvbox Dark"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:216
+#: includes/settings/class-mullion-settings-core-fields.php:238
 msgid "GitHub Light"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:218
+#: includes/settings/class-mullion-settings-core-fields.php:240
 msgid "Neon"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:219
+#: includes/settings/class-mullion-settings-core-fields.php:241
 msgid "Cyberpunk"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:220
+#: includes/settings/class-mullion-settings-core-fields.php:242
 msgid "Synthwave '84"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:222
+#: includes/settings/class-mullion-settings-core-fields.php:244
 msgid "Artistic"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:223
+#: includes/settings/class-mullion-settings-core-fields.php:245
 msgid "Sunset Boulevard"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:224
+#: includes/settings/class-mullion-settings-core-fields.php:246
 msgid "Ocean Breeze"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:225
+#: includes/settings/class-mullion-settings-core-fields.php:247
 msgid "Crimson Canvas"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:226
+#: includes/settings/class-mullion-settings-core-fields.php:248
 msgid "Forest Whisper"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:227
+#: includes/settings/class-mullion-settings-core-fields.php:249
 msgid "Midnight Rose"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:229
+#: includes/settings/class-mullion-settings-core-fields.php:251
 msgid "Seasonal"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:230
+#: includes/settings/class-mullion-settings-core-fields.php:252
 msgid "Halloween"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:231
+#: includes/settings/class-mullion-settings-core-fields.php:253
 msgid "Reverse Halloween"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:252
+#: includes/settings/class-mullion-settings-core-fields.php:275
 msgid "Default color theme for gallery display. Users can override this if allowed below."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:274
+#: includes/settings/class-mullion-settings-core-fields.php:297
 msgid "Allow visitors to switch themes via the gallery UI."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:277
+#: includes/settings/class-mullion-settings-core-fields.php:300
 msgid "When disabled, the gallery will always use the theme selected above and hide the theme picker from visitors."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:299
+#: includes/settings/class-mullion-settings-core-fields.php:322
 msgid "Keep React DevTools names and emit DOM component markers in deployed builds."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:302
+#: includes/settings/class-mullion-settings-core-fields.php:325
 msgid "Adds explicit component names for React DevTools in production builds and injects data-mullion-component/data-mullion-slot attributes for browser Elements inspection, QA selectors, and UI-surface debugging."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:394
+#: includes/settings/class-mullion-settings-core-fields.php:418
 msgid "Enable smooth animations and transitions."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:397
+#: includes/settings/class-mullion-settings-core-fields.php:421
 msgid "Disable for better performance on low-end devices."
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:410
+#: includes/settings/class-mullion-settings-core-fields.php:434
 msgid "Disabled"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:411
+#: includes/settings/class-mullion-settings-core-fields.php:435
 msgid "10 seconds"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:412
+#: includes/settings/class-mullion-settings-core-fields.php:436
 msgid "30 seconds"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:413
+#: includes/settings/class-mullion-settings-core-fields.php:437
 msgid "1 minute"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:414
+#: includes/settings/class-mullion-settings-core-fields.php:438
 msgid "5 minutes"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:415
+#: includes/settings/class-mullion-settings-core-fields.php:439
 msgid "15 minutes"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:416
+#: includes/settings/class-mullion-settings-core-fields.php:440
 msgid "20 minutes"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:417
+#: includes/settings/class-mullion-settings-core-fields.php:441
 msgid "30 minutes"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:418
+#: includes/settings/class-mullion-settings-core-fields.php:442
 msgid "45 minutes"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:419
+#: includes/settings/class-mullion-settings-core-fields.php:443
 msgid "1 hour"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:420
+#: includes/settings/class-mullion-settings-core-fields.php:444
 msgid "2 hours"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:421
+#: includes/settings/class-mullion-settings-core-fields.php:445
 msgid "4 hours"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:422
+#: includes/settings/class-mullion-settings-core-fields.php:446
 msgid "8 hours"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:423
+#: includes/settings/class-mullion-settings-core-fields.php:447
 msgid "12 hours"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:424
+#: includes/settings/class-mullion-settings-core-fields.php:448
 msgid "1 day"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:425
+#: includes/settings/class-mullion-settings-core-fields.php:449
 msgid "3 days"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:426
+#: includes/settings/class-mullion-settings-core-fields.php:450
 msgid "1 week"
 msgstr ""
 
-#: includes/settings/class-mullion-settings-core-fields.php:437
+#: includes/settings/class-mullion-settings-core-fields.php:462
 msgid "How long to cache API responses. Higher values improve performance but show stale data."
 msgstr ""
 

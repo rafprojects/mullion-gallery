@@ -10904,3 +10904,8 @@ msgstr "Visibilité des cartes pendant que la galerie glisse vers une autre page
 
 msgid "Test mode"
 msgstr "Mode test"
+
+#. translators: %s: a stored setting value this version of the plugin does not offer.
+#, php-format
+msgid "%s (not available in this version)"
+msgstr "%s (indisponible dans cette version)"

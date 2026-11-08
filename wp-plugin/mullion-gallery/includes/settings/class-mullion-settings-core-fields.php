@@ -15,6 +15,26 @@ if (!defined('ABSPATH')) {
 class Mullion_Settings_Core_Fields {
 
     /**
+     * P81-G: a stored value this build does not offer is shown as one more option, selected, so saving the page sends
+     * it back as it was instead of the form's first option (found on the dev site, 2026-11-08).
+     *
+     * @param mixed $value The stored value.
+     * @param array $known The values this build offers.
+     * @return void
+     */
+    private static function render_kept_option($value, array $known) {
+        if (!is_scalar($value) || (string) $value === '' || in_array((string) $value, array_map('strval', $known), true)) {
+            return;
+        }
+        printf(
+            '<option value="%1$s" selected>%2$s</option>',
+            esc_attr((string) $value),
+            /* translators: %s: a stored setting value this version of the plugin does not offer. */
+            esc_html(sprintf(__('%s (not available in this version)', 'mullion-gallery'), (string) $value))
+        );
+    }
+
+    /**
      * Render authentication section description.
      *
      * @return void
@@ -57,6 +77,7 @@ class Mullion_Settings_Core_Fields {
         ];
         ?>
         <select name="<?php echo esc_attr(Mullion_Settings::OPTION_NAME); ?>[auth_bar_display_mode]" id="mullion_auth_bar_display_mode">
+            <?php self::render_kept_option($value, array_keys($options)); ?>
             <?php foreach ($options as $key => $label) : ?>
                 <option value="<?php echo esc_attr($key); ?>" <?php selected($value, $key); ?>>
                     <?php echo esc_html($label); ?>
@@ -112,6 +133,7 @@ class Mullion_Settings_Core_Fields {
         ];
         ?>
         <select name="<?php echo esc_attr(Mullion_Settings::OPTION_NAME); ?>[auth_provider]" id="mullion_auth_provider">
+            <?php self::render_kept_option($value, array_keys($options)); ?>
             <?php foreach ($options as $key => $label) : ?>
                 <option value="<?php echo esc_attr($key); ?>" <?php selected($value, $key); ?>>
                     <?php echo esc_html($label); ?>
@@ -238,6 +260,7 @@ class Mullion_Settings_Core_Fields {
         $theme_groups = self::get_theme_groups();
         ?>
         <select name="<?php echo esc_attr(Mullion_Settings::OPTION_NAME); ?>[theme]" id="mullion_theme">
+            <?php self::render_kept_option($value, array_merge(...array_map('array_keys', array_values($theme_groups)))); ?>
             <?php foreach ($theme_groups as $group_label => $options) : ?>
                 <optgroup label="<?php echo esc_attr($group_label); ?>">
                     <?php foreach ($options as $key => $label) : ?>
@@ -318,6 +341,7 @@ class Mullion_Settings_Core_Fields {
         ];
         ?>
         <select name="<?php echo esc_attr(Mullion_Settings::OPTION_NAME); ?>[gallery_layout]" id="mullion_gallery_layout">
+            <?php self::render_kept_option($value, array_keys($options)); ?>
             <?php foreach ($options as $key => $label) : ?>
                 <option value="<?php echo esc_attr($key); ?>" <?php selected($value, $key); ?>>
                     <?php echo esc_html($label); ?>
@@ -427,6 +451,7 @@ class Mullion_Settings_Core_Fields {
         ];
         ?>
         <select name="<?php echo esc_attr(Mullion_Settings::OPTION_NAME); ?>[cache_ttl]" id="mullion_cache_ttl">
+            <?php self::render_kept_option($value, array_keys($options)); ?>
             <?php foreach ($options as $seconds => $label) : ?>
                 <option value="<?php echo esc_attr($seconds); ?>" <?php selected($value, $seconds); ?>>
                     <?php echo esc_html($label); ?>

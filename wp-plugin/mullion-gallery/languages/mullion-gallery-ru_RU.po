@@ -10973,3 +10973,8 @@ msgstr "Насколько видны карточки, пока галерея 
 
 msgid "Test mode"
 msgstr "Тестовый режим"
+
+#. translators: %s: a stored setting value this version of the plugin does not offer.
+#, php-format
+msgid "%s (not available in this version)"
+msgstr "%s (недоступно в этой версии)"

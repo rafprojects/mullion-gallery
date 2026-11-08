@@ -162,6 +162,27 @@ class Mullion_P81G_Forward_Compat_Test extends WP_UnitTestCase {
         $this->assertSame('kept', $overrides['a_newer_override'] ?? null);
     }
 
+    /**
+     * Found on the dev site (2026-11-08): the classic page's selects listed only what this build knows, so a stored
+     * theme from a newer version had no option and the browser submitted the first one, a known value the save kept.
+     * The stored value is offered as one more option, selected, so the page sends it back as it was.
+     */
+    public function test_the_classic_page_offers_a_stored_value_it_does_not_know_so_a_save_sends_it_back() {
+        update_option(Mullion_Settings::OPTION_NAME, ['theme' => 'a-newer-theme', 'gallery_layout' => 'a-newer-layout']);
+        foreach (['render_theme_field' => 'a-newer-theme', 'render_layout_field' => 'a-newer-layout'] as $render => $kept) {
+            ob_start();
+            Mullion_Settings_Core_Fields::$render();
+            $html = (string) ob_get_clean();
+            $this->assertMatchesRegularExpression('/<option value="' . preg_quote($kept, '/') . '"\s+selected/', $html, $render);
+        }
+
+        update_option(Mullion_Settings::OPTION_NAME, ['theme' => 'default-light']);
+        ob_start();
+        Mullion_Settings_Core_Fields::render_theme_field();
+        $html = (string) ob_get_clean();
+        $this->assertStringNotContainsString('not available in this version', $html, 'a known value adds nothing');
+    }
+
     public function test_a_stored_value_that_is_not_safe_text_is_not_carried_through() {
         update_option(Mullion_Settings::OPTION_NAME, ['a_newer_version_setting' => '<script>alert(1)</script>']);
         $saved = Mullion_Settings::sanitize_settings([]);

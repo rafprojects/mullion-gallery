@@ -10835,3 +10835,8 @@ msgstr "图库滑动到另一页时卡片的可见程度。0 表示滑动期间�
 
 msgid "Test mode"
 msgstr "测试模式"
+
+#. translators: %s: a stored setting value this version of the plugin does not offer.
+#, php-format
+msgid "%s (not available in this version)"
+msgstr "%s（此版本不可用）"

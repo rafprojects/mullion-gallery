@@ -10904,3 +10904,8 @@ msgstr "Grado de visibilidad de las tarjetas mientras la galería se desliza a o
 
 msgid "Test mode"
 msgstr "Modo de prueba"
+
+#. translators: %s: a stored setting value this version of the plugin does not offer.
+#, php-format
+msgid "%s (not available in this version)"
+msgstr "%s (no disponible en esta versión)"
