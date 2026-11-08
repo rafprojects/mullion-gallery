@@ -397,6 +397,18 @@ P76-I-2, Option D, deferred 2026-08-28 as complementary to the chosen Option A.*
 
 **Effort:** Small (a two-line header edit) | **Impact:** Low-Medium — completes the vendor identity that the WP.org account started, and it is the field users actually see in wp-admin.
 
+### Campaign Viewer: Title and Content on One Edge
+
+**Origin:** deferred from [PHASE81_REPORT.md](PHASE81_REPORT.md) P81-B (carried row "The viewer's title and content edge"), by the designer's word in `designer-signoff-gallery-fallback-2026-11-05.md`: it belongs to the next viewer pass, not to the migration.
+
+**Context:** In the campaign viewer with no cover image, the title block starts at the dialog's edge while "About" and its text start about 100px further in. The step was there under the cover too, hidden by the photo. Found while building the gallery's fallback image (2026-11-05).
+
+**What to implement:** Start the title block and the content on one edge, with and without a cover, at every viewer width. Send before-and-after captures to the designer with the rest of that viewer pass.
+
+**Effort:** Small | **Impact:** Low-Medium: the viewer is the one admin-built surface every visitor sees.
+
+---
+
 ### Hover-Glow Default Over Hostile Imagery — designer verification screenshots
 
 **Origin:** Designer response to the v2 design docs ([`docs/design/correspondences/designer-response-v2-notes.md`](design/correspondences/designer-response-v2-notes.md) §3), 2026-09-01. Non-blocking; nothing gates on it.
@@ -658,6 +670,18 @@ Transparent silent refresh of the in-memory JWT access token before expiry via a
 **Dependencies / risk:** The component has two mount points (admin-panel modal and the standalone WP-admin page) with different widths — a master/detail layout has to work in both, which is the main design constraint and the reason this is a pass rather than a quick fix. `SpaceManagementView.test.tsx` drives the current tab structure directly (`clickTab('Access')`, `selectSpace(name)`), so the suite will need rewriting alongside, not after. The restore endpoint is additive and independently shippable — it can land before the layout work if the UX decision stalls.
 
 **Effort:** Medium-Large (Medium for the restore endpoint + archived filter alone) | **Impact:** Medium-High — Spaces is the top-level organizing concept of the plugin and its admin surface is the most-used multi-step flow; the archived-space gap is also a correctness-adjacent hole users can fall into (P75-J).
+
+---
+
+### Three Editors, One Way to Keep Unsaved Changes
+
+**Origin:** deferred from [PHASE81_REPORT.md](PHASE81_REPORT.md) P81-B (carried row "Three editors, one behaviour"), by the designer's word in `designer-answers-typography-third-2026-11-03.md`: later, not part of the migration.
+
+**Context:** The campaign editor asks before discarding unsaved changes, the gallery config editor now asks too, and the Settings panel keeps a draft it offers back on the next open, which costs no prompt. Three editors behave three ways.
+
+**What to implement:** Give the campaign editor and the gallery config editor the Settings panel's draft: keep unsaved changes when the editor closes and offer them back when it opens again, with Restore and Discard. Then retire the two discard prompts.
+
+**Effort:** Medium | **Impact:** Medium: no editor loses work, and none interrupts the user to protect it.
 
 ---
 
