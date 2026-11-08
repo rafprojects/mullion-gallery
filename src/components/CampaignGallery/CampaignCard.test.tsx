@@ -71,15 +71,39 @@ function inlineOpacity(el: Element | null): number {
 describe('CampaignCard locked', () => {
   const settings: GalleryBehaviorSettings = { ...DEFAULT_GALLERY_BEHAVIOR_SETTINGS, cardLockedOpacity: 0.4 };
   const apiClient = { submitAccessRequest: vi.fn() } as unknown as ApiClient;
+  const locked: Campaign = { ...campaign, tags: ['harbour'] };
 
-  it('fades the photo, title and badge but keeps the request form at full strength', () => {
-    render(<CampaignCard campaign={campaign} hasAccess={false} settings={settings} apiClient={apiClient} />);
+  // Designer, 2026-11-08 (the locked-card answer): opacity is for the imagery and marks only. Text drawn at partial
+  // opacity is a composite, and the title measured 3.27:1 on default-light, so the card's words take muted inks.
+  it('fades the photo, the company badge and the brand edge, and keeps the form at full strength', () => {
+    render(<CampaignCard campaign={locked} hasAccess={false} settings={settings} apiClient={apiClient} />);
     const form = screen.getByRole('button', { name: /request access/i }).closest('form');
     expect(inlineOpacity(form)).toBe(1);
     expect(inlineOpacity(screen.getByRole('img', { name: 'Harbour Walk' }))).toBeCloseTo(0.4);
-    const title = screen.getAllByText('Harbour Walk').find((el) => !el.closest('form'));
-    expect(inlineOpacity(title!)).toBeCloseTo(0.4);
     expect(inlineOpacity(screen.getByText('Acme'))).toBeCloseTo(0.4);
+    const card = screen.getByRole('group', { name: 'Campaign Harbour Walk is locked' }).querySelector<HTMLElement>('.mullion-card')!;
+    // jsdom writes the brand's #123456 back as rgb().
+    expect(card.getAttribute('style')).toContain('border-left: 4px solid color-mix(in srgb, rgb(18, 52, 86) 40%, transparent)');
+  });
+
+  it('draws no text at partial opacity, and gives the words muted inks', () => {
+    render(<CampaignCard campaign={locked} hasAccess={false} settings={settings} apiClient={apiClient} />);
+    const muted = 'var(--mullion-color-text-muted)';
+    const title = screen.getAllByText('Harbour Walk').find((el) => !el.closest('form'))!;
+    for (const el of [title, screen.getByText('Boats at dusk'), screen.getByText('#harbour'), screen.getByText(/0 videos/)]) {
+      expect(inlineOpacity(el), el.textContent ?? '').toBe(1);
+    }
+    expect(title.style.color).toBe(muted);
+    expect(screen.getByText('#harbour').closest<HTMLElement>('.mullion-badge')!.style.color).toBe(muted);
+    expect(screen.getByText(/0 videos/).style.color).toBe(muted);
+  });
+
+  it('keeps the muted ink over a colour override on a locked card', () => {
+    const red = { ...settings, typographyOverrides: { cardTitle: { color: 'rgb(255, 0, 0)' }, cardDescription: { color: 'rgb(255, 0, 0)' } } };
+    render(<CampaignCard campaign={locked} hasAccess={false} settings={red} apiClient={apiClient} />);
+    const title = screen.getAllByText('Harbour Walk').find((el) => !el.closest('form'))!;
+    expect(title.style.color).toBe('var(--mullion-color-text-muted)');
+    expect(screen.getByText('Boats at dusk').style.color).toBe('var(--mullion-color-text-muted)');
   });
 
   it('does not put the request form inside a button', () => {

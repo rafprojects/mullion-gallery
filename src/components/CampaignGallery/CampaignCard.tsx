@@ -76,9 +76,13 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
     const cardMediaCountsStyle = useTypographyStyle('cardMediaCounts', safeSettings);
     const accessBadgeTextStyle = fixedGroundStyle(useTypographyStyle('accessBadgeText', safeSettings));
     const thumbnailFade = `linear-gradient(to top, color-mix(in srgb, var(--mullion-color-background) ${Math.round(gradientEndOpacity * 100)}%, transparent) 0%, color-mix(in srgb, var(--mullion-color-background) ${Math.round(gradientStartOpacity * 100)}%, transparent) 100%)`;
-    // [P81-B] Locked Card Opacity fades the card's content, its photo, title and text, never what a visitor acts on
-    // (designer, 2026-11-08): faded as a whole, the request form measured 2.06:1 on default-light.
+    // [P81-B] Locked Card Opacity fades a locked card's imagery and marks, never its words or what a visitor acts on
+    // (designer, 2026-11-08): faded whole, the form measured 2.06:1 and the title 3.27:1 on default-light.
     const fade = hasAccess ? undefined : lockedOpacity;
+    const lockedInk = hasAccess ? undefined : 'var(--mullion-color-text-muted)';
+    const edgeColor = hasAccess
+      ? resolvedBorderColor
+      : `color-mix(in srgb, ${resolvedBorderColor} ${Math.round(lockedOpacity * 100)}%, transparent)`;
     const card = (
         <Card
           padding={0}
@@ -89,7 +93,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            ...(showBorder ? { borderLeft: `${borderWidth}px solid ${resolvedBorderColor}` } : {}),
+            ...(showBorder ? { borderLeft: `${borderWidth}px solid ${edgeColor}` } : {}),
             boxShadow: cardShadow,
             ...(settings?.cardAspectRatio && settings.cardAspectRatio !== 'auto' ? { aspectRatio: settings.cardAspectRatio.replace(':', ' / ') } : {}),
             ...(scaledMinHeight ? { minHeight: toCss(scaledMinHeight, minHeightUnit) } : {}),
@@ -199,16 +203,16 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
 
           {/* Content Section */}
           {showInfo && (
-            <Card.Section padding="md" style={{ opacity: fade }}>
+            <Card.Section padding="md">
               <Stack gap="sm">
                 {settings?.showCardTitle !== false && (
-                  <Text weight={600} size="lg" lineClamp={1} style={cardTitleStyle}>
+                  <Text weight={600} size="lg" lineClamp={1} style={{ ...cardTitleStyle, ...(lockedInk && { color: lockedInk }) }}>
                     {campaign.title}
                   </Text>
                 )}
 
                 {settings?.showCardDescription !== false && (
-                  <Text size="sm" tone="muted" lineClamp={2} style={cardDescriptionStyle}>
+                  <Text size="sm" tone="muted" lineClamp={2} style={{ ...cardDescriptionStyle, ...(lockedInk && { color: lockedInk }) }}>
                     {campaign.description}
                   </Text>
                 )}
@@ -216,7 +220,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
                 {/* Tags */}
                 <Group gap="2xs">
                   {campaign.tags.map((tag) => (
-                    <Badge tone="default" key={tag} variant="light" size="sm">
+                    <Badge tone="default" key={tag} variant="light" size="sm" {...(lockedInk && { style: { color: lockedInk } })}>
                       #{tag}
                     </Badge>
                   ))}
@@ -231,8 +235,8 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
 
                 {settings?.showCardMediaCounts !== false && (
                   <Group gap="xs" style={{ marginTop: 'auto' }} {...(styles.mediaStats ? { className: styles.mediaStats } : {})}>
-                    <span className={styles.mediaStat} style={cardMediaCountsStyle}>{t('campcard_videos', '🎬 {{count}} video', { count: campaign.videos.length })}</span>
-                    <span className={styles.mediaStat} style={cardMediaCountsStyle}>{t('campcard_images', '🖼️ {{count}} image', { count: campaign.images.length })}</span>
+                    <span className={styles.mediaStat} style={{ ...cardMediaCountsStyle, ...(lockedInk && { color: lockedInk }) }}>{t('campcard_videos', '🎬 {{count}} video', { count: campaign.videos.length })}</span>
+                    <span className={styles.mediaStat} style={{ ...cardMediaCountsStyle, ...(lockedInk && { color: lockedInk }) }}>{t('campcard_images', '🖼️ {{count}} image', { count: campaign.images.length })}</span>
                   </Group>
                 )}
               </Stack>
