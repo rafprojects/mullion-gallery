@@ -129,6 +129,39 @@ describe('ColorPicker', () => {
 });
 
 describe('ColorInput', () => {
+  // [P81-B] Found on the dev site (2026-11-08): tabbing through Settings' Arrow Color, untouched, enabled Save. A
+  // field showing the default for a key that is not stored committed that default on every blur.
+  it('commits nothing when it loses focus unchanged, and ends a typed change once', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onChangeEnd = vi.fn();
+    function Harness() {
+      const [value, setValue] = useState('#ffffff');
+      return (
+        <ColorInput
+          label="Arrow colour"
+          value={value}
+          onChange={(next) => { onChange(next); setValue(next); }}
+          onChangeEnd={onChangeEnd}
+        />
+      );
+    }
+    mount(<Harness />);
+    const field = screen.getByRole('textbox', { name: /arrow colour/i });
+    await user.click(field);
+    await user.tab();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onChangeEnd).not.toHaveBeenCalled();
+
+    await user.click(field);
+    await user.clear(field);
+    await user.type(field, '#000000');
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith('#000000');
+    expect(onChangeEnd).toHaveBeenCalledTimes(1);
+    expect(onChangeEnd).toHaveBeenCalledWith('#000000');
+  });
+
   it('is a text field, which is what a keyboard and a screen reader use', () => {
     mount(<ColorInput label="Background colour" value="#123456" />);
     const field = screen.getByRole('textbox', { name: /background colour/i });

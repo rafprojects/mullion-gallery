@@ -437,11 +437,19 @@ export function ColorInput({
   const inherited = useMemo(() => (placeholderColor ? parseColor(placeholderColor) : null), [placeholderColor]);
   const placeholderSwatch = inherited ? formatColor(inherited, 'rgba') : 'transparent';
 
+  // [P81-B] The text as last settled: on focus, or by a change that ended. Typing reports each change as it happens,
+  // so a blur only ends a change, and only one that was made: committing on every blur wrote a displayed default into
+  // the caller's settings, which tabbing through Settings' Arrow Color did (found on the dev site, 2026-11-08).
+  const settledText = useRef(text);
+
   const commit = useCallback(
     (next: string, settled: boolean) => {
       if (!controlled) setInternal(next);
       onChange?.(next);
-      if (settled) onChangeEnd?.(next);
+      if (settled) {
+        settledText.current = next;
+        onChangeEnd?.(next);
+      }
     },
     [controlled, onChange, onChangeEnd],
   );
@@ -532,7 +540,13 @@ export function ColorInput({
         {...(placeholder !== undefined ? { placeholder } : {})}
         {...(disabled ? { disabled: true } : {})}
         onChange={(event) => commit(event.currentTarget.value, false)}
-        onBlur={(event) => commit(event.currentTarget.value, true)}
+        onFocus={(event) => { settledText.current = event.currentTarget.value; }}
+        onBlur={(event) => {
+          const next = event.currentTarget.value;
+          if (next === settledText.current) return;
+          settledText.current = next;
+          onChangeEnd?.(next);
+        }}
         {...focusable}
         {...rest}
       />

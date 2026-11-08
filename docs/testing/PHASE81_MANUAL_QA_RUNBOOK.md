@@ -129,7 +129,7 @@ With the browser's parts done, the rest falls into a few sittings, each needing 
 
 **ST1. The panel in a real theme.** On the dev site, open Settings and walk every tab and every section, at a desktop width and at a phone width. Expected: nothing cut off at any edge, no sideways scrolling, and every focus ring whole. The suite measures this in its hostile-host fixture; a real theme can bring rules the fixture lacks.
 
-*2026-11-08, build 3a4a7d02:* no section header showed a focus ring: the separated accordion item clips, and the control's outset ring lay wholly outside it, so focusing one changed no pixel. The control takes the inset ring now (13eda796). The tab strip scrolls sideways by design and is not counted.
+*2026-11-08, build 3a4a7d02:* no section header showed a focus ring: the separated accordion item clips, and the control's outset ring lay wholly outside it, so focusing one changed no pixel. The control takes the inset ring now (13eda796). The tab strip scrolls sideways by design and is not counted. At the phone width the walk also found the panel marked changed after tabbing through Arrow Color untouched (the colour field committed on blur; fixed), and with a change made the header no longer fits 390px: the title vanishes behind Cancel and the Close runs half off the screen (with the designer).
 
 **ST2. The unit list with a screen reader.** Tab to a unit field's unit slot and open it. Expected: the units are read as options, and the chosen unit when the list closes.
 
