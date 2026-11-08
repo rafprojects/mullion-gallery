@@ -54,6 +54,15 @@ const roleBadge = (name = 'Alice') =>
 // access_level enum to ['viewer'] — so picking Editor or Owner POSTed a level
 // the server rejects with "Invalid parameter(s): access_level".
 describe('useAccessRows — P75-I read-only role badge', () => {
+  // [P81-B] Designer, 2026-11-08: "User #" let nobody tell whom they were about to revoke. A grant whose user no longer
+  // exists comes from the server with its id and no user (measured on the dev site); it reads as a deleted user.
+  it('names a grant whose user no longer exists as a deleted user, with the id', () => {
+    const { user: _gone, ...orphan } = baseEntry;
+    render(<TestRows entries={[{ ...orphan, userId: 13 } as CompanyAccessGrant]} />);
+    expect(screen.getByText('Deleted user')).toBeInTheDocument();
+    expect(screen.getByText('User #13')).toBeInTheDocument();
+  });
+
   it('renders the current role for a viewer-level grant', () => {
     render(<TestRows entries={[{ ...baseEntry, access_level: 'viewer' }]} />);
     expect(roleBadge()).toHaveTextContent(/viewer/i);

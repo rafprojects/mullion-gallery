@@ -94,6 +94,9 @@
   .mullion-badge {
     --mullion-radius: initial;
     display: inline-flex;
+    /* [P81-B] A badge sizes to its word: as a column stack's child it stretched across its cell (designer, 2026-11-08). */
+    inline-size: fit-content;
+    max-inline-size: 100%;
     align-items: center;
     gap: 0.25em;
     border-radius: var(--mullion-radius, var(--mullion-radius-xl));

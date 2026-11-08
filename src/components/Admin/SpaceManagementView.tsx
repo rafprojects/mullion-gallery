@@ -502,8 +502,11 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
                     <Table.Tr key={grant.userId}>
                       <Table.Td>
                         <Stack gap={0}>
-                          <Text size="sm">{grant.user?.displayName ?? t('admin_space_user_num', 'User #{{id}}', { id: grant.userId })}</Text>
-                          {grant.user?.email && <Text size="xs" tone="muted">{grant.user.email}</Text>}
+                          {/* [P81-B] A grant whose user no longer exists, as the campaign Access tab names it. */}
+                          <Text size="sm">{grant.user?.displayName ?? t('accessrow_user_deleted', 'Deleted user')}</Text>
+                          {grant.user?.email
+                            ? <Text size="xs" tone="muted">{grant.user.email}</Text>
+                            : !grant.user && <Text size="xs" tone="muted">{t('admin_space_user_num', 'User #{{id}}', { id: grant.userId })}</Text>}
                         </Stack>
                       </Table.Td>
                       {/* P75-I: read-only — grants are viewer-only (P53-D). A legacy

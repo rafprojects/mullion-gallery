@@ -39,7 +39,7 @@ interface AccessTabProps {
   companiesLoading: boolean;
   selectedCampaign: SelectedCampaign;
   selectedCompany: SelectedCompany;
-  accessEntriesCount: number;
+  accessUserCount: number;
   accessLoading: boolean;
   accessRows: ReactNode;
   accessState: AdminAccessState;
@@ -67,7 +67,7 @@ export function AccessTab({
   companiesLoading,
   selectedCampaign,
   selectedCompany,
-  accessEntriesCount,
+  accessUserCount,
   accessLoading,
   accessRows,
   accessState,
@@ -165,7 +165,7 @@ export function AccessTab({
                 )}
                 <Group gap="xs" style={{ marginTop: uiRem(0.125) }}>
                   <Text size="xs" tone="muted">{t('admin_access_total_users', 'Total users:')}</Text>
-                  <Badge tone="default" size="md" variant="light">{t('admin_access_badge_count', 'Access {{count}}', { count: accessEntriesCount })}</Badge>
+                  <Text size="xs" weight={600}>{accessUserCount}</Text>
                 </Group>
               </Stack>
             )}
@@ -190,7 +190,7 @@ export function AccessTab({
                 )}
                 <Group gap="xs" style={{ marginTop: uiRem(0.125) }}>
                   <Text size="xs" tone="muted">{t('admin_access_total_users', 'Total users:')}</Text>
-                  <Badge tone="default" size="md" variant="light">{t('admin_access_badge_count', 'Access {{count}}', { count: accessEntriesCount })}</Badge>
+                  <Text size="xs" weight={600}>{accessUserCount}</Text>
                 </Group>
               </Stack>
             )}
@@ -227,7 +227,7 @@ export function AccessTab({
                   checked={showExpiredGrants}
                   onChange={(checked) => onShowExpiredGrantsChange(checked)}
                 />
-                <Badge tone="default" size="md" variant="light">{t('admin_access_n_users', '{{count}} user', { count: accessEntriesCount })}</Badge>
+                <Badge tone="default" size="md" variant="light">{t('admin_access_n_users', '{{count}} user', { count: accessUserCount })}</Badge>
               </Group>
             </Group>
 
@@ -259,7 +259,7 @@ export function AccessTab({
                   </Table.Tbody>
                 </Table>
               </Table.ScrollContainer>
-            ) : accessEntriesCount === 0 ? (
+            ) : accessUserCount === 0 ? (
               <Text tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-md)' }}>
                 {accessViewMode === 'campaign'
                   ? t('admin_access_none_campaign', 'No users have access to this campaign yet. Add users below.')

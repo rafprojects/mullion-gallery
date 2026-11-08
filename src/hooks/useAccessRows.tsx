@@ -100,7 +100,13 @@ export function useAccessRows({ accessEntries, accessViewMode, onRevokeAccess }:
                 <Text size="xs" tone="muted">{a.user.email}</Text>
               </Stack>
             ) : (
-              <Text size="sm">{t('accessrow_user_fallback', 'User #{{id}}', { id: a.userId })}</Text>
+              // [P81-B] A grant whose user no longer exists comes with its id and no user (designer, 2026-11-08).
+              <Stack gap="4xs">
+                <Text size="sm" weight={500}>{t('accessrow_user_deleted', 'Deleted user')}</Text>
+                {a.userId !== undefined && a.userId !== null && String(a.userId) !== '' && (
+                  <Text size="xs" tone="muted">{t('accessrow_user_fallback', 'User #{{id}}', { id: a.userId })}</Text>
+                )}
+              </Stack>
             )}
           </Table.Td>
           <Table.Td>

@@ -10539,11 +10539,6 @@ msgid_plural "{{failures}} of {{total}} files could not be uploaded."
 msgstr[0] "{{failures}} fichier sur {{total}} n’a pas pu être téléversé."
 msgstr[1] "{{failures}} fichiers sur {{total}} n’ont pas pu être téléversés."
 
-msgid "Access {{count}}"
-msgid_plural "Access {{count}}"
-msgstr[0] "Accès {{count}}"
-msgstr[1] "Accès {{count}}"
-
 msgid "{{count}} active"
 msgid_plural "{{count}} active"
 msgstr[0] "{{count}} active"
@@ -10909,3 +10904,6 @@ msgstr "Mode test"
 #, php-format
 msgid "%s (not available in this version)"
 msgstr "%s (indisponible dans cette version)"
+
+msgid "Deleted user"
+msgstr "Utilisateur supprimé"

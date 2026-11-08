@@ -10506,10 +10506,6 @@ msgid "{{failures}} of {{total}} file could not be uploaded."
 msgid_plural "{{failures}} of {{total}} files could not be uploaded."
 msgstr[0] "{{total}} 个文件中有 {{failures}} 个无法上传。"
 
-msgid "Access {{count}}"
-msgid_plural "Access {{count}}"
-msgstr[0] "访问 {{count}}"
-
 msgid "{{count}} active"
 msgid_plural "{{count}} active"
 msgstr[0] "{{count}} 个活跃"
@@ -10840,3 +10836,6 @@ msgstr "测试模式"
 #, php-format
 msgid "%s (not available in this version)"
 msgstr "%s（此版本不可用）"
+
+msgid "Deleted user"
+msgstr "已删除的用户"

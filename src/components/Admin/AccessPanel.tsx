@@ -136,7 +136,8 @@ export function AccessPanel({
         companiesLoading={companiesLoading}
         selectedCampaign={selectedCampaign}
         selectedCompany={selectedCompany}
-        accessEntriesCount={accessEntries.length}
+        // [P81-B] Users, not rows: one user with a campaign and a company grant is two rows in the All view.
+        accessUserCount={new Set(accessEntries.map((a) => String(a.userId))).size}
         accessLoading={accessLoading}
         accessRows={accessRows}
         accessState={accessState}

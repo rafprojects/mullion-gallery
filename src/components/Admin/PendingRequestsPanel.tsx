@@ -184,8 +184,10 @@ export function PendingRequestsPanel({ campaignId, apiClient, onMutate }: Pendin
                         </Text>
                       </Table.Td>
                       <Table.Td>
+                        {/* [P81-B] Each status its own word and tone, the tone bringing its glyph (designer,
+                            2026-11-08): Approved a check on success, Denied a cross on danger, anything else neutral. */}
                         <Badge
-                          tone={req.status === 'approved' ? 'success' : 'danger'}
+                          tone={req.status === 'approved' ? 'success' : req.status === 'denied' ? 'danger' : 'default'}
                           variant="light"
                           size="sm"
                         >

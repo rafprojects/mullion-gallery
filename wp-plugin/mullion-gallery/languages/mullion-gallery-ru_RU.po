@@ -10572,12 +10572,6 @@ msgstr[0] "{{failures}} из {{total}} файла не удалось загру
 msgstr[1] "{{failures}} из {{total}} файлов не удалось загрузить."
 msgstr[2] "{{failures}} из {{total}} файлов не удалось загрузить."
 
-msgid "Access {{count}}"
-msgid_plural "Access {{count}}"
-msgstr[0] "Доступ {{count}}"
-msgstr[1] "Доступ {{count}}"
-msgstr[2] "Доступ {{count}}"
-
 msgid "{{count}} active"
 msgid_plural "{{count}} active"
 msgstr[0] "активных: {{count}}"
@@ -10978,3 +10972,6 @@ msgstr "Тестовый режим"
 #, php-format
 msgid "%s (not available in this version)"
 msgstr "%s (недоступно в этой версии)"
+
+msgid "Deleted user"
+msgstr "Удалённый пользователь"

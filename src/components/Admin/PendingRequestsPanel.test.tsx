@@ -120,6 +120,28 @@ describe('PendingRequestsPanel', () => {
     expect(screen.getAllByText(/resolved/i).length).toBeGreaterThan(0);
   });
 
+  // [P81-B] Designer, 2026-11-08 (`designer-answers-emoji-built-2026-11-08.md`): each resolved status has its own
+  // word, tone and glyph. Approved is success with a check, Denied danger with a cross, anything else (Expired) neutral
+  // with none; every status but Approved used to be danger.
+  it('gives each resolved status its own tone and glyph', async () => {
+    const at = (token: string, status: AccessRequest['status'], email: string): AccessRequest =>
+      ({ ...approvedRequest, token, status, email });
+    const apiClient = makeApiClient({
+      listAccessRequests: vi.fn().mockResolvedValue([
+        at('t1', 'approved', 'ann@example.com'), at('t2', 'denied', 'dan@example.com'), at('t3', 'expired' as AccessRequest['status'], 'eve@example.com'),
+      ]),
+    });
+    render(<PendingRequestsPanel campaignId="101" apiClient={apiClient} />);
+    await waitFor(() => expect(screen.getByText('ann@example.com')).toBeInTheDocument());
+    const badgeOf = (email: string) => screen.getByText(email).closest('tr')!.querySelector('.mullion-badge')!;
+    expect(badgeOf('ann@example.com')).toHaveAttribute('data-mullion-tone', 'success');
+    expect(badgeOf('ann@example.com').querySelector('svg')).not.toBeNull();
+    expect(badgeOf('dan@example.com')).toHaveAttribute('data-mullion-tone', 'danger');
+    expect(badgeOf('dan@example.com').querySelector('svg')).not.toBeNull();
+    expect(badgeOf('eve@example.com')).toHaveAttribute('data-mullion-tone', 'default');
+    expect(badgeOf('eve@example.com').querySelector('svg')).toBeNull();
+  });
+
   it('calls onMutate after successful action', async () => {
     const onMutate = vi.fn();
     const apiClient = makeApiClient({

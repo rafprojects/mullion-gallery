@@ -37,7 +37,7 @@ type AccessTabWrapperProps = {
   companiesLoading?: boolean;
   selectedCampaign?: Parameters<typeof AccessTab>[0]['selectedCampaign'];
   selectedCompany?: Parameters<typeof AccessTab>[0]['selectedCompany'];
-  accessEntriesCount?: number;
+  accessUserCount?: number;
   accessLoading?: boolean;
   accessRows?: React.ReactNode;
   isSystemAdmin?: boolean;
@@ -55,7 +55,7 @@ function AccessTabWrapper({
   companiesLoading = false,
   selectedCampaign = { companyId: 'acme', status: 'active' },
   selectedCompany = null,
-  accessEntriesCount = 0,
+  accessUserCount = 0,
   accessLoading = false,
   accessRows = null,
   // P53-A: the View-By toggle (Company/All) is system-admin only; default the
@@ -122,7 +122,7 @@ function AccessTabWrapper({
       companiesLoading={companiesLoading}
       selectedCampaign={selectedCampaign}
       selectedCompany={selectedCompany}
-      accessEntriesCount={accessEntriesCount}
+      accessUserCount={accessUserCount}
       accessLoading={accessLoading}
       accessRows={accessRows}
       accessState={accessState}
@@ -130,6 +130,15 @@ function AccessTabWrapper({
     />
   );
 }
+
+describe('AccessTab, the user count', () => {
+  // [P81-B] Designer, 2026-11-08: "Total users: ACCESS 1" read as a word that made no sense with its label. The
+  // label takes the number.
+  it('reads "Total users:" with the number', () => {
+    render(<AccessTabWrapper accessUserCount={1} />);
+    expect(screen.getByText('Total users:').parentElement).toHaveTextContent(/^Total users:\s*1$/);
+  });
+});
 
 describe('AccessTab', () => {
   it('renders view mode toggle and fires onAccessViewModeChange', () => {
@@ -173,7 +182,7 @@ describe('AccessTab', () => {
           accessGrantCount: 5,
           campaigns: [{ id: 101, title: 'Camp A', status: 'active' }],
         }}
-        accessEntriesCount={5}
+        accessUserCount={5}
         onSelectedCompanyChange={onSelectedCompanyChange}
       />,
     );
@@ -198,7 +207,7 @@ describe('AccessTab', () => {
         accessViewMode="company"
         selectedCompanyId="acme"
         selectedCompany={company}
-        accessEntriesCount={3}
+        accessUserCount={3}
         onArchiveCompanyClick={onArchiveCompanyClick}
       />,
     );
@@ -310,7 +319,7 @@ describe('AccessTab', () => {
   it('Role table column header is rendered in the access table', () => {
     render(
       <AccessTabWrapper
-        accessEntriesCount={1}
+        accessUserCount={1}
         accessRows={<tr><td>Alice</td></tr>}
       />,
     );

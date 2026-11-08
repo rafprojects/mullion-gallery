@@ -379,3 +379,36 @@ test('on a phone, the Actions menu says why New Campaign is off', async ({ page 
   await expect(create).toHaveAttribute('aria-disabled', 'true');
   await expect(create).toHaveAccessibleDescription('Pick a space first');
 });
+
+// [P81-B] Designer, 2026-11-08 (`designer-answers-emoji-built-2026-11-08.md`), on the Access tab: the CAMPAIGN source
+// badge stretched across its cell, as a column stack's child, while VIEWER beside it sized to its word.
+test('the Access tab\'s badges size to their word', async ({ page }) => {
+  const grant = {
+    userId: 7, access_level: 'viewer', source: 'campaign', campaignId: '101', grantedAt: '2026-11-01T10:00:00Z',
+    user: { displayName: 'Dana Reyes', email: 'dana@example.com', login: 'dana' },
+  };
+  await page.route('**/wp-json/mullion-gallery/v1/campaigns/101/access**', json({ items: [grant], total: 1, page: 1, per_page: 50, total_pages: 1 }));
+  await page.route('**/wp-json/mullion-gallery/v1/campaigns/101/access-requests**', json([]));
+  await openAdminPanel(page);
+  await page.getByRole('tab', { name: 'Access' }).click();
+  const row = page.getByRole('row').filter({ hasText: 'Dana Reyes' });
+  await expect(row).toBeVisible();
+  for (const word of ['Campaign', 'Viewer']) {
+    const badge = row.locator('.mullion-badge').filter({ hasText: word }).first();
+    const fit = await badge.evaluate((el) => {
+      // The visible word only: the badge also carries a visually hidden description for a screen reader.
+      let content = 0;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.parentElement?.closest('.mullion-visually-hidden') || !node.textContent?.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        content += range.getBoundingClientRect().width;
+      }
+      const cs = getComputedStyle(el);
+      return { box: el.getBoundingClientRect().width, need: content + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth) };
+    });
+    expect(fit.box, `${word}: ${Math.round(fit.box)}px for ${Math.round(fit.need)}px of word`).toBeLessThanOrEqual(fit.need + 2);
+  }
+  await expect(page.getByText('Total users:').locator('..')).toHaveText(/Total users:\s*1$/);
+});

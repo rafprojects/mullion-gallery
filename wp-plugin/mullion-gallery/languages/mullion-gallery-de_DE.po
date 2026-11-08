@@ -10539,11 +10539,6 @@ msgid_plural "{{failures}} of {{total}} files could not be uploaded."
 msgstr[0] "{{failures}} von {{total}} Datei konnte nicht hochgeladen werden."
 msgstr[1] "{{failures}} von {{total}} Dateien konnten nicht hochgeladen werden."
 
-msgid "Access {{count}}"
-msgid_plural "Access {{count}}"
-msgstr[0] "Zugriff {{count}}"
-msgstr[1] "Zugriff {{count}}"
-
 msgid "{{count}} active"
 msgid_plural "{{count}} active"
 msgstr[0] "{{count}} aktiv"
@@ -10909,3 +10904,6 @@ msgstr "Testmodus"
 #, php-format
 msgid "%s (not available in this version)"
 msgstr "%s (in dieser Version nicht verfügbar)"
+
+msgid "Deleted user"
+msgstr "Gelöschter Benutzer"
