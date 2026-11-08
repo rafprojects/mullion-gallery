@@ -116,22 +116,34 @@ test.describe('the toast', () => {
     expect(Number(placement.zIndex)).toBeGreaterThan(0);
   });
 
-  test('the ground is drawn by a border, because the elevation ladder has no rung for it', async ({
-    page,
-  }) => {
+  // [P81-B] Rule 20 as amended (designer, 2026-11-08): a toast floats without a backdrop, so it paints `surfaceRaised`
+  // with the floating edge, the hairline on a light theme and `border` on a dark one. It used `surface` and a border
+  // while the ladder had no rung for it.
+  test('the ground and edge are rule 20 floating surface', async ({ page }) => {
     await open(page);
     await trigger(page, 'notify-plain').click();
     const drawn = await toasts(page).first().evaluate((el) => {
+      const resolve = (prop: 'backgroundColor' | 'borderTopColor', value: string) => {
+        const probe = document.createElement('span');
+        probe.style[prop === 'backgroundColor' ? 'backgroundColor' : 'borderTopColor'] = value;
+        probe.style.borderTopStyle = 'solid';
+        el.appendChild(probe);
+        const out = getComputedStyle(probe)[prop];
+        probe.remove();
+        return out;
+      };
       const style = getComputedStyle(el);
       return {
         borderWidth: style.borderTopWidth,
         borderColor: style.borderTopColor,
         background: style.backgroundColor,
+        raised: resolve('backgroundColor', 'var(--mullion-color-surface-raised)'),
+        edge: resolve('borderTopColor', 'var(--mullion-floating-bd)'),
       };
     });
-    expect(drawn.borderWidth).not.toBe('0px');
-    expect(drawn.borderColor).not.toBe('rgba(0, 0, 0, 0)');
-    expect(drawn.background).not.toBe('rgba(0, 0, 0, 0)');
+    expect(drawn.borderWidth).toBe('1px');
+    expect(drawn.background).toBe(drawn.raised);
+    expect(drawn.borderColor).toBe(drawn.edge);
   });
 
   /*

@@ -118,6 +118,40 @@ for (const sharedRoot of [false, true]) {
   });
 }
 
+// [P81-B] Two of P81-B's acceptance criteria, on the product rather than the showcase: on a page with two galleries
+// one `notify.show` renders one toast and one `confirm()` opens one dialog; and a toast raised with `autoClose: 0`, as
+// `useBroadcastStaleness` raises the stale-tab warning, stays until it is dismissed. The calls go through the app's
+// own module, as a call site's do.
+for (const sharedRoot of [false, true]) {
+  test(`two galleries: one toast per notify and one dialog per confirm (${sharedRoot ? 'shared root' : 'a root each'})`, async ({ page }) => {
+    await installAdmin(page, 'floating', { galleries: 2, sharedRoot });
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: 'Skip to admin menu' })).toHaveCount(2);
+    const ui = '/src/ui/index.ts';
+
+    await page.evaluate(async (url) => {
+      const { notify } = await import(/* @vite-ignore */ url);
+      notify.show({ title: 'Template updated in another tab', message: 'Close and reopen it to edit.', autoClose: 0 });
+    }, ui);
+    const toast = page.locator('.mullion-toast').filter({ hasText: 'Template updated in another tab' });
+    await expect(toast).toHaveCount(1);
+    // Past the 4 second default by half again: a zero-length timer would have closed it at once.
+    await page.waitForTimeout(6000);
+    await expect(toast).toBeVisible();
+    await toast.getByRole('button').click();
+    await expect(toast).toHaveCount(0);
+
+    await page.evaluate(async (url) => {
+      const { confirm } = await import(/* @vite-ignore */ url);
+      void confirm({ title: 'Remove this space?', labels: { confirm: 'Remove', cancel: 'Keep' } });
+    }, ui);
+    const dialog = page.getByRole('dialog', { name: 'Remove this space?' });
+    await expect(dialog).toHaveCount(1);
+    await dialog.getByRole('button', { name: 'Keep' }).click();
+    await expect(dialog).toHaveCount(0);
+  });
+}
+
 // [P81-B] Designer, 2026-11-03 (WCAG 2.4.1): the button is the last thing on the page.
 test('an admin skips from the start of the gallery to the Admin button', async ({ page }) => {
   await installAdmin(page, 'floating');
