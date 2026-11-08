@@ -14,7 +14,7 @@
     // drops the focus ring. The gallery always injects --mullion-color-*, but
     // keep the fallback symmetric with the other 1.4.11 stroke sites.
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--mullion-color-primary-stroke) 60%, transparent);
-    border-radius: var(--mantine-radius-md);
+    border-radius: var(--mullion-radius-md);
   }
 }
 
@@ -39,7 +39,7 @@
 
 @media (max-width: 576px) {
   .card {
-    border-radius: var(--mantine-radius-sm);
+    border-radius: var(--mullion-radius-sm);
   }
 }
 

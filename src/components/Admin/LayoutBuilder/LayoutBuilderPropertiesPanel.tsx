@@ -191,7 +191,7 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
           //  • premium build, unlicensed runtime (!isPro) — we must NOT show a live
           //    editor: the server freezes `texts` on save (enforce_license_gates),
           //    so an editable panel would silently discard the user's edits (P62-A).
-          <Text size="sm" tone="muted" style={{ padding: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+          <Text size="sm" tone="muted" style={{ padding: 'var(--mullion-spacing-sm)' }}>
             {t('upsell_text_layers', 'Text layers are a Pro feature. Upgrade to add and edit text in your layouts.')}
           </Text>
         )}

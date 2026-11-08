@@ -192,7 +192,7 @@ export function KeyboardShortcutsModal({ opened, onClose, config }: KeyboardShor
           <Group gap="xs" align="center">
             <Badge tone="default" variant="light" size="sm">{t('admin_ksc_navigation', 'Navigation')}</Badge>
           </Group>
-          <Table striped withTableBorder style={{ fontSize: 'var(--mullion-font-size-sm, var(--mantine-font-size-sm))' }}>
+          <Table striped withTableBorder style={{ fontSize: 'var(--mullion-font-size-sm)' }}>
             <Table.Tbody>
               <Table.Tr>
                 <Table.Td style={{ width: uiRem(11.25) }}><Keys keys={['?']} /></Table.Td>
@@ -219,7 +219,7 @@ export function KeyboardShortcutsModal({ opened, onClose, config }: KeyboardShor
             )}
           </Group>
           {editMode && config ? (
-            <Table striped withTableBorder style={{ fontSize: 'var(--mullion-font-size-sm, var(--mantine-font-size-sm))' }}>
+            <Table striped withTableBorder style={{ fontSize: 'var(--mullion-font-size-sm)' }}>
               <Table.Tbody>
                 {CONFIGURABLE_IDS.filter((id) => id !== 'openHelp').map((id) => (
                   <EditRow
@@ -233,7 +233,7 @@ export function KeyboardShortcutsModal({ opened, onClose, config }: KeyboardShor
               </Table.Tbody>
             </Table>
           ) : (
-            <Table striped withTableBorder style={{ fontSize: 'var(--mullion-font-size-sm, var(--mantine-font-size-sm))' }}>
+            <Table striped withTableBorder style={{ fontSize: 'var(--mullion-font-size-sm)' }}>
               <Table.Tbody>
                 {CONFIGURABLE_IDS.filter((id) => id !== 'openHelp').map((id) => {
                   const key = config ? config.effectiveMap[id] : ACTION_DEFAULTS[id].defaultKey;

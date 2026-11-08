@@ -68,7 +68,7 @@ export function PendingRequestsPanel({ campaignId, apiClient, onMutate }: Pendin
 
   if (!campaignId) {
     return (
-      <Text size="sm" tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Text size="sm" tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-md)' }}>
         {t('admin_req_select_campaign', 'Select a campaign to see access requests.')}
       </Text>
     );
@@ -98,7 +98,7 @@ export function PendingRequestsPanel({ campaignId, apiClient, onMutate }: Pendin
           <Loader size="sm" />
         </Box>
       ) : pendingRequests.length === 0 && resolvedRequests.length === 0 ? (
-        <Text size="sm" tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Text size="sm" tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-md)' }}>
           {t('admin_req_none', 'No access requests for this campaign.')}
         </Text>
       ) : (
@@ -164,7 +164,7 @@ export function PendingRequestsPanel({ campaignId, apiClient, onMutate }: Pendin
 
           {resolvedRequests.length > 0 && (
             <>
-              <Text size="xs" transform="uppercase" weight={600} tone="muted" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+              <Text size="xs" transform="uppercase" weight={600} tone="muted" style={{ marginTop: 'var(--mullion-spacing-xs)' }}>
                 {t('admin_req_resolved', 'Resolved')}
               </Text>
               <Table withTableBorder withColumnBorders>

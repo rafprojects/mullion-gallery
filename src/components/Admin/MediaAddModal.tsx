@@ -174,7 +174,7 @@ export function MediaAddModal({
           style={{
             cursor: 'pointer',
             border: `2px dashed ${isDragOver ? 'var(--mullion-color-primary-stroke)' : 'var(--mullion-color-border-strong)'}`,
-            borderRadius: 'var(--mantine-radius-md)',
+            borderRadius: 'var(--mullion-radius-md)',
             transition: 'border-color 0.15s ease, background-color 0.15s ease',
             ...(isDragOver && {
               backgroundColor: 'color-mix(in srgb, var(--mullion-color-primary) 14%, var(--mullion-color-surface))',
@@ -358,7 +358,7 @@ export function MediaAddModal({
         </Stack>
 
         {externalPreview && (
-          <Card raised elevated style={{ marginTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+          <Card raised elevated style={{ marginTop: 'var(--mullion-spacing-sm)' }}>
             <Stack>
               {externalPreview.html ? (
                 <div

@@ -406,7 +406,7 @@ export function GalleryAdapterSettingsSection({ settings, updateSetting }: Galle
             const hasMobileUnsupported = breakpoint === 'mobile' && adapterOptions.some((o) => o.disabled);
 
             return (
-              <Box key={breakpoint} style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+              <Box key={breakpoint} style={{ marginBottom: 'var(--mullion-spacing-xs)' }}>
                 <SimpleGrid cols={2} spacing="xs">
                   <Text size="sm" weight={500} style={{ display: 'flex', alignItems: 'center' }}>
                     {bpLabel(breakpoint)}
@@ -452,7 +452,7 @@ export function GalleryAdapterSettingsSection({ settings, updateSetting }: Galle
             const hasMobileUnsupported = breakpoint === 'mobile' && adapterOptions.some((o) => o.disabled);
 
             return (
-              <Box key={breakpoint} style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+              <Box key={breakpoint} style={{ marginBottom: 'var(--mullion-spacing-xs)' }}>
                 <SimpleGrid cols={3} spacing="xs">
                   <Text size="sm" weight={500} style={{ display: 'flex', alignItems: 'center' }}>
                     {bpLabel(breakpoint)}

@@ -41,7 +41,7 @@ export function AdminCampaignBulkDeleteModal({
           onChange={(checked) => setPurgeAnalytics(checked)}
           label={t('admin_bulk_delete_purge', 'Also purge all analytics data for these campaigns')}
         />
-        <Group justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+        <Group justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-sm)' }}>
           <Button variant="default" onClick={onClose} disabled={loading}>
             {t('admin_cancel', 'Cancel')}
           </Button>

@@ -83,7 +83,7 @@ export function CampaignsTab({
   return (
     <>
       {onAddCampaign && (
-        <Group justify="flex-end" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+        <Group justify="flex-end" style={{ marginBottom: 'var(--mullion-spacing-xs)' }}>
           <Button size="sm" leftSection={<IconPlus size={14} />} onClick={onAddCampaign}>
             {t('admin_add_campaign', 'Add Campaign')}
           </Button>
@@ -118,7 +118,7 @@ export function CampaignsTab({
       </Table.ScrollContainer>
 
       {totalPages > 1 && (
-        <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-md)' }}>
           <Text size="sm" tone="muted">{t('admin_campaign_count', '{{count}} campaign', { count: total })}</Text>
           <Pagination value={page} onChange={onPageChange} total={totalPages} size="sm" />
         </Group>

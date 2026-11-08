@@ -110,7 +110,7 @@ export function LoginForm({ onSubmit, compact = false, minPasswordLength = 6 }: 
       elevated
       shadow="sm"
       render={<form onSubmit={handleSubmit} />}
-      style={{ maxWidth: uiRem(26), marginInline: 'auto', marginBlock: 'var(--mullion-spacing-xl, var(--mantine-spacing-xl))' }}
+      style={{ maxWidth: uiRem(26), marginInline: 'auto', marginBlock: 'var(--mullion-spacing-xl)' }}
     >
       {content}
     </Paper>

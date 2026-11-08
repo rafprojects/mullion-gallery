@@ -39,7 +39,7 @@ export function AdvancedSettingsSection({ settings, updateSetting, tooltipLabel,
 
   return (
     <>
-      <Text size="sm" tone="muted" style={{ marginBottom: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Text size="sm" tone="muted" style={{ marginBottom: 'var(--mullion-spacing-md)' }}>
         {t('set_adv_intro', 'Fine-grained controls for power users. These settings override internal defaults across all gallery components. Change with care.')}
       </Text>
       <Accordion variant="separated" onChange={(open) => onChange(open[0] ?? null)}>

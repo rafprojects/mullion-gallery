@@ -285,7 +285,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
 
   return (
     <div ref={scrollContainerRef} className={styles.scrollArea ?? ''}>
-      <Group justify="space-between" style={{ marginBottom: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }} wrap="wrap" gap="sm">
+      <Group justify="space-between" style={{ marginBottom: 'var(--mullion-spacing-md)' }} wrap="wrap" gap="sm">
         <Group gap="md" wrap="wrap">
           <Text weight={600}>{t('admin_media_heading', 'Media')}</Text>
           <Text size="sm" tone="muted">({displayedMedia.length}{orphanFilter ? ` / ${media.length}` : ''} {t('admin_media_items', 'items')})</Text>
@@ -393,7 +393,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
               </Table.ScrollContainer>
 
               {listTotalPages > 1 && (
-                <Group justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+                <Group justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-sm)' }}>
                   <Pagination
                     value={listPage}
                     onChange={setListPage}

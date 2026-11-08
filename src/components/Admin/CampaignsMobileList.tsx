@@ -146,7 +146,7 @@ export function CampaignsMobileList({
     <>
       <Stack gap="sm">{cards}</Stack>
       {totalPages > 1 && (
-        <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-md)' }}>
           <Text size="sm" tone="muted">{t('admin_campaign_count', '{{count}} campaign', { count: total })}</Text>
           <Pagination value={page} onChange={onPageChange} total={totalPages} size="sm" />
         </Group>

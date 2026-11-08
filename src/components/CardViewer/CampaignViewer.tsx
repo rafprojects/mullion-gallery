@@ -226,7 +226,7 @@ function CampaignViewerCoverHeader({
       )}
 
       <Box className={styles.coverText} {...(!hasPhoto ? { 'data-no-photo': '' } : {})}>
-        <Title order={2} size={3} style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))', ...campaignTitleStyle }}>
+        <Title order={2} size={3} style={{ marginBottom: 'var(--mullion-spacing-sm)', ...campaignTitleStyle }}>
           {displayedCampaign.title}
         </Title>
         {(settings.showCampaignDate !== false || adminActions) && (
@@ -349,7 +349,7 @@ function CampaignViewerStatsSection({
           <Switch label={t('cv_admin_only', 'Admin Only')} checked={!!settings.campaignStatsAdminOnly} onChange={(checked) => inContextSave('campaignStatsAdminOnly', checked)} size="xs" />
         </Stack>
       </InContextEditor>
-      <Title order={3} size={6} style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }} id="campaign-stats-heading" className="mullion-sr-only">{t('cv_stats_heading', 'Campaign Statistics')}</Title>
+      <Title order={3} size={6} style={{ marginBottom: 'var(--mullion-spacing-sm)' }} id="campaign-stats-heading" className="mullion-sr-only">{t('cv_stats_heading', 'Campaign Statistics')}</Title>
       <SimpleGrid className={styles.stats} cols={{ base: 2, sm: 4 }} paddingBlock="sm" style={{ borderTopWidth: 1, borderTopColor: 'var(--mullion-color-border)' }}>
         <Paper padding="md" radius="md" withBorder style={{ textAlign: 'center' }}>
           <Text size="xl" weight={600} style={campaignStatsValueStyle}>{displayedCampaign.videos.length}</Text>
@@ -671,7 +671,7 @@ export function CampaignViewer({
                   />
                 </Stack>
               </InContextEditor>
-              <Title order={2} size={4} style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))', ...campaignAboutHeadingStyle }}>{s.campaignAboutHeadingText || t('cv_about_fallback', 'About this Campaign')}</Title>
+              <Title order={2} size={4} style={{ marginBottom: 'var(--mullion-spacing-sm)', ...campaignAboutHeadingStyle }}>{s.campaignAboutHeadingText || t('cv_about_fallback', 'About this Campaign')}</Title>
               {s.showCampaignDescription !== false && (
                 <Text tone="muted" style={{ lineHeight: 1.6, ...campaignDescriptionStyle }}>
                   {displayedCampaign.description}
@@ -700,7 +700,7 @@ export function CampaignViewer({
           />
 
           {hasAccess && displayedCampaign.videos.length === 0 && displayedCampaign.images.length === 0 && (
-            <Text tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-xl, var(--mantine-spacing-xl))' }}>{t('cv_no_media', 'No media available for this campaign.')}</Text>
+            <Text tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-xl)' }}>{t('cv_no_media', 'No media available for this campaign.')}</Text>
           )}
 
           {/* Campaign Stats — conditional */}

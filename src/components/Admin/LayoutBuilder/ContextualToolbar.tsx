@@ -411,7 +411,7 @@ export function ContextualToolbar({
             defaultValue={renaming.defaultName}
             placeholder={t('lb_ctb_group_name_ph', 'Group name')}
             data-autofocus
-            style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}
+            style={{ marginBottom: 'var(--mullion-spacing-sm)' }}
           />
           <Group justify="flex-end" gap="xs">
             <Button variant="subtle" size="xs" onClick={() => setRenaming(null)}>

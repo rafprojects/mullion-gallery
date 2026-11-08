@@ -854,7 +854,7 @@ function CampaignListingCarousel({ items, renderItem, settings }: CampaignListin
 
       {/* Dot navigator below the carousel */}
       {items.length > 1 && settings.cardPageDotNav && (
-        <Stack align="center" gap="3xs" style={{ marginTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+        <Stack align="center" gap="3xs" style={{ marginTop: 'var(--mullion-spacing-sm)' }}>
           <DotNavigator
             total={items.length}
             currentIndex={selectedIndex}

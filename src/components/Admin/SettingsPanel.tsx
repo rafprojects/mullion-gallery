@@ -244,11 +244,11 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
         )}
       </Tabs.List>
 
-      <Tabs.Panel value="appearance" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel value="appearance" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         <SettingsAppearanceTab settings={settings} updateSetting={updateSetting} isSystemAdmin={isSystemAdmin} />
       </Tabs.Panel>
 
-      <Tabs.Panel value="cards" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel value="cards" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         <SettingsCardsTab
           settings={settings}
           updateSetting={updateGallerySetting}
@@ -258,7 +258,7 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
         />
       </Tabs.Panel>
 
-      <Tabs.Panel value="gallery-layout" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel value="gallery-layout" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         <SettingsGalleryLayoutTab
           settings={settings}
           updateSetting={updateGallerySetting}
@@ -266,19 +266,19 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
         />
       </Tabs.Panel>
 
-      <Tabs.Panel value="gallery-style" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel value="gallery-style" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         <SettingsGalleryStyleTab settings={settings} updateSetting={updateSetting} tooltipLabel={tooltipLabel} />
       </Tabs.Panel>
 
-      <Tabs.Panel value="gallery-navigation" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel value="gallery-navigation" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         <SettingsGalleryNavigationTab settings={settings} updateSetting={updateSetting} tooltipLabel={tooltipLabel} />
       </Tabs.Panel>
 
-      <Tabs.Panel value="viewer" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel value="viewer" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         <SettingsViewerTab settings={settings} updateSetting={updateGallerySetting} />
       </Tabs.Panel>
 
-      <Tabs.Panel value="typography" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel value="typography" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         <SettingsTypographyTab
           apiClient={apiClient}
           customFonts={customFonts}
@@ -297,13 +297,13 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
       </Tabs.Panel>
 
       {!isSpaceMode && isSystemAdmin && (
-        <Tabs.Panel value="integrations" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Tabs.Panel value="integrations" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
           <SettingsIntegrationsTab apiClient={apiClient} />
         </Tabs.Panel>
       )}
 
       {isSystemAdmin && settings.advancedSettingsEnabled && (
-        <Tabs.Panel value="system-admin" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+        <Tabs.Panel value="system-admin" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
           <SettingsSystemAdminTab
             settings={settings}
             updateSetting={updateSetting}
@@ -645,7 +645,7 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
         </Center>
       ) : (
         <>
-          <Box ref={scrollBodyRef} style={{ flex: 1, overflowY: 'auto', padding: 'var(--mantine-spacing-md)' }}>
+          <Box ref={scrollBodyRef} style={{ flex: 1, overflowY: 'auto', padding: 'var(--mullion-spacing-md)' }}>
             <SettingsPanelTabsContent
               activeTab={activeTab}
               setActiveTab={handleTabChange}

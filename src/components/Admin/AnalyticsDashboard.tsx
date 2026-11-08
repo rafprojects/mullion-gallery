@@ -90,7 +90,7 @@ function StatCard({
 }) {
   return (
     <Paper withBorder padding="md" radius="md">
-      <Stack gap="3xs" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+      <Stack gap="3xs" style={{ marginBottom: 'var(--mullion-spacing-xs)' }}>
         {icon}
         <Text size="sm" tone="muted" weight={500}>
           {label}
@@ -378,7 +378,7 @@ export function AnalyticsDashboard({ apiClient, campaigns, isSystemAdmin = false
               )}
               {!mediaLoading && mediaItems.length > 0 && (
                 <ScrollArea>
-                  <Table striped highlightOnHover withTableBorder withColumnBorders style={{ fontSize: 'var(--mullion-font-size-sm, var(--mantine-font-size-sm))' }}>
+                  <Table striped highlightOnHover withTableBorder withColumnBorders style={{ fontSize: 'var(--mullion-font-size-sm)' }}>
                     <Table.Thead>
                       <Table.Tr>
                         <Table.Th>{t('admin_analytics_th_media_id', 'Media ID')}</Table.Th>
@@ -415,7 +415,7 @@ export function AnalyticsDashboard({ apiClient, campaigns, isSystemAdmin = false
                   <IconChartLine size={16} />
                   {t('admin_analytics_top_campaigns', 'Top Campaigns by Views')}
                 </Title>
-                <Table striped highlightOnHover withTableBorder withColumnBorders style={{ fontSize: 'var(--mullion-font-size-sm, var(--mantine-font-size-sm))' }}>
+                <Table striped highlightOnHover withTableBorder withColumnBorders style={{ fontSize: 'var(--mullion-font-size-sm)' }}>
                   <Table.Thead>
                     <Table.Tr>
                       <Table.Th>#</Table.Th>

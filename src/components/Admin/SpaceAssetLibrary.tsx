@@ -75,7 +75,7 @@ export function SpaceAssetLibrary({
 
   return (
     <Box>
-      <Group gap="xs" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }} wrap="wrap">
+      <Group gap="xs" style={{ marginBottom: 'var(--mullion-spacing-xs)' }} wrap="wrap">
         <TextInput
           size="xs"
           placeholder={t('admin_sal_search_ph', 'Search assets…')}
@@ -106,7 +106,7 @@ export function SpaceAssetLibrary({
 
       {allTags.length > 0 && (
         <Chip.Group multiple value={activeTags} onChange={setActiveTags}>
-          <Group gap="3xs" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }} wrap="wrap">
+          <Group gap="3xs" style={{ marginBottom: 'var(--mullion-spacing-xs)' }} wrap="wrap">
             {allTags.map((tag) => (
               <Chip key={tag} value={tag} size="xs">{tag}</Chip>
             ))}
@@ -115,7 +115,7 @@ export function SpaceAssetLibrary({
       )}
 
       {filtered.length === 0 ? (
-        <Text size="xs" tone="muted" style={{ paddingBlock: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>{t('admin_sal_no_match', 'No assets match the current filter.')}</Text>
+        <Text size="xs" tone="muted" style={{ paddingBlock: 'var(--mullion-spacing-sm)' }}>{t('admin_sal_no_match', 'No assets match the current filter.')}</Text>
       ) : (
         <div
           style={{

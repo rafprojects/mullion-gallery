@@ -28,7 +28,7 @@ export function GalleryLayoutSettingsSection({
       <Accordion.Item value="adapters">
         <Accordion.Control>{t('set_gl_adapters_title', 'Gallery Adapters')}</Accordion.Control>
         <Accordion.Panel>
-          <Group justify="space-between" align="flex-start" style={{ marginBottom: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+          <Group justify="space-between" align="flex-start" style={{ marginBottom: 'var(--mullion-spacing-md)' }}>
             <Text size="sm" tone="muted" style={{ maxWidth: uiRem(35) }}>
               {t('set_gl_adapters_desc', 'Quick breakpoint selectors stay inline here. Use the responsive editor when you need shared layout settings, adapter-specific fields, or deeper nested config changes.')}
             </Text>

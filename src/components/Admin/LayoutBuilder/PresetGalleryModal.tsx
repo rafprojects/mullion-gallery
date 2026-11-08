@@ -81,7 +81,7 @@ export function PresetGalleryModal({
       size="xl"
       centered
     >
-      <Text size="sm" tone="muted" style={{ marginBottom: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Text size="sm" tone="muted" style={{ marginBottom: 'var(--mullion-spacing-md)' }}>
         {t('lb_preset_desc', 'Choose a preset layout as your starting point. You can customize slots, shapes, and properties after creation.')}
       </Text>
 
@@ -108,7 +108,7 @@ export function PresetGalleryModal({
             }}
           >
             <PresetPreview preset={preset} />
-            <Text size="sm" weight={600} style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }} align="center">
+            <Text size="sm" weight={600} style={{ marginTop: 'var(--mullion-spacing-xs)' }} align="center">
               {preset.name}
             </Text>
             <Text size="xs" tone="muted" align="center" lineClamp={2}>

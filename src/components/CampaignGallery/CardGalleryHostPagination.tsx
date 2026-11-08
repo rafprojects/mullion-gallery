@@ -202,7 +202,7 @@ export function CardGalleryHostPagination({
 
       {/* Dot navigator + page indicator for paginated mode */}
       {displayMode === 'paginated' && totalPages > 1 && (
-        <Stack align="center" gap="3xs" style={{ marginTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+        <Stack align="center" gap="3xs" style={{ marginTop: 'var(--mullion-spacing-sm)' }}>
           {settings.cardPageDotNav && (
             <DotNavigator
               total={totalPages}
@@ -219,7 +219,7 @@ export function CardGalleryHostPagination({
 
       {/* Load more button */}
       {hasMore && (
-        <Center style={{ marginTop: 'var(--mullion-spacing-xl, var(--mantine-spacing-xl))' }}>
+        <Center style={{ marginTop: 'var(--mullion-spacing-xl)' }}>
           <Button
             variant="light"
             size="md"

@@ -64,7 +64,7 @@ export function AdminCampaignDeleteModal({
           onChange={(checked) => setPurgeAnalytics(checked)}
           label={t('admin_delete_purge_analytics', 'Also purge analytics events for this campaign')}
         />
-        <Group justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+        <Group justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-sm)' }}>
           <Button variant="default" onClick={onClose} disabled={loading}>{t('admin_cancel', 'Cancel')}</Button>
           <Button
             tone="danger"

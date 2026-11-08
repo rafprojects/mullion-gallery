@@ -54,7 +54,7 @@ export function MediaLibraryPicker({
         {libraryLoading ? (
           <Center paddingBlock="md"><Loader size="sm" /></Center>
         ) : libraryMedia.length === 0 ? (
-          <Text size="sm" tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+          <Text size="sm" tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-md)' }}>
             {t('medialib_empty', 'Click "Load Library" to browse existing media')}
           </Text>
         ) : (

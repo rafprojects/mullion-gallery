@@ -58,8 +58,8 @@ export function GlobalAuditTab({ entries, loading, filters, onFiltersChange, onE
       <Text size="sm" weight={600} id="global-audit-heading" style={{ marginBottom: uiRem(0.125) }}>
         {t('admin_gaudit_heading', 'System Audit')}
       </Text>
-      <Text size="xs" tone="muted" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('admin_gaudit_subtitle', 'Cross-campaign and plugin-wide admin events.')}</Text>
-      <Group style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }} wrap="wrap" gap="sm">
+      <Text size="xs" tone="muted" style={{ marginBottom: 'var(--mullion-spacing-xs)' }}>{t('admin_gaudit_subtitle', 'Cross-campaign and plugin-wide admin events.')}</Text>
+      <Group style={{ marginBottom: 'var(--mullion-spacing-sm)' }} wrap="wrap" gap="sm">
         <TextInput
           size="xs"
           placeholder={t('admin_gaudit_campaign_id_ph', 'Campaign ID')}

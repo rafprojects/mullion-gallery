@@ -14,7 +14,7 @@
     // fallback stays because color-mix() with an undefined variable drops the
     // whole declaration and the ring with it.
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--mullion-color-primary-stroke) 60%, transparent);
-    border-radius: var(--mantine-radius-md);
+    border-radius: var(--mullion-radius-md);
   }
 }
 

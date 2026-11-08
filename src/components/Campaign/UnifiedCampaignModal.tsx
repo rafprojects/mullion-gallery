@@ -176,7 +176,7 @@ const UnifiedCampaignDetailsPanel: NamedComponent<UnifiedCampaignDetailsPanelPro
   const [failedCover, setFailedCover] = useState<string | null>(null);
   const coverMissing = !!formState.coverImage && !isFallbackImageSrc(formState.coverImage) && failedCover === formState.coverImage;
   return (
-  <Tabs.Panel keepMounted value="details" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+  <Tabs.Panel keepMounted value="details" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
     <Stack gap="md">
       <TextInput
         label={t('admin_camp_title_label', 'Title')}
@@ -310,7 +310,7 @@ const UnifiedCampaignSettingsPanel: NamedComponent<UnifiedCampaignSettingsPanelP
   const { t } = useTranslation('mullion');
   const usesLayoutBuilder = campaignUsesLayoutBuilder(formState.galleryOverrides);
   return (
-  <Tabs.Panel keepMounted value="settings" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+  <Tabs.Panel keepMounted value="settings" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
     <Stack gap="md">
       <Group grow wrap="wrap" gap="sm">
         <Select
@@ -409,7 +409,7 @@ const UnifiedCampaignSettingsPanel: NamedComponent<UnifiedCampaignSettingsPanelP
                   <Text size="xs" weight={600} align="center">{t('admin_gallery_mode_unified', 'Unified')}</Text>
                 </SimpleGrid>
                 {CAMPAIGN_BREAKPOINTS.map((breakpoint) => (
-                  <SimpleGrid cols={2} spacing="xs" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }} key={breakpoint}>
+                  <SimpleGrid cols={2} spacing="xs" style={{ marginBottom: 'var(--mullion-spacing-xs)' }} key={breakpoint}>
                     <Text size="sm" weight={500} style={{ display: 'flex', alignItems: 'center' }}>
                       {t(`admin_bp_${breakpoint}`, BREAKPOINT_LABELS[breakpoint])}
                     </Text>
@@ -437,7 +437,7 @@ const UnifiedCampaignSettingsPanel: NamedComponent<UnifiedCampaignSettingsPanelP
                   <Text size="xs" weight={600} align="center">{t('admin_camp_col_video', 'Video')}</Text>
                 </SimpleGrid>
                 {CAMPAIGN_BREAKPOINTS.map((breakpoint) => (
-                  <SimpleGrid cols={3} spacing="xs" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }} key={breakpoint}>
+                  <SimpleGrid cols={3} spacing="xs" style={{ marginBottom: 'var(--mullion-spacing-xs)' }} key={breakpoint}>
                     <Text size="sm" weight={500} style={{ display: 'flex', alignItems: 'center' }}>
                       {t(`admin_bp_${breakpoint}`, BREAKPOINT_LABELS[breakpoint])}
                     </Text>
@@ -682,7 +682,7 @@ export function UnifiedCampaignModal({
 
           {/* ── Media Tab (edit only) ──────────────────────────────── */}
           {isEdit && (
-            <Tabs.Panel keepMounted value="media" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+            <Tabs.Panel keepMounted value="media" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
               {mediaLoading ? (
                 <Center paddingBlock="xl"><Loader /></Center>
               ) : (
@@ -853,7 +853,7 @@ function MediaTabContent({
     <Stack gap="lg">
       {/* Media grid */}
       {mediaItems.length === 0 ? (
-        <Text tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-xl, var(--mantine-spacing-xl))' }}>{t('admin_camp_no_media', 'No media attached to this campaign.')}</Text>
+        <Text tone="muted" align="center" style={{ paddingBlock: 'var(--mullion-spacing-xl)' }}>{t('admin_camp_no_media', 'No media attached to this campaign.')}</Text>
       ) : (
         <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="sm">
           {mediaItems.map((media) => (
@@ -861,7 +861,7 @@ function MediaTabContent({
               <Card.Section>
                 <Image src={media.thumbnail || media.url} height={100} alt={media.caption || t('admin_camp_media_alt', 'Media')} fallbackSrc={fallbackSrc} />
               </Card.Section>
-              <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+              <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-xs)' }}>
                 <Badge tone="default" size="xs" variant="light">{media.type}</Badge>
                 <Tooltip label={t('admin_camp_remove_media', 'Remove from campaign')}>
                   <ActionIcon tone="danger" variant="light" size="sm" onClick={() => void onRemoveMedia(media)} aria-label={t('admin_camp_remove_media', 'Remove from campaign')}>

@@ -98,7 +98,7 @@ export function AutoGridDialog({ opened, onClose, onGenerate, hasExistingSlots =
           )}
         </div>
 
-        <Group justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+        <Group justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-xs)' }}>
           <Button variant="default" onClick={onClose}>{t('lb_grid_cancel', 'Cancel')}</Button>
           <Button onClick={handleGenerate} disabled={!canGenerate}>{t('lb_grid_generate', 'Generate')}</Button>
         </Group>

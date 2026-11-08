@@ -16,7 +16,10 @@ const NEUTRAL = /--mantine-color-(body|default-border|default-hover|default|dark
 const ANY_COLOUR = /--mantine-(color|primary-color)[\w-]*/g;
 
 /** The theme adapter, which sets Mantine's variables until P81-D deletes it, is the one place allowed to name them. */
-const INFRASTRUCTURE = [join('themes', 'adapter.ts'), join('styles', 'chrome-portable.scss')];
+const INFRASTRUCTURE = [join('themes', 'adapter.ts'), join('themes', 'chromeTheme.ts'), join('styles', 'chrome-portable.scss')];
+
+/** Any of Mantine's variables: its spacing, type, radius and scale as well as its colours. */
+const ANY_VARIABLE = /--mantine-[\w-]+/g;
 
 /**
  * [P81-B] Sites whose colour has no role to move to, with the designer since 2026-11-08
@@ -55,5 +58,14 @@ describe('the ladder', () => {
   // [P81-B] The inks and role colours row: text and marks drawn in Mantine's colours miss the theme's audited rungs.
   it('leaves no consumer drawing with any of Mantine\'s colours', () => {
     expect(leaksOf(ANY_COLOUR, [...INFRASTRUCTURE, ...WITH_THE_DESIGNER])).toEqual([]);
+  });
+
+  // [P81-B] P81-A's pass 1 wrote `var(--mullion-x, var(--mantine-x))` for the wp-admin apps, which had no
+  // `--mullion-*` tokens then; they run in `MullionProvider` now, so a consumer reads the framework's variable alone.
+  it('leaves no consumer reading any of Mantine\'s variables', () => {
+    const colourSitesOnly = leaksOf(ANY_VARIABLE, INFRASTRUCTURE).filter(
+      (leak) => !(WITH_THE_DESIGNER.some((f) => leak.startsWith(`${f}:`)) && /--mantine-(color|primary-color)/.test(leak)),
+    );
+    expect(colourSitesOnly).toEqual([]);
   });
 });

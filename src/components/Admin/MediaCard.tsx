@@ -123,7 +123,7 @@ export const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
 
           {/* Show controls based on size */}
           {!compact ? (
-            <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+            <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-sm)' }}>
               <Box style={{ flex: 1, minWidth: 0 }}>
                 <Text size="sm" lineClamp={1}>{item.caption || '—'}</Text>
                 {showUrl && item.url && (

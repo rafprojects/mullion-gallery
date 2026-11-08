@@ -271,7 +271,7 @@ export function TaxonomyManagerModal({ opened, apiClient, onClose, onNotify }: T
           <Tabs.Tab value="media-tags">{t('admin_tax_tab_media_tags', 'Media Tags')}</Tabs.Tab>
         </Tabs.List>
 
-        <Tabs.Panel keepMounted value="categories" style={{ paddingTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+        <Tabs.Panel keepMounted value="categories" style={{ paddingTop: 'var(--mullion-spacing-sm)' }}>
           <Stack gap="xs">
             {campaignCategories.length === 0 && (
               <Text size="sm" tone="muted">{t('admin_tax_no_categories', 'No categories yet.')}</Text>
@@ -312,7 +312,7 @@ export function TaxonomyManagerModal({ opened, apiClient, onClose, onNotify }: T
           </Stack>
         </Tabs.Panel>
 
-        <Tabs.Panel keepMounted value="campaign-tags" style={{ paddingTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+        <Tabs.Panel keepMounted value="campaign-tags" style={{ paddingTop: 'var(--mullion-spacing-sm)' }}>
           <Stack gap="xs">
             {campaignTags.length === 0 && (
               <Text size="sm" tone="muted">{t('admin_tax_no_campaign_tags', 'No campaign tags yet.')}</Text>
@@ -329,7 +329,7 @@ export function TaxonomyManagerModal({ opened, apiClient, onClose, onNotify }: T
           </Stack>
         </Tabs.Panel>
 
-        <Tabs.Panel keepMounted value="media-tags" style={{ paddingTop: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }}>
+        <Tabs.Panel keepMounted value="media-tags" style={{ paddingTop: 'var(--mullion-spacing-sm)' }}>
           <Stack gap="xs">
             {mediaTags.length === 0 && (
               <Text size="sm" tone="muted">{t('admin_tax_no_media_tags', 'No media tags yet.')}</Text>

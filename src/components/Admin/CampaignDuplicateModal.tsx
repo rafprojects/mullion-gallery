@@ -88,7 +88,7 @@ function CampaignDuplicateModalOptions({
         )}
       </Stack>
 
-      <Group {...getMullionDebugProps('CampaignDuplicateModal', 'actions')} justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+      <Group {...getMullionDebugProps('CampaignDuplicateModal', 'actions')} justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-xs)' }}>
         <Button variant="subtle" onClick={onClose} disabled={isSaving}>
           {t('admin_cancel', 'Cancel')}
         </Button>

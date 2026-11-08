@@ -91,7 +91,7 @@ export function BuilderKeyboardShortcutsModal({
       <Stack gap="lg">
         {SECTIONS.map((section) => (
           <div key={section.heading}>
-            <Text weight={600} style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }} size="sm" tone="muted" transform="uppercase">
+            <Text weight={600} style={{ marginBottom: 'var(--mullion-spacing-xs)' }} size="sm" tone="muted" transform="uppercase">
               {t(section.hkey, section.heading)}
             </Text>
             <Table

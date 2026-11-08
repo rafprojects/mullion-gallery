@@ -84,7 +84,7 @@ export function CampaignMoveSpaceModal({
           {t('admin_move_info', 'All analytics, audit history, media references, and access requests move with the campaign. The source space will no longer list it.')}
         </Alert>
 
-        <Group {...getMullionDebugProps('CampaignMoveSpaceModal', 'actions')} justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>
+        <Group {...getMullionDebugProps('CampaignMoveSpaceModal', 'actions')} justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-xs)' }}>
           <Button variant="subtle" onClick={onClose} disabled={isSaving}>
             {t('admin_cancel', 'Cancel')}
           </Button>

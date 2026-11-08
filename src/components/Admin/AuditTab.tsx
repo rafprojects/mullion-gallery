@@ -73,8 +73,8 @@ export function AuditTab({
       <Text size="sm" weight={600} id="audit-heading" style={{ marginBottom: uiRem(0.125) }}>
         {t('admin_audit_heading', 'Campaign Activity')}
       </Text>
-      <Text size="xs" tone="muted" style={{ marginBottom: 'var(--mullion-spacing-xs, var(--mantine-spacing-xs))' }}>{t('admin_audit_subtitle', 'All activity recorded for the selected campaign.')}</Text>
-      <Group style={{ marginBottom: 'var(--mullion-spacing-sm, var(--mantine-spacing-sm))' }} wrap="wrap" gap="sm">
+      <Text size="xs" tone="muted" style={{ marginBottom: 'var(--mullion-spacing-xs)' }}>{t('admin_audit_subtitle', 'All activity recorded for the selected campaign.')}</Text>
+      <Group style={{ marginBottom: 'var(--mullion-spacing-sm)' }} wrap="wrap" gap="sm">
         <CampaignSelector
           data={campaignSelectData}
           value={auditCampaignId}

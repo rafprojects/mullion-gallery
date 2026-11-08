@@ -307,7 +307,7 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
         <Tabs.Tab value="library" disabled={!selectedSpaceId}>{t('admin_space_tab_library', 'Library')}</Tabs.Tab>
       </Tabs.List>
 
-      <Tabs.Panel keepMounted value="spaces" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel keepMounted value="spaces" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         <Stack gap="md">
           {/* [P81-B] As the campaign list's: archived spaces are listed only when asked for, each with a Restore. */}
           <Switch
@@ -460,7 +460,7 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
         </Stack>
       </Tabs.Panel>
 
-      <Tabs.Panel keepMounted value="settings" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel keepMounted value="settings" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         {selectedSpace ? (
           <Stack gap="sm">
             <Text size="sm" tone="muted">
@@ -480,7 +480,7 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
         )}
       </Tabs.Panel>
 
-      <Tabs.Panel keepMounted value="access" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel keepMounted value="access" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         {selectedSpace ? (
           <Stack gap="md">
             <Text size="sm" weight={500}>{t('admin_space_grants_for', 'Access grants for {{name}}', { name: selectedSpace.name })}</Text>
@@ -583,7 +583,7 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
         )}
       </Tabs.Panel>
 
-      <Tabs.Panel keepMounted value="library" style={{ paddingTop: 'var(--mullion-spacing-md, var(--mantine-spacing-md))' }}>
+      <Tabs.Panel keepMounted value="library" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
         {!selectedSpace ? (
           <Text tone="muted" size="sm">{t('admin_space_library_empty', 'Select a space from the Spaces tab to manage its shared library.')}</Text>
         ) : !isDelegated ? (
