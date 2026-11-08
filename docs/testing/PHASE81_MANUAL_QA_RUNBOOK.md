@@ -33,7 +33,7 @@ npx playwright test -c playwright.devsite.config.ts                       # ever
 npx playwright test -c playwright.devsite.config.ts --project=firefox     # LD4's second browser (D2)
 ```
 
-It makes its own test data once and reuses it: pages titled "Mullion QA: ...", campaigns of the same name, the "Mullion QA Archive" space, a layout template, and two users, `mullion-qa-editor` (granted that space) and `mullion-qa-editor-no-grant`, whose passwords it resets on every run. Whatever a check changes (the settings, a space's overrides, the template) it puts back exactly. A check's status below says which part the browser settled; the rest of the check is still a person's.
+Run it in parts (a spec or two at a time) after a deploy has warmed the site: one long run straight after a deploy timed out a few checks that each passed alone (2026-11-08). It makes its own test data once and reuses it: pages titled "Mullion QA: ...", campaigns of the same name, the "Mullion QA Archive" space, a layout template, and two users, `mullion-qa-editor` (granted that space) and `mullion-qa-editor-no-grant`, whose passwords it resets on every run. Whatever a check changes (the settings, a space's overrides, the template) it puts back exactly. A check's status below says which part the browser settled; the rest of the check is still a person's.
 
 ---
 
