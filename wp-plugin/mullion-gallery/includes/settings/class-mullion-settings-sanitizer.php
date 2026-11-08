@@ -143,6 +143,31 @@ class Mullion_Settings_Sanitizer {
      * @param string $key Nested key.
      * @return string
      */
+    /**
+     * P81-G: whether a gallery config key is a legacy key this build drops on purpose, a registered flat setting named
+     * outside the scope's own map, as `sanitize_gallery_common_settings` and `sanitize_gallery_adapter_settings` treat it.
+     *
+     * @param string $key      The nested key.
+     * @param string $scope    unified, image or video.
+     * @param string $part     common or adapterSettings.
+     * @param array  $defaults Registered defaults.
+     * @return bool
+     */
+    public static function is_retired_nested_gallery_key($key, $scope, $part, $defaults) {
+        if ($part === 'common') {
+            $map = self::get_nested_common_field_map_for_scope($scope);
+        } elseif ($part === 'adapterSettings') {
+            $map = self::get_nested_adapter_field_map();
+        } else {
+            return false;
+        }
+        if (isset($map[$key])) {
+            return false;
+        }
+        $flat_key = self::camel_to_snake($key);
+        return $flat_key !== '' && array_key_exists($flat_key, $defaults) && !in_array($flat_key, array_values($map), true);
+    }
+
     private static function camel_to_snake($key) {
         $normalized = preg_replace('/[^A-Za-z0-9]/', '', (string) $key);
         if ($normalized === null || $normalized === '') {
@@ -275,8 +300,24 @@ class Mullion_Settings_Sanitizer {
         // fields. Merge those partial saves over the raw stored option so
         // non-posted settings like gallery_config are preserved instead of
         // collapsing back to defaults on the next read.
-        $input = wp_parse_args($input, $current_settings);
+        $sanitized = self::sanitize_merged(wp_parse_args($input, $current_settings), $defaults, $valid_options, $field_ranges);
 
+        // P81-G: what this build reads of the stored option alone tells which stored values it cannot read, and those
+        // the request left as stored are kept (Mullion_Settings_Forward_Compat).
+        $as_seen = self::sanitize_merged($current_settings, $defaults, $valid_options, $field_ranges);
+        return Mullion_Settings_Forward_Compat::keep_unknown($sanitized, $input, $current_settings, $as_seen, $defaults);
+    }
+
+    /**
+     * Sanitize a settings array that already holds every value to keep: the request merged over the stored option.
+     *
+     * @param array $input Merged input.
+     * @param array $defaults Registered defaults.
+     * @param array $valid_options Registered valid options.
+     * @param array $field_ranges Registered numeric ranges.
+     * @return array Sanitized settings, with only what this build knows.
+     */
+    private static function sanitize_merged($input, $defaults, $valid_options, $field_ranges) {
         $sanitized = [];
 
         // P67-A: Every field with standard semantics — bool casts, int/float range

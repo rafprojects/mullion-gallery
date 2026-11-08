@@ -197,6 +197,7 @@ require_once MULLION_PLUGIN_DIR . 'includes/settings/class-mullion-settings-core
 require_once MULLION_PLUGIN_DIR . 'includes/settings/class-mullion-settings-renderer.php';
 require_once MULLION_PLUGIN_DIR . 'includes/schema/class-mullion-adapter-field-schema.php';
 require_once MULLION_PLUGIN_DIR . 'includes/settings/class-mullion-settings-sanitizer.php';
+require_once MULLION_PLUGIN_DIR . 'includes/settings/class-mullion-settings-forward-compat.php';
 require_once MULLION_PLUGIN_DIR . 'includes/settings/class-mullion-settings-service.php';
 require_once MULLION_PLUGIN_DIR . 'includes/settings/class-mullion-settings-typography.php';
 require_once MULLION_PLUGIN_DIR . 'includes/settings/class-mullion-settings-utils.php';
