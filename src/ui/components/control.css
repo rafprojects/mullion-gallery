@@ -277,6 +277,16 @@
     background-color: var(--mullion-tone-wash);
   }
 
+  /*
+   * [P81-B] Rule 28 (designer, 2026-11-08): a neutral `light` control's ground is held ΔE00 2.0 from the panels
+   * it sits on, by the engine's own pair. Set as the wash it reads, so its hover and disabled rules still apply.
+   */
+  .mullion-button[data-variant='light']:is([data-mullion-tone='default'], [data-mullion-tone='muted']),
+  .mullion-action-icon[data-variant='light']:is([data-mullion-tone='default'], [data-mullion-tone='muted']) {
+    --mullion-tone-wash: var(--mullion-neutral-wash);
+    --mullion-tone-wash-strong: var(--mullion-neutral-wash-strong);
+  }
+
   .mullion-button[data-variant='light'] {
     color: var(--mullion-color-text);
   }

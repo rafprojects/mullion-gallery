@@ -18,7 +18,7 @@ import {
   type ComponentTokenKey,
 } from './componentTokens';
 import { generateCssVariables, DEFAULT_CSS_VAR_PREFIX } from './cssVariables';
-import { resolveColors } from './colorGen';
+import { deriveNeutralWash, resolveColors } from './colorGen';
 import { bundledThemeDefinitions, baseThemeDefaults } from './bundledThemes';
 import type { ThemeColors, ThemeDefinition } from './types';
 
@@ -164,6 +164,18 @@ describe('framework constants', () => {
       for (const name of ['floating-bd', 'menu-bd', 'tooltip-bd'] as const) {
         expect(tokens[name], `${def.id}: ${name}`).toBe(expected);
       }
+    }
+  });
+
+  it('carries rule 28 ground and hover for the neutral light button', () => {
+    // [P81-B] Designer, 2026-11-08: their own tokens, so `surface2` and `surface3` stay for inputs and wells.
+    for (const ext of bundledThemeDefinitions) {
+      const def = fullDefinition(ext);
+      const rc = resolveColors(def.colors as ThemeColors, def.colorScheme);
+      const tokens = deriveComponentTokens(rc);
+      const { rest, hover } = deriveNeutralWash(rc);
+      expect(tokens['neutral-wash'], def.id).toBe(rest);
+      expect(tokens['neutral-wash-strong'], def.id).toBe(hover);
     }
   });
 

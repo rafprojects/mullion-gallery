@@ -560,6 +560,57 @@ test('lock paints the brand palette in the overlay and follow paints the gallery
 // every descendant. A component reads `--mullion-tone` only under its own
 // attribute; the first draft read it bare, and all three of these painted the
 // wrong colour.
+/**
+ * [P81-B] Rule 28 (designer, 2026-11-08): a neutral `light` button paints the engine's `neutral-wash` pair, held
+ * ΔE00 2.0 from the panels, rather than `surface2` and `surface3`, which inputs and wells keep. The engine sweep
+ * checks the values on every theme; this checks the sheet paints them, on the three themes the rule moved most.
+ */
+test('a neutral light button paints rule 28 ground and hover', async ({ page }) => {
+  await serveShowcase(page);
+  for (const theme of ['default-light', 'solarized-light', 'darcula']) {
+    await page.goto(`/ui-showcase?mount=shadow&chrome=lock&theme=${theme}`);
+    await page.waitForFunction(
+      () => !!document.getElementById('showcase')?.shadowRoot?.querySelector('.mullion-button'),
+      undefined,
+      { timeout: 60_000 },
+    );
+    const rows = await page.evaluate(() => {
+      const root = document.getElementById('showcase')!.shadowRoot!;
+      const probe = document.createElement('div');
+      root.appendChild(probe);
+      const resolve = (parent: HTMLElement, value: string) => {
+        const child = document.createElement('span');
+        child.style.backgroundColor = value;
+        parent.appendChild(child);
+        const out = getComputedStyle(child).backgroundColor;
+        child.remove();
+        return out;
+      };
+      return ['default', 'muted'].flatMap((tone) => ['mullion-button', 'mullion-action-icon'].map((cls) => {
+        const el = document.createElement('button');
+        el.className = cls;
+        el.setAttribute('data-variant', 'light');
+        el.setAttribute('data-mullion-tone', tone);
+        probe.appendChild(el);
+        return {
+          what: `${cls} ${tone}`,
+          ground: getComputedStyle(el).backgroundColor,
+          hover: resolve(el, 'var(--mullion-tone-wash-strong)'),
+          wash: resolve(el, 'var(--mullion-neutral-wash)'),
+          washStrong: resolve(el, 'var(--mullion-neutral-wash-strong)'),
+          surface2: resolve(el, 'var(--mullion-color-surface2)'),
+        };
+      }));
+    });
+    for (const row of rows) {
+      expect(row.ground, `${theme}: ${row.what} at rest`).toBe(row.wash);
+      expect(row.hover, `${theme}: ${row.what} on hover`).toBe(row.washStrong);
+      // Each of the three is moved by the rule, so the paint is distinguishable from the old one.
+      expect(row.ground, `${theme}: ${row.what} moved off surface2`).not.toBe(row.surface2);
+    }
+  }
+});
+
 test('a tone stops at the element that declared it', async ({ page }) => {
   await open(page, 'shadow', 'lock', 'github-light');
   const reading = await page.evaluate(() => {

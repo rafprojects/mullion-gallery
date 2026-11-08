@@ -26,6 +26,8 @@ import {
   borderGrounds,
   RAISED_STEP_MIN,
   BORDER_FLOOR_MIN,
+  deriveNeutralWash,
+  NEUTRAL_WASH_MIN,
 } from './colorGen';
 import { bundledThemeDefinitions } from './bundledThemes';
 import type { ThemeColors } from './types';
@@ -357,6 +359,45 @@ describe('resolveColors', () => {
     });
   });
 
+  // [P81-B] Rule 28 (designer, 2026-11-08): a neutral `light` button's ground is held ΔE00 2.0 from the panels it
+  // sits on, stepped away from them, stopping before its label falls under 4.5:1; the hover goes further the same way.
+  describe('the neutral light button ground (rule 28, deriveNeutralWash)', () => {
+    const L = (hex: string) => chroma(hex).get('lab.l');
+    const apart = (a: string, b: string) => chroma.deltaE(a, b) >= NEUTRAL_WASH_MIN;
+
+    it('leaves surface2 and surface3 where both already clear', () => {
+      const rc = { background: '#ffffff', surface: '#f6f8fa', surfaceRaised: '#f6f8fa', surface2: '#eaeef2', surface3: '#d0d7de', text: '#1f2328' };
+      expect(deriveNeutralWash(rc)).toEqual({ rest: '#eaeef2', hover: '#d0d7de' });
+    });
+
+    it('steps darker on a light theme, and the hover darker still', () => {
+      const rc = { background: '#e9eef1', surface: '#f7fafb', surfaceRaised: '#ffffff', surface2: '#fafcfc', surface3: '#fcfdfe', text: '#0f2a33' };
+      const { rest, hover } = deriveNeutralWash(rc);
+      expect(apart(rest, rc.surface) && apart(rest, rc.surfaceRaised)).toBe(true);
+      expect(L(rest)).toBeLessThan(L(rc.surface2));
+      expect(apart(hover, rest)).toBe(true);
+      expect(L(hover)).toBeLessThan(L(rest));
+    });
+
+    it('steps lighter on a dark theme, above surfaceRaised, keeping its label at 4.5:1', () => {
+      // Darcula, the worst case at ΔE00 0.99 before the rule.
+      const def = bundledThemeDefinitions.find((d) => d.id === 'darcula')!;
+      const rc = resolveColors(def.colors as ThemeColors, def.colorScheme);
+      const { rest, hover } = deriveNeutralWash(rc);
+      expect(apart(rest, rc.surface) && apart(rest, rc.surfaceRaised)).toBe(true);
+      expect(L(rest)).toBeGreaterThan(L(rc.surfaceRaised));
+      expect(L(hover)).toBeGreaterThan(L(rest));
+      expect(chroma.contrast(rc.text, hover)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('returns surface2 unchanged when the label would fall under 4.5:1 before it clears', () => {
+      // Text barely 4.5:1 on surface2, so any lighter ground fails it.
+      const rc = { background: '#202020', surface: '#2a2a2a', surfaceRaised: '#303030', surface2: '#2d2d2d', surface3: '#2e2e2e', text: '#949494' };
+      expect(chroma.contrast(rc.text, rc.surface2)).toBeGreaterThanOrEqual(4.5);
+      expect(deriveNeutralWash(rc).rest).toBe(rc.surface2);
+    });
+  });
+
   // The CI form of both rules: a bundled theme that breaks either fails here, by name.
   describe.each(bundledThemeDefinitions.map((d) => [d.id, d] as const))('%s', (_id, def) => {
     const rc = resolveColors(def.colors as ThemeColors, def.colorScheme);
@@ -380,6 +421,20 @@ describe('resolveColors', () => {
         );
       }
       expect(chroma.deltaE(rc.border, rc.borderStrong)).toBeGreaterThanOrEqual(BORDER_FLOOR_MIN);
+    });
+
+    it('holds the neutral light button ΔE00 2.0 from surface and surfaceRaised, its hover further, its label at 4.5:1 (rule 28)', () => {
+      const { rest, hover } = deriveNeutralWash(rc);
+      for (const g of [rc.surface, rc.surfaceRaised]) {
+        expect(chroma.deltaE(rest, g), `${def.id}: rest ${rest} on ${g}`).toBeGreaterThanOrEqual(NEUTRAL_WASH_MIN);
+        expect(chroma.deltaE(hover, g), `${def.id}: hover ${hover} on ${g}`).toBeGreaterThanOrEqual(NEUTRAL_WASH_MIN);
+      }
+      expect(chroma.deltaE(hover, rest), `${def.id}: hover ${hover} from rest ${rest}`).toBeGreaterThanOrEqual(NEUTRAL_WASH_MIN);
+      const away = def.colorScheme === 'dark' ? 1 : -1;
+      expect(Math.sign(chroma(hover).get('lab.l') - chroma(rest).get('lab.l')), `${def.id}: hover moves away`).toBe(away);
+      for (const ground of [rest, hover]) {
+        expect(chroma.contrast(rc.text, ground), `${def.id}: text on ${ground}`).toBeGreaterThanOrEqual(4.5);
+      }
     });
 
     it('draws borderStrong at 3:1 on surface, surface2 and surfaceRaised', () => {

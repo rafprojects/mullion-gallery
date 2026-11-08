@@ -348,6 +348,46 @@ export function guardBorderStrong(
   return borderStrong;
 }
 
+/** The least a neutral `light` control's ground sits from the panels it is drawn on, ΔE00 (rule 28). */
+export const NEUTRAL_WASH_MIN = 2.0;
+
+/** What rule 28 reads: the two panels, the theme's own `surface2` and `surface3`, the label, and the scheme's ground. */
+export type NeutralWashInputs = Pick<ResolvedColors, 'background' | 'surface' | 'surfaceRaised' | 'surface2' | 'surface3' | 'text'>;
+
+/**
+ * Rule 28 (designer, 2026-11-08): the ground of a neutral `light` button, at rest and on hover.
+ *
+ * At rest it is the theme's `surface2` when that already sits ΔE00 2.0 from `surface` and `surfaceRaised`. Otherwise
+ * it is stepped in lightness away from them, darker on a light theme and lighter on a dark one, holding hue and
+ * chroma, and the step stops before the button's label falls under 4.5:1; with no room, `surface2` is returned and the
+ * bundled-theme sweep fails the theme by name. A dark theme's button may end above `surfaceRaised`: a control's fill
+ * is not a rung. The hover moves the same way, at least ΔE00 2.0 further on, under the same stop, keeping the
+ * theme's `surface3` where it already does.
+ */
+export function deriveNeutralWash(rc: NeutralWashInputs): { rest: string; hover: string } {
+  const direction = chroma(rc.background).luminance() < 0.5 ? 1 : -1;
+  const panels = [rc.surface, rc.surfaceRaised];
+  const labelReads = (hex: string) => chroma.contrast(rc.text, hex) >= TEXT_FLOOR;
+  const clears = (hex: string, from: readonly string[]) => from.every((g) => chroma.deltaE(hex, g) >= NEUTRAL_WASH_MIN);
+  const step = (start: string, from: readonly string[]): string | null => {
+    const [l, c, h] = chroma(start).lch();
+    for (let i = 1; i <= 400; i++) {
+      const L = l + direction * i * 0.25;
+      if (L < 0 || L > 100) break;
+      const candidate = chroma.lch(L, c, Number.isFinite(h) ? h : 0).hex();
+      if (!labelReads(candidate)) break;
+      if (clears(candidate, from)) return candidate;
+    }
+    return null;
+  };
+
+  const rest = clears(rc.surface2, panels) ? rc.surface2 : (step(rc.surface2, panels) ?? rc.surface2);
+  const movesAway = (hex: string) => (chroma(hex).get('lab.l') - chroma(rest).get('lab.l')) * direction > 0;
+  const keepsSurface3 = movesAway(rc.surface3) && clears(rc.surface3, [...panels, rest]) && labelReads(rc.surface3);
+  const hover = keepsSurface3 ? rc.surface3 : (step(rest, [...panels, rest]) ?? rc.surface3);
+  return { rest, hover };
+}
+
 /** The grounds a decorative `border` is drawn on: page, panel, striped row, and menu or tooltip. */
 export function borderGrounds(rc: Pick<ResolvedColors, 'background' | 'surface' | 'surface2' | 'surfaceRaised'>): string[] {
   return [rc.background, rc.surface, rc.surface2, rc.surfaceRaised];

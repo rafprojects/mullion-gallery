@@ -21,7 +21,7 @@
  * focus ring invisible by making it thin.
  */
 
-import { generateColorScale, selectUiContrastIndex, withAlpha } from './colorGen';
+import { deriveNeutralWash, generateColorScale, selectUiContrastIndex, withAlpha } from './colorGen';
 import chroma from 'chroma-js';
 import { contrastRatio } from './validation';
 import type { ResolvedColors } from './types';
@@ -103,6 +103,11 @@ export const COMPONENT_TOKEN_DERIVATIONS = {
   // rung. An alpha overlay of the text colour is the only form that reads on
   // both schemes, and it matches how `Table.tr` already uses `withAlpha`.
   'menu-hover-bg': (rc) => withAlpha(rc.text, 0.08),
+
+  // [P81-B] Rule 28 (designer, 2026-11-08): the ground of a neutral `light` button, at rest and on hover, held
+  // ΔE00 2.0 from the panels it sits on. Their own tokens, so inputs and wells on `surface2` and `surface3` stay.
+  'neutral-wash': (rc) => neutralWash(rc).rest,
+  'neutral-wash-strong': (rc) => neutralWash(rc).hover,
 
   // Switch track. Lifted from `Switch.styles.track`.
   'switch-track-bg': (rc) => rc.surface2,
@@ -186,6 +191,18 @@ function captionScrim(text: string, background: string): number {
     }
   }
   return 1;
+}
+
+const neutralWashCache = new WeakMap<ResolvedColors, { rest: string; hover: string }>();
+
+/** Rule 28's pair, worked out once per resolved palette since two tokens read it. */
+function neutralWash(rc: ResolvedColors): { rest: string; hover: string } {
+  let pair = neutralWashCache.get(rc);
+  if (!pair) {
+    pair = deriveNeutralWash(rc);
+    neutralWashCache.set(rc, pair);
+  }
+  return pair;
 }
 
 /** Whether the theme's ground is dark, by the test every scheme split in this file uses. */
