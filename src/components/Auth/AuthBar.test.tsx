@@ -225,3 +225,25 @@ describe('AuthBar bar mode — cross-space opener routing', () => {
         expect(onOpenAdminPanel).not.toHaveBeenCalled();
     });
 });
+
+// [P81-B] Designer, 2026-11-08: Admin Panel and Settings are the framework's neutral button, like every other,
+// without the old override that lifted them 1px and turned their edge primary on hover.
+describe('AuthBar - bar mode buttons', () => {
+    it('renders Admin Panel and Settings as plain neutral controls', () => {
+        render(
+            <AuthBar
+                {...baseProps}
+                isAdmin
+                isAuthenticated
+                displayMode="bar"
+                onOpenAdminPanel={vi.fn()}
+                onOpenSettings={vi.fn()}
+            />,
+        );
+        for (const name of [/admin panel/i, /^settings$/i]) {
+            const button = screen.getByRole('button', { name });
+            expect(button).toHaveAttribute('data-variant', 'default');
+            expect(button.className).not.toContain('mullion-admin-btn');
+        }
+    });
+});

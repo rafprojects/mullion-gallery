@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@/test/test-utils';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 import { DEFAULT_GALLERY_BEHAVIOR_SETTINGS } from '@/types';
 import { GalleryAdapterSettingsSection } from './GalleryAdapterSettingsSection';
@@ -231,6 +232,24 @@ describe('GalleryAdapterSettingsSection – the breakpoint adapter grid', () => 
     for (const name of ['Desktop Image Gallery Adapter', 'Mobile Video Gallery Adapter']) {
       expect(screen.getByRole('combobox', { name })).toBeInTheDocument();
       expect(screen.queryByText(name)).toBeNull();
+    }
+  });
+
+  // [P81-B] Designer, 2026-11-08: the names sat on `surface2` chips, a recess inside a raised list that no
+  // other select has. The name's weight is enough.
+  it('draws the adapter names without a chip ground inside the list', async () => {
+    const user = userEvent.setup();
+    render(
+      <GalleryAdapterSettingsSection
+        settings={DEFAULT_GALLERY_BEHAVIOR_SETTINGS}
+        updateSetting={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole('combobox', { name: 'Desktop Image Gallery Adapter' }));
+    const options = await screen.findAllByRole('option');
+    expect(options.length).toBeGreaterThan(1);
+    for (const option of options) {
+      expect(option.innerHTML, option.textContent ?? '').not.toContain('surface2');
     }
   });
 });

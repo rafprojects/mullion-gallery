@@ -50,6 +50,25 @@ describe('RequestAccessForm', () => {
     );
   });
 
+  // [P81-B] Designer, 2026-11-08: over a photo a translucent panel's ground depends on the photo, so it is
+  // opaque `surface`, and it takes the floating edge because it cannot know what it sits on.
+  it('paints both panels opaque surface with the floating edge', async () => {
+    const { container } = render(
+      <RequestAccessForm campaignId="77" campaignTitle="Test" apiClient={makeApiClient()} />,
+    );
+    const expectPanel = (el: Element | null) => {
+      const style = el?.getAttribute('style') ?? '';
+      expect(style).toContain('background: var(--mullion-color-surface)');
+      expect(style).toContain('1px solid var(--mullion-floating-bd)');
+      expect(style).not.toContain('color-mix');
+    };
+    expectPanel(container.querySelector('form'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'user@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: /request access/i }));
+    const message = await screen.findByText(/once an administrator reviews it/i);
+    expectPanel(message.closest('[style*="floating-bd"], [style*="color-mix"]'));
+  });
+
   it('shows error message after failed submission', async () => {
     const apiClient = makeApiClient({
       submitAccessRequest: vi.fn().mockRejectedValue(new Error('Rate limited')),

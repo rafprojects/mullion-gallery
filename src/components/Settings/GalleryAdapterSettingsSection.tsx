@@ -63,12 +63,11 @@ const renderAdapterOption: UiRenderOption = ({ option }) => {
   const reg = getAdapterRegistration(option.value);
   const caps = reg?.capabilities ?? [];
   return (
+    // [P81-B] No chip under the name (designer, 2026-11-08): its weight sets it apart, as in every other select.
     <Stack gap={0}>
-      <Box paddingInline={6} paddingBlock={3} style={{ background: 'var(--mullion-color-surface2)', borderRadius: 'var(--mullion-radius-sm)' }}>
-        <Text size="sm" weight={500}>{option.label}</Text>
-      </Box>
+      <Text size="sm" weight={500}>{option.label}</Text>
       {caps.length > 0 && (
-        <Text size="xs" tone="muted" style={{ paddingInline: uiRem(0.375), paddingTop: uiRem(0.125), paddingBottom: uiRem(0.0625) }}>
+        <Text size="xs" tone="muted" style={{ paddingTop: uiRem(0.125), paddingBottom: uiRem(0.0625) }}>
           {caps.map((cap) => translateCapability(cap)).join(' · ')}
         </Text>
       )}

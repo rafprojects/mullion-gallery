@@ -160,7 +160,7 @@ export function MediaAddModal({
             {targetExtra}
           </Stack>
         )}
-        <Paper raised elevated
+        <Paper
           ref={dropRef}
           padding="md"
           role="region"
@@ -169,15 +169,15 @@ export function MediaAddModal({
           onDragLeave={handleDragLeave}
           onDragOver={handleDragOver}
           onDrop={handleDrop}
-          // [P81-B] The theme's colours in the zone's own roles: a divider at rest, and while a file is over it the
-          // primary stroke with the `light` variant's wash. Whether the dashed edge stays is with the designer.
+          // [P81-B] A place, not a floating object (designer, 2026-11-08): on the dialog's ground, the dashes in the 3:1
+          // neutral at rest, and while a file is over it the primary stroke with the `light` variant's wash.
           style={{
             cursor: 'pointer',
-            border: `2px dashed ${isDragOver ? 'var(--mullion-color-primary-stroke)' : 'var(--mullion-color-border)'}`,
+            border: `2px dashed ${isDragOver ? 'var(--mullion-color-primary-stroke)' : 'var(--mullion-color-border-strong)'}`,
             borderRadius: 'var(--mantine-radius-md)',
             transition: 'border-color 0.15s ease, background-color 0.15s ease',
             ...(isDragOver && {
-              backgroundColor: 'color-mix(in srgb, var(--mullion-color-primary) 14%, var(--mullion-color-surface-raised))',
+              backgroundColor: 'color-mix(in srgb, var(--mullion-color-primary) 14%, var(--mullion-color-surface))',
             }),
           }}
         >

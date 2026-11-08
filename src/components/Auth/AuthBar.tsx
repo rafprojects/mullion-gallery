@@ -199,7 +199,6 @@ function AuthBarFull({
                       <Button
                         variant="default"
                         onClick={target.openAdmin}
-                        className="mullion-admin-btn"
                         size="sm"
                       >
                         {t('auth_admin_panel', 'Admin Panel')}
@@ -208,7 +207,6 @@ function AuthBarFull({
                         <ActionIcon
                           variant="default"
                           size="lg"
-                          className="mullion-admin-btn"
                           onClick={target.openSettings}
                           aria-label={t('auth_settings', 'Settings')}
                         >

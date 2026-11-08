@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import { IconMail, IconCheck, IconAlertCircle } from '@tabler/icons-react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { ApiClient } from '@/services/apiClient';
@@ -13,6 +13,14 @@ interface RequestAccessFormProps {
 }
 
 type SubmitState = 'idle' | 'loading' | 'success' | 'error';
+
+// [P81-B] Opaque, with the floating edge (designer, 2026-11-08): the panel sits on a locked card's dimmed photo,
+// which a bright image can lift close to `surface`, so it carries the edge a surface that cannot know its ground needs.
+const PANEL_STYLE: CSSProperties = {
+  background: 'var(--mullion-color-surface)',
+  borderRadius: 8,
+  border: '1px solid var(--mullion-floating-bd)',
+};
 
 export function RequestAccessForm({ campaignId, campaignTitle, apiClient }: RequestAccessFormProps) {
   const { t } = useTranslation('mullion');
@@ -43,12 +51,7 @@ export function RequestAccessForm({ campaignId, campaignTitle, apiClient }: Requ
     return (
       <Box
         padding="md"
-        style={{
-          background: 'color-mix(in srgb, var(--mullion-color-surface) 95%, transparent)',
-          borderRadius: 8,
-          border: '1px solid var(--mullion-color-border, rgba(255,255,255,0.15))',
-          textAlign: 'center',
-        }}
+        style={{ ...PANEL_STYLE, textAlign: 'center' }}
         onClick={(e) => e.stopPropagation()}
       >
         <IconCheck size={24} color="var(--mantine-color-green-4)" />
@@ -67,11 +70,7 @@ export function RequestAccessForm({ campaignId, campaignTitle, apiClient }: Requ
       render={<form />}
       onSubmit={handleSubmit}
       padding="md"
-      style={{
-        background: 'color-mix(in srgb, var(--mullion-color-surface) 95%, transparent)',
-        borderRadius: 8,
-        border: '1px solid var(--mullion-color-border, rgba(255,255,255,0.15))',
-      }}
+      style={PANEL_STYLE}
       onClick={(e) => e.stopPropagation()}
     >
       <Stack gap="xs">

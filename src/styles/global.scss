@@ -89,22 +89,6 @@
   }
 }
 
-// Admin button with hover effects (for Admin Panel and Settings buttons)
-.mullion-gallery .mullion-admin-btn {
-  background-color: var(--mullion-color-surface2);
-  border-color: var(--mullion-color-border);
-  color: var(--mullion-color-text);
-  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
-}
-
-.mullion-gallery .mullion-admin-btn:hover {
-  background-color: var(--mullion-color-surface3);
-  border-color: var(--mullion-color-primary);
-  color: var(--mullion-color-text);
-  transform: translateY(-1px);
-  box-shadow: var(--mullion-shadow-md);
-}
-
 // Mantine state rules (`[data-active]` tabs and segmented labels, checked
 // Select options) live in chrome-portable.scss since P77-C: this file never
 // reaches portaled chrome, and those parts render there.

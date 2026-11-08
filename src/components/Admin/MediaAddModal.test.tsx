@@ -61,10 +61,21 @@ describe('MediaAddModal', () => {
     const dropRef = makeMutableDropRef();
     render(<MediaAddModal {...defaults} dropRef={dropRef} />);
     const el = dropRef.current!;
-    expect(el.getAttribute('style')).toContain('var(--mullion-color-border)');
+    expect(el.getAttribute('style')).toContain('2px dashed var(--mullion-color-border-strong)');
     await act(async () => { fireEvent.dragEnter(el); });
     expect(el.getAttribute('style')).toContain('var(--mullion-color-primary-stroke)');
+    expect(el.getAttribute('style')).toContain('color-mix(in srgb, var(--mullion-color-primary) 14%, var(--mullion-color-surface))');
     expect(el.getAttribute('style')).not.toContain('--mantine-color');
+  });
+
+  // [P81-B] Designer, 2026-11-08: a drop zone is a place on the page, not an object that floats, so it is on the
+  // dialog's ground, and its dashes are the 3:1 neutral because they are what marks it as a target.
+  it('draws the drop zone on the dialog ground, not raised', () => {
+    const dropRef = makeMutableDropRef();
+    render(<MediaAddModal {...defaults} dropRef={dropRef} />);
+    const el = dropRef.current!;
+    expect(el).not.toHaveAttribute('data-raised');
+    expect(el).not.toHaveAttribute('data-elevated');
   });
 
   it('restores default hint after dragleave', async () => {
