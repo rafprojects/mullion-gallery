@@ -70,6 +70,8 @@ async function dragAndOpen(page: Page) {
   // WordPress's admin bar is a menu too.
   const open = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Admin Panel' }) });
   await expect(open).toBeVisible();
+  // Measured once its entrance has finished: mid-slide, its box is still on the way.
+  await open.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   const menu = (await open.boundingBox())!;
   // Beside it: the menu's nearest edge within 24px of the button's box.
   const gapX = Math.max(0, menu.x - (to.x + to.width), to.x - (menu.x + menu.width));

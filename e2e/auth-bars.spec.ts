@@ -366,3 +366,39 @@ test('behind an open Settings drawer the Admin button takes no focus, and gets i
   await expect(dialog).toBeHidden();
   await expect.poll(() => focusedName(page)).toBe('Admin menu');
 });
+
+// [P81-B] Found on the dev site (2026-11-08): with WordPress's admin bar, which pushes the page down with
+// `html { margin-top: 32px }`, every popup in the overlay root opened 32px too high: the Admin menu 40px above its
+// button, and a select's list over its own trigger. The overlay root's host had no position, so the popups were
+// placed from the document's origin, corrected for the root element's offset.
+test('under WordPress\'s admin bar margin, the Admin menu opens beside its button and a list below its select', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await installAdmin(page, 'floating');
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = 'html { margin-top: 32px !important; }';
+      document.head.append(style);
+    });
+  });
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Admin menu' });
+  await button.click();
+  const menu = page.getByRole('menu').filter({ has: page.getByRole('menuitem', { name: 'Admin Panel' }) });
+  await expect(menu).toBeVisible();
+  await menu.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+  const [m, b] = [(await menu.boundingBox())!, (await button.boundingBox())!];
+  const gap = b.y - (m.y + m.height);
+  expect(gap, `the menu's foot ${Math.round(gap)}px above the button`).toBeGreaterThanOrEqual(4);
+  expect(gap).toBeLessThanOrEqual(12);
+
+  await menu.getByRole('menuitem', { name: 'Settings' }).click();
+  const settings = page.getByRole('dialog', { name: /^Settings/ });
+  const select = settings.getByRole('combobox').first();
+  await select.click();
+  const list = page.getByRole('listbox');
+  await expect(list).toBeVisible();
+  await list.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+  const [l, s] = [(await list.boundingBox())!, (await select.boundingBox())!];
+  expect(l.y, 'the list starts below its select, not over it').toBeGreaterThanOrEqual(s.y + s.height);
+});

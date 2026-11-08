@@ -100,6 +100,10 @@ function createPortalTarget(mode: PortalMode, rootId: string, shadowRootEl?: Sha
   if (mode === 'overlay-root' && shadowRootEl) {
     const host = document.createElement('div');
     host.setAttribute('data-mullion-overlay-root', rootId);
+    // [P81-B] Positioned at the page's top left, so an anchored popup is placed from this box. With no positioned
+    // ancestor it was placed from the document's origin, corrected for the root element's offset, so WordPress's
+    // admin bar (`html { margin-top: 32px }`) put every menu and list 32px too high (found on the dev site).
+    host.style.cssText = 'position: absolute; top: 0; left: 0;';
     const shadow = host.attachShadow({ mode: 'open' });
     const mantineVars = document.createElement('style');
     mantineVars.setAttribute('data-mantine-styles', 'variables');
