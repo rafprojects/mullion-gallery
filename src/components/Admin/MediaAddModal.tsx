@@ -246,9 +246,9 @@ export function MediaAddModal({
                           {isImage && url ? (
                             <img src={url} alt={file.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           ) : isVideo ? (
-                            <IconVideo size={32} color="var(--mantine-color-dimmed)" />
+                            <IconVideo size={32} color="var(--mullion-color-text-muted)" />
                           ) : (
-                            <IconFile size={32} color="var(--mantine-color-dimmed)" />
+                            <IconFile size={32} color="var(--mullion-color-text-muted)" />
                           )}
                         </div>
                         {onRemoveFile && (

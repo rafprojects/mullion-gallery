@@ -396,9 +396,9 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
               overflow: 'hidden',
               // Device chrome frame
               ...(activePresetWidth && showPreviewFrame ? {
-                border: '8px solid var(--mantine-color-default-border)',
+                border: '8px solid var(--mullion-color-border)',
                 borderRadius: 12,
-                boxShadow: '0 0 0 2px var(--mantine-color-default-border), 0 8px 32px rgba(0,0,0,0.5)',
+                boxShadow: '0 0 0 2px var(--mullion-color-border), 0 8px 32px rgba(0,0,0,0.5)',
                 margin: '12px 0',
               } : {}),
             }}

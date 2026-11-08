@@ -117,7 +117,7 @@ export function PinterestAdapter({
             alignItems: 'center',
             justifyContent: 'center',
             minHeight: 200,
-            color: 'var(--mantine-color-dimmed, #868e96)',
+            color: 'var(--mullion-color-text-muted)',
           }}
         >
           <Text size="sm">{t('gallery_no_media', 'No media')}</Text>

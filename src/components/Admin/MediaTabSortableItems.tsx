@@ -175,8 +175,8 @@ export function SortableGridItem({
             position: 'absolute',
             inset: 0,
             borderRadius: 8,
-            border: '2px dashed color-mix(in srgb, var(--mantine-color-blue-5) 55%, transparent)',
-            background: 'color-mix(in srgb, var(--mantine-color-blue-5) 5%, transparent)',
+            border: '2px dashed var(--mullion-color-primary-stroke)',
+            background: 'color-mix(in srgb, var(--mullion-color-primary) 14%, transparent)',
             pointerEvents: 'none',
           }} />
         )}

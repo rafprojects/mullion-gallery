@@ -175,7 +175,7 @@ export function StackedDeckAdapter({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'var(--mantine-color-dimmed, #868e96)',
+              color: 'var(--mullion-color-text-muted)',
             }}
           >
             <Text size="sm">{t('gallery_no_media', 'No media')}</Text>

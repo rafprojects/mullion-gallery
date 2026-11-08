@@ -13,7 +13,7 @@
     // tree, and this module is registered in src/appStyles.ts (P77-C). The
     // fallback stays because color-mix() with an undefined variable drops the
     // whole declaration and the ring with it.
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--mullion-color-primary-stroke, var(--mantine-primary-color-filled)) 60%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--mullion-color-primary-stroke) 60%, transparent);
     border-radius: var(--mantine-radius-md);
   }
 }

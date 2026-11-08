@@ -235,7 +235,7 @@ export function SpotlightGallery({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: 'var(--mantine-color-dimmed, #868e96)',
+                color: 'var(--mullion-color-text-muted)',
                 gap: 8,
               }}
             >

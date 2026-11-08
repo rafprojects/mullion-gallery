@@ -55,8 +55,8 @@ export function useMediaDnd(
     }
     const position = getDropPosition(activeMediaId, overMediaId);
     // Stroke token is the 1.4.11 affordance color; fall back to fill, then Mantine blue.
-    const c = 'var(--mullion-color-primary-stroke, var(--mullion-color-primary, var(--mantine-color-blue-5)))';
-    const glow = `color-mix(in srgb, var(--mullion-color-primary-stroke, var(--mullion-color-primary, var(--mantine-color-blue-5))) 40%, transparent)`;
+    const c = 'var(--mullion-color-primary-stroke)';
+    const glow = `color-mix(in srgb, var(--mullion-color-primary-stroke) 40%, transparent)`;
     if (axis === 'horizontal') {
       return {
         boxShadow: position === 'before'

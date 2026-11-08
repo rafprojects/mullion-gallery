@@ -185,7 +185,7 @@ function BackgroundModeControls({
 
     return (
       <Stack gap="2xs">
-        <Box style={{ height: 28, borderRadius: 4, background: previewCss, border: '1px solid var(--mantine-color-default-border)' }} />
+        <Box style={{ height: 28, borderRadius: 4, background: previewCss, border: '1px solid var(--mullion-color-border-strong)' }} />
 
         <GRow label={t('lb_slot_type', 'Type')}>
           <SegmentedControl
@@ -302,7 +302,7 @@ function BackgroundModeControls({
     <Stack gap="2xs">
       {builder.template.backgroundImage ? (
         <Box>
-          <div style={{ background: 'var(--mantine-color-default)', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 4, overflow: 'hidden', marginBottom: 4 }}>
+          <div style={{ background: 'var(--mullion-color-surface2)', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 4, overflow: 'hidden', marginBottom: 4 }}>
             <img src={builder.template.backgroundImage} alt={t('lb_bg_preview_alt', 'Background preview')} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
           </div>
           <Button size="xs" tone="danger" variant="light" fullWidth leftSection={<IconTrash size={12} />} onClick={() => builder.setBackgroundImage('')} style={{ marginBottom: uiRem(0.125) }}>

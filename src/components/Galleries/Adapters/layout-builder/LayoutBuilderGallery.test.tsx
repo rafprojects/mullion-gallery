@@ -320,6 +320,9 @@ describe('LayoutBuilderGallery', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toBeInTheDocument();
       expect(screen.getByText(/1 media item has no slot, so it won.t be displayed/)).toBeInTheDocument();
+      // [P81-B] The framework's warning alert in the theme's roles, not Mantine's yellow (the inks row, 2026-11-08).
+      expect(screen.getByRole('alert')).toHaveClass('mullion-alert');
+      expect(screen.getByRole('alert')).toHaveAttribute('data-mullion-tone', 'warning');
     });
   });
 

@@ -297,7 +297,7 @@ export function AnalyticsDashboard({ apiClient, campaigns, isSystemAdmin = false
             <Paper raised elevated padding="xl" radius="md">
               <Center>
                 <Stack align="center" gap="xs">
-                  <IconChartLine size={32} color="var(--mantine-color-dimmed)" />
+                  <IconChartLine size={32} color="var(--mullion-color-text-muted)" />
                   <Text tone="muted" size="sm">
                     {t('admin_analytics_no_events', 'No view events recorded for this period.')}
                   </Text>
@@ -316,12 +316,12 @@ export function AnalyticsDashboard({ apiClient, campaigns, isSystemAdmin = false
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--mullion-color-border)" />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 12, fill: 'var(--mantine-color-dimmed)' }}
+                    tick={{ fontSize: 12, fill: 'var(--mullion-color-text-muted)' }}
                     tickLine={false}
                     interval="preserveStartEnd"
                   />
                   <YAxis
-                    tick={{ fontSize: 12, fill: 'var(--mantine-color-dimmed)' }}
+                    tick={{ fontSize: 12, fill: 'var(--mullion-color-text-muted)' }}
                     tickLine={false}
                     axisLine={false}
                     allowDecimals={false}

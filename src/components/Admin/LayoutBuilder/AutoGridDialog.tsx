@@ -69,8 +69,8 @@ export function AutoGridDialog({ opened, onClose, onGenerate, hasExistingSlots =
               position: 'relative',
               width: '100%',
               aspectRatio: '16 / 9',
-              background: 'var(--mantine-color-default-hover)',
-              border: '1px solid var(--mantine-color-default-border)',
+              background: 'var(--mullion-color-surface2)',
+              border: '1px solid var(--mullion-color-border)',
               borderRadius: 4,
               overflow: 'hidden',
             }}
@@ -84,7 +84,7 @@ export function AutoGridDialog({ opened, onClose, onGenerate, hasExistingSlots =
                   top: `${cell.y}%`,
                   width: `${cell.width}%`,
                   height: `${cell.height}%`,
-                  background: 'var(--mantine-color-blue-5)',
+                  background: 'var(--mullion-color-primary-stroke)',
                   opacity: 0.5,
                   borderRadius: 2,
                 }}

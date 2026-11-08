@@ -588,11 +588,11 @@ export function LayoutCanvas({
               gap: 6,
               padding: '2px 10px',
               borderRadius: 99,
-              background: 'var(--mantine-color-default-hover)',
-              border: '1px solid var(--mantine-color-default-border)',
+              background: 'var(--mullion-color-surface2)',
+              border: '1px solid var(--mullion-color-border)',
               userSelect: 'none',
-              fontSize: 'var(--mantine-font-size-xs)',
-              color: 'var(--mantine-color-dimmed)',
+              fontSize: 'var(--mullion-font-size-xs)',
+              color: 'var(--mullion-color-text-muted)',
               whiteSpace: 'nowrap',
             }}
           >
@@ -633,7 +633,7 @@ export function LayoutCanvas({
               : undefined,
           border: isPreview
             ? 'none'
-            : '2px solid var(--mantine-color-default-border)',
+            : '2px solid var(--mullion-color-border)',
           borderRadius: 4,
           overflow: isPreview ? 'hidden' : 'visible',
           boxShadow: '0 4px 20px rgba(0,0,0,0.3)',

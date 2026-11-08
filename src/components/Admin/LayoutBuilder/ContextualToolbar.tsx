@@ -100,7 +100,7 @@ function ToolbarDivider() {
       style={{
         width: 1,
         height: 18,
-        background: 'var(--mantine-color-default-border)',
+        background: 'var(--mullion-color-border)',
         margin: '0 2px',
         flexShrink: 0,
       }}
@@ -173,8 +173,9 @@ export function ContextualToolbar({
         top: clampedTop,
         height: TOOLBAR_HEIGHT,
         zIndex: 9999,
-        background: 'var(--mantine-color-body)',
-        border: '1px solid var(--mantine-color-default-border)',
+        // [P81-B] A floating surface without a backdrop: rule 20's ground and edge.
+        background: 'var(--mullion-color-surface-raised)',
+        border: '1px solid var(--mullion-floating-bd)',
         borderRadius: 6,
         boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
         display: 'flex',

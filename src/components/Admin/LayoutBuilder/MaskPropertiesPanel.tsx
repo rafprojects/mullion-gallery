@@ -131,11 +131,11 @@ export function MaskPropertiesPanel({
           height: 64,
           borderRadius: 4,
           background: hasImage
-            ? `url(${ml.url}) center/contain no-repeat var(--mantine-color-default)`
-            : 'var(--mantine-color-default)',
+            ? `url(${ml.url}) center/contain no-repeat var(--mullion-color-surface2)`
+            : 'var(--mullion-color-surface2)',
           border: isDragOver
-            ? '2px dashed var(--mantine-color-violet-5)'
-            : '1px solid var(--mantine-color-default-border)',
+            ? '2px dashed var(--mullion-color-primary-stroke)'
+            : '1px solid var(--mullion-color-border)',
           display: hasImage ? undefined : 'flex',
           alignItems: hasImage ? undefined : 'center',
           justifyContent: hasImage ? undefined : 'center',

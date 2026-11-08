@@ -49,7 +49,7 @@ import { useViewportHeight } from '@mullion/shared-utils';
 import { sanitizeCssUrl, toCssOrNumber } from '@mullion/shared-utils';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { resolveAdapterShellStyle, resolveGalleryComponentCommonSettings, resolveGalleryHeading } from '../_shared/runtimeCommon';
-import { uiRem, Stack, Text, Box, Center, Loader } from '@/ui';
+import { uiRem, Stack, Text, Box, Center, Loader, Alert } from '@/ui';
 
 // ── TiltWrapper: applies mouse-reactive 3D tilt to children ──────────────────
 
@@ -490,7 +490,7 @@ export function LayoutBuilderGallery({
   if (error || !template) {
     return (
       <Stack align="center" gap="xs" paddingBlock="xl">
-        <IconAlertTriangle size={32} color="var(--mantine-color-yellow-6)" />
+        <IconAlertTriangle size={32} color="var(--mullion-warning-text)" />
         <Text size="sm" tone="muted">
           {error ?? t('layout_not_found', 'Layout template not found')}
         </Text>
@@ -736,45 +736,35 @@ function LayoutBuilderGalleryInner({
 
       {/* Mismatch warning — admin/editor only (B-8); never shown to public viewers */}
       {!isListingMode && isAdmin && hasMismatch && (
-        <Box
+        // [P81-B] The framework's warning alert, in the theme's roles rather than Mantine's yellow (the inks row).
+        <Alert
           {...getMullionDebugProps('LayoutBuilderGallery', 'mismatch-warning')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '6px 12px',
-            borderRadius: 6,
-            background: 'var(--mantine-color-yellow-light)',
-            color: 'var(--mantine-color-yellow-9)',
-            fontSize: uiRem(0.8125),
-          }}
-          role="alert"
+          tone="warning"
+          variant="light"
+          padding="xs"
+          icon={<IconAlertTriangle size={16} />}
+          style={{ fontSize: uiRem(0.8125) }}
         >
-          <IconAlertTriangle size={16} />
           {mediaCount > slotCount
             ? t('layout_media_overflow', '{{count}} media item has no slot, so it won\'t be displayed.', { count: mediaCount - slotCount })
             : t('layout_slot_overflow', '{{count}} slot has no media, so it will appear as a placeholder.', { count: slotCount - mediaCount })}
-        </Box>
+        </Alert>
       )}
 
       {/* Admin: slot assignment summary — only relevant in media mode */}
       {!isListingMode && isAdmin && (summary.cleared.length > 0 || summary.empty.length > 0) && (
-        <Box
+        // The info alert; a summary, not an announcement, so it takes no alert role.
+        <Alert
           {...getMullionDebugProps('LayoutBuilderGallery', 'assignment-summary')}
-          style={{
-            display: 'flex',
-            gap: 8,
-            padding: '8px 12px',
-            borderRadius: 6,
-            background: 'var(--mantine-color-blue-light)',
-            color: 'var(--mantine-color-blue-9)',
-            fontSize: uiRem(0.8125),
-            lineHeight: 1.5,
-          }}
+          role={undefined}
+          tone="info"
+          variant="light"
+          padding="xs"
+          icon={<IconInfoCircle size={16} />}
+          title={t('layout_assignment_info', 'Slot assignment info')}
+          style={{ fontSize: uiRem(0.8125), lineHeight: 1.5 }}
         >
-          <IconInfoCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            <strong>{t('layout_assignment_info', 'Slot assignment info')}</strong>
             {summary.kept.length > 0 && (
               <div>
                 {t('layout_kept_bindings', 'Kept bindings: {{summary}}', { summary: summary.kept.map((k) => `slot ${k.slotIndex} \u2192 ${k.mediaTitle}`).join(', ') })}
@@ -796,7 +786,7 @@ function LayoutBuilderGalleryInner({
               </div>
             )}
           </div>
-        </Box>
+        </Alert>
       )}
 
       {/* Canvas container */}

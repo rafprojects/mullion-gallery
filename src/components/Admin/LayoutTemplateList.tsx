@@ -420,7 +420,7 @@ export function LayoutTemplateList({ apiClient, onNotify, initialTemplateId, spa
       {!isLoading && filtered.length === 0 && (
         <Center paddingBlock="xl">
           <Stack align="center" gap="xs">
-            <IconLayoutDashboard size={48} color="var(--mantine-color-dimmed)" />
+            <IconLayoutDashboard size={48} color="var(--mullion-color-text-muted)" />
             <Text tone="muted">
               {searchQuery ? tr('admin_lt_no_match', 'No layouts match your search.') : tr('admin_lt_none', 'No layout templates yet.')}
             </Text>

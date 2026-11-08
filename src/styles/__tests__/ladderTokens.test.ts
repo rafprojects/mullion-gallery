@@ -10,13 +10,33 @@ import { describe, expect, it } from 'vitest';
 
 const SRC = join(__dirname, '../..');
 
-/**
- * The builder paints from its own shell palette, which its batch maps these onto; until then it is listed here, and
- * the builder batch's row in PHASE81_REPORT.md holds its sites.
- */
-const NOT_YET = [join('components', 'Admin', 'LayoutBuilder') + sep];
-
 const NEUTRAL = /--mantine-color-(body|default-border|default-hover|default|dark-\d|gray-\d)\b/g;
+
+/** Any of Mantine's colours: its palette, its role names and its primary. None is a theme colour. */
+const ANY_COLOUR = /--mantine-(color|primary-color)[\w-]*/g;
+
+/** The theme adapter, which sets Mantine's variables until P81-D deletes it, is the one place allowed to name them. */
+const INFRASTRUCTURE = [join('themes', 'adapter.ts'), join('styles', 'chrome-portable.scss')];
+
+/**
+ * [P81-B] Sites whose colour has no role to move to, with the designer since 2026-11-08
+ * (`last-colours-questions-2026-11-08.md`). Each leaves this list with its answer.
+ */
+const WITH_THE_DESIGNER = [
+  join('components', 'Admin', 'AnalyticsDashboard.tsx'),
+  join('components', 'Admin', 'TemplatePickerModal.tsx'),
+  join('components', 'Admin', 'SettingsPanel.tsx'),
+];
+
+function leaksOf(pattern: RegExp, skip: string[]): string[] {
+  return walk(SRC)
+    .filter((f) => !skip.includes(f.slice(SRC.length + 1)))
+    .flatMap((f) =>
+      readFileSync(f, 'utf8')
+        .split('\n')
+        .flatMap((line, i) => [...line.matchAll(pattern)].map((m) => `${f.slice(SRC.length + 1)}:${i + 1} ${m[0]}`)),
+    );
+}
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -28,14 +48,12 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 describe('the ladder', () => {
-  it('is the only source of neutral grounds and edges', () => {
-    const leaks = walk(SRC)
-      .filter((f) => !NOT_YET.some((dir) => f.slice(SRC.length + 1).startsWith(dir)))
-      .flatMap((f) =>
-        readFileSync(f, 'utf8')
-          .split('\n')
-          .flatMap((line, i) => [...line.matchAll(NEUTRAL)].map((m) => `${f.slice(SRC.length + 1)}:${i + 1} ${m[0]}`)),
-      );
-    expect(leaks).toEqual([]);
+  it('is the only source of neutral grounds and edges, the builder included', () => {
+    expect(leaksOf(NEUTRAL, INFRASTRUCTURE)).toEqual([]);
+  });
+
+  // [P81-B] The inks and role colours row: text and marks drawn in Mantine's colours miss the theme's audited rungs.
+  it('leaves no consumer drawing with any of Mantine\'s colours', () => {
+    expect(leaksOf(ANY_COLOUR, [...INFRASTRUCTURE, ...WITH_THE_DESIGNER])).toEqual([]);
   });
 });

@@ -54,7 +54,7 @@ export function RequestAccessForm({ campaignId, campaignTitle, apiClient }: Requ
         style={{ ...PANEL_STYLE, textAlign: 'center' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <IconCheck size={24} color="var(--mantine-color-green-4)" />
+        <IconCheck size={24} color="var(--mullion-success-text)" />
         <Text size="sm" style={{ marginTop: uiRem(0.375) }} tone="muted">
           {/* P64-C: no confirmation email is sent on submit anymore (that was a
               mail-bombing vector on this public endpoint); the requester hears
