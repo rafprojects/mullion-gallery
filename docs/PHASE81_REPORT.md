@@ -1,15 +1,15 @@
 # Phase 81 - Consumer migration and Mantine removal
 
-**Status:** In progress (P81-A, P81-F and P81-G done; P81-B built, closing on the manual checks; P81-C, P81-D and P81-E Planned)
+**Status:** In progress (P81-A, P81-F and P81-G done; P81-B built, closing on the manual checks; P81-H built, confirmed on the dev site with the next deploy; P81-C, P81-D and P81-E Planned)
 **Created:** 2026-09-10
 **Last updated:** 2026-11-08, P81-B's runbook on the dev site (a browser suite for the checks it can reach; ten defects found and eight fixed; the designer's Access tab answer built; WP1 open with the user, the phone header with the designer). Earlier, P81-G (a save keeps what this build does not know; the last colours' answers and the count icons built before it). Earlier, closing (P81-B built: the last colour reads, Mantine's fallbacks gone, the acceptance criteria checked and the carried rows settled; it closes on the designer's three colour answers and the checks by hand). Earlier the same day: the locked card's words in muted inks and its brand edge faded; Firefox a release step. Earlier the same day: rule 28, the lock chip and the faded request form built; P81-G's configuration reset marked for before release by the designer. 2026-11-08, later (the designer's ladder answers built; P81-G filed for the settings save path). 2026-11-08 (paused after P81-B's ladder row). 2026-11-03 (P81-B's Admin panel follow-up: the close set apart, Delete in a group of its own, the last two Mantine colours in the rows. Earlier, the third Typography batch: the rename, the badges' ink, the cover's fade ended above the title. Earlier, the Admin panel batch, and a manual checks runbook for the phase, `testing/PHASE81_MANUAL_QA_RUNBOOK.md`. Earlier, P81-B's Settings batch: the unit field onto the framework, the clipping measured and held, the theme selector's snapshot exact. Earlier, the auth bar batch: the four auth files moved and the floating Admin control into the overlay root; earlier the same day P81-A closed). 2026-10-25 (P81-E added from Phase 80's audit). 2026-10-02 (P80-F settled the manager hosts and the tooltip rule, and placed the 22 tooltips that break it into B; earlier the same day Phase 80's follow-ons were placed into B and D, including `useBroadcastStaleness` and the notification and confirm migration; the Settings panel clipping defect added to B on 2026-09-14)
 **Manual checks:** [PHASE81_MANUAL_QA_RUNBOOK.md](testing/PHASE81_MANUAL_QA_RUNBOOK.md) lists every check this phase needs by hand, with its status. Each batch adds its own.
 
 ### Where it stands (2026-11-08, last)
 
-**The runbook on the dev site (2026-11-08, P81-B):** `e2e-devsite/` runs the browser's part of the manual checks against the dev site. It found ten defects. Eight are fixed and committed: the restore question, the classic page's lists (P81-G), "&#038;" on block themes, emoji in components with the mock company data behind them, the Settings sections' invisible focus ring, the wp-admin drawer's title, a colour field that marked Settings changed when tabbed through, and every popup 32px too high under WordPress's admin bar. AC3, G1 and ST1 pass on build a03a0800. Open with the user: WordPress's styles reaching the wp-admin apps (WP1, C10). With the designer: the Settings header on a phone once Reset joins it, the discard question's two answers, the "Unknown" badge.
+**The runbook on the dev site (2026-11-08, P81-B):** `e2e-devsite/` runs the browser's part of the manual checks against the dev site. It found ten defects. Eight are fixed and committed: the restore question, the classic page's lists (P81-G), "&#038;" on block themes, emoji in components with the mock company data behind them, the Settings sections' invisible focus ring, the wp-admin drawer's title, a colour field that marked Settings changed when tabbed through, and every popup 32px too high under WordPress's admin bar. AC3, G1 and ST1 pass on build a03a0800. WordPress's styles reaching the wp-admin apps (WP1, C10) became P81-H by the user's decision, built the same day. With the designer: the Settings header on a phone once Reset joins it, the discard question's two answers, the "Unknown" badge.
 
-**The designer's Access tab answer is built (2026-11-08),** checked against live data on the dev site; see "The Access tab answer". The admin-bar fix and the Access tab wait on a deploy (`update_dev_plugin.sh`, the user's sudo), then `access.spec.ts`, the drag check and the review sheets run again, and the letter `letter-draft-runbook-2026-11-08.md` (working folder) goes to the designer with the sheets and the Access tab's before and after.
+**The designer's Access tab answer is built (2026-11-08),** checked against live data on the dev site; see "The Access tab answer". It and the admin-bar fix are confirmed on the dev site (build 1f951631: `access.spec.ts`, the drag check and the recaptured review sheets pass), and the letter went to the designer as `runbook-built-2026-11-08.md`, with the review sheets, the Access tab's before and after, the section ring and the phone header.
 
 **The designer's ladder, rule 28 and locked card answers are built** (the sections "The ladder answers", "The rule 28 answers" and "The locked card answer" in P81-B): rule 20's floating edge, the drop zone, the request panel, the adapter list, the auth bar's buttons, the settings save, rule 28 on every theme, the lock chip, and a locked card whose imagery and marks fade while its words take muted inks. Firefox is release step D2. Ask the user before starting the next slice.
 
@@ -38,6 +38,7 @@
 | P81-E | Small defects found during Phase 80's audit: an escaped ampersand in every interface string, a flickering admin menu at 320px, alt text lost on export, a broken CLI, and three layout faults | Planned | Small-Medium |
 | P81-F | The size basis: one token step is the same physical size on every host, whatever the host's root font size | Done | Small-Medium |
 | P81-G | Settings keep what this build does not know: an unknown key or value passes through a save, and only a retired key goes | Done 2026-11-08 | Medium |
+| P81-H | The wp-admin apps in a shadow root: WordPress's admin styles no longer reach Gallery Spaces or the Asset Library (criterion C10) | Built 2026-11-08; confirmed on the dev site once deployed | Small-Medium |
 
 ---
 
@@ -2107,7 +2108,7 @@ The user's partial pass of `ACCESSIBILITY_MANUAL_AUDIT.md` on 2026-10-25, and th
 
 | Defect | What is known |
 |---|---|
-| **`&` arrives as `&#038;` in interface strings** ("Open Mode &#038; Sizing" in the Settings panel) | Cause found. `class-mullion-embed.php` prints the `window.__MULLION_I18N__` script inline in the shortcode's output, and on a block theme the shortcode block runs before WordPress's `the_content` filters, so `convert_chars` rewrites every bare `&` in it. Confirmed on wordpress.lan's home page. It probably reaches every string with an ampersand, in every locale, and any `&` in the config payload. |
+| **`&` arrives as `&#038;` in interface strings** ("Open Mode &#038; Sizing" in the Settings panel) | **Fixed 2026-11-08 in P81-B (72a02596; "The runbook on the dev site"), where the cause measured differs from the one below: the block theme's template render runs `wptexturize` over the whole page, and one string's bare `<` ("Mobile (< 768px)") made it lose track of the script. The payloads are encoded with `JSON_HEX_TAG | JSON_HEX_AMP`; on the dev site the string table now holds no `&#038;` (three pages checked).** Cause found. `class-mullion-embed.php` prints the `window.__MULLION_I18N__` script inline in the shortcode's output, and on a block theme the shortcode block runs before WordPress's `the_content` filters, so `convert_chars` rewrites every bare `&` in it. Confirmed on wordpress.lan's home page. It probably reaches every string with an ampersand, in every locale, and any `&` in the config payload. |
 | **The admin menu flickers indefinitely at 320px** | Reported in Brave on Windows with the menu open. Not reproduced in headless Chromium, logged in, menu open or closed: zero DOM mutations over three seconds. The user's screenshot shows a classic vertical scrollbar, which headless Chromium does not draw, so the leading hypothesis is a loop: the open popup toggles the scrollbar, the viewport width changes, the popup repositions, and so on. |
 | **NVDA reads list items twice** in the Admin Panel's and the Settings panel's category lists | Observed in NVDA's Speech viewer as two entries per item, the first cut off after its first word. It may be NVDA's own behaviour or our markup; inspect the accessibility tree of both lists first. |
 | **Alt text is lost on campaign export and import** | The gallery's alt text is each media item's `caption`, and neither the JSON nor the ZIP export writes it, nor does `Mullion_Campaign_IO::import_entry` read it. A round trip silently drops every image's alt text. |
@@ -2186,6 +2187,36 @@ The two JS parses first, since they lose a whole record on one value: `.catch(un
 ### Validation
 
 - PHPUnit for both write paths; Vitest for the parses and the merge; one browser test that loads such an object, changes one setting, saves and reads it back.
+
+---
+
+## Track P81-H - The wp-admin apps in a shadow root
+
+### Problem
+
+Runbook WP1, run on the dev site on 2026-11-08 (P81-B, "The runbook on the dev site"), found WordPress's admin styles inside the wp-admin apps. Gallery Spaces and the Asset Library mounted in the light DOM, and a light mount keeps its overlays in the document, so WordPress's admin rules applied to everything of ours. Those rules are unlayered and the framework's are layered, so WordPress's won whatever the specificity. Inside the Settings drawer opened from Gallery Spaces, every `h2` and `h3` took WordPress's ink, #1d2327, on the drawer's dark ground (about 1.2:1, the title and the section names unreadable), and its 1em heading and paragraph margins. That fails P77-E's criterion C10: the wp-admin apps work with WordPress's styles present and without a global reset.
+
+### Fix
+
+**User decision, 2026-11-08:** mount the two apps in a shadow root, as the front end's gallery is, rather than send only their overlays to the overlay root (which leaves the pages themselves to WordPress) or add a guard scoped to our containers (close to the global reset C10 was written against).
+
+### Built (2026-11-08)
+
+- **One mount for both apps** (`adminMount.tsx`, new): a shadow root on the page's host, the app rendered inside it, and `AdminShell.tsx` (new) with the provider stack: `MullionProvider` scoped to that shadow root, which adopts the shared sheet there, an overlay root for the drawers, dialogs and lists (`usePortalTarget('overlay-root', ...)`, as the front end's), Mantine's variables written to `:host` and mirrored into the overlay root (`OverlayRootSync`), and the toast and confirm hosts. `SpacesAdminApp.tsx` and `GlobalAssetAdminApp.tsx` call it; neither imports Mantine any more, so the boundary's allow-list fell from 18 files to 17.
+- **What stays outside:** document CSS does not cross a shadow boundary, so only inherited properties reach the apps, and the framework sets its own. `wpAdminFormReset.css` now reaches nothing of ours; it goes with P81-D's workarounds. `STYLING_GUIDE.md` says the wp-admin apps are shadow-mounted.
+
+**Tests.** `e2e/wp-admin-apps.spec.ts` (new) turns the dev page's root into the Spaces page's host and gives the document WordPress's own heading and paragraph rules. It checks that the app mounts in a shadow root, and that no heading or paragraph in the Settings drawer takes WordPress's ink or margins. Against the light mount both failed, the second with the dev site's list line for line ("h2 SettingsHarbour: WordPress's heading ink", "a 20.8px top margin" and so on). `e2e-devsite/wp-admin.spec.ts` (WP1) checks the same on the real page once the build is deployed.
+
+**Validation (P81-H).** Typecheck, lint, the allow-list check (17 files) and both i18n checks pass. Vitest passes 4,985 tests in 307 files and the full Playwright suite 410, the two new ones among them, with no failure and no screenshot moved.
+
+### Acceptance criteria
+
+- The wp-admin apps render in a shadow root, and no WordPress admin rule reaches them or their overlays. **Met locally 2026-11-08**; on the dev site with the next deploy.
+- WP1's other parts still pass: the drawer clears the admin bar and menu, a list and a dialog open above it, Escape and an outside click dismiss each, and focus returns.
+
+### Validation
+
+- The new browser test, the full suites, and WP1 on the dev site.
 
 ---
 

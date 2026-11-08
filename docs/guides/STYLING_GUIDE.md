@@ -17,8 +17,8 @@ The app mounts in one of two ways, and the shipped default is the first:
 
 | Mount | When | Where the app renders |
 |-------|------|-----------------------|
-| Shadow | default; every WordPress shortcode | a shadow root on the host element (`#mullion-default`, `#root` in dev) |
-| Light | `?shadow=0` or `window.__USE_SHADOW_DOM__ = false`; the wp-admin Spaces and Asset pages | directly under the host element |
+| Shadow | default; every WordPress shortcode; since P81-H the wp-admin Spaces and Asset pages, through `adminMount.tsx`, with an overlay root of their own | a shadow root on the host element (`#mullion-default`, `#mullion-spaces-admin`, `#root` in dev) |
+| Light | `?shadow=0` or `window.__USE_SHADOW_DOM__ = false` | directly under the host element |
 
 Mantine's `Portal` appends to `document.body`. Under a shadow mount, every
 Drawer, Modal, Menu, Popover, Tooltip and Select dropdown that uses the portal
@@ -67,7 +67,8 @@ developer writes is one of these, and reach is a property of the mechanism.
 | M4 | **Inline `style` on the element.** Mantine's `styles` prop, its `vars` prop (custom properties), `adminChromeStyles()` and the `--mullion-builder-*` block. Travels with the element wherever it is portaled. | the element | the element |
 
 Mantine's own `styles.css` is imported unconditionally in `main.tsx` (M1,
-for the wp-admin apps that have no provider until P81-B) and registered in
+kept for the wp-admin apps before P81-B gave them a provider and P81-H a
+shadow root; it reaches no app of ours now) and registered in
 `src/appStyles.ts` (M2) inside the `mullion.vendor` cascade layer. Since
 P79-B a sheet of ours cannot reach one tree and miss another, because there
 is one list and the provider writes it everywhere it paints. The layer is
@@ -84,11 +85,11 @@ position. Framework sheets under `src/ui/` are never layered under
 
 | Surface | Mechanism | Reach under the shipped mount | Status |
 |---------|-----------|-------------------------------|--------|
-| `src/styles/chrome-portable.scss` | M2, and M1 for the wp-admin apps | every tree; also leaks into the host page | **canonical** for Mantine class overrides, until Phase 81 deletes it with them |
+| `src/styles/chrome-portable.scss` | M2 (and M1, which since P81-H reaches no app of ours, the wp-admin apps being shadow-mounted) | every tree; also leaks into the host page | **canonical** for Mantine class overrides, until Phase 81 deletes it with them |
 | `src/styles/global.scss` | M2 | every tree the provider paints, scoped by its own `.mullion-gallery` ancestor | **canonical** for structural rules under `.mullion-gallery`; every selector must carry that ancestor (tested) |
 | CSS module registered in `src/appStyles.ts` (every module: `CampaignCard`, `CardGallery`, `CampaignViewer`, `MediaCard`, `MediaTab`, `TemplatePickerModal`) | M2, and M1 by Vite's own injection | every tree | **canonical** for component-local structure. The registry test fails on a module left off the list; the document-only exemption is gone, because since P77-I "portaled" means the overlay root and `TemplatePickerModal`'s module was dead there until P79-B |
 | `src/styles/builder.css` | M2 | every tree; read only in the overlay root where the Layout Builder paints | **canonical** for the Dockview bridge until P81 retires the `--mullion-builder-*` block |
-| `src/styles/wpAdminFormReset.css` | M1 only | document only | **constrained** by design: the wp-admin reset targets light-DOM admin pages and is intentionally absent from every shadow tree |
+| `src/styles/wpAdminFormReset.css` | M1 only | document only | **legacy**: it targeted Mantine's inputs in the light-DOM wp-admin apps, which since P81-H mount in shadow roots it cannot reach; it goes with P81-D's workarounds |
 | a framework sheet under `src/ui/` (`styles/base.css`, `styles/focus.css` and the seven family sheets under `components/`) | M2 | every tree the provider paints, once the app imports `@/ui/components` | **canonical** for framework components; three static tests hold each one to no colour literal, no `!important`, no ancestor scheme selector, and every rule sits in `@layer mullion.components` |
 | a layout or typography prop on a framework component (`gap`, `padding`, `cols`, `size`) | M4 as an inline custom property (`--mullion-gap`) | the element, into whatever tree it is portaled to | **canonical** for per-instance geometry. Colour is never a prop: it travels as a `data-mullion-tone` attribute the sheet resolves to a token. `ColorSwatch` is the single exception, because the colour it shows is the user's data |
 | Mantine `vars` (theme adapter or component prop) | M4 as custom properties | the element and Mantine's own rules that read the variable, including pseudo-state rules | **canonical** for colour and state on a Mantine part whenever Mantine exposes a variable for it (`--input-bd`, `--table-hover-color`, `--checkbox-color`, and so on) |

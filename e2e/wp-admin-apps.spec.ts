@@ -1,0 +1,76 @@
+/**
+ * P81-H: the wp-admin apps out of reach of WordPress's admin styles.
+ *
+ * WordPress's admin rules are unlayered, so in the light DOM they beat every layered rule of the framework: on the dev
+ * site the Gallery Spaces page's Settings drawer took WordPress's heading ink, #1d2327 on its dark ground, and its 1em
+ * heading and paragraph margins (runbook WP1, 2026-11-08). The page here stands in for wp-admin: the dev page's root
+ * becomes the Spaces page's host, and the document carries WordPress's own heading and paragraph rules.
+ */
+import { test, expect, type Page, type Route } from '@playwright/test';
+
+const json = (body: unknown) => (route: Route) =>
+  route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+
+const SPACE = {
+  id: 1, slug: 'harbour', name: 'Harbour', isolation_mode: 'open', archived: false, is_default: true,
+  settings_overrides: {}, access_grants: [], created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
+};
+
+/** WordPress's admin rules that reach a light-DOM app: `common.css` and `forms.css`, as measured on the dev site. */
+const WP_ADMIN_CSS = `
+  h1, h2, h3, h4 { color: #1d2327; margin: 1em 0; font-size: 1.3em; }
+  p { margin: 1em 0; font-size: 13px; line-height: 1.5; }
+`;
+
+async function openSpacesPage(page: Page) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript((css) => {
+    const g = window as Window & Record<string, unknown>;
+    g.__MULLION_API_BASE__ = 'http://localhost:5173';
+    g.__MULLION_CONFIG__ = { restNonce: 'n' };
+    new MutationObserver((_, observer) => {
+      const root = document.getElementById('root');
+      if (!root) return;
+      root.id = 'mullion-spaces-admin';
+      observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = css;
+      document.head.append(style);
+    });
+  }, WP_ADMIN_CSS);
+  await page.route('**/wp-json/mullion-gallery/v1/**', json([]));
+  await page.route('**/wp-json/mullion-gallery/v1/spaces**', json([SPACE]));
+  await page.route('**/wp-json/mullion-gallery/v1/spaces/1/access**', json({ items: [], total: 0, page: 1, per_page: 50, total_pages: 1 }));
+  await page.route('**/wp-json/mullion-gallery/v1/spaces/1/library**', json({ asset: [], font: [] }));
+  await page.route('**/wp-json/mullion-gallery/v1/settings**', json({ theme: 'default-dark', applyThemeEverywhere: true }));
+  await page.goto('/');
+  await expect(page.getByRole('tab', { name: 'Spaces' })).toBeVisible();
+}
+
+test('the Gallery Spaces app mounts in a shadow root of its own', async ({ page }) => {
+  await openSpacesPage(page);
+  const inShadow = await page.locator('#mullion-spaces-admin').evaluate((host) => host.shadowRoot?.querySelector('[role="tablist"]') !== null && host.shadowRoot !== null);
+  expect(inShadow).toBe(true);
+});
+
+test('WordPress\'s heading and paragraph rules do not reach the Settings drawer', async ({ page }) => {
+  await openSpacesPage(page);
+  await page.getByRole('button', { name: 'Harbour', exact: true }).click();
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Configure display settings' }).click();
+  const drawer = page.getByRole('dialog', { name: /^Settings/ });
+  await expect(drawer.getByRole('tab').first()).toBeVisible();
+  const leaks = await drawer.evaluate((root) => {
+    const found: string[] = [];
+    for (const el of Array.from(root.querySelectorAll('h1, h2, h3, h4, p'))) {
+      const cs = getComputedStyle(el);
+      const what = `${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 24)}"`;
+      if (cs.color === 'rgb(29, 35, 39)') found.push(`${what}: WordPress's heading ink`);
+      if (parseFloat(cs.marginTop) > 0) found.push(`${what}: a ${cs.marginTop} top margin`);
+    }
+    return Array.from(new Set(found)).slice(0, 8);
+  });
+  expect(leaks).toEqual([]);
+});

@@ -1,15 +1,8 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { QueryClientProvider } from '@tanstack/react-query';
-import { MantineProvider } from '@mantine/core';
-import { Confirmations, MullionProvider, Notifications, notify } from '@/ui';
-import i18n from '@/i18n';
-import { frameworkLabels } from '@/frameworkLabels';
-
+import { notify } from '@/ui';
 import { ApiClient } from '@/services/apiClient';
 import { getWpNonce, setWpNonce, WP_NONCE_PATH } from '@/services/wpNonce';
-import { createAppQueryClient } from '@/services/queryClient';
 import { GlobalAssetManager } from '@/components/Admin/GlobalAssetManager';
+import { mountAdminApp } from '@/components/Admin/adminMount';
 
 function notifyMessage(message: { type: 'error' | 'success'; text: string }) {
   notify.show({
@@ -22,40 +15,16 @@ function notifyMessage(message: { type: 'error' | 'success'; text: string }) {
  * P52-B — Standalone mount for the WP-admin "Asset Library" page
  * (#mullion-assets-admin).
  *
- * Renders only the GlobalAssetManager — not the full gallery App — wrapped in
- * the minimal provider tree it needs. Auth is cookie + REST nonce (read from
- * window.__MULLION_CONFIG__ by the HTTP transport). Mounts in light DOM (no shadow
- * root) to live inside wp-admin.
+ * Renders only the GlobalAssetManager, not the full gallery App. Auth is cookie + REST nonce (read from
+ * window.__MULLION_CONFIG__ by the HTTP transport). [P81-H] Mounts in a shadow root of its own, out of reach of
+ * WordPress's admin styles (`adminMount.tsx`).
  */
 export function mountGlobalAssets(host: HTMLElement): void {
-  if (host.hasAttribute('data-mullion-mounted')) return;
-  host.setAttribute('data-mullion-mounted', 'true');
-
-  const apiBaseUrl = window.__MULLION_API_BASE__ ?? window.location.origin;
   const apiClient = new ApiClient({
-    baseUrl: apiBaseUrl,
+    baseUrl: window.__MULLION_API_BASE__ ?? window.location.origin,
     getNonce: getWpNonce,
     setNonce: setWpNonce,
     noncePath: WP_NONCE_PATH,
   });
-  const queryClient = createAppQueryClient();
-
-  createRoot(host).render(
-    <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        {/*
-          * P81-A: the framework's components need tokens and sheets, so the
-          * wp-admin app gets a provider scoped to its host. The light default
-          * matches the Mantine default theme this page has always rendered in.
-          */}
-        <MullionProvider theme="default-light" scope={host} instanceId="assets-admin" labels={frameworkLabels()}>
-          <MantineProvider>
-            <Notifications label={i18n.t('common_notifications', 'Notifications')} closeButtonLabel={i18n.t('common_close', 'Close')} />
-            <Confirmations />
-              <GlobalAssetManager apiClient={apiClient} onNotify={notifyMessage} />
-          </MantineProvider>
-        </MullionProvider>
-      </QueryClientProvider>
-    </StrictMode>,
-  );
+  mountAdminApp(host, 'assets-admin', <GlobalAssetManager apiClient={apiClient} onNotify={notifyMessage} />);
 }
