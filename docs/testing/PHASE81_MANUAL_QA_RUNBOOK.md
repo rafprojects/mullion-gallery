@@ -73,6 +73,7 @@ The gallery mounts in a shadow root, so its styles are not in `document.styleShe
 | LD2 | Floating edges, the drop zone, the request panel, the adapter list and the auth bar's buttons, after the designer's answers | The ladder answers | Open |
 | LD3 | A settings save keeps a value this build does not know | The ladder answers | Open |
 | LD4 | The neutral light button on three themes, and a locked card's request form in a second browser | The rule 28 answers | Open |
+| G1 | A setting from a newer version survives a save on the dev site | P81-G | Open |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
 
 ---
@@ -198,6 +199,8 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **LD3. A save keeps what this build does not know.** On the dev site, with WP-CLI: `wp option patch insert mullion_settings a_future_setting kept`. In the Settings panel change one setting and save. `wp option pluck mullion_settings a_future_setting` still prints `kept`. Then `wp option patch insert mullion_settings modal_close_button_size 40`, save again, and `wp option pluck mullion_settings modal_close_button_size` prints nothing: a retired setting goes.
 
 **LD4. Rule 28 and the locked card.** On the dev site, on default-light, solarized-light and darcula: select a campaign in the Admin panel; the bulk bar's Archive has a visible ground of its own, and hovering it moves further from the bar, never back toward it. Then sign out, or use a subscriber, on a page with a private campaign, in Firefox as well as Chrome (Firefox is also release step D2): the request form on the locked card is at full strength; the photo, company badge and brand edge are faded, and the title, description, tags and counts are muted but plainly readable, not see-through; click the email field, type an address and press Request Access; the confirmation replaces the form. With a screen reader, the card is announced as a group, "Campaign ... is locked", and the email field and the button are reachable inside it.
+
+**G1. A newer version's settings survive a save.** On the dev site, with WP-CLI, give the gallery a theme and an adapter this version does not have: `wp option patch update mullion_settings theme a-newer-theme`, and `wp option patch update mullion_settings gallery_config breakpoints tablet image adapterId a-newer-adapter`. Open the gallery: it draws with the default theme, and at tablet width with the classic adapter, with no error (`getTheme` and `resolveAdapter` fall back). Open Settings, change any one setting and save, then `wp option get mullion_settings --format=json` still shows `a-newer-theme` and `a-newer-adapter`. Save once more from the classic settings page (Settings, Mullion in wp-admin) and check again.
 
 ## Carried from P81-E
 
