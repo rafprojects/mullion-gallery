@@ -155,9 +155,11 @@ function AccordionItem({ children, value, disabled, className, style, ...rest }:
  * label and nothing else. The heading element is Base UI's `Header`, so the
  * document outline stays right without a call site choosing a level.
  *
- * The OUTSET ring, unlike a menu row or a tab: a control is the full width of
- * an item that is itself inside a gap, so the 6px the ring reaches is there.
- * A flat section has no gap around it, so it takes the inset ring.
+ * [P81-B] The inset ring, as a menu row and a tab take it: the control fills
+ * its item, and a separated item clips (it rounds the hover ground), so the
+ * outset ring was drawn wholly outside what the item shows, on every Settings
+ * section (found on the dev site, 2026-11-08). A flat section has no gap
+ * around it either. Only `contained`, which no call site uses, keeps the outset.
  */
 function AccordionControl({
   children,
@@ -176,7 +178,7 @@ function AccordionControl({
         className={cx('mullion-accordion-control', className)}
         {...(disabled ? { disabled: true } : {})}
         {...(style ? { style } : {})}
-        {...(variant === 'flat' ? focusableInset : focusable)}
+        {...(variant === 'contained' ? focusable : focusableInset)}
         {...rest}
       >
         <ChevronIcon />

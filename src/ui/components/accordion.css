@@ -5,11 +5,10 @@
  * ask for it: each item is its own card on `surface` with a `border`, which is
  * the idiom `Card` and `Paper` already use rather than a second one.
  *
- * The control takes the OUTSET ring. That is not an oversight next to the menu
- * row and the tab, which take the inset one: a control is the full width of an
- * item and the items sit in a gap, so the 6px the outset ring reaches is there
- * to reach into. Standing rule 8 puts flush controls on the inset variant and
- * this one is not flush.
+ * The control takes the INSET ring, as the menu row and the tab do (standing
+ * rule 8). It is flush with its item, and a separated item clips: the outset
+ * ring this note used to argue for was drawn outside what the item shows, and
+ * no Settings section showed a ring at all (P81-B, found on the dev site).
  *
  * Metrics are Mantine's (designer, 2026-10-26): 16px between sections, 16px
  * at the sides, a 16px/500 label one step above the fields' 14px/500, and a

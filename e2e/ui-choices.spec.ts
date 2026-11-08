@@ -284,16 +284,43 @@ test.describe('the accordion', () => {
     await expect(choices(page).getByText('behaviour body')).toBeVisible();
   });
 
-  test('the control takes the outset ring, which its clearance allows', async ({ page }) => {
+  // [P81-B] Found on the dev site (2026-11-08): no Settings section showed a ring. The separated item clips (its
+  // `overflow: hidden` rounds the hover ground), and the control fills it, so the outset ring was drawn wholly outside
+  // what the item shows; its computed style was right, which is what this test used to read. Flush in a clipping box,
+  // the control takes the inset ring (standing rule 8), and the test reads the pixels.
+  test('the control\'s ring shows inside its item, which clips', async ({ page }) => {
     await open(page);
-    await inline(page, 'accordion-a').focus();
-    const ring = await inline(page, 'accordion-a').evaluate((el) => {
-      const style = getComputedStyle(el);
-      return { outline: style.outlineWidth, shadow: style.boxShadow };
-    });
-    expect(ring.outline).toBe('2px');
-    expect(ring.shadow, 'the outset halo is missing').not.toBe('none');
-    expect(ring.shadow, 'an accordion control should not take the inset variant').not.toContain('inset');
+    const control = inline(page, 'accordion-a');
+    await control.scrollIntoViewIfNeeded();
+    await page.mouse.move(1, 1);
+    const box = (await control.boundingBox())!;
+    const before = await page.screenshot({ clip: box });
+    await control.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+    expect(await control.evaluate((el) => el.matches(':focus-visible'))).toBe(true);
+    const after = await page.screenshot({ clip: box });
+    // Decoded, since two encodings of the same pixels need not be the same bytes.
+    const changed = await page.evaluate(async ([a, b]) => {
+      const read = async (data: string) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${data}`;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(img, 0, 0);
+        return ctx.getImageData(0, 0, img.width, img.height).data;
+      };
+      const [x, y] = [await read(a!), await read(b!)];
+      let count = 0;
+      for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i]! - y[i]!) + Math.abs(x[i + 1]! - y[i + 1]!) + Math.abs(x[i + 2]! - y[i + 2]!) > 30) count += 1;
+      return count;
+    }, [before.toString('base64'), after.toString('base64')]);
+    expect(changed, 'the ring changes what the control shows').toBeGreaterThan(200);
+    expect(await control.evaluate((el) => getComputedStyle(el).boxShadow)).toContain('inset');
   });
 });
 
