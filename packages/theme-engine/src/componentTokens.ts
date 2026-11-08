@@ -69,13 +69,17 @@ export const COMPONENT_TOKEN_DERIVATIONS = {
   // `Select.styles.dropdown`, which set the same pair. The audit needs these
   // to name the ground an affordance sits on inside a portaled dropdown.
   'menu-bg': (rc) => rc.surfaceRaised,
-  'menu-bd': (rc) => rc.border,
+  'menu-bd': (rc) => floatingEdge(rc),
 
   // [P80-G] The hairline a raised element carries, by rule 13 of the
   // standing rules: a dark theme shows elevation by lightness and needs none,
   // a light theme shows it by this hairline and the shadow. Transparent rather
   // than absent, so an element keeps the same border box on either scheme.
-  'raised-bd': (rc) => (chroma(rc.background).luminance() < 0.5 ? 'transparent' : rc.borderStrong),
+  'raised-bd': (rc) => (isDarkGround(rc) ? 'transparent' : rc.borderStrong),
+
+  // [P81-B] Rule 20 as amended (designer, 2026-11-08): a surface that floats without a backdrop (a menu,
+  // popover, select list, tooltip, toast) can land on its own ground, so it keeps `border` on a dark theme.
+  'floating-bd': (rc) => floatingEdge(rc),
 
   // [P80-A] Tooltip. Lifted from `Tooltip.styles.tooltip` in the adapter,
   // which paints the raised surface with the ordinary text colour and a
@@ -84,7 +88,7 @@ export const COMPONENT_TOKEN_DERIVATIONS = {
   // product's tooltip rather than Base UI's.
   'tooltip-bg': (rc) => rc.surfaceRaised,
   'tooltip-color': (rc) => rc.text,
-  'tooltip-bd': (rc) => rc.border,
+  'tooltip-bd': (rc) => floatingEdge(rc),
 
   // [P81-A] The one dialog backdrop, modals and drawers alike: black at 0.60,
   // NOT role-derived (designer, 2026-10-26). Mantine gave the drawers this and
@@ -182,6 +186,16 @@ function captionScrim(text: string, background: string): number {
     }
   }
   return 1;
+}
+
+/** Whether the theme's ground is dark, by the test every scheme split in this file uses. */
+function isDarkGround(rc: ResolvedColors): boolean {
+  return chroma(rc.background).luminance() < 0.5;
+}
+
+/** Rule 20's edge: `raised-bd` on a light theme, `border` on a dark one (designer, 2026-11-08). */
+function floatingEdge(rc: ResolvedColors): string {
+  return isDarkGround(rc) ? rc.border : rc.borderStrong;
 }
 
 /** Black or white, whichever reads better on `fill`. The same rule `primaryOnFill` uses. */

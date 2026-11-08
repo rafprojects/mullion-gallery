@@ -39,9 +39,10 @@
   z-index: var(--mullion-layer-sticky);
   padding-block: var(--mullion-spacing-2xs);
   padding-inline: var(--mullion-spacing-sm);
-  border: 1px solid var(--mullion-color-border);
+  // Rule 20's floating edge and ground (designer, 2026-11-08): it lands on whatever the gallery starts with.
+  border: 1px solid var(--mullion-floating-bd);
   border-radius: var(--mullion-radius-sm);
-  background-color: var(--mullion-color-surface);
+  background-color: var(--mullion-color-surface-raised);
   box-shadow: var(--mullion-shadow-md);
   font-size: var(--mullion-font-size-sm);
   white-space: nowrap;

@@ -153,6 +153,20 @@ describe('framework constants', () => {
     }
   });
 
+  it('gives a floating surface rule 20 edge: the hairline on light themes, border on dark', () => {
+    // [P81-B] Designer, 2026-11-08: a menu cannot know its ground, so on a dark theme it keeps `border`,
+    // which rule 14 holds ΔE00 3.5 from every ground, for the list opened over a raised card.
+    for (const ext of bundledThemeDefinitions) {
+      const def = fullDefinition(ext);
+      const rc = resolveColors(def.colors as ThemeColors, def.colorScheme);
+      const tokens = deriveComponentTokens(rc);
+      const expected = def.colorScheme === 'dark' ? rc.border : tokens['raised-bd'];
+      for (const name of ['floating-bd', 'menu-bd', 'tooltip-bd'] as const) {
+        expect(tokens[name], `${def.id}: ${name}`).toBe(expected);
+      }
+    }
+  });
+
   it('selects a text rung that clears 4.5:1 on every ground, for every bundled theme', () => {
     // [P79-C] The framework paints text in a role colour (`Text tone="danger"`,
     // a `light` button's label, an `outline` badge). `primaryStroke` is

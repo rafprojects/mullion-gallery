@@ -8,11 +8,10 @@
  * would also put the second toast behind the first at partial opacity, which is
  * a contrast measurement nobody has taken.
  *
- * The ground is a border rather than an elevation step. `surfaceRaised` is
- * ΔE00 0.00 from `surface2` on 21 of the 23 shipped themes, so "float it above
- * the page" is not a treatment the token ladder can currently express; this is
- * the same workaround the segmented indicator uses and it is filed with the
- * designer (elevation-and-selected-rows-2026-09-14).
+ * [P81-B] A toast floats without a backdrop, so it takes rule 20 as amended
+ * (designer, 2026-11-08): `surfaceRaised`, with the hairline on light themes
+ * and `border` on dark ones, and its role rail kept. It is the topmost thing
+ * on screen and should read that way.
  */
 @layer mullion.components {
   .mullion-toast-viewport {
@@ -64,9 +63,9 @@
     inline-size: 100%;
     padding-block: var(--mullion-spacing-sm);
     padding-inline: var(--mullion-spacing-md);
-    border: 1px solid var(--mullion-color-border-strong);
+    border: 1px solid var(--mullion-floating-bd);
     border-radius: var(--mullion-radius-md);
-    background-color: var(--mullion-color-surface);
+    background-color: var(--mullion-color-surface-raised);
     box-shadow: var(--mullion-shadow-lg);
     color: var(--mullion-color-text);
     font-family: var(--mullion-font-family);

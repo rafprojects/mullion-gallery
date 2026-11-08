@@ -332,8 +332,10 @@
     inset-block-end: calc(100% + 6px);
     inset-inline-start: 50%;
     translate: -50% 0;
-    padding-block: 1px;
-    padding-inline: var(--mullion-spacing-xs);
+    /* [P81-B] Rule 20's floating edge, as the tooltip's; the 1px it adds comes out of the padding, so the bubble keeps its size. */
+    padding-block: 0;
+    padding-inline: calc(var(--mullion-spacing-xs) - 1px);
+    border: 1px solid var(--mullion-tooltip-bd);
     border-radius: var(--mullion-radius-sm);
     background-color: var(--mullion-tooltip-bg);
     color: var(--mullion-tooltip-color);

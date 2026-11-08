@@ -50,6 +50,10 @@ the company archive uses while revoking.
 paragraph on the 44px band under a coarse pointer. Rule 20's lightbox black is opaque, not 0.93;
 rule 22 adds the admin panel's Archive and the bulk confirm; rule 23's close cross takes a 22px box.
 
+**2026-11-08: rule 20 amended.** From `designer-answers-ladder-2026-11-08.md`: a floating surface
+without a backdrop carries `raised-bd` on light themes and `border` on dark ones, with toasts, the
+skip link, a panel on a photo and the drop zone placed by it. No other rule's text changed.
+
 ## 1. Theme tokens — what the plugin consumes
 
 Shipped as theme **`default-dark`** ("Mullion") in
@@ -507,6 +511,24 @@ no exception for drawers; a full-screen dialog has no page beside it and takes n
 shows a `border` divider only once the body has scrolled under it. Dialogs take the medium shadow
 raised surfaces use, and an 18px, 600 title at the heading line height, which grows the header
 rather than clipping when it wraps.
+
+*A floating surface without a backdrop (a menu, popover, select list, tooltip or toast) paints
+`surfaceRaised`, with `raised-bd` on light themes and `border` on dark themes, because it can land on
+its own ground.* Dialogs and drawers, which have a backdrop, are unchanged. A list opened over a
+`surfaceRaised` card on a dark theme is ΔE00 0 from its own ground, where the shadow alone fails;
+`border` is held ΔE00 3.5 from every ground by rule 14, so it always separates. Toasts take this
+ground and edge and keep their role rail, and the skip link follows. A panel over a photo (the
+request-access panel on a locked card) is opaque `surface` with the same edge: the dimmed photo
+under it is tinted by the page colour, and a bright photo can lift it close to `surface`. A drop zone
+is not a floating surface but a place where something can land: it stays on the ground it sits on,
+with 2px dashes in `borderStrong`, and `primaryStroke` dashes on the primary wash while a file is over
+it. *(Designer, 2026-11-08, in
+[`designer-answers-ladder-2026-11-08.md`](correspondences/designer-answers-ladder-2026-11-08.md).)*
+
+> **Engineering note, 2026-11-08.** The edge is the component token `floating-bd`, and `menu-bd` and
+> `tooltip-bd` derive from it, so a theme may still override either. The menu's divider is `border`,
+> since it separates rows inside the list. The slider's value bubble, which paints the tooltip's ground,
+> takes the tooltip's edge too, though no slider in the product draws it: each ends in its readout.
 
 | part | rule |
 |---|---|

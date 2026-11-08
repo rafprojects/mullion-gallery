@@ -480,7 +480,8 @@
     block-size: 1px;
     margin-block: var(--mullion-spacing-xs);
     border: 0;
-    background-color: var(--mullion-menu-bd);
+    /* A divider between siblings inside the list, not the list's own edge (rule 20). */
+    background-color: var(--mullion-color-border);
   }
 
   /*
