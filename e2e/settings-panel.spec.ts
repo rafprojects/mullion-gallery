@@ -276,3 +276,29 @@ test('a save keeps the stored gallery config when one value in it is unknown', a
   expect(sent.breakpoints.desktop.image.common.sectionPadding).toBe(40);
   expect(sent.breakpoints.desktop.video.adapterId).toBe('justified');
 });
+
+// [P81-B] Found by the dev-site runbook run (2026-11-08): the panel raised its "Unsaved settings found" question as
+// soon as it was asked to open, two frames before its drawer opened, so the drawer became the top of the modal stack
+// and made the question inert, under it. Neither Restore nor Discard could be used. The question now comes first.
+test('the restore question over a reopened Settings panel can be answered', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await admin(page);
+  let dialog = await openSettings(page);
+  const items = dialog.getByRole('textbox', { name: 'Items Per Page' });
+  await items.fill((await items.inputValue()) === '12' ? '13' : '12');
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+  // A later visit: the panel reads its draft when it mounts.
+  await page.reload();
+
+  await page.getByRole('button', { name: 'Admin menu' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
+  dialog = page.getByRole('dialog', { name: /^Settings/ });
+  const asked = page.getByRole('dialog', { name: 'Unsaved settings found' });
+  await expect(asked).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await asked.getByRole('button', { name: 'Discard' }).click({ timeout: 5_000 });
+  await expect(asked).toBeHidden();
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('.mullion-toast').filter({ hasText: 'Unsaved settings discarded.' })).toHaveCount(1);
+});

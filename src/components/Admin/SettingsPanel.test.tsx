@@ -307,8 +307,14 @@ describe('SettingsPanel', () => {
     render(
       <SettingsPanel opened={true} apiClient={apiClient} onClose={onClose} onNotify={onNotify} initialSettings={seedSettings} />
     );
+    // [P81-B] The question comes before the drawer, which opens once it is answered: a modal drawer hides whatever lies
+    // outside it, so a question raised beside the open drawer could not be answered (found on the dev site, 2026-11-08).
     expect(await screen.findByText('Unsaved settings found')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Restore' })).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByRole('dialog', { name: /^Settings/, hidden: true })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
+    await clickTabAndWait('Gallery Style', 'Enable Lightbox');
+    expect(screen.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled();
   });
 
   it('shows Save Changes button that is disabled when no changes', async () => {

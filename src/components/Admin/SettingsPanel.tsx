@@ -328,20 +328,23 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
   // from. Fix: hold opened=false, then flip true across TWO animation frames, which
   // guarantees the closed state is painted before the slide begins.
   const [internalOpened, setInternalOpened] = useState(false);
+  const rootId = useRootId();
+  const persistedDraft = useMemo(() => readSettingsDraft(rootId), [rootId]);
+  // [P81-B] A saved draft is offered back before the drawer opens (see the restore question below).
+  const [draftAnswered, setDraftAnswered] = useState(() => !persistedDraft);
   useEffect(() => {
     if (!opened) { setInternalOpened(false); return; }
+    if (!draftAnswered) return;
     let raf2 = 0;
     const raf1 = requestAnimationFrame(() => { raf2 = requestAnimationFrame(() => setInternalOpened(true)); });
     return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); };
-  }, [opened]);
+  }, [opened, draftAnswered]);
 
   const { setPreviewTheme, setTheme, themeId } = useTheme();
-  const rootId = useRootId();
   const queryClient = useQueryClient();
   const { data: fetchedSettings } = useGetSettings(apiClient, spaceId);
   const updateSettingsMutation = useUpdateSettings(apiClient);
 
-  const persistedDraft = useMemo(() => readSettingsDraft(rootId), [rootId]);
   const seedSettings: SettingsData = initialSettings
     ? mapResponseToSettings(initialSettings)
     : fetchedSettings
@@ -383,6 +386,8 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
   const isSaving = updateSettingsMutation.isPending || isSpaceSaving;
 
   // P36-A: Show the restore/discard prompt once on mount when a persisted draft exists.
+  // [P81-B] Asked before the drawer opens, which waits for the answer: a modal drawer hides whatever lies outside it,
+  // so a question raised with it open, before or after, could not be answered (found on the dev site, 2026-11-08).
   const draftPromptShownRef = useRef(false);
   useEffect(() => {
     if (!opened || !persistedDraft || draftPromptShownRef.current) return;
@@ -416,7 +421,7 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
           autoClose: 3000,
         });
       },
-    });
+    }).finally(() => setDraftAnswered(true));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened]);
 
