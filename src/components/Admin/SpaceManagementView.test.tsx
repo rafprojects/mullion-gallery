@@ -461,3 +461,16 @@ describe('SpaceManagementView — Access revoke confirmation (P64-G)', () => {
     });
   });
 });
+
+// [P81-B] Found on the dev site (2026-11-08): the wp-admin Spaces page opened a space's Settings without its name, so
+// the drawer's title read "Space 10" rather than the space it edits.
+describe('SpaceManagementView, a space\'s Settings', () => {
+  it('names the space in the drawer\'s title', async () => {
+    renderView(createMockApiClient(), true);
+    await selectSpace('Delegated Space');
+    await clickTab('Settings');
+    fireEvent.click(await screen.findByRole('button', { name: 'Configure display settings' }));
+    const drawer = await screen.findByRole('dialog', { name: /^Settings/ }, { timeout: 5_000 });
+    expect(drawer).toHaveAccessibleName(/Delegated Space/);
+  });
+});

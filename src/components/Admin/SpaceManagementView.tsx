@@ -640,6 +640,8 @@ export function SpaceManagementView({ apiClient, onNotify, onSpacesChanged, isSy
         onClose={() => setSettingsPanelOpen(false)}
         onNotify={onNotify}
         spaceId={selectedSpace.id}
+        // [P81-B] Its name, as the front end gives it; without it the title read "Space 15" (found on the dev site).
+        spaceName={selectedSpace.name}
         isSystemAdmin={isSystemAdmin}
       />
     )}
