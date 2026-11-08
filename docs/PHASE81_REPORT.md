@@ -16,7 +16,7 @@
 **Later, by the designer's word; not to start unprompted:** the viewer's title and content edge (the next viewer pass), and three editors with one behaviour (the Settings draft for all three).
 
 **Open, ours, not started:**
-- **Wrapping up P81-B (the user's aim, 2026-11-08),** in three slices. 1, the last colour reads: built (the section "The last colour reads"), three sites with the designer. 2, the about 110 spacing, font-size and radius fallbacks to Mantine's variables, which every consumer has outgrown now that the wp-admin apps run in `MullionProvider`: mechanical, held by a pixel diff with no tolerance. 3, P81-B's acceptance criteria checked one by one in a browser where they say so, and the carried rows settled, then the track closed.
+- **Wrapping up P81-B (the user's aim, 2026-11-08),** in three slices. 1, the last colour reads: built (the section "The last colour reads"), three sites with the designer. 2, Mantine's fallbacks: built (the section "Mantine's fallbacks gone"), no consumer reads a Mantine variable but the three colour sites with the designer. 3, P81-B's acceptance criteria checked one by one in a browser where they say so, and the carried rows settled, then the track closed.
 - **P81-G:** settings keep what this build does not know, fifteen older places; the configuration reset first (above), the rest after.
 - **P81-C, P81-D and P81-E** are still Planned (the table below).
 
@@ -1881,6 +1881,14 @@ The second half of the translation pass. The Settings panel's info buttons, show
 **Tests.** `ladderTokens.test.ts` now holds two rules: no neutral Mantine ground or edge anywhere, the builder's exception gone; and no consumer drawing with any of Mantine's colours, outside the theme adapter and the three sites with the designer. Both failed first, listing every site. The builder gallery's mismatch test checks the notice is the framework's warning alert; it failed first.
 
 **Validation (the last colour reads).** Typecheck, lint, the allow-list check (18 files) and both i18n checks pass; no strings changed. Vitest passes 4,965 tests in 302 files and the full Playwright suite 402, with no failure and no screenshot moved. Before (the last commit, from a worktree) and after captures of the builder's canvas with a selected slot and of Generate grid, on both default themes, are in `research/p81b-colour-questions/` (`captures/p81b-last-colours.spec.ts`), with the three asked-about sites as they are (`captures/p81b-colour-questions.spec.ts`); they go to the designer with the answers' build.
+
+### Mantine's fallbacks gone (2026-11-08)
+
+**What they were.** P81-A's pass 1 wrote each spacing and type step as `var(--mullion-spacing-md, var(--mantine-spacing-md))`, because the wp-admin apps then ran under a bare `MantineProvider` with no `--mullion-*` tokens. Both apps now run in `MullionProvider` (`SpacesAdminApp.tsx:50`, `GlobalAssetAdminApp.tsx:51`), as do the gallery and the builder, so the framework's variable is defined wherever a consumer renders and the fallback never applies. A codemod (`research/p81b-fallbacks/codemod.py`, which prints any pair whose names differ) took 100 fallbacks out of 40 files; five reads named Mantine's variable alone (two card focus rings' and the drop zone's radius, a card's inner radius, the Settings drawer's body padding) and moved to the framework's by hand. `chrome-portable.scss`, part of the theme adapter P81-D deletes, keeps its one fallback, a different variable (`select-option-checked-bg` over Mantine's primary).
+
+**Tests.** `ladderTokens.test.ts` gains a third rule: no consumer reads any `--mantine-*` variable, outside the theme adapter's files (`adapter.ts`, `chromeTheme.ts`, `chrome-portable.scss`) and the three colour sites with the designer. It failed first on 105 reads.
+
+**Validation (the fallbacks).** Typecheck, lint, the allow-list check (18 files) and both i18n checks pass. Vitest passes 4,966 tests in 302 files. The full Playwright suite passes 402, theme-QA's exact screenshots among them with no pixel moved, which holds the gallery and the Settings drawer; elsewhere the change is the same substitution of a variable for its equal, and the suites are the check.
 
 ### Acceptance criteria
 
