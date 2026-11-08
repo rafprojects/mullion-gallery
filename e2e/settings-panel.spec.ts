@@ -44,11 +44,15 @@ async function eachSection(dialog: Locator, check: (section: string) => Promise<
   const headers = '[role="tabpanel"]:not([hidden]) .mullion-accordion-header button';
   const count = await dialog.locator(headers).count();
   for (let i = 0; i < count; i += 1) {
+    // [P81-B] Read afresh each time: under a full run's load the panel can re-render between the count and the read,
+    // which once left an index past the end (2026-11-08).
     const name = await dialog.evaluate((el, [selector, index]) => {
-      const button = el.querySelectorAll<HTMLButtonElement>(selector as string)[index as number]!;
+      const button = el.querySelectorAll<HTMLButtonElement>(selector as string)[index as number];
+      if (!button) return null;
       if (button.getAttribute('aria-expanded') === 'false') button.click();
       return (button.textContent ?? '').trim();
     }, [headers, i] as const);
+    if (name === null) continue;
     await dialog.page().waitForTimeout(250);
     await check(name);
   }

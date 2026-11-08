@@ -109,6 +109,8 @@ export function rest<T = unknown>(method: string, route: string, body?: unknown,
   const [path, search = ''] = route.split('?');
   const query = Buffer.from(JSON.stringify(Object.fromEntries(new URLSearchParams(search))), 'utf8').toString('base64');
   const php = [
+    // No check sends mail: a request, an approval or a grant can email someone, so mail is switched off for the call.
+    `add_filter('pre_wp_mail', '__return_false');`,
     // The plugin's admin routes read the cookie session's nonce from the server headers, as a browser sends it.
     `$_SERVER['HTTP_X_WP_NONCE'] = wp_create_nonce('wp_rest');`,
     `$r = new WP_REST_Request('${method}', '/mullion-gallery/v1${path}');`,
