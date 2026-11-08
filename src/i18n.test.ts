@@ -71,8 +71,8 @@ describe('i18n bootstrap', () => {
   // [P81-B] Strings given a count with one form read "1 videos" and "Choose up to 1 files"; each is a pair now.
   it('shows an English count of one in the singular', async () => {
     const { default: i18n } = await import('./i18n');
-    expect(i18n.t('campcard_videos', { count: 1 })).toBe('🎬 1 video');
-    expect(i18n.t('campcard_videos', { count: 4 })).toBe('🎬 4 videos');
+    expect(i18n.t('campcard_videos', { count: 1 })).toBe('1 video');
+    expect(i18n.t('campcard_videos', { count: 4 })).toBe('4 videos');
     expect(i18n.t('admin_camp_choose_files', { count: 1 })).toBe('Choose up to 1 file');
     expect(i18n.t('admin_campaign_count', { count: 1 })).toBe('1 campaign');
   });

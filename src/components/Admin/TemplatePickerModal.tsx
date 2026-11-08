@@ -1,18 +1,9 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack, Group, Text, SimpleGrid, Center, Badge, Card, Modal, Loader } from '@/ui';
 import { IconLayoutGrid } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import type { ApiClient, CampaignTemplate } from '@/services/apiClient';
 import classes from './TemplatePickerModal.module.scss';
-
-type TemplateCardStyle = CSSProperties & Record<'--mullion-glow-color', string>;
-
-function buildTemplateCardStyle(glowColor: string): TemplateCardStyle {
-  return {
-    cursor: 'pointer',
-    '--mullion-glow-color': glowColor,
-  };
-}
 
 interface Props {
   opened: boolean;
@@ -60,8 +51,6 @@ export function TemplatePickerModal({ opened, onClose, apiClient, onSelect }: Pr
             padding="md"
             className={classes.card!}
             data-testid="template-picker-card"
-            // [P81-B] The blank card has no accent, so its hover glow is the theme's neutral stroke, not Mantine's grey.
-            style={buildTemplateCardStyle('var(--mullion-color-border-strong)')}
             onClick={() => pick(null)}
           >
             <Stack gap="3xs">
@@ -73,36 +62,29 @@ export function TemplatePickerModal({ opened, onClose, apiClient, onSelect }: Pr
             </Stack>
           </Card>
 
-          {templates.map((tpl) => {
-            const glowColor =
-              tpl.source === 'builtin'
-                ? 'var(--mantine-color-blue-6)'
-                : 'var(--mantine-color-green-6)';
-            return (
-              <Card
-                key={tpl.id}
-                raised elevated
-                radius="md"
-                padding="md"
-                className={classes.card!}
-                data-testid="template-picker-card"
-                style={buildTemplateCardStyle(glowColor)}
-                onClick={() => pick(tpl)}
-              >
-                <Stack gap="3xs">
-                  <Group gap="xs" wrap="nowrap" justify="space-between">
-                    <Text weight={600} size="sm" truncate style={{ flex: 1 }}>{tpl.name}</Text>
-                    <Badge size="xs" variant="light" tone="default">
-                      {tpl.source === 'builtin' ? t('admin_tpick_builtin', 'Built-in') : t('admin_tpick_custom', 'Custom')}
-                    </Badge>
-                  </Group>
-                  {tpl.description && (
-                    <Text size="xs" tone="muted" lineClamp={2}>{tpl.description}</Text>
-                  )}
-                </Stack>
-              </Card>
-            );
-          })}
+          {/* [P81-B] Designer, 2026-11-08: the name is what a template is picked by, so it takes the card's width and
+              wraps to two lines; where it came from is a badge at the foot; one hover for every card. */}
+          {templates.map((tpl) => (
+            <Card
+              key={tpl.id}
+              raised elevated
+              radius="md"
+              padding="md"
+              className={classes.card!}
+              data-testid="template-picker-card"
+              onClick={() => pick(tpl)}
+            >
+              <Stack gap="3xs" className={classes.body!}>
+                <Text weight={600} size="sm" lineClamp={2}>{tpl.name}</Text>
+                {tpl.description && (
+                  <Text size="xs" tone="muted" lineClamp={2}>{tpl.description}</Text>
+                )}
+                <Badge size="xs" variant="light" tone="default" className={classes.foot!}>
+                  {tpl.source === 'builtin' ? t('admin_tpick_builtin', 'Built-in') : t('admin_tpick_custom', 'Custom')}
+                </Badge>
+              </Stack>
+            </Card>
+          ))}
         </SimpleGrid>
       )}
     </Modal>

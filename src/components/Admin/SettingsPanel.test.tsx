@@ -220,7 +220,7 @@ describe('SettingsPanel', () => {
     expect(within(dialog).queryAllByRole('heading').filter((h) => h.closest('.mullion-overlay-title'))).toHaveLength(1);
   });
 
-  it('renders the space name as a neutral badge, since a name carries no state (P81-A)', async () => {
+  it('renders the space name as a neutral badge, since a name carries no state (P81-A), with no space edge', async () => {
     render(
       <SettingsPanel
         opened={true}
@@ -230,11 +230,14 @@ describe('SettingsPanel', () => {
         initialSettings={seedSettings}
         spaceId={7}
         spaceName="Marketing"
-        instanceId="7"
       />
     );
 
     await waitForTabs();
+
+    // [P81-B] Designer, 2026-11-08: the drawer's edge in a hue hashed from the space matched badges that no longer
+    // exist, so it says nothing anyone can read, and it is gone.
+    expect(screen.getByRole('dialog', { name: /Settings/ }).getAttribute('style') ?? '').not.toContain('border-inline-start');
 
     // P57-B painted this badge in a palette colour hashed from the instance id,
     // read back from Mantine's variables; by the designer's badge rule

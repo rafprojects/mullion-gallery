@@ -1,3 +1,4 @@
+import { IconPhoto } from '@tabler/icons-react';
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -38,7 +39,8 @@ const SPECIMENS: Record<string, Specimen> = {
     ),
   cardMediaCounts: (style, t) => (
       <span className={cardStyles.mediaStat} style={style} {...SPECIMEN_TARGET}>
-        {t('campcard_images', '🖼️ {{count}} image', { count: 12 })}
+        <IconPhoto size="1.1em" aria-hidden="true" />
+        {t('campcard_images', '{{count}} image', { count: 12 })}
       </span>
     ),
   // CampaignViewer.

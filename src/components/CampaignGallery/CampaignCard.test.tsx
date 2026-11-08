@@ -66,6 +66,22 @@ function inlineOpacity(el: Element | null): number {
   return product;
 }
 
+// [P81-B] Designer, 2026-11-08 (the last colours): an emoji is drawn by the operating system, a different picture on
+// every platform in colours no theme reaches, and sits in a translated string. The counts draw the icon set's glyphs.
+describe('CampaignCard media counts', () => {
+  it('draws the icon set\'s video and image glyphs in the count\'s own ink, with no emoji in the text', () => {
+    render(<CampaignCard campaign={campaign} hasAccess onClick={vi.fn()} settings={DEFAULT_GALLERY_BEHAVIOR_SETTINGS} />);
+    for (const [text, icon] of [[/0 videos/, 'tabler-icon-video'], [/0 images/, 'tabler-icon-photo']] as const) {
+      const chip = screen.getByText(text);
+      expect(chip.textContent).toMatch(/^0 (videos|images)$/);
+      const glyph = chip.querySelector('svg');
+      expect(glyph).toHaveClass(icon);
+      expect(glyph).toHaveAttribute('aria-hidden', 'true');
+      expect(glyph).toHaveAttribute('stroke', 'currentColor');
+    }
+  });
+});
+
 // [P81-B] Designer, 2026-11-08: Locked Card Opacity fades the card's content, its photo, title and text, and nothing
 // a visitor acts on. The whole card was faded, so the request form measured 2.06:1 on default-light.
 describe('CampaignCard locked', () => {

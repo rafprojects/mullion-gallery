@@ -187,29 +187,30 @@ export function AnalyticsDashboard({ apiClient, campaigns, isSystemAdmin = false
       {/* P53-A: the "all campaigns" totals are system-admin only; editors see
           only the selected-campaign stats. */}
       <SimpleGrid cols={{ base: 2, sm: isSystemAdmin ? 4 : 2 }} spacing="sm">
+        {/* [P81-B] The icons in the muted ink: the label names each number, so a hue was decoration (designer, 2026-11-08). */}
         {isSystemAdmin && (
           <>
             <StatCard
               label={t('admin_analytics_total_views', 'Total Views (all campaigns)')}
               value={summaryData?.totalViews ?? null}
-              icon={<IconEye size={18} color="var(--mantine-color-blue-5)" />}
+              icon={<IconEye size={18} color="var(--mullion-color-text-muted)" />}
             />
             <StatCard
               label={t('admin_analytics_unique_visitors', 'Unique Visitors (all campaigns)')}
               value={summaryData?.uniqueVisitors ?? null}
-              icon={<IconUsers size={18} color="var(--mantine-color-teal-5)" />}
+              icon={<IconUsers size={18} color="var(--mullion-color-text-muted)" />}
             />
           </>
         )}
         <StatCard
           label={t('admin_analytics_views_sel', 'Views (selected campaign)')}
           value={data?.totalViews ?? null}
-          icon={<IconEye size={18} color="var(--mantine-color-violet-5)" />}
+          icon={<IconEye size={18} color="var(--mullion-color-text-muted)" />}
         />
         <StatCard
           label={t('admin_analytics_unique_sel', 'Unique (selected campaign)')}
           value={data?.uniqueVisitors ?? null}
-          icon={<IconUsers size={18} color="var(--mantine-color-orange-5)" />}
+          icon={<IconUsers size={18} color="var(--mullion-color-text-muted)" />}
         />
       </SimpleGrid>
 
@@ -335,12 +336,18 @@ export function AnalyticsDashboard({ apiClient, campaigns, isSystemAdmin = false
                       fontSize: 13,
                     }}
                   />
-                  <Legend wrapperStyle={{ fontSize: 13 }} />
+                  {/* [P81-B] Two series told apart by dash rather than hue (designer, 2026-11-08, rule 27's principle):
+                      the legend draws each line's own dash, and its labels are in the text ink. */}
+                  <Legend
+                    iconType="plainline"
+                    wrapperStyle={{ fontSize: 13 }}
+                    formatter={(label) => <span style={{ color: 'var(--mullion-color-text)' }}>{label}</span>}
+                  />
                   <Line
                     type="monotone"
                     dataKey="Views"
                     name={t('admin_analytics_legend_views', 'Views')}
-                    stroke="var(--mantine-color-blue-5)"
+                    stroke="var(--mullion-color-primary-stroke)"
                     strokeWidth={2}
                     dot={false}
                     activeDot={{ r: 4 }}
@@ -349,7 +356,8 @@ export function AnalyticsDashboard({ apiClient, campaigns, isSystemAdmin = false
                     type="monotone"
                     dataKey="Unique"
                     name={t('admin_analytics_legend_unique', 'Unique')}
-                    stroke="var(--mantine-color-teal-5)"
+                    stroke="var(--mullion-color-text-muted)"
+                    strokeDasharray="6 4"
                     strokeWidth={2}
                     dot={false}
                     activeDot={{ r: 4 }}

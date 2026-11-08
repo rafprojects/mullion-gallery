@@ -62,7 +62,6 @@ export * from './useLightbox'
 export * from './useLatestRef'
 
 // --- P51-J: stable per-instance space color (AuthBar carry-over) ---
-export * from './spaceColor'
 
 // --- P81-B batch zero: the two React contexts from the dissolved shared-ui package ---
 export * from './RootIdContext'

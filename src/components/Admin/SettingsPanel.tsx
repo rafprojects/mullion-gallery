@@ -44,7 +44,7 @@ import { AdminChromeProvider } from '@/components/Admin/AdminChromeProvider';
 import { adminChromeAttributes, adminChromeClassNames, adminChromeStyles } from '@/themes/chromeTheme';
 import { useRootId } from '@mullion/shared-utils';
 import { useScrollRestore } from '@/hooks/useScrollRestore';
-import { getErrorMessage, spaceColor } from '@mullion/shared-utils';
+import { getErrorMessage } from '@mullion/shared-utils';
 
 import { GalleryConfigEditorLoader } from '@/components/Common/GalleryConfigEditorLoader';
 
@@ -129,8 +129,6 @@ interface SettingsPanelProps {
   spaceId?: number;
   /** P48-I: display name for the space (shown in the drawer header badge). */
   spaceName?: string;
-  /** P48-I: stable instance ID used to derive the per-space accent color. */
-  instanceId?: string | undefined;
   /** P53-A: gates the system-admin-only Integrations + System & Admin tabs (global mode only). */
   isSystemAdmin?: boolean;
 }
@@ -319,23 +317,8 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
 
 SettingsPanelTabsContent.displayName = 'SettingsPanel:TabsContent';
 
-export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettingsSaved, initialSettings, spaceId, spaceName, instanceId, isSystemAdmin = false }: SettingsPanelProps) {
+export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettingsSaved, initialSettings, spaceId, spaceName, isSystemAdmin = false }: SettingsPanelProps) {
   const { t } = useTranslation('mullion');
-  const color = instanceId ? spaceColor(instanceId) : undefined;
-  // P57-B: Read the exact badge/accent colors from the shadow host element.
-  // The Drawer portals to document.body, where `:host`-scoped Mantine CSS
-  // variables don't resolve, so we read them directly via getComputedStyle on the
-  // shadow host — which IS the element that `:host {}` styles apply to and whose
-  // custom properties are accessible from light-DOM JS. In non-shadow mounts (dev
-  // server, tests) the shadow host is never set, so shadowHost stays null and the
-  // badge falls back to variant="light" (which resolves from `:root` there).
-  const [shadowHost, setShadowHost] = useState<Element | null>(null);
-  const shadowSentinelRef = useCallback((node: HTMLSpanElement | null) => {
-    if (!node) return;
-    const root = node.getRootNode();
-    if (root instanceof ShadowRoot) setShadowHost(root.host);
-  }, []);
-
   // P57-A animation: SettingsPanel is conditionally rendered by its parent, so the
   // Drawer receives opened=true on its first render and Mantine's Transition starts
   // already 'entered' (it only animates on a subsequent false→true change). Rendering
@@ -352,12 +335,6 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
     return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); };
   }, [opened]);
 
-  // Resolved inline-style values for the space badge and drawer border accent.
-  // getComputedStyle reads the exact CSS variable values Mantine sets on the
-  // host element, giving pixel-perfect parity with the AuthBar/AdminPanel badges.
-  const colorHex = (color && shadowHost)
-    ? (getComputedStyle(shadowHost).getPropertyValue(`--mantine-color-${color}-5`).trim() || undefined)
-    : color ? `var(--mantine-color-${color}-5)` : undefined;
   const { setPreviewTheme, setTheme, themeId } = useTheme();
   const rootId = useRootId();
   const queryClient = useQueryClient();
@@ -585,7 +562,6 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
     <AdminChromeProvider applyThemeEverywhere={applyThemeEverywhere}>
       {/* P57-B: inline sentinel (lives in the shadow tree) used to resolve the
           shadow-DOM portal target for the Drawer below. */}
-      <span ref={shadowSentinelRef} style={{ display: 'none' }} aria-hidden="true" />
       <MullionProvider mode={chromeMode}>
       <Drawer
       opened={internalOpened}
@@ -593,7 +569,8 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
       // The Mantine parts still inside the drawer resolve the chrome's palette from these.
       {...(chromeClass ? { className: chromeClass } : {})}
       {...chromeAttributes}
-      style={{ ...chromeStyle.inner, ...chromeStyle.content, ...(colorHex ? { borderInlineStart: `2px solid ${colorHex}` } : {}) }}
+      // [P81-B] No space edge: its hue, hashed from the space, matched badges that no longer exist (designer, 2026-11-08).
+      style={{ ...chromeStyle.inner, ...chromeStyle.content }}
       // [P81-B] Phrasing content in the heading, and the buttons beside it: inside, they were read as part of the
       // drawer's name, and a second heading sat inside the first.
       title={

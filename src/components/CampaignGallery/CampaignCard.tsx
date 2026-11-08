@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { IconLock, IconEye } from '@tabler/icons-react';
+import { IconLock, IconEye, IconVideo, IconPhoto } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { useFallbackImageSrc } from '@/utils/fallback';
 import type { Campaign, GalleryBehaviorSettings } from '@/types';
@@ -226,17 +226,11 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
                   ))}
                 </Group>
 
-                {/* Previous counts layout (kept for quick revert)
-            <Group gap="md" mt="auto">
-              <Text size="sm" c="dimmed">🎬 {campaign.videos.length} videos</Text>
-              <Text size="sm" c="dimmed">🖼️ {campaign.images.length} images</Text>
-            </Group>
-            */}
-
+                {/* [P81-B] The icon set's glyphs in the count's own ink, not emoji (designer, 2026-11-08). */}
                 {settings?.showCardMediaCounts !== false && (
                   <Group gap="xs" style={{ marginTop: 'auto' }} {...(styles.mediaStats ? { className: styles.mediaStats } : {})}>
-                    <span className={styles.mediaStat} style={{ ...cardMediaCountsStyle, ...(lockedInk && { color: lockedInk }) }}>{t('campcard_videos', '🎬 {{count}} video', { count: campaign.videos.length })}</span>
-                    <span className={styles.mediaStat} style={{ ...cardMediaCountsStyle, ...(lockedInk && { color: lockedInk }) }}>{t('campcard_images', '🖼️ {{count}} image', { count: campaign.images.length })}</span>
+                    <span className={styles.mediaStat} style={{ ...cardMediaCountsStyle, ...(lockedInk && { color: lockedInk }) }}><IconVideo size="1.1em" aria-hidden="true" />{t('campcard_videos', '{{count}} video', { count: campaign.videos.length })}</span>
+                    <span className={styles.mediaStat} style={{ ...cardMediaCountsStyle, ...(lockedInk && { color: lockedInk }) }}><IconPhoto size="1.1em" aria-hidden="true" />{t('campcard_images', '{{count}} image', { count: campaign.images.length })}</span>
                   </Group>
                 )}
               </Stack>

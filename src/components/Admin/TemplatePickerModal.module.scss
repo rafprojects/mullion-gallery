@@ -1,6 +1,8 @@
-// Hover glow for template-picker cards.
-// Color is set via CSS custom property --mullion-glow-color on each card element.
+// Hover glow for template-picker cards: one neutral stroke for every card (designer, 2026-11-08); the
+// Built-in or Custom badge says where a template came from, so the glow carries no hue.
 .card {
+  --mullion-glow-color: var(--mullion-color-border-strong);
+  cursor: pointer;
   transition:
     box-shadow 0.2s ease,
     transform 0.2s ease,
@@ -14,4 +16,14 @@
       0 4px 20px color-mix(in srgb, var(--mullion-glow-color) 25%, transparent),
       0 2px 8px rgba(0, 0, 0, 0.08);
   }
+}
+
+// The body fills the card, so the badge sits at its foot in a card the row has made taller.
+.body {
+  flex: 1;
+}
+
+.foot {
+  margin-top: auto;
+  align-self: flex-start;
 }

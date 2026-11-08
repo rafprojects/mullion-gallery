@@ -463,7 +463,6 @@ function AppContent({
                 isSystemAdmin={isSystemAdmin}
                 {...(spaceId !== undefined && { spaceId })}
                 {...(spaceName !== undefined && { spaceName })}
-                {...(instanceId !== undefined && { instanceId })}
               />
             </Suspense>
           </ErrorBoundary>

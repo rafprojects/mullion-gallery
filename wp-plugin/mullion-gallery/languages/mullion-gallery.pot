@@ -9910,8 +9910,8 @@ msgstr ""
 #: includes/i18n/class-mullion-frontend-strings.php:2900
 #: includes/i18n/class-mullion-frontend-strings.php:2901
 #: includes/i18n/class-mullion-frontend-strings.php:2902
-msgid "🎬 {{count}} video"
-msgid_plural "🎬 {{count}} videos"
+msgid "{{count}} video"
+msgid_plural "{{count}} videos"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -9919,8 +9919,8 @@ msgstr[1] ""
 #: includes/i18n/class-mullion-frontend-strings.php:2904
 #: includes/i18n/class-mullion-frontend-strings.php:2905
 #: includes/i18n/class-mullion-frontend-strings.php:2906
-msgid "🖼️ {{count}} image"
-msgid_plural "🖼️ {{count}} images"
+msgid "{{count}} image"
+msgid_plural "{{count}} images"
 msgstr[0] ""
 msgstr[1] ""
 
