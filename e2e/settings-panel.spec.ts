@@ -239,3 +239,40 @@ test('the eight settings that did nothing are gone from the panel', async ({ pag
     expect(sections, `${tab} has sections to open`).toBeGreaterThan(1);
   }
 });
+
+// [P81-G] One value the panel does not know (a newer version's option) used to fail its read of the whole gallery
+// config, which it replaced with the defaults; the next save then wrote those over the stored config. A save of an
+// unrelated change now sends the stored config back as it was, less only the value it cannot read.
+test('a save keeps the stored gallery config when one value in it is unknown', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await admin(page);
+  const galleryConfig = {
+    mode: 'per-type',
+    breakpoints: {
+      desktop: {
+        image: { adapterId: 'masonry', common: { viewportBgType: 'pattern', sectionPadding: 40 } },
+        video: { adapterId: 'justified' },
+      },
+    },
+  };
+  let saved: Record<string, unknown> | null = null;
+  await page.route('**/wp-json/mullion-gallery/v1/settings', async (route) => {
+    const request = route.request();
+    if (request.method() !== 'GET') {
+      saved = request.postDataJSON() as Record<string, unknown>;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(saved) });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ theme: 'default-dark', authBarDisplayMode: 'floating', galleryConfig }) });
+  });
+
+  const dialog = await openSettings(page);
+  const toggle = dialog.getByRole('switch').first();
+  await toggle.click();
+  await dialog.getByRole('button', { name: 'Save Changes' }).click();
+  await expect.poll(() => saved).not.toBeNull();
+
+  const sent = (saved as unknown as { galleryConfig: typeof galleryConfig }).galleryConfig;
+  expect(sent.breakpoints.desktop.image.adapterId).toBe('masonry');
+  expect(sent.breakpoints.desktop.image.common.sectionPadding).toBe(40);
+  expect(sent.breakpoints.desktop.video.adapterId).toBe('justified');
+});

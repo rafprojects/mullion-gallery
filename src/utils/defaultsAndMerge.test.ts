@@ -528,3 +528,32 @@ describe('mergeSettingsWithDefaults – typed assignment regressions', () => {
     expect(merged.carouselVisibleCards).toBe(3);
   });
 });
+
+// [P81-G] The settings panel's read of what the server sends. One value this build does not know made the whole gallery
+// config fall back to the defaults, so the next save wrote them over the stored config (P81-G, probe M1).
+describe('mergeSettingsWithDefaults – a value this build does not know', () => {
+  it('keeps the stored gallery config when one value in it is unknown', () => {
+    const merged = mergeSettingsWithDefaults({
+      galleryConfig: {
+        mode: 'per-type',
+        breakpoints: {
+          desktop: {
+            image: { adapterId: 'masonry', common: { viewportBgType: 'pattern', sectionPadding: 40 } },
+            video: { adapterId: 'justified' },
+          },
+        },
+      },
+    });
+    const desktop = merged.galleryConfig!.breakpoints!.desktop!;
+    expect(desktop.image!.adapterId).toBe('masonry');
+    expect(desktop.image!.common!.sectionPadding).toBe(40);
+    expect(desktop.video!.adapterId).toBe('justified');
+  });
+
+  it('keeps the other typography overrides when one value is unknown', () => {
+    const merged = mergeSettingsWithDefaults({
+      typographyOverrides: { heading: { fontStyle: 'a-newer-style', color: '#123456' }, cardTitle: { fontWeight: 600 } },
+    });
+    expect(merged.typographyOverrides).toEqual({ heading: { color: '#123456' }, cardTitle: { fontWeight: 600 } });
+  });
+});
