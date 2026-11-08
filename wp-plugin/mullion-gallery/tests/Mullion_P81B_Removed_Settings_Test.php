@@ -89,4 +89,64 @@ class Mullion_P81B_Removed_Settings_Test extends WP_UnitTestCase {
             $this->assertArrayNotHasKey($snake, $stored, $snake);
         }
     }
+
+    public function test_the_retired_list_is_exactly_the_eight() {
+        $this->assertEqualsCanonicalizing(array_keys(self::REMOVED), Mullion_Settings::RETIRED_KEYS);
+    }
+
+    /**
+     * Designer, 2026-11-08: strip by an explicit list of retired keys, never by "anything this build doesn't know", so
+     * a value from a newer version or another build passes through a save untouched. Saved from the free package.
+     */
+    public function test_a_free_build_save_keeps_every_value_it_does_not_know() {
+        $marker = sys_get_temp_dir() . '/mullion-edition-' . uniqid('', true) . '.json';
+        file_put_contents($marker, '{"premium":false}');
+        $filter = static function () use ($marker) {
+            return $marker;
+        };
+        add_filter('mullion_edition_marker_path', $filter);
+        try {
+            $this->assertFalse(mullion_is_premium_package(), 'the save runs in the free package');
+
+            $config = Mullion_Settings::get_defaults()['gallery_config'];
+            $config['breakpoints']['tablet']['image']['adapterId']  = 'masonry';
+            $config['breakpoints']['mobile']['video']['adapterId']  = 'justified';
+            $config['breakpoints']['desktop']['unified']['adapterId'] = 'layout-builder';
+            $newer = ['a_newer_version_setting' => ['mode' => 'kept', 'level' => 3], 'another_build_flag' => true];
+            update_option(Mullion_Settings::OPTION_NAME, self::STORED + $newer + [
+                'items_per_page' => 9,
+                'gallery_config' => $config,
+            ]);
+
+            $this->assertSame(200, $this->post_settings(['itemsPerPage' => 12])->get_status());
+
+            $stored = get_option(Mullion_Settings::OPTION_NAME, []);
+            $this->assertSame(12, $stored['items_per_page']);
+            foreach ($newer as $key => $value) {
+                $this->assertSame($value, $stored[$key] ?? null, "$key passes through untouched");
+            }
+            $breakpoints = $stored['gallery_config']['breakpoints'];
+            $this->assertSame('masonry', $breakpoints['tablet']['image']['adapterId']);
+            $this->assertSame('justified', $breakpoints['mobile']['video']['adapterId']);
+            $this->assertSame('layout-builder', $breakpoints['desktop']['unified']['adapterId']);
+            foreach (array_keys(self::REMOVED) as $snake) {
+                $this->assertArrayNotHasKey($snake, $stored, "$snake is retired and goes");
+            }
+        } finally {
+            remove_filter('mullion_edition_marker_path', $filter);
+            unlink($marker);
+        }
+    }
+
+    /** A partial save (PATCH) keeps them too, as the space panel's does. */
+    public function test_a_partial_save_keeps_a_value_it_does_not_know() {
+        update_option(Mullion_Settings::OPTION_NAME, ['items_per_page' => 9, 'a_newer_version_setting' => 'kept']);
+        $request = new WP_REST_Request('PATCH', '/mullion-gallery/v1/settings');
+        $request->set_header('Content-Type', 'application/json');
+        $request->set_body(wp_json_encode(['itemsPerPage' => 14]));
+        $this->assertSame(200, rest_do_request($request)->get_status());
+        $stored = get_option(Mullion_Settings::OPTION_NAME, []);
+        $this->assertSame(14, $stored['items_per_page']);
+        $this->assertSame('kept', $stored['a_newer_version_setting'] ?? null);
+    }
 }

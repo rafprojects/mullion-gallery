@@ -28,6 +28,23 @@ class Mullion_Settings {
     const OPTION_NAME = 'mullion_settings';
 
     /**
+     * Settings this plugin removed, dropped from the stored option on the next save (P81-B).
+     *
+     * Only these go. A stored key the registry does not know may belong to a newer version or another build, so a
+     * save passes it through untouched (designer, 2026-11-08). Add a key here when its setting is retired.
+     */
+    const RETIRED_KEYS = [
+        'modal_cover_mobile_ratio',
+        'modal_cover_tablet_ratio',
+        'modal_close_button_size',
+        'modal_close_button_bg_color',
+        'campaign_description_line_height',
+        'modal_mobile_breakpoint',
+        'auth_bar_backdrop_blur',
+        'auth_bar_mobile_breakpoint',
+    ];
+
+    /**
      * Settings page slug.
      */
     const PAGE_SLUG = 'mullion-settings';
