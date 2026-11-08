@@ -105,7 +105,7 @@ function EditRow({ id, currentKey, defaultKey, config }: EditRowProps) {
               }
             />
             {error && <Text size="xs" tone="danger">{error}</Text>}
-            <Text size="xs" tone="muted">{t('admin_ksc_press_hint', 'Press any key combo, then ✓ to confirm')}</Text>
+            <Text size="xs" tone="muted">{t('admin_ksc_press_hint', 'Press any key combination, then select "Confirm key binding".')}</Text>
           </Stack>
         ) : (
           <Group gap="2xs" wrap="nowrap">

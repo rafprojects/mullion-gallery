@@ -78,14 +78,17 @@ export function AutoGridDialog({ opened, onClose, onGenerate, hasExistingSlots =
             {cells.map((cell, i) => (
               <div
                 key={i}
+                data-testid="auto-grid-preview-cell"
+                // [P81-B] Each cell is drawn as the canvas draws an empty slot (designer, 2026-11-08).
                 style={{
                   position: 'absolute',
                   left: `${cell.x}%`,
                   top: `${cell.y}%`,
                   width: `${cell.width}%`,
                   height: `${cell.height}%`,
-                  background: 'var(--mullion-color-primary-stroke)',
-                  opacity: 0.5,
+                  background: 'var(--mullion-color-surface2)',
+                  border: '1px dashed var(--mullion-color-border-strong)',
+                  boxSizing: 'border-box',
                   borderRadius: 2,
                 }}
               />

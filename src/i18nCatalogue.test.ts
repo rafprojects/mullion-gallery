@@ -51,6 +51,15 @@ describe('the string catalogue', () => {
   // [P81-B] Designer, 2026-11-05: a count is shown in the form its language uses for that number, so every string given
   // `count` is a plural pair, `key` and `key_other`, even where English uses one form ("History (3)"). A string with
   // one form showed "1 campaigns", and in Russian every count took the singular.
+  // [P81-B] Designer, 2026-11-08: an emoji or picture character in an interface string is drawn by the platform, outside
+  // the theme, inside a translator's string. Pictures are the icon set's, drawn beside the words. User content is not
+  // in the catalogue, so it is not held here.
+  it('holds no emoji or picture character in any interface string', () => {
+    const pictorial = /[\p{Extended_Pictographic}\u2600-\u27BF\u2B00-\u2BFF\u25A0-\u25FF]|\uFE0F/u;
+    const found = Object.entries(catalogue as Record<string, string>).filter(([, text]) => pictorial.test(text));
+    expect(found).toEqual([]);
+  });
+
   it('has a plural pair for every string given a count', () => {
     const strings = catalogue as Record<string, string>;
     const singular: string[] = [];

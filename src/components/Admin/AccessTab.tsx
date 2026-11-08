@@ -119,9 +119,9 @@ export function AccessTab({
                   value={accessViewMode}
                   onChange={(v) => onAccessViewModeChange(v as AccessViewMode)}
                   data={[
-                    { value: 'campaign', label: t('admin_access_view_campaign', '📋 Campaign') },
-                    { value: 'company', label: t('admin_access_view_company', '🏢 Company') },
-                    { value: 'all', label: t('admin_access_view_all', '📊 All') },
+                    { value: 'campaign', label: t('admin_access_view_campaign', 'Campaign') },
+                    { value: 'company', label: t('admin_access_view_company', 'Company') },
+                    { value: 'all', label: t('admin_access_view_all', 'All') },
                   ]}
                   aria-label={t('admin_access_view_mode_aria', 'Access view mode')}
                 />
@@ -368,8 +368,8 @@ export function AccessTab({
                   <Select
                     label={<Text size="sm" weight={500}>{t('admin_access_scope', 'Scope')}</Text>}
                     data={[
-                      { value: 'campaign', label: t('admin_access_scope_campaign', '📋 This Campaign') },
-                      { value: 'company', label: t('admin_access_scope_company', '🏢 All Company Campaigns') },
+                      { value: 'campaign', label: t('admin_access_scope_campaign', 'This Campaign') },
+                      { value: 'company', label: t('admin_access_scope_company', 'All Company Campaigns') },
                     ]}
                     value={accessSource}
                     onChange={(v) => onAccessSourceChange((v as 'company' | 'campaign') ?? 'campaign')}
@@ -379,8 +379,8 @@ export function AccessTab({
                   <Select
                     label={<Text size="sm" weight={500}>{t('admin_access_action', 'Action')}</Text>}
                     data={[
-                      { value: 'grant', label: t('admin_access_action_grant', '✅ Grant Access') },
-                      { value: 'deny', label: t('admin_access_action_deny', '❌ Deny Access') },
+                      { value: 'grant', label: t('admin_access_action_grant', 'Grant Access') },
+                      { value: 'deny', label: t('admin_access_action_deny', 'Deny Access') },
                     ]}
                     value={accessAction}
                     onChange={(v) => onAccessActionChange((v as 'grant' | 'deny') ?? 'grant')}
@@ -396,7 +396,7 @@ export function AccessTab({
                 <Select
                   label={<Text size="sm" weight={500}>{t('admin_access_th_role', 'Role')}</Text>}
                   data={[
-                    { value: 'viewer', label: t('admin_access_role_viewer', '👁 Viewer') },
+                    { value: 'viewer', label: t('admin_access_role_viewer', 'Viewer') },
                   ]}
                   value={accessLevel}
                   onChange={(v) => onAccessLevelChange((v as 'viewer' | 'editor' | 'owner') ?? 'viewer')}

@@ -4,6 +4,7 @@ import {
   Stack,
   Text,
   Alert,
+  Badge,
   Box,
   Button,
   Checkbox,
@@ -166,8 +167,8 @@ function QuickAddUserFormState({
       <Select
         label={t('admin_qau_role', 'Role')}
         data={[
-          { value: 'subscriber', label: t('admin_qau_role_viewer', '👁 Viewer - Can view granted campaigns') },
-          { value: 'mullion_editor', label: t('admin_qau_role_editor', '⚙️ Gallery Editor - Can manage this plugin') },
+          { value: 'subscriber', label: t('admin_qau_role_viewer', 'Viewer - Can view granted campaigns') },
+          { value: 'mullion_editor', label: t('admin_qau_role_editor', 'Gallery Editor - Can manage this plugin') },
         ]}
         value={quickAddRole}
         onChange={(value) => setQuickAddRole(value ?? 'subscriber')}
@@ -190,7 +191,15 @@ function QuickAddUserFormState({
       />
 
       <Checkbox
-        label={t('admin_qau_test_mode', '🧪 Test mode: Simulate email failure')}
+        // [P81-B] A state someone has to notice takes the warning badge while it is on (designer, 2026-11-08).
+        label={
+          <Group gap="xs" render={<span />}>
+            {t('admin_qau_test_mode', 'Simulate email failure')}
+            {quickAddTestMode && (
+              <Badge tone="warning" variant="light" size="sm">{t('admin_qau_test_mode_badge', 'Test mode')}</Badge>
+            )}
+          </Group>
+        }
         checked={quickAddTestMode}
         onChange={(checked) => setQuickAddTestMode(checked)}
         description={t('admin_qau_test_mode_desc', 'Enable to test the password reset link UI without actually sending email')}

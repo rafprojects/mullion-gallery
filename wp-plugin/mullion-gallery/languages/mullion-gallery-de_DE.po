@@ -5379,20 +5379,6 @@ msgstr "Wählen Sie mit dem „Layout-Vorlage“-Auswahlfeld auf der Registerkar
 msgid "View By"
 msgstr "Anzeigen nach"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1619
-#: includes/i18n/class-mullion-frontend-strings.php:2635
-msgid "📋 Campaign"
-msgstr "📋 Kampagne"
-
-#: includes/i18n/class-mullion-frontend-strings.php:1620
-#: includes/i18n/class-mullion-frontend-strings.php:2634
-msgid "🏢 Company"
-msgstr "🏢 Unternehmen"
-
-#: includes/i18n/class-mullion-frontend-strings.php:1621
-msgid "📊 All"
-msgstr "📊 Alle"
-
 #: includes/i18n/class-mullion-frontend-strings.php:1622
 msgid "Access view mode"
 msgstr "Zugriffs-Ansichtsmodus"
@@ -5544,12 +5530,12 @@ msgid "Scope"
 msgstr "Geltungsbereich"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1662
-msgid "📋 This Campaign"
-msgstr "📋 Diese Kampagne"
+msgid "This Campaign"
+msgstr "Diese Kampagne"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1663
-msgid "🏢 All Company Campaigns"
-msgstr "🏢 Alle Unternehmenskampagnen"
+msgid "All Company Campaigns"
+msgstr "Alle Unternehmenskampagnen"
 
 #: includes/class-mullion-privacy.php:168
 #: includes/i18n/class-mullion-frontend-strings.php:1664
@@ -5557,16 +5543,16 @@ msgid "Action"
 msgstr "Aktion"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1665
-msgid "✅ Grant Access"
-msgstr "✅ Zugriff gewähren"
+msgid "Grant Access"
+msgstr "Zugriff gewähren"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1666
-msgid "❌ Deny Access"
-msgstr "❌ Zugriff verweigern"
+msgid "Deny Access"
+msgstr "Zugriff verweigern"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1667
-msgid "👁 Viewer"
-msgstr "👁 Betrachter"
+msgid "Viewer"
+msgstr "Betrachter"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1668
 msgid "Access role level"
@@ -5850,12 +5836,12 @@ msgid "Full name for display purposes"
 msgstr "Vollständiger Name für Anzeigezwecke"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1748
-msgid "👁 Viewer - Can view granted campaigns"
-msgstr "👁 Betrachter - Kann gewährte Kampagnen ansehen"
+msgid "Viewer - Can view granted campaigns"
+msgstr "Betrachter - Kann gewährte Kampagnen ansehen"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1749
-msgid "⚙️ Gallery Editor - Can manage this plugin"
-msgstr "⚙️ Galerie-Editor - Kann dieses Plugin verwalten"
+msgid "Gallery Editor - Can manage this plugin"
+msgstr "Galerie-Editor - Kann dieses Plugin verwalten"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1750
 msgid "WordPress role determines plugin permissions"
@@ -5870,8 +5856,8 @@ msgid "No initial access"
 msgstr "Kein anfänglicher Zugriff"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1753
-msgid "🧪 Test mode: Simulate email failure"
-msgstr "🧪 Testmodus: E-Mail-Fehler simulieren"
+msgid "Simulate email failure"
+msgstr "E-Mail-Fehler simulieren"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1754
 msgid "Enable to test the password reset link UI without actually sending email"
@@ -5880,10 +5866,6 @@ msgstr "Aktivieren, um die Benutzeroberfläche des Passwort-Zurücksetzungs-Link
 #: includes/i18n/class-mullion-frontend-strings.php:1756
 msgid "Create User"
 msgstr "Benutzer erstellen"
-
-#: includes/i18n/class-mullion-frontend-strings.php:1758
-msgid "Viewer"
-msgstr "Betrachter"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1759
 msgid "Editor"
@@ -6568,8 +6550,8 @@ msgid "Cancel key recording"
 msgstr "Tastenaufzeichnung abbrechen"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1984
-msgid "Press any key combo, then ✓ to confirm"
-msgstr "Drücken Sie eine beliebige Tastenkombination, dann ✓ zum Bestätigen"
+msgid "Press any key combination, then select \"Confirm key binding\"."
+msgstr "Drücken Sie eine beliebige Tastenkombination und wählen Sie dann „Tastenbelegung bestätigen“."
 
 #: includes/i18n/class-mullion-frontend-strings.php:1985
 msgid "custom"
@@ -6655,48 +6637,36 @@ msgid "Upload font"
 msgstr "Schriftart hochladen"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2012
-msgid "▬ Rectangle"
-msgstr "▬ Rechteck"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2013
-msgid "● Circle"
-msgstr "● Kreis"
+msgid "Rectangle"
+msgstr "Rechteck"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2014
-msgid "⬭ Ellipse"
-msgstr "⬭ Ellipse"
+msgid "Ellipse"
+msgstr "Ellipse"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2015
-msgid "⬢ Hexagon"
-msgstr "⬢ Hexagon"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2016
-msgid "◆ Diamond"
-msgstr "◆ Raute"
+msgid "Hexagon"
+msgstr "Hexagon"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2017
-msgid "▱ Parallelogram ←"
-msgstr "▱ Parallelogramm ←"
+msgid "Parallelogram, left"
+msgstr "Parallelogramm, links"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2018
-msgid "▱ Parallelogram →"
-msgstr "▱ Parallelogramm →"
+msgid "Parallelogram, right"
+msgstr "Parallelogramm, rechts"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2019
-msgid "❯ Chevron"
-msgstr "❯ Chevron"
+msgid "Chevron"
+msgstr "Chevron"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2020
-msgid "➤ Arrow"
-msgstr "➤ Pfeil"
+msgid "Arrow"
+msgstr "Pfeil"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2021
-msgid "⬟ Trapezoid"
-msgstr "⬟ Trapez"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2022
-msgid "❂ Custom"
-msgstr "❂ Benutzerdefiniert"
+msgid "Trapezoid"
+msgstr "Trapez"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2023
 msgid "Cover"
@@ -7369,10 +7339,6 @@ msgstr "135° links"
 #: includes/i18n/class-mullion-frontend-strings.php:2243
 msgid "auto"
 msgstr "auto"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2245
-msgid "Ellipse"
-msgstr "Ellipse"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2247
 msgid "Farthest corner"
@@ -8384,14 +8350,6 @@ msgstr "{{type}}-Medium hinzufügen: {{label}}"
 msgid "Added"
 msgstr "Hinzugefügt"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2625
-msgid "✏️ Editor"
-msgstr "✏️ Editor"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2626
-msgid "👑 Owner"
-msgstr "👑 Eigentümer"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2627
 msgid "Can read campaign content only"
 msgstr "Kann nur Kampagneninhalte lesen"
@@ -9216,8 +9174,8 @@ msgid "Terminal: {{family}}"
 msgstr "Terminal: {{family}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2678
-msgid "⚠ Font failed to load — first available fallback will be used"
-msgstr "⚠ Schriftart konnte nicht geladen werden – der erste verfügbare Fallback wird verwendet"
+msgid "Font failed to load — first available fallback will be used"
+msgstr "Schriftart konnte nicht geladen werden – der erste verfügbare Fallback wird verwendet"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2679
 msgid "Font Size"
@@ -10943,3 +10901,6 @@ msgstr "Stärke der Miniaturbild-Überblendung am unteren Rand des Miniaturbilds
 
 msgid "How visible the cards stay while the gallery slides to another page. 0 hides them during the slide."
 msgstr "Wie sichtbar die Karten bleiben, während die Galerie zu einer anderen Seite gleitet. 0 blendet sie währenddessen aus."
+
+msgid "Test mode"
+msgstr "Testmodus"

@@ -5379,20 +5379,6 @@ msgstr "使用活动“设置”选项卡（编辑活动）中的“布局模板
 msgid "View By"
 msgstr "查看方式"
 
-#: includes/i18n/class-mullion-frontend-strings.php:1619
-#: includes/i18n/class-mullion-frontend-strings.php:2635
-msgid "📋 Campaign"
-msgstr "📋 活动"
-
-#: includes/i18n/class-mullion-frontend-strings.php:1620
-#: includes/i18n/class-mullion-frontend-strings.php:2634
-msgid "🏢 Company"
-msgstr "🏢 公司"
-
-#: includes/i18n/class-mullion-frontend-strings.php:1621
-msgid "📊 All"
-msgstr "📊 全部"
-
 #: includes/i18n/class-mullion-frontend-strings.php:1622
 msgid "Access view mode"
 msgstr "访问视图模式"
@@ -5544,12 +5530,12 @@ msgid "Scope"
 msgstr "范围"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1662
-msgid "📋 This Campaign"
-msgstr "📋 此活动"
+msgid "This Campaign"
+msgstr "此活动"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1663
-msgid "🏢 All Company Campaigns"
-msgstr "🏢 所有公司活动"
+msgid "All Company Campaigns"
+msgstr "所有公司活动"
 
 #: includes/class-mullion-privacy.php:168
 #: includes/i18n/class-mullion-frontend-strings.php:1664
@@ -5557,16 +5543,16 @@ msgid "Action"
 msgstr "操作"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1665
-msgid "✅ Grant Access"
-msgstr "✅ 授予访问权限"
+msgid "Grant Access"
+msgstr "授予访问权限"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1666
-msgid "❌ Deny Access"
-msgstr "❌ 拒绝访问"
+msgid "Deny Access"
+msgstr "拒绝访问"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1667
-msgid "👁 Viewer"
-msgstr "👁 查看者"
+msgid "Viewer"
+msgstr "查看者"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1668
 msgid "Access role level"
@@ -5850,12 +5836,12 @@ msgid "Full name for display purposes"
 msgstr "用于显示的全名"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1748
-msgid "👁 Viewer - Can view granted campaigns"
-msgstr "👁 查看者 - 可以查看已授权的活动"
+msgid "Viewer - Can view granted campaigns"
+msgstr "查看者 - 可以查看已授权的活动"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1749
-msgid "⚙️ Gallery Editor - Can manage this plugin"
-msgstr "⚙️ 图库编辑者 - 可以管理此插件"
+msgid "Gallery Editor - Can manage this plugin"
+msgstr "图库编辑者 - 可以管理此插件"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1750
 msgid "WordPress role determines plugin permissions"
@@ -5870,8 +5856,8 @@ msgid "No initial access"
 msgstr "无初始访问权限"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1753
-msgid "🧪 Test mode: Simulate email failure"
-msgstr "🧪 测试模式：模拟电子邮件失败"
+msgid "Simulate email failure"
+msgstr "模拟电子邮件失败"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1754
 msgid "Enable to test the password reset link UI without actually sending email"
@@ -5880,10 +5866,6 @@ msgstr "启用以测试密码重置链接界面，而不实际发送电子邮件
 #: includes/i18n/class-mullion-frontend-strings.php:1756
 msgid "Create User"
 msgstr "创建用户"
-
-#: includes/i18n/class-mullion-frontend-strings.php:1758
-msgid "Viewer"
-msgstr "查看者"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1759
 msgid "Editor"
@@ -6568,8 +6550,8 @@ msgid "Cancel key recording"
 msgstr "取消按键录制"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1984
-msgid "Press any key combo, then ✓ to confirm"
-msgstr "按任意组合键，然后按 ✓ 确认"
+msgid "Press any key combination, then select \"Confirm key binding\"."
+msgstr "按任意组合键，然后选择“确认按键绑定”。"
 
 #: includes/i18n/class-mullion-frontend-strings.php:1985
 msgid "custom"
@@ -6655,48 +6637,36 @@ msgid "Upload font"
 msgstr "上传字体"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2012
-msgid "▬ Rectangle"
-msgstr "▬ 矩形"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2013
-msgid "● Circle"
-msgstr "● 圆形"
+msgid "Rectangle"
+msgstr "矩形"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2014
-msgid "⬭ Ellipse"
-msgstr "⬭ 椭圆"
+msgid "Ellipse"
+msgstr "椭圆"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2015
-msgid "⬢ Hexagon"
-msgstr "⬢ 六边形"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2016
-msgid "◆ Diamond"
-msgstr "◆ 菱形"
+msgid "Hexagon"
+msgstr "六边形"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2017
-msgid "▱ Parallelogram ←"
-msgstr "▱ 平行四边形 ←"
+msgid "Parallelogram, left"
+msgstr "平行四边形（左）"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2018
-msgid "▱ Parallelogram →"
-msgstr "▱ 平行四边形 →"
+msgid "Parallelogram, right"
+msgstr "平行四边形（右）"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2019
-msgid "❯ Chevron"
-msgstr "❯ V 形"
+msgid "Chevron"
+msgstr "V 形"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2020
-msgid "➤ Arrow"
-msgstr "➤ 箭头"
+msgid "Arrow"
+msgstr "箭头"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2021
-msgid "⬟ Trapezoid"
-msgstr "⬟ 梯形"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2022
-msgid "❂ Custom"
-msgstr "❂ 自定义"
+msgid "Trapezoid"
+msgstr "梯形"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2023
 msgid "Cover"
@@ -7369,10 +7339,6 @@ msgstr "135° 向左"
 #: includes/i18n/class-mullion-frontend-strings.php:2243
 msgid "auto"
 msgstr "自动"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2245
-msgid "Ellipse"
-msgstr "椭圆"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2247
 msgid "Farthest corner"
@@ -8384,14 +8350,6 @@ msgstr "添加{{type}}媒体：{{label}}"
 msgid "Added"
 msgstr "已添加"
 
-#: includes/i18n/class-mullion-frontend-strings.php:2625
-msgid "✏️ Editor"
-msgstr "✏️ 编辑者"
-
-#: includes/i18n/class-mullion-frontend-strings.php:2626
-msgid "👑 Owner"
-msgstr "👑 所有者"
-
 #: includes/i18n/class-mullion-frontend-strings.php:2627
 msgid "Can read campaign content only"
 msgstr "只能查看活动内容"
@@ -9216,8 +9174,8 @@ msgid "Terminal: {{family}}"
 msgstr "末端：{{family}}"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2678
-msgid "⚠ Font failed to load — first available fallback will be used"
-msgstr "⚠ 字体加载失败 — 将使用第一个可用的后备字体"
+msgid "Font failed to load — first available fallback will be used"
+msgstr "字体加载失败 — 将使用第一个可用的后备字体"
 
 #: includes/i18n/class-mullion-frontend-strings.php:2679
 msgid "Font Size"
@@ -10874,3 +10832,6 @@ msgstr "缩略图底部（与卡片文字相接处）渐变的强度。"
 
 msgid "How visible the cards stay while the gallery slides to another page. 0 hides them during the slide."
 msgstr "图库滑动到另一页时卡片的可见程度。0 表示滑动期间隐藏。"
+
+msgid "Test mode"
+msgstr "测试模式"

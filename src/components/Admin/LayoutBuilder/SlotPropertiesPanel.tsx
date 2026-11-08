@@ -1,4 +1,5 @@
 import { cloneElement, isValidElement, useMemo, useRef, useState } from 'react';
+import { ShapePreview } from './slotShapes';
 import { useTranslation } from 'react-i18next';
 import { BuilderColorInput as ColorInput } from './BuilderColorInput';
 import {
@@ -26,7 +27,7 @@ import type {
 } from '@/types';
 import { buildSlotEntranceCss, REVEAL_CLASS } from '@/utils/slotEntrance';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
-import { uiRem, Accordion, Alert, Stack, Group, Text, Box, ActionIcon, Button, SegmentedControl, Slider, NumberInput, TextInput, Popover, Tooltip, Select, Switch, UI_HOOKS } from '@/ui';
+import { uiRem, Accordion, Alert, Stack, Group, Text, Box, ActionIcon, Button, SegmentedControl, Slider, NumberInput, TextInput, Popover, Tooltip, Select, Switch, UI_HOOKS, type UiRenderOption } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 import { PairField } from './PairField';
 import { FocusGrid } from './FocusGrid';
@@ -54,18 +55,26 @@ export interface SlotPropertiesPanelProps {
 
 // ── Options ──────────────────────────────────────────────────
 
+/** [P81-B] Each shape drawn before its name (designer, 2026-11-08). */
+const renderShapeOption: UiRenderOption = ({ option }) => (
+  <Group gap="xs" wrap="nowrap">
+    <ShapePreview shape={option.value as LayoutSlotShape} />
+    {option.label}
+  </Group>
+);
+
 const SHAPE_OPTIONS: { value: LayoutSlotShape; label: string }[] = [
-  { value: 'rectangle', label: '▬ Rectangle' },
-  { value: 'circle', label: '● Circle' },
-  { value: 'ellipse', label: '⬭ Ellipse' },
-  { value: 'hexagon', label: '⬢ Hexagon' },
-  { value: 'diamond', label: '◆ Diamond' },
-  { value: 'parallelogram-left', label: '▱ Parallelogram ←' },
-  { value: 'parallelogram-right', label: '▱ Parallelogram →' },
-  { value: 'chevron', label: '❯ Chevron' },
-  { value: 'arrow', label: '➤ Arrow' },
-  { value: 'trapezoid', label: '⬟ Trapezoid' },
-  { value: 'custom', label: '❂ Custom' },
+  { value: 'rectangle', label: 'Rectangle' },
+  { value: 'circle', label: 'Circle' },
+  { value: 'ellipse', label: 'Ellipse' },
+  { value: 'hexagon', label: 'Hexagon' },
+  { value: 'diamond', label: 'Diamond' },
+  { value: 'parallelogram-left', label: 'Parallelogram, left' },
+  { value: 'parallelogram-right', label: 'Parallelogram, right' },
+  { value: 'chevron', label: 'Chevron' },
+  { value: 'arrow', label: 'Arrow' },
+  { value: 'trapezoid', label: 'Trapezoid' },
+  { value: 'custom', label: 'Custom' },
 ];
 
 const FIT_OPTIONS = [
@@ -571,6 +580,7 @@ export function SlotPropertiesPanel({
             <PropRow label={t('lb_slot_preset', 'Preset')}>
               <Select
                 data={shapeOptions}
+                renderOption={renderShapeOption}
                 value={slot.shape}
                 onChange={(val) => val && onUpdate({ shape: val as LayoutSlotShape })}
                 size="xs"

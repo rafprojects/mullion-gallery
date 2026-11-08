@@ -10,6 +10,7 @@
  * filter / drop-shadow / blend-mode effects). Rendering parity is handled by
  * the shared GraphicLayerContent component.
  */
+import { ShapePreview } from './slotShapes';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -27,6 +28,7 @@ import {
   Tooltip,
   Select,
   Accordion,
+  type UiRenderOption,
 } from '@/ui';
 import { PropertiesGroupLabel } from './PropertiesGroupLabel';
 import { OrderRow } from './OrderRow';
@@ -53,18 +55,26 @@ import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 
 // ── Options ──────────────────────────────────────────────────────────────────
 
+/** [P81-B] Each shape drawn before its name (designer, 2026-11-08). */
+const renderShapeOption: UiRenderOption = ({ option }) => (
+  <Group gap="xs" wrap="nowrap">
+    <ShapePreview shape={option.value as LayoutSlotShape} />
+    {option.label}
+  </Group>
+);
+
 const SHAPE_OPTIONS: { value: LayoutSlotShape; label: string }[] = [
-  { value: 'rectangle', label: '▬ Rectangle' },
-  { value: 'circle', label: '● Circle' },
-  { value: 'ellipse', label: '⬭ Ellipse' },
-  { value: 'hexagon', label: '⬢ Hexagon' },
-  { value: 'diamond', label: '◆ Diamond' },
-  { value: 'parallelogram-left', label: '▱ Parallelogram ←' },
-  { value: 'parallelogram-right', label: '▱ Parallelogram →' },
-  { value: 'chevron', label: '❯ Chevron' },
-  { value: 'arrow', label: '➤ Arrow' },
-  { value: 'trapezoid', label: '⬟ Trapezoid' },
-  { value: 'custom', label: '❂ Custom' },
+  { value: 'rectangle', label: 'Rectangle' },
+  { value: 'circle', label: 'Circle' },
+  { value: 'ellipse', label: 'Ellipse' },
+  { value: 'hexagon', label: 'Hexagon' },
+  { value: 'diamond', label: 'Diamond' },
+  { value: 'parallelogram-left', label: 'Parallelogram, left' },
+  { value: 'parallelogram-right', label: 'Parallelogram, right' },
+  { value: 'chevron', label: 'Chevron' },
+  { value: 'arrow', label: 'Arrow' },
+  { value: 'trapezoid', label: 'Trapezoid' },
+  { value: 'custom', label: 'Custom' },
 ];
 
 const BLEND_MODE_OPTIONS: { value: SlotBlendMode; label: string }[] = [
@@ -354,6 +364,7 @@ export function GraphicLayerPropertiesPanel({
                 label={t('lb_gl_shape', 'Shape')}
                 size="xs"
                 data={shapeOptions}
+                renderOption={renderShapeOption}
                 value={shape}
                 onChange={(val) => set({ shape: (val as LayoutSlotShape) ?? 'rectangle' })}
               />

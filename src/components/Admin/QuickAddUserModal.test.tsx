@@ -141,3 +141,16 @@ describe('QuickAddUserModal', () => {
     expect(screen.getByText(/grant access to/i)).toBeInTheDocument();
   });
 });
+
+// [P81-B] Designer, 2026-11-08: test mode is a state someone has to notice, so it takes the warning badge, not a
+// picture in the label's string.
+describe('QuickAddUserModal test mode', () => {
+  it('names the option plainly, and shows the warning badge only while test mode is on', () => {
+    const { rerender } = render(<QuickAddUserModal {...defaults} />);
+    expect(screen.getByRole('checkbox', { name: /Simulate email failure/ })).toBeInTheDocument();
+    expect(screen.queryByText('Test mode')).toBeNull();
+    rerender(<QuickAddUserModal {...defaults} quickAddTestMode />);
+    const badge = screen.getByText('Test mode').closest('.mullion-badge');
+    expect(badge).toHaveAttribute('data-mullion-tone', 'warning');
+  });
+});

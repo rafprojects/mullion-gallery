@@ -19,18 +19,18 @@ export function useAccessRows({ accessEntries, accessViewMode, onRevokeAccess }:
     // module-level const, which can't call t() and so shipped raw English.
     const roleCfg: Record<CampaignAccessLevel, { label: string; tip: string }> = {
       viewer: {
-        label: t('admin_access_role_viewer', '👁 Viewer'),
+        label: t('admin_access_role_viewer', 'Viewer'),
         tip: t('accessrow_tip_viewer', 'Can read campaign content only'),
       },
       // P53-D → P75-I: editor/owner can no longer be granted. These labels only
       // ever render for legacy grants stored before P53-D, which are treated as
       // view-only — editing comes from the mullion_editor role, not the grant.
       editor: {
-        label: t('accessrow_role_editor', '✏️ Editor'),
+        label: t('accessrow_role_editor', 'Editor'),
         tip: t('accessrow_tip_editor_legacy', 'Legacy grant level — treated as view-only. Editing comes from the Gallery Editor role.'),
       },
       owner: {
-        label: t('accessrow_role_owner', '👑 Owner'),
+        label: t('accessrow_role_owner', 'Owner'),
         tip: t('accessrow_tip_owner_legacy', 'Legacy grant level — treated as view-only. Editing comes from the Gallery Editor role.'),
       },
     };
@@ -107,7 +107,7 @@ export function useAccessRows({ accessEntries, accessViewMode, onRevokeAccess }:
             <Stack gap="4xs">
               <Tooltip label={a.source === 'company' ? t('accessrow_src_company_tip', 'Company-wide access') : t('accessrow_src_campaign_tip', 'Direct campaign access')}>
                 <Badge variant="light" size="md" tone="default">
-                  <span aria-hidden>{a.source === 'company' ? t('accessrow_src_company', '🏢 Company') : t('accessrow_src_campaign', '📋 Campaign')}</span>
+                  <span aria-hidden>{a.source === 'company' ? t('accessrow_src_company', 'Company') : t('accessrow_src_campaign', 'Campaign')}</span>
                   <VisuallyHidden>{a.source === 'company' ? t('accessrow_src_company_tip', 'Company-wide access') : t('accessrow_src_campaign_tip', 'Direct campaign access')}</VisuallyHidden>
                 </Badge>
               </Tooltip>

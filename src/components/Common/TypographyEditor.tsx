@@ -3,7 +3,7 @@ import {
   Group,
   Stack,
   Text,
-  Badge,
+  Alert,
   Button,
   NumberInput,
   ColorInput,
@@ -288,9 +288,10 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
       {primaryLabel && GOOGLE_FONT_NAMES.has(primaryLabel) && (
         <Stack gap="3xs">
           {isFailed && (
-            <Badge tone="warning" variant="light" size="sm" radius="sm" style={{ alignSelf: 'flex-start' }}>
-              {t('typo_font_failed', '⚠ Font failed to load — first available fallback will be used')}
-            </Badge>
+            // [P81-B] A message in the warning role, with its glyph, polite since it reports rather than interrupts.
+            <Alert tone="warning" variant="light" padding="xs" role="status">
+              {t('typo_font_failed', 'Font failed to load — first available fallback will be used')}
+            </Alert>
           )}
           <Group grow gap="sm">
             <Select
