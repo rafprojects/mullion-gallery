@@ -10,7 +10,6 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
 import { MullionProvider } from '@/ui';
 import type { ReactNode } from 'react';
 import { BuilderHistoryDropdown, type HistoryEntry } from './BuilderHistoryDropdown';
@@ -19,11 +18,7 @@ import { BuilderHistoryDropdown, type HistoryEntry } from './BuilderHistoryDropd
 
 function wrapper({ children }: { children: ReactNode }) {
   // [P81-A] The framework popover needs its provider.
-  return (
-    <MullionProvider>
-      <MantineProvider>{children}</MantineProvider>
-    </MullionProvider>
-  );
+  return <MullionProvider>{children}</MullionProvider>;
 }
 
 const ENTRIES: HistoryEntry[] = [

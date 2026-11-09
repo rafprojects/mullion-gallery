@@ -9,7 +9,7 @@
     "@mantine/notifications",
     "@base-ui/react"
   ],
-  "maxFiles": 17,
+  "maxFiles": 12,
   "files": [
     "src/OverlayRootSync.tsx",
     "src/__tests__/portalTarget.test.ts",
@@ -17,14 +17,9 @@
     "src/components/Admin/AdminChromeProvider.test.tsx",
     "src/components/Admin/AdminChromeProvider.tsx",
     "src/components/Admin/AdminShell.tsx",
-    "src/components/Admin/LayoutBuilder/BuilderHistory.test.tsx",
-    "src/components/Admin/LayoutBuilder/BuilderHistoryDropdown.test.tsx",
-    "src/components/Admin/LayoutBuilder/BuilderKeyboardShortcuts.test.tsx",
-    "src/components/Admin/ThemeSelector.test.tsx",
     "src/contexts/themeContextDef.ts",
     "src/main.tsx",
     "src/portalTarget.ts",
-    "src/test/test-utils.tsx",
     "src/themes/adapter.ts",
     "src/themes/chromeTheme.ts",
     "src/themes/index.ts"

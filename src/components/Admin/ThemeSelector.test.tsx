@@ -1,7 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import { MantineProvider } from '@mantine/core';
 import type { ReactNode } from 'react';
 import { DEFAULT_THEME_ID, getAllThemeMeta } from '@/themes/index';
 import { MullionProvider } from '@/ui';
@@ -36,11 +35,7 @@ const alternateTheme = allThemes.find((theme) => theme.id !== DEFAULT_THEME_ID)!
 // needs the framework provider. `useTheme` stays mocked: this suite is about
 // the widget, not about who owns the theme.
 function wrapper({ children }: { children: ReactNode }) {
-  return (
-    <MullionProvider>
-      <MantineProvider>{children}</MantineProvider>
-    </MullionProvider>
-  );
+  return <MullionProvider>{children}</MullionProvider>;
 }
 
 describe('ThemeSelector', () => {

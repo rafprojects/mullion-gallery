@@ -7,7 +7,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MantineProvider } from '@mantine/core';
 import { Confirmations, MullionProvider } from '@/ui';
 import { type ReactNode, useState } from 'react';
 import { createTestQueryClient } from '@/services/queryClient';
@@ -159,10 +158,8 @@ function Wrapper({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       {/* [P81-A] The framework confirm needs its provider and page host. */}
       <MullionProvider>
-        <MantineProvider>
-          <Confirmations />
-          {children}
-        </MantineProvider>
+        <Confirmations />
+        {children}
       </MullionProvider>
     </QueryClientProvider>
   );
@@ -192,7 +189,7 @@ function renderModal(props: Partial<Parameters<typeof LayoutBuilderModal>[0]> = 
   );
 }
 
-/** Fire a keydown on the builder keyboard-handler div (rendered in a Mantine portal). */
+/** Fire a keydown on the builder keyboard-handler div (rendered in the builder's portal). */
 function pressKey(
   key: string,
   options: { ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean; altKey?: boolean; code?: string } = {},
