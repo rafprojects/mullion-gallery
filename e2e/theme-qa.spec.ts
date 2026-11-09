@@ -277,7 +277,9 @@ test.describe('theme behavioral tests', () => {
 //   • stores snapshots alongside the spec in a `theme-qa.spec.ts-snapshots/` dir
 //
 // Snapshot settings: Chromium only, 1280×900, animations disabled.
-// Pixel mismatch threshold: 0.1 (10% per-pixel tolerance for anti-aliasing).
+// [P81-C] No tolerance: every snapshot holds at `maxDiffPixelRatio: 0` (2026-11-08). At 0.1, ~115k pixels of slack on
+// this frame, the display-settings baselines had drifted ~15% from the rendering and still passed. Regenerated, all
+// sixteen passed five runs on four workers at zero; Playwright's per-pixel threshold absorbs anti-aliasing.
 
 const SNAPSHOT_THEMES = [
   'default-dark',
@@ -405,7 +407,7 @@ test.describe('phase-1 visual snapshots', () => {
       await expect(page.getByRole('button', { name: 'Admin menu' })).toBeVisible();
       // Disable animations for a stable snapshot
       await page.addStyleTag({ content: '*, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; }' });
-      await expect(page).toHaveScreenshot(`gallery-shell-${themeId}.png`, { maxDiffPixelRatio: 0.1 });
+      await expect(page).toHaveScreenshot(`gallery-shell-${themeId}.png`, { maxDiffPixelRatio: 0 });
     });
 
     test(`display settings dialog — ${themeId}`, async ({ page }) => {
@@ -415,7 +417,7 @@ test.describe('phase-1 visual snapshots', () => {
       await expect(page.getByRole('button', { name: 'Admin menu' })).toBeVisible();
       await page.addStyleTag({ content: '*, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; }' });
       await openDisplaySettings(page);
-      await expect(page).toHaveScreenshot(`display-settings-${themeId}.png`, { maxDiffPixelRatio: 0.1 });
+      await expect(page).toHaveScreenshot(`display-settings-${themeId}.png`, { maxDiffPixelRatio: 0 });
     });
   }
 
@@ -462,12 +464,12 @@ test.describe('phase-1 visual snapshots', () => {
     await expect(page.getByRole('button', { name: 'Admin menu' })).toBeVisible();
     await page.addStyleTag({ content: '*, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; }' });
     await openDisplaySettings(page);
-    await expect(page).toHaveScreenshot('display-settings-locked-chrome-tokyo-night.png', { maxDiffPixelRatio: 0.1 });
+    await expect(page).toHaveScreenshot('display-settings-locked-chrome-tokyo-night.png', { maxDiffPixelRatio: 0 });
   });
 
   // P76-D: a tight-tolerance capture of a single themed control. The whole-page
-  // snapshots above run at maxDiffPixelRatio 0.1, which is ~115k pixels of slack
-  // on a 1280x900 page — enough to swallow any change confined to one control.
+  // snapshots above ran at maxDiffPixelRatio 0.1 until P81-C, which was ~115k pixels of
+  // slack on a 1280x900 page, enough to swallow any change confined to one control.
   // This case is scoped to the control and runs at zero tolerance, so a change
   // to its fill, text, or geometry fails.
   //
