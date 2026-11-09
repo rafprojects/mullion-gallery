@@ -151,12 +151,12 @@ class Mullion_DB {
         $charset = $wpdb->get_charset_collate();
 
         $sql = "CREATE TABLE {$table} (
-            id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            campaign_id  BIGINT UNSIGNED NOT NULL,
-            event_type   VARCHAR(32) NOT NULL DEFAULT 'view',
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            campaign_id BIGINT(20) UNSIGNED NOT NULL,
+            event_type VARCHAR(32) NOT NULL DEFAULT 'view',
             visitor_hash CHAR(64) NOT NULL,
-            occurred_at  DATETIME NOT NULL,
-            media_id     VARCHAR(191) NULL DEFAULT NULL,
+            occurred_at DATETIME NOT NULL,
+            media_id VARCHAR(191) NULL DEFAULT NULL,
             PRIMARY KEY  (id),
             KEY campaign_occurred (campaign_id, occurred_at),
             KEY media_id (media_id)
@@ -186,10 +186,10 @@ class Mullion_DB {
         $charset = $wpdb->get_charset_collate();
 
         $sql = "CREATE TABLE {$table} (
-            id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            media_id     VARCHAR(191) NOT NULL,
-            campaign_id  BIGINT UNSIGNED NOT NULL,
-            created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            media_id VARCHAR(191) NOT NULL,
+            campaign_id BIGINT(20) UNSIGNED NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY  (id),
             UNIQUE KEY media_campaign (media_id, campaign_id),
             KEY campaign_id (campaign_id)
@@ -458,16 +458,16 @@ class Mullion_DB {
         $charset = $wpdb->get_charset_collate();
 
         $sql = "CREATE TABLE {$table} (
-            id                   BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            token                VARCHAR(36)  NOT NULL,
-            campaign_id          BIGINT UNSIGNED NOT NULL,
-            email                VARCHAR(255) NOT NULL,
-            status               VARCHAR(20)  NOT NULL DEFAULT 'pending',
-            requested_at         DATETIME     NOT NULL,
-            resolved_at          DATETIME     DEFAULT NULL,
-            magic_key_hash       VARCHAR(64)  NULL DEFAULT NULL,
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            token VARCHAR(36)  NOT NULL,
+            campaign_id BIGINT(20) UNSIGNED NOT NULL,
+            email VARCHAR(255) NOT NULL,
+            status VARCHAR(20)  NOT NULL DEFAULT 'pending',
+            requested_at DATETIME     NOT NULL,
+            resolved_at DATETIME     DEFAULT NULL,
+            magic_key_hash VARCHAR(64)  NULL DEFAULT NULL,
             magic_key_expires_at DATETIME     NULL DEFAULT NULL,
-            magic_key_used_at    DATETIME     NULL DEFAULT NULL,
+            magic_key_used_at DATETIME     NULL DEFAULT NULL,
             PRIMARY KEY  (id),
             UNIQUE KEY token (token),
             KEY campaign_status (campaign_id, status),
@@ -743,20 +743,20 @@ class Mullion_DB {
         // system-scope events (no campaign owner). New columns have safe
         // defaults so legacy rows are always readable.
         $sql = "CREATE TABLE {$table} (
-            id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            campaign_id    BIGINT UNSIGNED NOT NULL DEFAULT 0,
-            action         VARCHAR(128) NOT NULL,
-            actor_id       BIGINT UNSIGNED NOT NULL DEFAULT 0,
-            actor_login    VARCHAR(60) NOT NULL DEFAULT '',
-            details        LONGTEXT NOT NULL,
-            created_at     DATETIME NOT NULL,
-            severity       VARCHAR(16) NOT NULL DEFAULT 'info',
-            scope          VARCHAR(16) NOT NULL DEFAULT 'campaign',
-            summary        VARCHAR(255) NOT NULL DEFAULT '',
-            resource_type  VARCHAR(64) NOT NULL DEFAULT '',
-            resource_id    VARCHAR(128) NOT NULL DEFAULT '',
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            campaign_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            action VARCHAR(128) NOT NULL,
+            actor_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            actor_login VARCHAR(60) NOT NULL DEFAULT '',
+            details LONGTEXT NOT NULL,
+            created_at DATETIME NOT NULL,
+            severity VARCHAR(16) NOT NULL DEFAULT 'info',
+            scope VARCHAR(16) NOT NULL DEFAULT 'campaign',
+            summary VARCHAR(255) NOT NULL DEFAULT '',
+            resource_type VARCHAR(64) NOT NULL DEFAULT '',
+            resource_id VARCHAR(128) NOT NULL DEFAULT '',
             resource_label VARCHAR(255) NOT NULL DEFAULT '',
-            source         VARCHAR(64) NOT NULL DEFAULT '',
+            source VARCHAR(64) NOT NULL DEFAULT '',
             PRIMARY KEY  (id),
             KEY campaign_created (campaign_id, created_at),
             KEY action (action),
@@ -837,13 +837,13 @@ class Mullion_DB {
         $charset = $wpdb->get_charset_collate();
 
         $sql = "CREATE TABLE {$table} (
-            id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            overlay_id   VARCHAR(36)   NOT NULL,
-            url          VARCHAR(2083) NOT NULL DEFAULT '',
-            name         VARCHAR(255)  NOT NULL DEFAULT '',
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            overlay_id VARCHAR(36)   NOT NULL,
+            url VARCHAR(2083) NOT NULL DEFAULT '',
+            name VARCHAR(255)  NOT NULL DEFAULT '',
             is_universal TINYINT(1)    NOT NULL DEFAULT 0,
-            tags         TEXT          NULL,
-            uploaded_at  DATETIME      NOT NULL,
+            tags TEXT          NULL,
+            uploaded_at DATETIME      NOT NULL,
             PRIMARY KEY  (id),
             UNIQUE KEY overlay_id (overlay_id),
             KEY uploaded_at (uploaded_at)
@@ -1589,10 +1589,10 @@ class Mullion_DB {
         $charset = $wpdb->get_charset_collate();
 
         $sql = "CREATE TABLE {$table} (
-            id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            space_id   BIGINT UNSIGNED NOT NULL,
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            space_id BIGINT(20) UNSIGNED NOT NULL,
             asset_type VARCHAR(10) NOT NULL,
-            asset_id   VARCHAR(36) NOT NULL,
+            asset_id VARCHAR(36) NOT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY  (id),
             UNIQUE KEY space_asset (space_id, asset_type, asset_id),
