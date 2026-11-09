@@ -22,6 +22,25 @@ describe('ConfirmModal', () => {
         expect(content.closest('[data-mullion-scope]')).not.toBeNull();
     });
 
+    // [P81-D] Designer, 2026-11-09: a destructive answer is the word in the danger tone, with no cross beside the
+    // dialog's close, which does the opposite.
+    it('draws no glyph on a danger answer', () => {
+        render(
+            <ConfirmModal
+                opened={true}
+                onClose={vi.fn()}
+                onConfirm={vi.fn()}
+                title="Delete template?"
+                message="It cannot be undone."
+                confirmLabel="Delete"
+                confirmTone="danger"
+            />,
+        );
+        const confirm = screen.getByRole('button', { name: 'Delete' });
+        expect(confirm).toHaveAttribute('data-mullion-tone', 'danger');
+        expect(confirm.querySelector('svg')).toBeNull();
+    });
+
     it('has no structural a11y violations', async () => {
         const { container } = render(
             <ConfirmModal

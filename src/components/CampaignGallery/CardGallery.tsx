@@ -192,12 +192,16 @@ export function CardGallery({
     }
   }, [galleryBehaviorSettings.viewerBgType, galleryBehaviorSettings.viewerBgColor, galleryBehaviorSettings.viewerBgGradient]);
 
+  // [P81-D] On a transparent gallery ground a borderless header keeps its own ground and loses only its edge, so its
+  // words never read straight off the page (designer, 2026-11-09).
   const headerStyle = useMemo<React.CSSProperties | undefined>(() => {
     if (galleryBehaviorSettings.showViewerBorder === false) {
-      return { borderBottom: 'none', boxShadow: 'none', backdropFilter: 'none', background: 'transparent' };
+      return galleryBehaviorSettings.viewerBgType === 'transparent'
+        ? { borderBottom: 'none', boxShadow: 'none' }
+        : { borderBottom: 'none', boxShadow: 'none', backdropFilter: 'none', background: 'transparent' };
     }
     return undefined;
-  }, [galleryBehaviorSettings.showViewerBorder]);
+  }, [galleryBehaviorSettings.showViewerBorder, galleryBehaviorSettings.viewerBgType]);
 
   // ── renderItem: host-supplied card renderer ────────────────────────────────
   // Passed to the adapter so it knows how to render each Campaign item.
@@ -240,13 +244,13 @@ export function CardGallery({
       />
     );
     if (listingAdapterId === 'compact-grid') return adapterNode;
-    return <Suspense fallback={<Center><Loader /></Center>}>{adapterNode}</Suspense>;
+    return <Suspense fallback={<Center><Box className="mullion-own-ground"><Loader /></Box></Center>}>{adapterNode}</Suspense>;
   }, [AdapterComponent, listingAdapterId, renderItem, s, containerWidth]);
 
   // ── Empty-state node ───────────────────────────────────────────────────────
   const emptyNode = filteredCampaigns.length === 0 ? (
     <Center className={styles.emptyState} role="status" aria-live="polite">
-      <Stack align="center" gap="md">
+      <Stack align="center" gap="md" className="mullion-own-ground">
         <Text size="lg" tone="muted" align="center">
           {searchQuery.trim()
             ? t('cardgal_empty_search', 'No campaigns match your search.')
@@ -454,7 +458,7 @@ export function CardGallery({
 
       {/* Campaign Viewer Modal — always mounted so open/close transitions animate */}
       {displayedCampaign && (
-        <Suspense fallback={<Center paddingBlock="xl"><Loader /></Center>}>
+        <Suspense fallback={<Center paddingBlock="xl"><Box className="mullion-own-ground"><Loader /></Box></Center>}>
           <CampaignViewer
             campaign={displayedCampaign}
             opened={!!selectedCampaign}

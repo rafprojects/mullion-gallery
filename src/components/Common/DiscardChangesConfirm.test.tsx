@@ -17,6 +17,8 @@ describe('DiscardChangesConfirm', () => {
     await waitFor(() => expect(keep).toHaveFocus());
     expect(keep).not.toHaveAttribute('data-mullion-tone', 'danger');
     expect(discard).toHaveAttribute('data-mullion-tone', 'danger');
+    // [P81-D] The word alone: no cross beside the corner's close, which keeps editing (designer, 2026-11-09).
+    expect(discard.querySelector('svg')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   });
 

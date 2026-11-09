@@ -28,6 +28,26 @@
   box-sizing: border-box;
 }
 
+// [P81-D] A transparent gallery ground shows the page, whose colour is not ours, so what would read straight off it
+// takes a ground of its own: `surface` with the floating edge, as a toast's (designer, 2026-11-09). `mullion-own-ground`
+// marks each one (the empty state, the spinners, the page dots and count); on any other ground it changes nothing.
+.mullion-gallery.mullion-ground-transparent .mullion-own-ground {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  padding: var(--mullion-spacing-xs) var(--mullion-spacing-sm);
+  border: 1px solid var(--mullion-floating-bd);
+  border-radius: var(--mullion-radius-md);
+  background-color: var(--mullion-color-surface);
+}
+
+// One inside another, as a page's dots inside its count's panel, draws one panel.
+.mullion-gallery.mullion-ground-transparent .mullion-own-ground .mullion-own-ground {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+}
+
 // Screen-reader only utility
 .mullion-gallery .mullion-sr-only {
   position: absolute !important;

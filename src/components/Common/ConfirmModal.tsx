@@ -47,8 +47,11 @@ function ConfirmModalContent({
       {children}
       <Group {...getMullionDebugProps('ConfirmModal', 'actions')} justify="flex-end">
         <Button variant="default" onClick={onClose}>{t('common_cancel', 'Cancel')}</Button>
+        {/* The word alone, as the framework's confirm: a role glyph here put a cross beside the corner's close on
+            every destructive answer (designer, 2026-11-09). */}
         <Button
           tone={confirmTone}
+          leftSection={false}
           onClick={onConfirm}
           loading={loading}
           aria-label={confirmAriaLabel}

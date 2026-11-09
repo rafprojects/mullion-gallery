@@ -202,7 +202,7 @@ export function CardGalleryHostPagination({
 
       {/* Dot navigator + page indicator for paginated mode */}
       {displayMode === 'paginated' && totalPages > 1 && (
-        <Stack align="center" gap="3xs" style={{ marginTop: 'var(--mullion-spacing-sm)' }}>
+        <Stack align="center" gap="3xs" className="mullion-own-ground" style={{ marginTop: 'var(--mullion-spacing-sm)' }}>
           {settings.cardPageDotNav && (
             <DotNavigator
               total={totalPages}

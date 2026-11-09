@@ -479,7 +479,7 @@ export function LayoutBuilderGallery({
   if (isLoading) {
     return (
       <Center paddingBlock="xl" style={{ minHeight: uiRem(12.5) }}>
-        <Stack align="center" gap="xs">
+        <Stack align="center" gap="xs" className="mullion-own-ground">
           <Loader size="md" label={t('layout_loading_aria', 'Loading layout template')} />
           <Text size="sm" tone="muted">{t('layout_loading_text', 'Loading gallery…')}</Text>
         </Stack>
@@ -489,12 +489,14 @@ export function LayoutBuilderGallery({
 
   if (error || !template) {
     return (
-      <Stack align="center" gap="xs" paddingBlock="xl">
-        <IconAlertTriangle size={32} color="var(--mullion-warning-text)" />
-        <Text size="sm" tone="muted">
-          {error ?? t('layout_not_found', 'Layout template not found')}
-        </Text>
-      </Stack>
+      <Box paddingBlock="xl">
+        <Stack align="center" gap="xs" className="mullion-own-ground">
+          <IconAlertTriangle size={32} color="var(--mullion-warning-text)" />
+          <Text size="sm" tone="muted">
+            {error ?? t('layout_not_found', 'Layout template not found')}
+          </Text>
+        </Stack>
+      </Box>
     );
   }
 
@@ -725,7 +727,8 @@ function LayoutBuilderGalleryInner({
       {slotEntranceCss && <style>{slotEntranceCss}</style>}
 
       {/* Header */}
-      {heading.visible && (
+      {/* [P81-D] A count of media means nothing over the campaign listing, which the other listing layouts leave out. */}
+      {heading.visible && !isListingMode && (
         <Text size="sm" weight={500} render={<div />} align={common.galleryLabelJustification || 'left'}>
           <Box render={<span />} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             {common.showGalleryLabelIcon && <IconLayoutDashboard size={16} />}

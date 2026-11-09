@@ -59,6 +59,25 @@ test('the Gallery Spaces app mounts in a shadow root of its own', async ({ page 
   expect(inShadow).toBe(true);
 });
 
+// [P81-D] Designer, 2026-11-09: the app paints the theme's `background`, edge to edge, so its inks sit on a ground the
+// colour spec audits rather than on wp-admin's grey.
+test('the app paints the theme\'s background across its whole area', async ({ page }) => {
+  await openSpacesPage(page);
+  const ground = await page.locator('#mullion-spaces-admin').evaluate((host) => {
+    const root = host.shadowRoot!.querySelector('[data-mullion-admin-ground]')!;
+    const probe = document.createElement('div');
+    probe.style.color = 'var(--mullion-color-background)';
+    root.appendChild(probe);
+    const background = getComputedStyle(probe).color;
+    probe.remove();
+    const a = root.getBoundingClientRect();
+    const h = host.getBoundingClientRect();
+    return { painted: getComputedStyle(root).backgroundColor, background, sameBox: a.left === h.left && a.width === h.width && a.top === h.top };
+  });
+  expect(ground.painted).toBe(ground.background);
+  expect(ground.sameBox, 'the ground spans the host').toBe(true);
+});
+
 test('WordPress\'s heading and paragraph rules do not reach the Settings drawer', async ({ page }) => {
   await openSpacesPage(page);
   await page.getByRole('button', { name: 'Harbour', exact: true }).click();

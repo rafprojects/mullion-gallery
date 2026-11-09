@@ -66,8 +66,11 @@ export function AdminCampaignDeleteModal({
         />
         <Group justify="flex-end" style={{ marginTop: 'var(--mullion-spacing-sm)' }}>
           <Button variant="default" onClick={onClose} disabled={loading}>{t('admin_cancel', 'Cancel')}</Button>
+          {/* The word alone: the danger tone's cross beside the corner's close would be two crosses that do opposite
+              things (designer, 2026-11-09), as the framework's confirm already decides. */}
           <Button
             tone="danger"
+            leftSection={false}
             disabled={!canDelete}
             loading={loading}
             onClick={() => onConfirm({ purgeAnalytics })}

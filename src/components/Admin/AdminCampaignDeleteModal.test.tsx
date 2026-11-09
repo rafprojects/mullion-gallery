@@ -16,6 +16,8 @@ describe('AdminCampaignDeleteModal', () => {
     expect(screen.getByText('Delete campaign')).toBeInTheDocument();
     const confirmBtn = screen.getByRole('button', { name: /delete campaign summer sale/i });
     expect(confirmBtn).toBeDisabled();
+    // [P81-D] The word alone, with no cross beside the dialog's close (designer, 2026-11-09).
+    expect(confirmBtn.querySelector('svg')).toBeNull();
   });
 
   it('enables the confirm button only after typing DELETE and passes purgeAnalytics', () => {

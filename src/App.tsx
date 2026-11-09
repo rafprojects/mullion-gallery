@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Stack, Alert, Center, Container, Button, notify, Modal, Loader, useDisclosure, useLocalStorage } from '@/ui';
+import { Box, Stack, Alert, Center, Container, Button, notify, Modal, Loader, useDisclosure, useLocalStorage } from '@/ui';
 import { CardGallery } from './components/CampaignGallery/CardGallery';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthProvider } from './contexts/AuthContext';
@@ -390,7 +390,7 @@ function AppContent({
       onAddExternalMedia={handleAddExternalMedia}
     >
       <div
-        className="mullion-gallery"
+        className={resolvedSettings.viewerBgType === 'transparent' ? 'mullion-gallery mullion-ground-transparent' : 'mullion-gallery'}
         style={resolvedSettings.viewerBgType === 'transparent' ? { background: 'transparent' } : undefined}
       >
         {!isAuthenticated && isReady && (
@@ -454,7 +454,7 @@ function AppContent({
         {isAdminPanelOpen ? (
           <Container size={adminPanelWidth} paddingBlock="xl" style={appContainerPaddingStyle}>
             <ErrorBoundary onReset={closeAdminPanel} isAdmin={isAdmin}>
-              <Suspense fallback={<Center paddingBlock={120}><Loader /></Center>}>
+              <Suspense fallback={<Center paddingBlock={120}><Box className="mullion-own-ground"><Loader /></Box></Center>}>
                 <AdminPanel
                   apiClient={apiClient}
                   onClose={closeAdminPanel}
@@ -469,7 +469,7 @@ function AppContent({
           </Container>
         ) : isLoading ? (
           <Center paddingBlock={120}>
-            <Stack align="center">
+            <Stack align="center" className="mullion-own-ground">
               <Loader />
               <Stack gap="4xs" align="center">
                 <Container size="sm" paddingInline={0}>

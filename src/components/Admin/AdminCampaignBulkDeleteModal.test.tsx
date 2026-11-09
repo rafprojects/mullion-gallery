@@ -24,6 +24,8 @@ describe('AdminCampaignBulkDeleteModal', () => {
   it('confirm button is enabled by default', () => {
     render(<AdminCampaignBulkDeleteModal {...defaults} />);
     expect(screen.getByRole('button', { name: /delete 3 campaigns/i })).not.toBeDisabled();
+    // [P81-D] The word alone, with no cross beside the dialog's close (designer, 2026-11-09).
+    expect(screen.getByRole('button', { name: /delete 3 campaigns/i }).querySelector('svg')).toBeNull();
   });
 
   it('calls onConfirm with purgeAnalytics false by default', () => {
