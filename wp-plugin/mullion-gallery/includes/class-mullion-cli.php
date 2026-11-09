@@ -35,9 +35,65 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Mullion_CLI {
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Campaign commands
-    // ─────────────────────────────────────────────────────────────────────────
+    /**
+     * The groups under `wp mullion`, each a class whose public methods are its subcommands.
+     *
+     * [P81-E] WP-CLI reads a subcommand's name as one word, so the single class these commands once shared, tagged
+     * `@subcommand campaign list` and so on, left one reachable command per group: the last one registered. A group
+     * per class gives every documented example its own route.
+     */
+    const GROUPS = [
+        'campaign'  => 'Mullion_CLI_Campaign',
+        'media'     => 'Mullion_CLI_Media',
+        'cache'     => 'Mullion_CLI_Cache',
+        'analytics' => 'Mullion_CLI_Analytics',
+        'rate-limit'=> 'Mullion_CLI_Rate_Limit',
+    ];
+
+    /** Registers `wp mullion` and each of its groups. */
+    public static function register(): void {
+        WP_CLI::add_command( 'mullion', 'Mullion_CLI' );
+        foreach ( self::GROUPS as $group => $class ) {
+            WP_CLI::add_command( "mullion {$group}", $class );
+        }
+    }
+}
+
+/**
+ * What the groups share: the campaign check, the audit log and the cache bump.
+ */
+abstract class Mullion_CLI_Command {
+
+    /**
+     * Check whether a campaign post exists.
+     */
+    protected function campaign_exists( int $post_id ): bool {
+        if ( $post_id <= 0 ) {
+            return false;
+        }
+        $post = get_post( $post_id );
+        return $post instanceof WP_Post && $post->post_type === 'mullion_campaign';
+    }
+
+    /**
+     * Record a campaign audit-log entry via the shared Mullion_REST method.
+     */
+    protected function add_audit_entry( int $campaign_id, string $event, array $data = [] ): void {
+        Mullion_REST::add_audit_entry( $campaign_id, $event, $data );
+    }
+
+    /**
+     * Invalidate all campaign transient caches via version bump.
+     */
+    protected function clear_campaign_cache(): void {
+        Mullion_REST::bump_cache_version();
+    }
+}
+
+/**
+ * List, archive, restore, duplicate, export and import campaigns.
+ */
+class Mullion_CLI_Campaign extends Mullion_CLI_Command {
 
     /**
      * List campaigns.
@@ -56,10 +112,10 @@ class Mullion_CLI {
      *   wp mullion campaign list --status=archived
      *   wp mullion campaign list --format=json
      *
-     * @subcommand campaign list
+     * @subcommand list
      * @when       after_wp_load
      */
-    public function campaign_list( array $args, array $assoc_args ): void {
+    public function list_( array $args, array $assoc_args ): void {
         $status = isset( $assoc_args['status'] ) ? sanitize_text_field( $assoc_args['status'] ) : '';
         $format = isset( $assoc_args['format'] ) ? sanitize_text_field( $assoc_args['format'] ) : 'table';
 
@@ -128,10 +184,9 @@ class Mullion_CLI {
      *
      *   wp mullion campaign archive 42
      *
-     * @subcommand campaign archive
      * @when       after_wp_load
      */
-    public function campaign_archive( array $args, array $assoc_args ): void {
+    public function archive( array $args, array $assoc_args ): void {
         $post_id = intval( $args[0] ?? 0 );
         if ( ! $this->campaign_exists( $post_id ) ) {
             WP_CLI::error( "Campaign {$post_id} not found." );
@@ -158,10 +213,9 @@ class Mullion_CLI {
      *
      *   wp mullion campaign restore 42
      *
-     * @subcommand campaign restore
      * @when       after_wp_load
      */
-    public function campaign_restore( array $args, array $assoc_args ): void {
+    public function restore( array $args, array $assoc_args ): void {
         $post_id = intval( $args[0] ?? 0 );
         if ( ! $this->campaign_exists( $post_id ) ) {
             WP_CLI::error( "Campaign {$post_id} not found." );
@@ -190,15 +244,17 @@ class Mullion_CLI {
      * [--copy-media]
      * : Also copy the media_items array to the new campaign.
      *
+     * [--duplicate-layout-template]
+     * : Also duplicate the campaign's layout template, and bind the copy to it.
+     *
      * ## EXAMPLES
      *
      *   wp mullion campaign duplicate 42
      *   wp mullion campaign duplicate 42 --name="My New Campaign" --copy-media
      *
-     * @subcommand campaign duplicate
      * @when       after_wp_load
      */
-    public function campaign_duplicate( array $args, array $assoc_args ): void {
+    public function duplicate( array $args, array $assoc_args ): void {
         $source_id = intval( $args[0] ?? 0 );
         if ( ! $this->campaign_exists( $source_id ) ) {
             WP_CLI::error( "Campaign {$source_id} not found." );
@@ -253,10 +309,9 @@ class Mullion_CLI {
      *   wp mullion campaign export 42 > campaign-42.json
      *   wp mullion campaign export 42 --format=binary --output=./campaign-42.zip
      *
-     * @subcommand campaign export
      * @when       after_wp_load
      */
-    public function campaign_export( array $args, array $assoc_args ): void {
+    public function export( array $args, array $assoc_args ): void {
         $post_id = intval( $args[0] ?? 0 );
         if ( ! $this->campaign_exists( $post_id ) ) {
             WP_CLI::error( "Campaign {$post_id} not found." );
@@ -329,10 +384,9 @@ class Mullion_CLI {
      *   wp mullion campaign import ./campaign-42.json
      *   wp mullion campaign import ./campaign-42.zip
      *
-     * @subcommand campaign import
      * @when       after_wp_load
      */
-    public function campaign_import( array $args, array $assoc_args ): void {
+    public function import( array $args, array $assoc_args ): void {
         $file = $args[0] ?? '';
         if ( ! $file || ! file_exists( $file ) ) {
             WP_CLI::error( "File not found: {$file}" );
@@ -343,7 +397,7 @@ class Mullion_CLI {
 
         // Detect binary ZIP format by extension.
         if ( strtolower( pathinfo( $file, PATHINFO_EXTENSION ) ) === 'zip' ) {
-            $this->campaign_import_binary( $file );
+            $this->import_binary( $file );
             return;
         }
 
@@ -380,9 +434,9 @@ class Mullion_CLI {
     }
 
     /**
-     * Import a campaign from a binary ZIP archive (called from campaign_import).
+     * Import a campaign from a binary ZIP archive (called from import).
      */
-    private function campaign_import_binary( string $file ): void {
+    private function import_binary( string $file ): void {
         if ( ! Mullion_Export_Engine::check_zip_available() ) {
             WP_CLI::error( 'ext-zip is required for binary import.' );
         }
@@ -432,10 +486,12 @@ class Mullion_CLI {
         $skipped = count( $result['media_skipped'] );
         WP_CLI::success( "Campaign imported (binary). New ID: {$result['id']}. Media: {$ok} imported, {$skipped} skipped." );
     }
+}
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Media commands
-    // ─────────────────────────────────────────────────────────────────────────
+/**
+ * List a campaign's media, and media no campaign uses.
+ */
+class Mullion_CLI_Media extends Mullion_CLI_Command {
 
     /**
      * List media items for a campaign.
@@ -453,10 +509,10 @@ class Mullion_CLI {
      *   wp mullion media list 42
      *   wp mullion media list 42 --format=json
      *
-     * @subcommand media list
+     * @subcommand list
      * @when       after_wp_load
      */
-    public function media_list( array $args, array $assoc_args ): void {
+    public function list_( array $args, array $assoc_args ): void {
         $post_id = intval( $args[0] ?? 0 );
         if ( ! $this->campaign_exists( $post_id ) ) {
             WP_CLI::error( "Campaign {$post_id} not found." );
@@ -502,10 +558,9 @@ class Mullion_CLI {
      *   wp mullion media orphans
      *   wp mullion media orphans --format=json
      *
-     * @subcommand media orphans
      * @when       after_wp_load
      */
-    public function media_orphans( array $args, array $assoc_args ): void {
+    public function orphans( array $args, array $assoc_args ): void {
         $format = isset( $assoc_args['format'] ) ? sanitize_text_field( $assoc_args['format'] ) : 'table';
 
         // Collect all media IDs referenced by any campaign.
@@ -564,10 +619,12 @@ class Mullion_CLI {
         WP_CLI::warning( count( $orphans ) . ' orphaned media item(s) found.' );
         WP_CLI\Utils\format_items( $format, $orphans, [ 'id', 'title', 'url', 'date' ] );
     }
+}
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Cache commands
-    // ─────────────────────────────────────────────────────────────────────────
+/**
+ * Clear the thumbnail cache.
+ */
+class Mullion_CLI_Cache extends Mullion_CLI_Command {
 
     /**
      * Clear the thumbnail cache.
@@ -576,18 +633,19 @@ class Mullion_CLI {
      *
      *   wp mullion cache clear
      *
-     * @subcommand cache clear
      * @when       after_wp_load
      */
-    public function cache_clear( array $args, array $assoc_args ): void {
+    public function clear( array $args, array $assoc_args ): void {
         $removed = Mullion_Thumbnail_Cache::clear_all();
         $this->clear_campaign_cache();
         WP_CLI::success( "Thumbnail cache cleared. Removed: {$removed} item(s)." );
     }
+}
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Analytics commands
-    // ─────────────────────────────────────────────────────────────────────────
+/**
+ * Clear analytics events.
+ */
+class Mullion_CLI_Analytics extends Mullion_CLI_Command {
 
     /**
      * Clear analytics events for a campaign.
@@ -602,10 +660,9 @@ class Mullion_CLI {
      *   wp mullion analytics clear 42
      *   wp mullion analytics clear 0
      *
-     * @subcommand analytics clear
      * @when       after_wp_load
      */
-    public function analytics_clear( array $args, array $assoc_args ): void {
+    public function clear( array $args, array $assoc_args ): void {
         global $wpdb;
 
         $campaign_id = intval( $args[0] ?? -1 );
@@ -627,10 +684,12 @@ class Mullion_CLI {
         $count   = is_int( $deleted ) ? $deleted : 0;
         WP_CLI::success( "Analytics cleared for campaign {$campaign_id}. Rows deleted: {$count}." );
     }
+}
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Rate-limit commands
-    // ─────────────────────────────────────────────────────────────────────────
+/**
+ * Reset rate-limit counters.
+ */
+class Mullion_CLI_Rate_Limit extends Mullion_CLI_Command {
 
     /**
      * Reset all rate-limit counters (flushes every client, not just one IP).
@@ -652,10 +711,9 @@ class Mullion_CLI {
      *   wp mullion rate-limit reset
      *   wp mullion rate-limit reset 192.168.1.1
      *
-     * @subcommand rate-limit reset
      * @when       after_wp_load
      */
-    public function rate_limit_reset( array $args, array $assoc_args ): void {
+    public function reset( array $args, array $assoc_args ): void {
         global $wpdb;
 
         $ip = sanitize_text_field( $args[0] ?? '' );
@@ -678,34 +736,5 @@ class Mullion_CLI {
 
         $log_suffix = $ip ? " (triggered for IP: {$ip})" : '';
         WP_CLI::success( "All rate-limit counters reset{$log_suffix}. DB rows removed: {$deleted}." );
-    }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Private helpers
-    // ─────────────────────────────────────────────────────────────────────────
-
-    /**
-     * Check whether a campaign post exists.
-     */
-    private function campaign_exists( int $post_id ): bool {
-        if ( $post_id <= 0 ) {
-            return false;
-        }
-        $post = get_post( $post_id );
-        return $post instanceof WP_Post && $post->post_type === 'mullion_campaign';
-    }
-
-    /**
-     * Record a campaign audit-log entry via the shared Mullion_REST method.
-     */
-    private function add_audit_entry( int $campaign_id, string $event, array $data = [] ): void {
-        Mullion_REST::add_audit_entry( $campaign_id, $event, $data );
-    }
-
-    /**
-     * Invalidate all campaign transient caches via version bump.
-     */
-    private function clear_campaign_cache(): void {
-        Mullion_REST::bump_cache_version();
     }
 }

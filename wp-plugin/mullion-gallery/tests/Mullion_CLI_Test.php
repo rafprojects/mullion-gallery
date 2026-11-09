@@ -36,11 +36,15 @@ if ( ! class_exists( 'WP_CLI' ) ) {
         public static function warning( string $msg ): void {
             self::$messages[] = [ 'type' => 'warning', 'msg' => $msg ];
         }
-        public static function add_command( string $name, string $class ): void {}
+        public static array $commands = [];
+        public static function add_command( string $name, string $class ): void {
+            self::$commands[ $name ] = $class;
+        }
 
         public static function reset(): void {
             self::$messages   = [];
             self::$last_error = null;
+            self::$commands   = [];
         }
     }
 }
@@ -78,16 +82,25 @@ require_once __DIR__ . '/../includes/class-mullion-cli.php';
 
 /**
  * @covers Mullion_CLI
+ * @covers Mullion_CLI_Campaign
  */
 class Mullion_CLI_Test extends WP_UnitTestCase {
 
-    private Mullion_CLI $cli;
+    private Mullion_CLI_Campaign $campaign;
+    private Mullion_CLI_Media $media;
+    private Mullion_CLI_Cache $cache;
+    private Mullion_CLI_Analytics $analytics;
+    private Mullion_CLI_Rate_Limit $rate_limit;
 
     public function setUp(): void {
         parent::setUp();
         WP_CLI::reset();
         WP_CLI_Utils_Stub::reset();
-        $this->cli = new Mullion_CLI();
+        $this->campaign   = new Mullion_CLI_Campaign();
+        $this->media      = new Mullion_CLI_Media();
+        $this->cache      = new Mullion_CLI_Cache();
+        $this->analytics  = new Mullion_CLI_Analytics();
+        $this->rate_limit = new Mullion_CLI_Rate_Limit();
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -121,7 +134,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         $id1 = $this->create_campaign( 'Alpha' );
         $id2 = $this->create_campaign( 'Beta', 'archived' );
 
-        $this->cli->campaign_list( [], [] );
+        $this->campaign->list_( [], [] );
 
         $found = false;
         foreach ( WP_CLI::$messages as $msg ) {
@@ -138,7 +151,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         $id1 = $this->create_campaign( 'Active One', 'active' );
         $id2 = $this->create_campaign( 'Archived One', 'archived' );
 
-        $this->cli->campaign_list( [], [ 'status' => 'archived' ] );
+        $this->campaign->list_( [], [ 'status' => 'archived' ] );
 
         $found = false;
         foreach ( WP_CLI::$messages as $msg ) {
@@ -152,7 +165,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
     }
 
     public function test_campaign_list_empty_outputs_line(): void {
-        $this->cli->campaign_list( [], [] );
+        $this->campaign->list_( [], [] );
         $lines = array_filter( WP_CLI::$messages, fn( $m ) => $m['type'] === 'line' );
         $this->assertNotEmpty( $lines );
     }
@@ -163,30 +176,30 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
 
     public function test_campaign_archive_sets_status_meta(): void {
         $id = $this->create_campaign( 'To Archive', 'active' );
-        $this->cli->campaign_archive( [ (string) $id ], [] );
+        $this->campaign->archive( [ (string) $id ], [] );
         $this->assertEquals( 'archived', get_post_meta( $id, 'status', true ) );
     }
 
     public function test_campaign_archive_outputs_success(): void {
         $id = $this->create_campaign();
-        $this->cli->campaign_archive( [ (string) $id ], [] );
+        $this->campaign->archive( [ (string) $id ], [] );
         $this->assertStringContainsString( (string) $id, $this->last_success() );
     }
 
     public function test_campaign_archive_404_throws(): void {
         $this->expectException( RuntimeException::class );
-        $this->cli->campaign_archive( [ '99999' ], [] );
+        $this->campaign->archive( [ '99999' ], [] );
     }
 
     public function test_campaign_restore_sets_status_meta(): void {
         $id = $this->create_campaign( 'To Restore', 'archived' );
-        $this->cli->campaign_restore( [ (string) $id ], [] );
+        $this->campaign->restore( [ (string) $id ], [] );
         $this->assertEquals( 'active', get_post_meta( $id, 'status', true ) );
     }
 
     public function test_campaign_restore_404_throws(): void {
         $this->expectException( RuntimeException::class );
-        $this->cli->campaign_restore( [ '99999' ], [] );
+        $this->campaign->restore( [ '99999' ], [] );
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -207,7 +220,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
             ],
         ] ) );
 
-        $this->cli->campaign_duplicate( [ (string) $id ], [] );
+        $this->campaign->duplicate( [ (string) $id ], [] );
         $success = $this->last_success();
         $this->assertStringContainsString( 'New ID:', $success );
 
@@ -225,7 +238,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
 
     public function test_campaign_duplicate_respects_custom_name(): void {
         $id = $this->create_campaign( 'Source' );
-        $this->cli->campaign_duplicate( [ (string) $id ], [ 'name' => 'Custom Name' ] );
+        $this->campaign->duplicate( [ (string) $id ], [ 'name' => 'Custom Name' ] );
 
         preg_match( '/New ID: (\d+)/', $this->last_success(), $m );
         $new_id = intval( $m[1] ?? 0 );
@@ -238,7 +251,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         $media_items = [ [ 'id' => 'abc', 'url' => 'https://example.com/img.jpg', 'title' => 'Img' ] ];
         update_post_meta( $id, 'media_items', $media_items );
 
-        $this->cli->campaign_duplicate( [ (string) $id ], [ 'copy-media' => true ] );
+        $this->campaign->duplicate( [ (string) $id ], [ 'copy-media' => true ] );
 
         preg_match( '/New ID: (\d+)/', $this->last_success(), $m );
         $new_id   = intval( $m[1] ?? 0 );
@@ -255,7 +268,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         $media_items = [ [ 'id' => 'def', 'url' => 'https://example.com/img2.jpg', 'title' => 'Img2' ] ];
         update_post_meta( $id, 'media_items', $media_items );
 
-        $this->cli->campaign_duplicate( [ (string) $id ], [] );
+        $this->campaign->duplicate( [ (string) $id ], [] );
 
         preg_match( '/New ID: (\d+)/', $this->last_success(), $m );
         $new_id   = intval( $m[1] ?? 0 );
@@ -285,7 +298,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         update_post_meta( $id, '_mullion_layout_binding_template_id', $template['id'] );
         update_post_meta( $id, '_mullion_layout_binding', 'layout-builder' );
 
-        $this->cli->campaign_duplicate( [ (string) $id ], [ 'duplicate-layout-template' => true ] );
+        $this->campaign->duplicate( [ (string) $id ], [ 'duplicate-layout-template' => true ] );
 
         preg_match( '/New ID: (\d+)/', $this->last_success(), $m );
         $new_id               = intval( $m[1] ?? 0 );
@@ -305,7 +318,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         $id = $this->create_campaign( 'Export Me' );
 
         ob_start();
-        $this->cli->campaign_export( [ (string) $id ], [] );
+        $this->campaign->export( [ (string) $id ], [] );
         ob_get_clean();
 
         // The JSON is written via WP_CLI::line; collect from messages.
@@ -325,7 +338,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
 
     public function test_campaign_export_404_throws(): void {
         $this->expectException( RuntimeException::class );
-        $this->cli->campaign_export( [ '99999' ], [] );
+        $this->campaign->export( [ '99999' ], [] );
     }
 
     public function test_campaign_import_creates_draft_from_json_file(): void {
@@ -355,7 +368,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         file_put_contents( $file, $payload );
 
         try {
-            $this->cli->campaign_import( [ $file ], [] );
+            $this->campaign->import( [ $file ], [] );
         } finally {
             @unlink( $file );
         }
@@ -376,7 +389,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
 
     public function test_campaign_import_missing_file_throws(): void {
         $this->expectException( RuntimeException::class );
-        $this->cli->campaign_import( [ '/tmp/does-not-exist-mullion.json' ], [] );
+        $this->campaign->import( [ '/tmp/does-not-exist-mullion.json' ], [] );
     }
 
     public function test_campaign_import_unsupported_version_throws(): void {
@@ -384,7 +397,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         file_put_contents( $file, json_encode( [ 'version' => 9, 'campaign' => [] ] ) );
 
         try {
-            $this->cli->campaign_import( [ $file ], [] );
+            $this->campaign->import( [ $file ], [] );
             $thrown = false;
         } catch ( RuntimeException $e ) {
             $thrown = true;
@@ -415,7 +428,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         update_post_meta( $source_id, '_mullion_layout_binding_template_id', $tpl['id'] );
 
         // Export.
-        $this->cli->campaign_export( [ (string) $source_id ], [] );
+        $this->campaign->export( [ (string) $source_id ], [] );
         $json_msg = '';
         foreach ( WP_CLI::$messages as $msg ) {
             if ( $msg['type'] === 'line' ) {
@@ -429,7 +442,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         file_put_contents( $file, $json_msg );
         WP_CLI::reset();
         try {
-            $this->cli->campaign_import( [ $file ], [] );
+            $this->campaign->import( [ $file ], [] );
         } finally {
             @unlink( $file );
         }
@@ -472,7 +485,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         $zip->close();
 
         try {
-            $this->cli->campaign_import( [ $zip_path ], [] );
+            $this->campaign->import( [ $zip_path ], [] );
         } finally {
             @unlink( $file );
             @unlink( $zip_path );
@@ -499,7 +512,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
         ];
         update_post_meta( $id, 'media_items', $media_items );
 
-        $this->cli->media_list( [ (string) $id ], [] );
+        $this->media->list_( [ (string) $id ], [] );
 
         $found = false;
         foreach ( WP_CLI::$messages as $msg ) {
@@ -513,14 +526,14 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
 
     public function test_media_list_empty_outputs_line(): void {
         $id = $this->create_campaign( 'Empty Media' );
-        $this->cli->media_list( [ (string) $id ], [] );
+        $this->media->list_( [ (string) $id ], [] );
         $lines = array_filter( WP_CLI::$messages, fn( $m ) => $m['type'] === 'line' );
         $this->assertNotEmpty( $lines );
     }
 
     public function test_media_list_404_throws(): void {
         $this->expectException( RuntimeException::class );
-        $this->cli->media_list( [ '99999' ], [] );
+        $this->media->list_( [ '99999' ], [] );
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -528,7 +541,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
     // ─────────────────────────────────────────────────────────────────────────
 
     public function test_media_orphans_success_when_none(): void {
-        $this->cli->media_orphans( [], [] );
+        $this->media->orphans( [], [] );
         $successes = array_filter( WP_CLI::$messages, fn( $m ) => $m['type'] === 'success' );
         $this->assertNotEmpty( $successes );
         $found = false;
@@ -548,7 +561,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
     public function test_cache_clear_calls_thumbnail_cache(): void {
         // Mullion_Thumbnail_Cache::clear_all() returns an integer count.
         // In test env without real thumbnails, it will return 0 — just verify success output.
-        $this->cli->cache_clear( [], [] );
+        $this->cache->clear( [], [] );
         $success = $this->last_success();
         $this->assertStringContainsString( 'Thumbnail cache cleared', $success );
     }
@@ -559,21 +572,21 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
 
     public function test_analytics_clear_campaign_outputs_success(): void {
         $id = $this->create_campaign( 'Analytics Campaign' );
-        $this->cli->analytics_clear( [ (string) $id ], [] );
+        $this->analytics->clear( [ (string) $id ], [] );
         $success = $this->last_success();
         $this->assertStringContainsString( 'Analytics cleared', $success );
         $this->assertStringContainsString( (string) $id, $success );
     }
 
     public function test_analytics_clear_all_on_zero_id(): void {
-        $this->cli->analytics_clear( [ '0' ], [] );
+        $this->analytics->clear( [ '0' ], [] );
         $success = $this->last_success();
         $this->assertStringContainsString( 'All analytics events cleared', $success );
     }
 
     public function test_analytics_clear_404_throws(): void {
         $this->expectException( RuntimeException::class );
-        $this->cli->analytics_clear( [ '99999' ], [] );
+        $this->analytics->clear( [ '99999' ], [] );
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -581,13 +594,13 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
     // ─────────────────────────────────────────────────────────────────────────
 
     public function test_rate_limit_reset_with_ip_includes_ip_in_message(): void {
-        $this->cli->rate_limit_reset( [ '10.0.0.1' ], [] );
+        $this->rate_limit->reset( [ '10.0.0.1' ], [] );
         $success = $this->last_success();
         $this->assertStringContainsString( '10.0.0.1', $success );
     }
 
     public function test_rate_limit_reset_without_ip_succeeds(): void {
-        $this->cli->rate_limit_reset( [], [] );
+        $this->rate_limit->reset( [], [] );
         $success = $this->last_success();
         $this->assertStringContainsString( 'rate-limit counters reset', strtolower( $success ) );
     }
@@ -615,13 +628,78 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
+    // P81-E: every documented example has a route
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * The subcommand names WP-CLI gives a group class: each public instance method, named by its `@subcommand` tag
+     * or by its own name with underscores as hyphens, as WP-CLI's command factory reads them.
+     *
+     * @return array<string, ReflectionMethod>
+     */
+    private function subcommands_of( string $class ): array {
+        $names = [];
+        foreach ( ( new ReflectionClass( $class ) )->getMethods( ReflectionMethod::IS_PUBLIC ) as $method ) {
+            if ( $method->isStatic() || str_starts_with( $method->getName(), '__' ) ) {
+                continue;
+            }
+            $doc  = (string) $method->getDocComment();
+            $name = preg_match( '/@subcommand\s+(\S+)/', $doc, $m ) ? $m[1] : str_replace( '_', '-', $method->getName() );
+            $names[ $name ] = $method;
+        }
+        return $names;
+    }
+
+    /** Every `wp mullion ...` line in the CLI file's comments, the header's usage list and each EXAMPLES block. */
+    private function documented_examples(): array {
+        $source = file_get_contents( MULLION_PLUGIN_DIR . 'includes/class-mullion-cli.php' );
+        preg_match_all( '/^\s*\*\s+(wp mullion [^\n]+)$/m', $source, $m );
+        return array_unique( array_map( 'trim', $m[1] ) );
+    }
+
+    public function test_register_adds_mullion_and_each_group_as_its_own_command(): void {
+        Mullion_CLI::register();
+        $this->assertSame( 'Mullion_CLI', WP_CLI::$commands['mullion'] ?? null );
+        foreach ( Mullion_CLI::GROUPS as $group => $class ) {
+            $this->assertSame( $class, WP_CLI::$commands[ "mullion {$group}" ] ?? null, "wp mullion {$group}" );
+        }
+    }
+
+    public function test_no_subcommand_name_has_a_space(): void {
+        foreach ( Mullion_CLI::GROUPS as $class ) {
+            foreach ( array_keys( $this->subcommands_of( $class ) ) as $name ) {
+                $this->assertDoesNotMatchRegularExpression( '/\s/', $name, "{$class}: WP-CLI reads a subcommand name as one word" );
+            }
+        }
+        $this->assertSame( [], array_keys( $this->subcommands_of( 'Mullion_CLI' ) ), 'wp mullion itself holds only groups' );
+    }
+
+    public function test_every_documented_example_names_a_subcommand_that_takes_its_flags(): void {
+        $examples = $this->documented_examples();
+        $this->assertGreaterThanOrEqual( 20, count( $examples ), 'the header and the EXAMPLES blocks are read' );
+        foreach ( $examples as $example ) {
+            $words = preg_split( '/\s+/', $example );
+            $group = $words[2] ?? '';
+            $sub   = $words[3] ?? '';
+            $this->assertArrayHasKey( $group, Mullion_CLI::GROUPS, "{$example}: no group '{$group}'" );
+            $subs = $this->subcommands_of( Mullion_CLI::GROUPS[ $group ] );
+            $this->assertArrayHasKey( $sub, $subs, "{$example}: no subcommand '{$sub}' in '{$group}'" );
+            $doc = (string) $subs[ $sub ]->getDocComment();
+            preg_match_all( '/--([a-z][a-z-]*)/', $example, $flags );
+            foreach ( $flags[1] as $flag ) {
+                $this->assertMatchesRegularExpression( '/\[--' . preg_quote( $flag, '/' ) . '[\]=]/', $doc, "{$example}: --{$flag} is not in its synopsis" );
+            }
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
     // Audit log
     // ─────────────────────────────────────────────────────────────────────────
 
     public function test_archive_writes_audit_entry(): void {
         Mullion_DB::maybe_upgrade();
         $id = $this->create_campaign( 'Audit Test' );
-        $this->cli->campaign_archive( [ (string) $id ], [] );
+        $this->campaign->archive( [ (string) $id ], [] );
 
         $result = Mullion_DB::list_audit_entries( [ 'campaign_id' => $id ] );
         $events = array_column( $result['items'], 'action' );
@@ -631,7 +709,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
     public function test_restore_writes_audit_entry(): void {
         Mullion_DB::maybe_upgrade();
         $id = $this->create_campaign( 'Audit Restore', 'archived' );
-        $this->cli->campaign_restore( [ (string) $id ], [] );
+        $this->campaign->restore( [ (string) $id ], [] );
 
         $result = Mullion_DB::list_audit_entries( [ 'campaign_id' => $id ] );
         $events = array_column( $result['items'], 'action' );
@@ -641,7 +719,7 @@ class Mullion_CLI_Test extends WP_UnitTestCase {
     public function test_duplicate_writes_audit_entry_on_new_campaign(): void {
         Mullion_DB::maybe_upgrade();
         $id = $this->create_campaign( 'Audit Dup Source' );
-        $this->cli->campaign_duplicate( [ (string) $id ], [] );
+        $this->campaign->duplicate( [ (string) $id ], [] );
 
         preg_match( '/New ID: (\d+)/', $this->last_success(), $m );
         $new_id = intval( $m[1] ?? 0 );

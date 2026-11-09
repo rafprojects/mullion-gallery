@@ -659,5 +659,5 @@ Mullion_Image_Optimizer::register();
 // P19-C: WP-CLI command surface — only loaded when running under WP-CLI.
 if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( 'WP_CLI' ) ) {
     require_once MULLION_PLUGIN_DIR . 'includes/class-mullion-cli.php';
-    WP_CLI::add_command( 'mullion', 'Mullion_CLI' );
+    Mullion_CLI::register();
 }
