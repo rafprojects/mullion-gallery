@@ -50,6 +50,10 @@ the company archive uses while revoking.
 paragraph on the 44px band under a coarse pointer. Rule 20's lightbox black is opaque, not 0.93;
 rule 22 adds the admin panel's Archive and the bulk confirm; rule 23's close cross takes a 22px box.
 
+**2026-11-09: rule 29 added; rule 22 extended.** From `designer-answers-mantine-removed-2026-11-09.md`: our inks
+sit only on our grounds (the wp-admin apps, a transparent gallery), and a destructive answer in a dialog carries no
+glyph. No other rule's text changed.
+
 **2026-11-08, last: rule 20 extended again.** From `designer-answers-locked-card-2026-11-08.md`: a locked
 card's words take muted inks rather than opacity, and its brand edge fades. No other rule's text changed.
 
@@ -338,7 +342,11 @@ builder's slot Delete is neutral, because Undo restores the slot; if a delete co
 the fix would be to make it undoable, not to colour it. *(2026-11-03.)* Sign out is neutral in every
 auth menu: it destroys nothing, and signing in again undoes it. A failed sign-in is red, because it
 is a failure, and its alert carries no "Error" title, since the glyph says error and the message says
-which. *(2026-11-03, the auth bars.)*
+which. *(2026-11-03, the auth bars.)* In a dialog, a destructive answer is the word alone in the danger tone,
+with no glyph: the danger role's cross beside the dialog's close, which keeps you where you were, made two crosses
+that do opposite things a few centimetres apart. If one ever needs a glyph it is the bin, as Delete has elsewhere.
+*(2026-11-09, in
+[`designer-answers-mantine-removed-2026-11-09.md`](correspondences/designer-answers-mantine-removed-2026-11-09.md).)*
 
 ### Geometry
 
@@ -636,6 +644,19 @@ fails and names the theme. *(Designer, 2026-11-08, in
 building: under 2.0 on two light themes and ten of fourteen dark ones, darcula the worst at 0.99. Built, the
 bundled themes clear it with labels at 4.52:1 or better; on seven of the ten dark themes the step stops between
 `surface` and `surfaceRaised`, and only darcula, nord and solarized-dark sit above the top rung.)*
+
+**29. Our inks sit only on our grounds.** Every pair in this spec is a theme's ink on that theme's ground, so
+nothing of ours reads straight off a page whose colour we do not know. The wp-admin apps paint the theme's
+`background` edge to edge across their area rather than sit on wp-admin's `#f0f0f1` (on default-light that grey
+passes by luck, and under a dark theme the theme's `text` would be 1.06:1 on it). A gallery whose ground is
+transparent shows the page between its cards, as the setting says, and whatever it would draw straight onto the
+page takes a ground of its own: `surface` with the floating edge (rule 20), as a toast's. That is the empty-state
+message, the spinners, and the page dots with their count. The cards and the header carry their own grounds; a
+header with its border off keeps its own `background` at 92% on a transparent gallery and drops only the border
+and shadow. The slide arrows paint their setting's ground (black at 45% by default, where white is 3.36:1 at worst
+on a white page). *(Designer, 2026-11-09, in
+[`designer-answers-mantine-removed-2026-11-09.md`](correspondences/designer-answers-mantine-removed-2026-11-09.md);
+the list was measured, by a browser test that walks every word, icon, spinner and dot to the gallery's root.)*
 
 ---
 
