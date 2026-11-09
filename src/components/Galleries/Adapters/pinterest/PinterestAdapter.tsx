@@ -37,6 +37,7 @@ import {
   resolveGalleryComponentCommonSettings,
   resolveGalleryHeading,
 } from '../_shared/runtimeCommon';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 interface TileSpan {
   colSpan: number;
@@ -182,7 +183,7 @@ export function PinterestAdapter({
               >
                 <LazyImage
                   src={item.thumbnail || item.url}
-                  alt={item.caption || item.title || ''}
+                  alt={mediaAlt(item)}
                   style={{
                     width: '100%',
                     height: '100%',

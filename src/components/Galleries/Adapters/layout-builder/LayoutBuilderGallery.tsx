@@ -50,6 +50,7 @@ import { sanitizeCssUrl, toCssOrNumber } from '@mullion/shared-utils';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { resolveAdapterShellStyle, resolveGalleryComponentCommonSettings, resolveGalleryHeading } from '../_shared/runtimeCommon';
 import { uiRem, Stack, Text, Box, Center, Loader, Alert } from '@/ui';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 // ── TiltWrapper: applies mouse-reactive 3D tilt to children ──────────────────
 
@@ -245,7 +246,7 @@ function GallerySlotView({
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
       <LazyImage
         src={assigned.thumbnail || assigned.url}
-        alt={assigned.title || t('lightbox_video_title', 'Campaign video')}
+        alt={mediaAlt(assigned, t('lightbox_video_title', 'Campaign video'))}
         style={{
           width: '100%',
           height: '100%',
@@ -272,7 +273,7 @@ function GallerySlotView({
   ) : (
     <LazyImage
       src={assigned.thumbnail || assigned.url}
-      alt={assigned.title || t('lightbox_image_alt', 'Campaign image')}
+      alt={mediaAlt(assigned, t('lightbox_image_alt', 'Campaign image'))}
       style={{
         width: '100%',
         height: '100%',

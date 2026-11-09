@@ -30,6 +30,7 @@ export function useMediaCrud({
   const [editingItem, setEditingItem] = useState<MediaItem | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
   const [editingCaption, setEditingCaption] = useState('');
+  const [editingAlt, setEditingAlt] = useState('');
   const [editingThumbnail, setEditingThumbnail] = useState<string | undefined>(undefined);
   const [deleteItem, setDeleteItem] = useState<MediaItem | null>(null);
   const [rescanning, setRescanning] = useState(false);
@@ -58,6 +59,7 @@ export function useMediaCrud({
     setEditingItem(item);
     setEditingTitle(item.title ?? '');
     setEditingCaption(item.caption ?? '');
+    setEditingAlt(item.alt ?? '');
     setEditingThumbnail(item.thumbnail);
     setEditOpen(true);
   }
@@ -66,8 +68,9 @@ export function useMediaCrud({
     if (!editingItem) return;
     try {
       const updated = await apiClient.put<MediaItem>(`/wp-json/mullion-gallery/v1/campaigns/${campaignId}/media/${editingItem.id}`, {
-        title: editingTitle.trim() || undefined,
+        title: editingTitle.trim(),
         caption: editingCaption,
+        alt: editingAlt,
         thumbnail: editingThumbnail
       });
       setMedia((m) => m.map((it) => (it.id === updated.id ? updated : it)));
@@ -107,6 +110,8 @@ export function useMediaCrud({
     setEditingTitle,
     editingCaption,
     setEditingCaption,
+    editingAlt,
+    setEditingAlt,
     editingThumbnail,
     setEditingThumbnail,
     deleteItem,

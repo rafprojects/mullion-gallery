@@ -37,6 +37,7 @@ import {
   resolveGalleryComponentCommonSettings,
   resolveGalleryHeading,
 } from '../_shared/runtimeCommon';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 interface SpotlightGalleryProps {
   media: MediaItem[];
@@ -169,7 +170,7 @@ export function SpotlightGallery({
             <>
               <LazyImage
                 src={activeItem.thumbnail || activeItem.url}
-                alt={activeItem.caption || activeItem.title || ''}
+                alt={mediaAlt(activeItem)}
                 style={{
                   width: '100%',
                   height: '100%',
@@ -296,7 +297,7 @@ export function SpotlightGallery({
               >
                 <LazyImage
                   src={item.thumbnail || item.url}
-                  alt={item.caption || item.title || ''}
+                  alt={mediaAlt(item)}
                   style={{
                     width: '100%',
                     height: '100%',

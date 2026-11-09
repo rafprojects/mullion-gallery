@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { MediaItem } from '@/types';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { uiRem, Text, Box, ActionIcon, Modal, Image } from '@/ui';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 interface MediaLightboxModalProps {
   opened: boolean;
@@ -41,7 +42,7 @@ export function MediaLightboxModal({
         <Box style={{ position: 'relative' }}>
           <Image
             src={currentItem.url}
-            alt={currentItem.caption || t('admin_media_lb_alt', 'Media preview')}
+            alt={mediaAlt(currentItem, t('admin_media_lb_alt', 'Media preview'))}
             fit="contain"
             style={{ maxHeight: '80dvh' }}
           />

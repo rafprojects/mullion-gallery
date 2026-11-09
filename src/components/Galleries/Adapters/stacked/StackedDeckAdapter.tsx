@@ -32,6 +32,7 @@ import {
   resolveGalleryHeading,
 } from '../_shared/runtimeCommon';
 import { resolveBoundedSectionHeight } from '@mullion/shared-utils';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 const FALLBACK_HEIGHT_PX = 480;
 const FALLBACK_WIDTH_PX = 800;
@@ -237,7 +238,7 @@ export function StackedDeckAdapter({
               >
                 <LazyImage
                   src={item.thumbnail || item.url}
-                  alt={item.caption || item.title || ''}
+                  alt={mediaAlt(item)}
                   style={{
                     width: '100%',
                     height: '100%',

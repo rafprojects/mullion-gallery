@@ -43,6 +43,7 @@ import { resolveListingColumns } from '@/utils/gridLayout';
 import { resolveColumnsFromWidth } from '@mullion/shared-utils';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { resolveAdapterShellStyle, resolveGalleryComponentCommonSettings, resolveGalleryHeading } from '../_shared/runtimeCommon';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 const SCOPE = 'masonry';
 
@@ -154,7 +155,7 @@ export function MasonryGallery({ media, settings, runtime, containerDimensions, 
       height: NORMALIZE_HEIGHT,
       key: item.id,
       item,
-      alt: item.caption || item.title || '',
+      alt: mediaAlt(item),
     };
   });
 

@@ -433,6 +433,8 @@
   "admin_media_edit_caption_label": "Caption",
   "admin_media_edit_caption_ph": "Enter a caption or description",
   "admin_media_edit_caption_desc": "Descriptive text shown with the media",
+  "admin_media_edit_alt_label": "Alt text",
+  "admin_media_edit_alt_desc": "Describes the image for people who cannot see it. Left empty, the caption is read instead.",
   "admin_media_edit_thumb_label": "Thumbnail URL",
   "admin_media_edit_thumb_ph": "https://...",
   "admin_media_edit_thumb_desc": "Custom preview image URL (optional)",

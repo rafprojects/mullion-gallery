@@ -22,6 +22,7 @@ import { useSwipe } from '@mullion/shared-utils';
 import { KeyboardHintOverlay } from './KeyboardHintOverlay';
 import photoControl from './PhotoControl.module.scss';
 import styles from './Lightbox.module.scss';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 const cx = (...names: Array<string | undefined>) => names.filter(Boolean).join(' ');
 
@@ -180,7 +181,7 @@ export function Lightbox({ isOpen, media, currentIndex, onPrev, onNext, onClose,
             <img
               key={current.id}
               src={current.url}
-              alt={current.caption || t('lightbox_image_alt', 'Campaign image')}
+              alt={mediaAlt(current, t('lightbox_image_alt', 'Campaign image'))}
               onClick={(e) => e.stopPropagation()}
             />
           )}

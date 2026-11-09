@@ -25,6 +25,7 @@ import { resolveAdapterShellStyle, resolveGalleryComponentCommonSettings, resolv
 import { AdapterHeading } from '../_shared/AdapterHeading';
 import { AdapterLightbox } from '../_shared/AdapterLightbox';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 const SCOPE = 'circle';
 
@@ -73,7 +74,7 @@ export function CircularGallery({ media, settings, runtime }: CircularGalleryPro
         {media.map((item, idx) => {
           const thumbSrc = item.thumbnail || item.url;
           const isVideo = item.type === 'video';
-          const label = item.caption || item.title || t('gallery_item_label', '{{type}} {{index}}', { type: isVideo ? t('gallery_video_type', 'Video') : t('gallery_image_type', 'Image'), index: idx + 1 });
+          const label = mediaAlt(item, t('gallery_item_label', '{{type}} {{index}}', { type: isVideo ? t('gallery_video_type', 'Video') : t('gallery_image_type', 'Image'), index: idx + 1 }));
           return (
             <Box
               {...getMullionDebugProps('CircularGallery', 'card')}

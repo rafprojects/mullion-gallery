@@ -41,6 +41,7 @@ import { toCss, toCssOrNumber } from '@mullion/shared-utils';
 import { resolveListingColumns } from '@/utils/gridLayout';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { resolveAdapterShellStyle, resolveGalleryComponentCommonSettings, resolveGalleryHeading } from '../_shared/runtimeCommon';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 const SCOPE = 'justified';
 
@@ -152,7 +153,7 @@ export function JustifiedGallery({ media, settings, runtime, containerDimensions
       height: normalizeHeight,
       key: item.id,
       item,
-      alt: item.caption || item.title || '',
+      alt: mediaAlt(item),
     };
   });
 

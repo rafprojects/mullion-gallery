@@ -12,6 +12,8 @@ interface MediaEditModalProps {
   onEditingTitleChange: (value: string) => void;
   editingCaption: string;
   onEditingCaptionChange: (value: string) => void;
+  editingAlt: string;
+  onEditingAltChange: (value: string) => void;
   editingThumbnail: string | undefined;
   onEditingThumbnailChange: (value: string) => void;
   onSave: () => void;
@@ -22,6 +24,8 @@ interface MediaEditFormProps {
   onEditingTitleChange: (value: string) => void;
   editingCaption: string;
   onEditingCaptionChange: (value: string) => void;
+  editingAlt: string;
+  onEditingAltChange: (value: string) => void;
   editingThumbnail: string | undefined;
   onEditingThumbnailChange: (value: string) => void;
   onClose: () => void;
@@ -33,6 +37,8 @@ function MediaEditForm({
   onEditingTitleChange,
   editingCaption,
   onEditingCaptionChange,
+  editingAlt,
+  onEditingAltChange,
   editingThumbnail,
   onEditingThumbnailChange,
   onClose,
@@ -56,6 +62,13 @@ function MediaEditForm({
         minRows={2}
         maxRows={4}
         description={t('admin_media_edit_caption_desc', 'Descriptive text shown with the media')}
+      />
+      {/* [P81-E] The image's own text alternative, read where the image is (the user's decision, 2026-11-08). */}
+      <TextInput
+        label={t('admin_media_edit_alt_label', 'Alt text')}
+        value={editingAlt}
+        onChange={(e) => onEditingAltChange(e.currentTarget.value)}
+        description={t('admin_media_edit_alt_desc', 'Describes the image for people who cannot see it. Left empty, the caption is read instead.')}
       />
       <TextInput
         label={t('admin_media_edit_thumb_label', 'Thumbnail URL')}
@@ -81,13 +94,15 @@ export function MediaEditModal({
   onEditingTitleChange,
   editingCaption,
   onEditingCaptionChange,
+  editingAlt,
+  onEditingAltChange,
   editingThumbnail,
   onEditingThumbnailChange,
   onSave,
 }: MediaEditModalProps) {
   const { t } = useTranslation('mullion');
   const { confirmOpen, guardedClose, confirmDiscard, cancelDiscard } = useDirtyGuard({
-    current: { editingTitle, editingCaption, editingThumbnail },
+    current: { editingTitle, editingCaption, editingAlt, editingThumbnail },
     isOpen: opened,
     onClose,
   });
@@ -106,6 +121,8 @@ export function MediaEditModal({
           onEditingTitleChange={onEditingTitleChange}
           editingCaption={editingCaption}
           onEditingCaptionChange={onEditingCaptionChange}
+          editingAlt={editingAlt}
+          onEditingAltChange={onEditingAltChange}
           editingThumbnail={editingThumbnail}
           onEditingThumbnailChange={onEditingThumbnailChange}
           onClose={guardedClose}

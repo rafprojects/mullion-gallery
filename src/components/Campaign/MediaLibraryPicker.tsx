@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { MediaItem } from '@/types';
 import { useFallbackImageSrc } from '@/utils/fallback';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 interface MediaLibraryPickerProps {
   libraryMedia: MediaItem[];
@@ -92,7 +93,7 @@ export function MediaLibraryPicker({
                   <Image
                     src={item.thumbnail || item.url}
                     height={60}
-                    alt={item.caption || t('admin_camp_media_alt', 'Media')}
+                    alt={mediaAlt(item, t('admin_camp_media_alt', 'Media'))}
                     fallbackSrc={fallbackSrc}
                   />
                   <Stack gap="4xs" padding={4}>

@@ -28,6 +28,11 @@ export interface MediaItem {
   thumbnail?: string | undefined;
   title?: string | undefined;
   caption?: string | undefined;
+  /**
+   * [P81-E] The image's text alternative, its own field. Copied from the WordPress attachment's Alternative Text when
+   * the item is added, and edited in the media editor; `mediaAlt()` falls back to the caption, then the title.
+   */
+  alt?: string | undefined;
   order: number;
   /** Pixel dimensions supplied by server (WP attachment metadata). Used by mosaic layout. */
   width?: number | undefined;
@@ -105,6 +110,7 @@ export interface CampaignMediaBatchRequestItem {
   url?: string | undefined;
   attachmentId?: number | string | undefined;
   caption?: string | undefined;
+  alt?: string | undefined;
   title?: string | undefined;
   thumbnail?: string | undefined;
   provider?: string | undefined;

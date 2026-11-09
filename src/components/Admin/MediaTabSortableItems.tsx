@@ -9,6 +9,7 @@ import { useFallbackImageSrc } from '@/utils/fallback';
 import type { ApiClient } from '@/services/apiClient';
 import type { MediaItem } from '@/types';
 import { uiRem, Group, Text, Grid, Box, Badge, ActionIcon, Image, Table, Skeleton } from '@/ui';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 export type SharedSortableProps = {
   item: MediaItem;
@@ -56,7 +57,7 @@ export function SortableListRow({
       <Table.Td>
         <Image
           src={item.thumbnail ?? item.url}
-          alt={item.caption || t('admin_media_thumb_alt', 'Media thumbnail')}
+          alt={mediaAlt(item, t('admin_media_thumb_alt', 'Media thumbnail'))}
           width={50}
           height={50}
           fit="cover"

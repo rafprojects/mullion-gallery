@@ -60,6 +60,10 @@ class Mullion_Media_Controller extends Mullion_REST_Base {
                         'type'              => 'string',
                         'sanitize_callback' => 'sanitize_text_field',
                     ],
+                    'alt' => [
+                        'type'              => 'string',
+                        'sanitize_callback' => 'sanitize_text_field',
+                    ],
                 ],
             ],
         ]);
@@ -379,6 +383,7 @@ class Mullion_Media_Controller extends Mullion_REST_Base {
         $type = sanitize_text_field($payload['type'] ?? '');
         $source = sanitize_text_field($payload['source'] ?? '');
         $caption = sanitize_text_field($payload['caption'] ?? '');
+        $alt = sanitize_text_field($payload['alt'] ?? '');
         $title = sanitize_text_field($payload['title'] ?? '');
         $thumbnail = esc_url_raw($payload['thumbnail'] ?? '');
 
@@ -401,6 +406,9 @@ class Mullion_Media_Controller extends Mullion_REST_Base {
 
         if ($title !== '') {
             $media_item['title'] = $title;
+        }
+        if ($alt !== '') {
+            $media_item['alt'] = $alt;
         }
 
         if ($source === 'external') {
@@ -442,6 +450,14 @@ class Mullion_Media_Controller extends Mullion_REST_Base {
             $attachment_url = wp_get_attachment_url($attachment_id);
             if (!$attachment_url) {
                 return new WP_Error('mullion_invalid_attachment_id', 'Invalid attachmentId', ['status' => 400]);
+            }
+
+            // [P81-E] An image added from the library brings its Alternative Text, unless the request wrote its own.
+            if ($alt === '' && $type === 'image') {
+                $attachment_alt = sanitize_text_field((string) get_post_meta($attachment_id, '_wp_attachment_image_alt', true));
+                if ($attachment_alt !== '') {
+                    $media_item['alt'] = $attachment_alt;
+                }
             }
 
             $provider = sanitize_text_field($payload['provider'] ?? '');
@@ -773,7 +789,7 @@ class Mullion_Media_Controller extends Mullion_REST_Base {
         // 'id' is intentionally excluded: the route's {id} capture is the campaign post ID,
         // not a media item ID. If the client wants to supply a custom media ID it must
         // include it in the JSON body; otherwise build_media_item_from_payload generates a UUID.
-        foreach (['type', 'source', 'url', 'attachmentId', 'caption', 'order', 'thumbnail', 'provider', 'title'] as $key) {
+        foreach (['type', 'source', 'url', 'attachmentId', 'caption', 'alt', 'order', 'thumbnail', 'provider', 'title'] as $key) {
             if (!array_key_exists($key, $payload)) {
                 $value = $request->get_param($key);
                 if (!is_null($value)) {
@@ -906,19 +922,25 @@ class Mullion_Media_Controller extends Mullion_REST_Base {
                 if (!is_null($request->get_param('caption'))) {
                     $media_item['caption'] = sanitize_text_field($request->get_param('caption'));
                 }
+                // [P81-E] The media editor sends alt and title too; title was dropped here before.
+                foreach (['alt', 'title'] as $text_key) {
+                    if (!is_null($request->get_param($text_key))) {
+                        $media_item[$text_key] = sanitize_text_field($request->get_param($text_key));
+                    }
+                }
                 if (!is_null($request->get_param('order'))) {
                     $media_item['order'] = intval($request->get_param('order'));
                 }
                 if (!is_null($request->get_param('thumbnail'))) {
                     $media_item['thumbnail'] = esc_url_raw($request->get_param('thumbnail'));
                 }
-                $updated = true;
+                $updated = $media_item;
                 break;
             }
         }
         unset($media_item);
 
-        if (!$updated) {
+        if ($updated === false) {
             return new WP_Error('mullion_media_not_found', 'Media not found', ['status' => 404]);
         }
 
@@ -927,7 +949,8 @@ class Mullion_Media_Controller extends Mullion_REST_Base {
             'mediaId' => $media_id,
         ]);
         self::bump_cache_version();
-        return new WP_REST_Response(['message' => 'Media updated'], 200);
+        // [P81-E] The updated item, which the media editor puts back in its list; `{message}` left the old one there.
+        return new WP_REST_Response($updated, 200);
     }
 
     public static function reorder_media($request) {
@@ -1388,6 +1411,7 @@ class Mullion_Media_Controller extends Mullion_REST_Base {
                 'url' => $url,
                 'thumbnail' => $thumbnail,
                 'caption' => $post->post_excerpt ?: $post->post_title,
+                'alt' => sanitize_text_field((string) get_post_meta($post->ID, '_wp_attachment_image_alt', true)),
                 'filename' => basename(get_attached_file($post->ID)),
                 'mimeType' => $mime,
                 'dateCreated' => $post->post_date,

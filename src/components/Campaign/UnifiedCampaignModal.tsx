@@ -26,6 +26,7 @@ import {
   syncCampaignGalleryOverrideMode,
 } from '@/utils/campaignGalleryOverrides';
 import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, CloseButton, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs, Image, Loader, Progress, useMediaQuery } from '@/ui';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 
 const LazyGalleryConfigEditorModal = lazy(() =>
@@ -851,7 +852,7 @@ function MediaTabContent({
           {mediaItems.map((media) => (
             <Card key={media.id} shadow="sm" padding="xs" radius="md" raised elevated role="group" aria-label={t('admin_camp_media_item_aria', 'Media item {{label}}', { label: media.caption || media.url })}>
               <Card.Section>
-                <Image src={media.thumbnail || media.url} height={100} alt={media.caption || t('admin_camp_media_alt', 'Media')} fallbackSrc={fallbackSrc} />
+                <Image src={media.thumbnail || media.url} height={100} alt={mediaAlt(media, t('admin_camp_media_alt', 'Media'))} fallbackSrc={fallbackSrc} />
               </Card.Section>
               <Group justify="space-between" style={{ marginTop: 'var(--mullion-spacing-xs)' }}>
                 <Badge tone="default" size="xs" variant="light">{media.type}</Badge>

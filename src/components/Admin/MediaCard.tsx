@@ -6,6 +6,7 @@ import { useFallbackImageSrc } from '@/utils/fallback';
 import { setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import styles from './MediaCard.module.scss';
 import { uiRem, Group, Text, Box, Badge, Card, ActionIcon, Image } from '@/ui';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 interface MediaCardProps {
   item: MediaItem;
@@ -76,7 +77,7 @@ export const MediaCard = forwardRef<HTMLDivElement, MediaCardProps>(
             <Box style={{ position: 'relative' }}>
               <Image
                 src={item.thumbnail ?? item.url}
-                alt={item.caption || t('admin_media_thumb_alt', 'Media thumbnail')}
+                alt={mediaAlt(item, t('admin_media_thumb_alt', 'Media thumbnail'))}
                 height={height}
                 fit="cover"
                 loading="lazy"

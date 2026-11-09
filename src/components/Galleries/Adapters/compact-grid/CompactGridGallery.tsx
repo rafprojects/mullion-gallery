@@ -36,6 +36,7 @@ import { AdapterLightbox } from '../_shared/AdapterLightbox';
 import { LazyImage } from '@/components/CampaignGallery/LazyImage';
 import { getMullionDebugProps, setMullionDebugDisplayName } from '@/utils/mullionDebug';
 import { resolveAdapterShellStyle, resolveGalleryComponentCommonSettings, resolveGalleryHeading } from '../_shared/runtimeCommon';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 function resolveCompactGridAspectRatio(settings: GalleryBehaviorSettings, cardWidth: number, itemScale: number): string {
   if (settings.gridCardAspectRatio && settings.gridCardAspectRatio !== 'auto') {
@@ -312,7 +313,7 @@ function GridCard({ item, index, aspectRatio, minHeight, borderRadius, onOpen }:
       {/* Cover thumbnail */}
       <LazyImage
         src={thumbSrc}
-        alt={item.caption || item.title || t('lightbox_image_alt', 'Campaign image')}
+        alt={mediaAlt(item, t('lightbox_image_alt', 'Campaign image'))}
         style={{
           width: '100%',
           height: '100%',

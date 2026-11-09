@@ -27,6 +27,7 @@ import { resolveAdapterShellStyle, resolveGalleryComponentCommonSettings, resolv
 import { AdapterHeading } from './AdapterHeading';
 import { AdapterLightbox } from './AdapterLightbox';
 import { useContainerWidth } from './useContainerWidth';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 /** Per-adapter configuration for {@link ClippedTileGridGallery}. */
 export interface ClippedTileGridConfig {
@@ -129,8 +130,7 @@ export function ClippedTileGridGallery({ media, settings, runtime, config }: Cli
                 const globalIdx = rowIdx * tilesPerRow + itemIdx;
                 const thumbSrc = item.thumbnail || item.url;
                 const isVideo = item.type === 'video';
-                const label = item.caption || item.title
-                  || t('gallery_item_label', '{{type}} {{index}}', { type: isVideo ? t('gallery_video_type', 'Video') : t('gallery_image_type', 'Image'), index: globalIdx + 1 });
+                const label = mediaAlt(item, t('gallery_item_label', '{{type}} {{index}}', { type: isVideo ? t('gallery_video_type', 'Video') : t('gallery_image_type', 'Image'), index: globalIdx + 1 }));
                 return (
                   <Box
                     key={item.id}

@@ -512,6 +512,8 @@ class Mullion_Frontend_Strings {
             'admin_media_edit_caption_label' => __('Caption', 'mullion-gallery'),
             'admin_media_edit_caption_ph' => __('Enter a caption or description', 'mullion-gallery'),
             'admin_media_edit_caption_desc' => __('Descriptive text shown with the media', 'mullion-gallery'),
+            'admin_media_edit_alt_label' => __('Alt text', 'mullion-gallery'),
+            'admin_media_edit_alt_desc' => __('Describes the image for people who cannot see it. Left empty, the caption is read instead.', 'mullion-gallery'),
             'admin_media_edit_thumb_label' => __('Thumbnail URL', 'mullion-gallery'),
             'admin_media_edit_thumb_ph' => __('https://...', 'mullion-gallery'),
             'admin_media_edit_thumb_desc' => __('Custom preview image URL (optional)', 'mullion-gallery'),

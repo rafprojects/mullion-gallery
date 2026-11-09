@@ -44,6 +44,7 @@ import { useMediaCrud } from '@/hooks/useMediaCrud';
 import { useMediaDisplay } from '@/hooks/useMediaDisplay';
 import styles from './MediaTab.module.scss';
 import { uiRem, Group, Text, Grid, Box, Button, Switch, SegmentedControl, Tooltip, Select, Table, Pagination, Skeleton } from '@/ui';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 // Position the DragOverlay so its top-center sits just below the cursor.
 // The overlay is 140 px wide; placing the cursor at (width/2, 12) gives a natural
@@ -215,6 +216,8 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
     setEditingTitle,
     editingCaption,
     setEditingCaption,
+    editingAlt,
+    setEditingAlt,
     editingThumbnail,
     setEditingThumbnail,
     deleteItem,
@@ -434,7 +437,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
               }}>
                 <img
                   src={activeMediaItem.thumbnail ?? activeMediaItem.url ?? fallbackSrc}
-                  alt={activeMediaItem.caption || t('admin_media_drag_alt', 'media item')}
+                  alt={mediaAlt(activeMediaItem, t('admin_media_drag_alt', 'media item'))}
                   style={{ display: 'block', width: '100%', height: 96, objectFit: 'cover' }}
                 />
                 {activeMediaItem.caption && (
@@ -494,6 +497,8 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
         onEditingTitleChange={setEditingTitle}
         editingCaption={editingCaption}
         onEditingCaptionChange={setEditingCaption}
+        editingAlt={editingAlt}
+        onEditingAltChange={setEditingAlt}
         editingThumbnail={editingThumbnail}
         onEditingThumbnailChange={setEditingThumbnail}
         onSave={saveEdit}

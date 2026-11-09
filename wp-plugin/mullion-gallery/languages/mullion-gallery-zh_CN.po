@@ -10839,3 +10839,9 @@ msgstr "%s（此版本不可用）"
 
 msgid "Deleted user"
 msgstr "已删除的用户"
+
+msgid "Alt text"
+msgstr "替代文本"
+
+msgid "Describes the image for people who cannot see it. Left empty, the caption is read instead."
+msgstr "为看不到图片的人描述图片。留空时，将改为朗读标题。"

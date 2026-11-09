@@ -37,6 +37,7 @@ import {
 } from './carouselBehavior';
 import { uiRem, Stack, Text, Box, ActionIcon, Image } from '@/ui';
 import { useTypographyStyle } from '@/hooks/useTypographyStyle';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 type GalleryRuntimeCommonSettings = ReturnType<typeof resolveGalleryComponentCommonSettings>;
 
@@ -553,7 +554,7 @@ export function MediaCarouselInner({ media, settings, commonSettings, breakpoint
             >
               <Image
                 src={item.thumbnail}
-                alt={item.caption || t('lightbox_video_title', 'Campaign video')}
+                alt={mediaAlt(item, t('lightbox_video_title', 'Campaign video'))}
                 height="100%"
                 fit="contain"
               />
@@ -577,7 +578,7 @@ export function MediaCarouselInner({ media, settings, commonSettings, breakpoint
             >
               <Image
                 src={item.url}
-                alt={item.caption || t('lightbox_image_alt', 'Campaign image')}
+                alt={mediaAlt(item, t('lightbox_image_alt', 'Campaign image'))}
                 fit="contain"
                 height="100%"
               />

@@ -10907,3 +10907,9 @@ msgstr "%s (no disponible en esta versión)"
 
 msgid "Deleted user"
 msgstr "Usuario eliminado"
+
+msgid "Alt text"
+msgstr "Texto alternativo"
+
+msgid "Describes the image for people who cannot see it. Left empty, the caption is read instead."
+msgstr "Describe la imagen para quienes no pueden verla. Si se deja vacío, se lee la leyenda en su lugar."

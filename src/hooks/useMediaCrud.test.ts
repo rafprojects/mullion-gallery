@@ -87,3 +87,29 @@ describe('useMediaCrud — handleDelete and confirmDelete', () => {
     expect(result.current.deleteItem).toEqual(item);
   });
 });
+
+// [P81-E] The editor carries the image's own alt text, and an emptied title clears it rather than being left out.
+describe('useMediaCrud: the media editor', () => {
+  it('opens with the item\'s alt text and saves alt, caption and an emptied title', async () => {
+    const item: MediaItem = { ...makeItem(), title: 'Heron', caption: 'Dawn', alt: 'A heron on a post' };
+    const updated: MediaItem = { ...item, title: '', alt: 'A grey heron on a post' };
+    const put = vi.fn().mockResolvedValue(updated);
+    const { result, setMedia } = makeHook({ put } as Partial<ApiClient>);
+
+    act(() => result.current.openEdit(item));
+    expect(result.current.editingAlt).toBe('A heron on a post');
+
+    act(() => {
+      result.current.setEditingAlt('A grey heron on a post');
+      result.current.setEditingTitle('');
+    });
+    await act(async () => { await result.current.saveEdit(); });
+
+    expect(put).toHaveBeenCalledWith('/wp-json/mullion-gallery/v1/campaigns/c1/media/m1', {
+      title: '', caption: 'Dawn', alt: 'A grey heron on a post', thumbnail: undefined,
+    });
+    // The server answers with the updated item, which replaces the old one in the list.
+    const replace = setMedia.mock.calls.at(-1)![0] as (m: MediaItem[]) => MediaItem[];
+    expect(replace([item])).toEqual([updated]);
+  });
+});

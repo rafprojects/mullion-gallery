@@ -14,6 +14,7 @@ import { atScreenScale, screenPx } from './screenScale';
 import { HANDLE_STYLES, HOVER_OUTLINE, SELECTION_RING, handleDots, mouseHover, twoToneEdge } from './canvasChromeStyles';
 import { BrandPlaceholder, HandleDot } from './CanvasChrome';
 import { useMissingMedia } from './missingMedia';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 // ── MaskDragOverlay: draggable mask position/size on canvas ──
 
@@ -624,7 +625,7 @@ export function LayoutSlotComponent({
     const imageEl = mediaItem ? (broken ? <BrandPlaceholder /> : (
       <img
         src={mediaItem.url}
-        alt={mediaItem.caption || mediaItem.title || ''}
+        alt={mediaAlt(mediaItem)}
         style={{
           width: '100%',
           height: '100%',
@@ -918,7 +919,7 @@ export function LayoutSlotComponent({
             {mediaItem ? (broken ? <BrandPlaceholder /> : (
               <img
                 src={mediaItem.url}
-                alt={mediaItem.caption || mediaItem.title || ''}
+                alt={mediaAlt(mediaItem)}
                 style={{
                   width: '100%',
                   height: '100%',
@@ -1001,7 +1002,7 @@ export function LayoutSlotComponent({
           {mediaItem ? (broken ? <BrandPlaceholder /> : (
             <img
               src={mediaItem.url}
-              alt={mediaItem.caption || mediaItem.title || ''}
+              alt={mediaAlt(mediaItem)}
               style={{
                 width: '100%',
                 height: '100%',

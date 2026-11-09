@@ -66,6 +66,12 @@ class Mullion_Campaign_IO {
                 'title' => $item['title'] ?? '',
                 'type'  => self::normalize_media_type($item['type'] ?? 'image'),
             ];
+            // P81-E: the caption and the alt text, the image's words, which a round trip used to drop.
+            foreach (['caption', 'alt'] as $text_key) {
+                if (!empty($item[$text_key])) {
+                    $ref[$text_key] = $item[$text_key];
+                }
+            }
             if (!empty($item['embedUrl'])) {
                 $ref['embedUrl'] = $item['embedUrl'];
             }
@@ -254,7 +260,7 @@ class Mullion_Campaign_IO {
             if (!empty($ref['provider'])) {
                 $item['provider'] = sanitize_text_field($ref['provider']);
             }
-            $items[] = $item;
+            $items[] = self::with_text($item, $ref);
         }
         return $items;
     }
@@ -358,6 +364,17 @@ class Mullion_Campaign_IO {
         }
         if (!empty($ref['provider'])) {
             $item['provider'] = sanitize_text_field($ref['provider']);
+        }
+        return self::with_text($item, $ref);
+    }
+
+    /** P81-E: carry a manifest entry's caption and alt text onto its imported media item. */
+    private static function with_text(array $item, array $ref): array {
+        foreach (['caption', 'alt'] as $text_key) {
+            $text = sanitize_text_field((string) ($ref[$text_key] ?? ''));
+            if ($text !== '') {
+                $item[$text_key] = $text;
+            }
         }
         return $item;
     }

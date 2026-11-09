@@ -44,6 +44,7 @@ import {
   resolveGalleryHeading,
 } from '../_shared/runtimeCommon';
 import { resolveBoundedSectionHeight } from '@mullion/shared-utils';
+import { mediaAlt } from '@/utils/mediaAlt';
 
 /** Fallback snap container height when the section has no measured height. */
 const FALLBACK_HEIGHT_PX = 500;
@@ -194,7 +195,7 @@ export function ScrollSnapGallery({
               >
                 <LazyImage
                   src={item.thumbnail || item.url}
-                  alt={item.caption || item.title || ''}
+                  alt={mediaAlt(item)}
                   style={{
                     width: '100%',
                     height: '100%',
