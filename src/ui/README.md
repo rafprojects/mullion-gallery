@@ -1,28 +1,28 @@
 # `@/ui`: the component boundary
 
-Application code imports UI primitives from `@/ui`. A direct `@mantine/*`
-import anywhere under `src/` or `packages/*/src/` is a lint error outside this
-directory.
+Application code imports UI primitives from `@/ui`. Base UI, which the
+framework is built on, may be imported only inside this directory. A
+`@mantine/*` import is a lint error everywhere: P81-D removed Mantine, and the
+rule now keeps it out.
 
 ## Why it exists
 
 `@mantine/core` was imported directly in 142 non-test source files across 75
 symbols, so there was no seam at which the component library could be
 configured, wrapped or replaced. Phases 79 to 81 replace those components with
-an in-house framework. Without a boundary that is a 142-file diff that cannot
-be split; with one it is a series of small changes behind a stable import
-path, and the intermediate state where both implementations coexist is safe by
-construction.
+an in-house framework. Without a boundary that was a 142-file diff that could
+not be split; with one it was a series of small changes behind a stable import
+path, and the intermediate state where both implementations coexisted was safe
+by construction. Phase 81 finished it: no file names Mantine, and its packages
+are gone from `package.json` (P81-D, 2026-11-08).
 
 ## The rules
 
-1. **New code imports from `@/ui`.** Never from `@mantine/core`,
-   `@mantine/form`, `@mantine/hooks`, `@mantine/modals` or
-   `@mantine/notifications`.
-2. **`src/ui/index.ts` is the only file here that names a Mantine package.**
-   When a framework component replaces a name, its export line moves from
-   `@mantine/core` to a sibling module in this directory. The export list is
-   the migration ledger.
+1. **New code imports from `@/ui`.** Never from `@base-ui/react` outside this
+   directory, and never from a `@mantine/*` package anywhere.
+2. **No file here names a Mantine package.** During the migration each export
+   line moved from `@mantine/core` to a sibling module in this directory, and
+   the export list was the ledger; since P81-A it names none.
 3. **The barrel re-exports; the framework lives in sibling directories.**
    Phase 78 shipped the barrel as re-exports only. Phase 79 adds the first
    code of our own: `provider/` holds `MullionProvider`, the theme registry,
@@ -87,10 +87,10 @@ The multiplier reaches every rem by one of four routes:
 | Theme tokens | the engine's generator wraps every rem it emits (`scaleRem`) |
 | Stylesheets under `src/` and dockview's | a PostCSS step in `vite.config.ts` |
 | Inline styles in components | `uiRem(0.25)` from `@/ui` |
-| Mantine | `theme.scale` in `main.tsx` sets `--mantine-scale`; the adapter multiplies the theme's own rems by it |
 
-Outside a provider the fallback is 1, so the wp-admin apps read plain rem until
-P81-B gives them one. `e2e/size-basis.spec.ts` mounts at a 16px and a 10px root
+Mantine took the same value as `--mantine-scale` until P81-D removed it.
+Outside a provider the fallback is 1; every app of ours, the wp-admin apps
+included, renders under one. `e2e/size-basis.spec.ts` mounts at a 16px and a 10px root
 and compares bounding rectangles.
 
 ## Style delivery
@@ -146,14 +146,14 @@ Four rules govern every one of them:
    A tone applies to the element that declares it. Custom properties inherit,
    so a component reads `--mullion-tone` only under its own
    `[data-mullion-tone]`, never bare (P79-0). An un-toned `Text` or `Title`
-   inherits its colour, as Mantine's do, and a `Loader` inside a control is
+   inherits its colour, as Mantine's did, and a `Loader` inside a control is
    drawn in the control's ink. The parts of one component, an alert's icon or
    a chip's label, read the inherited value on purpose.
 2. **Per-instance geometry is an inline custom property.** `gap="md"` becomes
    `--mullion-gap: var(--mullion-spacing-md)` on the element, so the value
    travels with it into any tree. A scale step resolves to a token, a number
    to sixteenths of a design rem, and any other string passes through with its
-   rem lengths in the same basis, which is the reading Mantine gives the same
+   rem lengths in the same basis, which is the reading Mantine gave the same
    props (P81-F).
 3. **Variants and sizes are data attributes.** `[data-variant='light']` and
    `[data-size='xs']` rather than a class per combination.
@@ -175,42 +175,24 @@ number. Only a token reference picks up `--mullion-layer-host-offset`, which
 the WordPress embed raises when the admin bar is showing.
 
 Storybook covers the set under `Framework/Presentational set`, with a theme
-picker in the toolbar; those stories render under `MullionProvider` rather
-than Mantine's, selected by `parameters: { mullion: true }`.
+picker in the toolbar; every story renders under `MullionProvider`, its one
+decorator since P81-C.
 `src/ui/showcase/mount.tsx` is the e2e fixture that renders the same set in a
 shadow mount, a light mount and the overlay root.
 
 ## The allow-list
 
-`eslint-rules/mantine-boundary-allowlist.json` lists the files that already
-reach Mantine directly, by import or by module mock. It is generated, not
-hand-written:
+`eslint-rules/mantine-boundary-allowlist.json` listed the files that reached
+Mantine directly, by import or by module mock, and it shrank to nothing: since
+P81-D it is empty, with `maxFiles` at 0. It is generated, not hand-written:
 
 ```
-npm run ui:allowlist          # regenerate after migrating a file
+npm run ui:allowlist          # regenerate
 npm run ui:allowlist:check    # CI: fail if stale
 ```
 
-The list only shrinks. Deleting an entry whose file still imports Mantine
-fails lint; leaving an entry whose file no longer names Mantine fails the
-boundary test. `maxFiles` is a ratchet the generator lowers but never raises,
-so adding a direct import to a new file fails the test until someone edits
-that number by hand.
-
-Detection is a superset of what ESLint enforces, and deliberately so. A
+The ratchet only lowers, so a new direct import of Mantine, or of Base UI
+outside this directory, fails lint and the boundary test until someone edits
+`maxFiles` by hand. Detection is a superset of what ESLint enforces: a
 `vi.mock('@mantine/notifications', ...)` names the package without importing
-it, which no lint rule sees, but the mock still breaks once the package is
-gone. Those files are on the list because they are work someone has to do.
-
-## What is deliberately not here
-
-Mantine's theme plumbing: `MantineProvider`, `useMantineTheme`,
-`mergeThemeOverrides`, `DEFAULT_THEME`, `mergeMantineTheme`,
-`defaultCssVariablesResolver`, `convertCssVariables`, `colorsTuple`,
-`MantineThemeOverride`, `MantineColorShade` and `MantineTheme`. Those are
-adapter concerns owned by `src/themes/` and `src/portalTarget.ts`, which Phase
-81 deletes or rewrites. Routing them through the component surface would hand
-the framework an API it has no use for.
-
-`@mantine/dates` is a declared dependency with zero importers and is not
-restricted; there is nothing to route.
+it, which no lint rule sees, and it counts too.

@@ -155,6 +155,37 @@ This document tracks deferred and exploratory work remaining. Items promoted to 
 
 ## Code Quality & Refactoring
 
+### Bundle Size Budgets That Already Fail
+
+**Origin:** Found measuring P81-D's bundle before and after ([PHASE81_REPORT.md](PHASE81_REPORT.md), Track P81-D), 2026-11-08. Deferred: it predates the track, and Mantine's removal does not touch the main entry.
+
+**Context:** `npm run size-check` (`scripts/check-bundle-size.mjs`, P49-B) fails on two budgets, and failed the same way before P81-D: the main entry (`index-*.js`) is 373.4 kB gzipped against its 200 kB budget, and the Layout Builder's chunk (`LayoutBuilderModal-*.js`) 57.9 kB against 50 kB. No CI workflow runs the check, so nothing caught the drift. Mantine's removal saved 82 kB gzipped across the bundle, but its chunks were vendor chunks, which carry no budget, so the main entry moved by under 1 kB.
+
+**What to implement:**
+- Run `ANALYZE=true npm run build` and find what the main entry carries that the public gallery does not need at first paint (admin code, the locale catalogues, the charts, the framework's less-used components).
+- Split it out behind dynamic imports, or, where the budget no longer fits what the gallery is, set a new budget with a written reason.
+- Do the same for the builder's chunk, then add `npm run size-check` to CI so the budgets hold.
+
+**Effort:** Medium | **Impact:** Medium. The main entry is what every visitor downloads.
+
+---
+
+### Retire the Mantine-Shaped Residue
+
+**Origin:** Track P81-D ([PHASE81_REPORT.md](PHASE81_REPORT.md)), 2026-11-08: left out of the track because each is a schema or tooling decision, not a Mantine dependency.
+
+**Context:** Mantine left the dependency tree and every import in P81-D, but three things shaped by it remain, none of which anything reads:
+
+- The theme engine's `colors.dark` tuple (`packages/theme-engine/src/types.ts`, derived in `colorGen.ts` and validated in `validation.ts`) existed to feed Mantine's `dark[0-9]` colours. No bundled theme sets it, and nothing outside the engine reads the derived one.
+- `ThemeDefinition.components` and its `ComponentOverride` type carried explicit Mantine component overrides into the adapter. No bundled theme sets it, and the adapter that read it is deleted, so a theme that sets it today is silently ignored.
+- `scripts/ui-codemod-pass1.mjs`, `scripts/ui-codemod-pass2.mjs` and `scripts/ui-prop-census.mjs`, the migration tools of P81-A and P81-B, still write and count Mantine imports. Their subject is gone; the reports describe what they did.
+
+**What to implement:** Remove the two schema fields from the engine's types, validation and generator, with a note for theme authors that a definition carrying either is accepted and ignored (or refused, if validation should say so). Move the three scripts into the working folder's archive, or delete them, since git keeps them.
+
+**Effort:** Small | **Impact:** Low. Tidiness and an honest theme schema.
+
+---
+
 ### Roll Out `UnitScrubField` to Remaining Ad Hoc Numeric/Unit Inputs
 
 **Origin:** Surfaced during [PHASE59_REPORT.md](archive/phases/PHASE59_REPORT.md) P59-D planning (2026-06-30), per user direction — P59-D itself stays scoped to `TypographyEditor`'s 8 CSS-unit fields; the app-wide rollout is explicitly deferred.
