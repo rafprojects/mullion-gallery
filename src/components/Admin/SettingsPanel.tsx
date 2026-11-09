@@ -25,7 +25,7 @@ import {
   type SettingsData,
   type SettingsDataInput,
 } from '@/contexts/SettingsStore';
-import { uiLayer, Group, Stack, Text, Title, Box, Center, Badge, Button, MullionProvider, confirm, notify, Drawer, Tabs, Loader, useMediaQuery } from '@/ui';
+import { uiLayer, Group, Stack, Text, Title, Box, Center, Badge, Button, MullionProvider, confirm, notify, Drawer, Tabs, Loader, useMediaQuery, useMullionTheme } from '@/ui';
 import { SettingTooltip } from './SettingTooltip';
 import type { CustomFontEntry } from '../Common/TypographyEditor';
 import type { UpdateGallerySetting } from '../Settings/GalleryAdapterSettingsSection';
@@ -39,7 +39,6 @@ import { SettingsTypographyTab } from '../Settings/tabs/SettingsTypographyTab';
 import { SettingsIntegrationsTab } from '../Settings/tabs/SettingsIntegrationsTab';
 import { SettingsSystemAdminTab } from '../Settings/tabs/SettingsSystemAdminTab';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '@/hooks/useTheme';
 import { useRootId } from '@mullion/shared-utils';
 import { useScrollRestore } from '@/hooks/useScrollRestore';
 import { getErrorMessage } from '@mullion/shared-utils';
@@ -338,7 +337,7 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
     return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); };
   }, [opened, draftAnswered]);
 
-  const { setPreviewTheme, setTheme } = useTheme();
+  const { setPreviewTheme, setTheme } = useMullionTheme();
   const queryClient = useQueryClient();
   const { data: fetchedSettings } = useGetSettings(apiClient, spaceId);
   const updateSettingsMutation = useUpdateSettings(apiClient);

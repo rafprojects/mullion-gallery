@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Stack, Text, Button, Group, Accordion } from '@/ui';
+import { Stack, Text, Button, Group, Accordion, useMullionTheme } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { usePersistentAccordion } from '@/hooks/usePersistentAccordion';
-import { useTheme } from '@/hooks/useTheme';
 
 import { TypographyEditor, type CustomFontEntry } from '@/components/Common/TypographyEditor';
 import { countSet, sameInherited, type InheritedTypography } from '@/components/Common/typographyFields';
@@ -40,7 +39,7 @@ export function TypographySettingsSection({
   texts = {},
 }: TypographySettingsSectionProps) {
   const { t } = useTranslation('mullion');
-  const { themeId: activeThemeId } = useTheme();
+  const { themeId: activeThemeId } = useMullionTheme();
   const specimenThemeId = themeId ?? activeThemeId;
   const { value: accordionValue, onChange: onAccordionChange } = usePersistentAccordion('typography', null);
   // The theme's values for each open element, read from its specimen and shown in its empty fields.

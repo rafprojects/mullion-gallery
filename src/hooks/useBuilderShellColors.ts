@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
-import { BRAND_THEME_ID, getThemeEntry } from '@/ui';
+import { BRAND_THEME_ID, getThemeEntry, useMullionTheme } from '@/ui';
 import { resolveColors, withAlpha } from '@mullion/theme-engine';
-import { useTheme } from './useTheme';
 
 export interface BuilderShellColors {
   surface: string;
@@ -21,7 +20,7 @@ export interface BuilderShellColors {
 }
 
 export function useBuilderShellColors(applyThemeEverywhere = false): BuilderShellColors {
-  const { themeId, colorScheme } = useTheme();
+  const { themeId, colorScheme } = useMullionTheme();
   const chromeThemeId = applyThemeEverywhere ? themeId : BRAND_THEME_ID;
   const chromeEntry = getThemeEntry(chromeThemeId);
   const chromeScheme = applyThemeEverywhere ? colorScheme : chromeEntry.colorScheme;

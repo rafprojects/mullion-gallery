@@ -63,18 +63,14 @@ vi.mock('./ThemeSelector', () => ({
   ),
 }));
 
-// Mock useTheme since SettingsPanel calls it for preview control
-vi.mock('@/hooks/useTheme', () => ({
-  useTheme: () => ({
-    themeId: 'default-dark',
-    setTheme: setThemeSpy,
-    setPreviewTheme: setPreviewThemeSpy,
-    colorScheme: 'dark' as const,
-    cssVars: '',
-    mantineTheme: {},
-    availableThemes: [],
-  }),
-}));
+// The panel saves and previews through the framework's theme manager; its two switches are spied on.
+vi.mock('@/ui', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/ui')>();
+  return {
+    ...actual,
+    useMullionTheme: () => ({ ...actual.useMullionTheme(), setTheme: setThemeSpy, setPreviewTheme: setPreviewThemeSpy }),
+  };
+});
 
 function createMockApiClient(overrides: Partial<ApiClient> = {}): ApiClient {
   return {

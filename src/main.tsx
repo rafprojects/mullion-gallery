@@ -14,7 +14,6 @@ import './styles/builder.css'
 import { startWebVitalsMonitoring } from './services/monitoring/webVitals'
 import { initSentry } from './services/monitoring/sentry'
 import { createAppQueryClient } from './services/queryClient'
-import { ThemeProvider } from './contexts/ThemeContext'
 import { resolveWpThemeIds } from './services/wpThemeId'
 import { Confirmations, MullionProvider, Notifications } from './ui'
 import { RootIdProvider } from '@mullion/shared-utils'
@@ -75,8 +74,7 @@ const getRootId = (host: HTMLElement, index = 0): string => {
  * P79-D: `MullionProvider` is the owner. It picks the theme (a stored choice,
  * then this instance's default, then a host hint, then the brand theme) and
  * writes the `--mullion-*` token sheet into the gallery tree and the overlay
- * root. `ThemeProvider` below it republishes the framework's theme for the
- * consumers that still read `useTheme()`.
+ * root.
  */
 // eslint-disable-next-line react-refresh/only-export-components
 function ThemedApp({
@@ -113,23 +111,21 @@ function ThemedApp({
       themeCandidates={resolveWpThemeIds}
       labels={frameworkLabels()}
     >
-      <ThemeProvider>
-        {/*
-          * [P81-A] The framework's hosts, beside the app rather than around it so
-          * a handover never remounts them. Each is a page singleton itself
-          * (P80-F): only the first mounted renders, so a gallery pair shows a
-          * toast once and opens a confirm once.
-          */}
-        <Notifications label={i18n.t('common_notifications', 'Notifications')} closeButtonLabel={i18n.t('common_close', 'Close')} />
-        <Confirmations />
-        {/* P69-D: public-facing boundary. With no isAdmin prop a public visitor
-            sees generic copy, never a raw exception message (Sentry still gets
-            the full error). Admin sub-trees have their own inner ErrorBoundary
-            passing isAdmin so operators keep raw messages for troubleshooting. */}
-        <ErrorBoundary>
-          <App {...props} />
-        </ErrorBoundary>
-      </ThemeProvider>
+      {/*
+        * [P81-A] The framework's hosts, beside the app rather than around it so
+        * a handover never remounts them. Each is a page singleton itself
+        * (P80-F): only the first mounted renders, so a gallery pair shows a
+        * toast once and opens a confirm once.
+        */}
+      <Notifications label={i18n.t('common_notifications', 'Notifications')} closeButtonLabel={i18n.t('common_close', 'Close')} />
+      <Confirmations />
+      {/* P69-D: public-facing boundary. With no isAdmin prop a public visitor
+          sees generic copy, never a raw exception message (Sentry still gets
+          the full error). Admin sub-trees have their own inner ErrorBoundary
+          passing isAdmin so operators keep raw messages for troubleshooting. */}
+      <ErrorBoundary>
+        <App {...props} />
+      </ErrorBoundary>
     </MullionProvider>
   )
 }

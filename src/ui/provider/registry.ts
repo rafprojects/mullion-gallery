@@ -2,11 +2,10 @@
  * Framework theme registry (P79-A).
  *
  * Engine-only: every theme is merged onto the base defaults, validated,
- * resolved through `resolveColors` and audited, with no Mantine adapter in
- * the pipeline. That is what lets `MullionProvider` resolve a theme without
- * the app registry in `src/themes/index.ts`, which keeps serving Mantine
- * until Phase 81 deletes it. Study principle 8: the audits are guards, so
- * `defineTheme` refuses a theme that fails them rather than warning.
+ * resolved through `resolveColors` and audited. Since P81-D deleted the
+ * Mantine adapter's registry, it is the only one. Study principle 8: the
+ * audits are guards, so `defineTheme` refuses a theme that fails them rather
+ * than warning.
  */
 
 import {

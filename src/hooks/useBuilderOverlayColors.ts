@@ -6,7 +6,7 @@
  * Dark values preserve the original hardcoded constants; light values
  * provide adapted equivalents with appropriate contrast.
  */
-import { useTheme } from './useTheme';
+import { useMullionTheme } from '@/ui';
 
 export interface BuilderOverlayColors {
   // Ruler strip
@@ -68,6 +68,6 @@ const LIGHT: BuilderOverlayColors = {
 };
 
 export function useBuilderOverlayColors(): BuilderOverlayColors {
-  const { colorScheme } = useTheme();
+  const { colorScheme } = useMullionTheme();
   return colorScheme === 'dark' ? DARK : LIGHT;
 }

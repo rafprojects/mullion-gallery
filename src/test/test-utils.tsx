@@ -5,25 +5,21 @@ import userEvent from '@testing-library/user-event';
 import { computeAccessibleName } from 'dom-accessibility-api';
 import { createTestQueryClient } from '@/services/queryClient';
 import { Confirmations, MullionProvider, Notifications } from '@/ui';
-import { ThemeProvider } from '@/contexts/ThemeContext';
 
 function Providers({ themeId, children }: PropsWithChildren<{ themeId?: string | undefined }>) {
   const [queryClient] = useState(createTestQueryClient);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* P79-D: the framework provider owns the theme, so `ThemeProvider` (now
-          a Mantine adapter) has something to adapt. No `persistence`, so a test
-          neither reads nor writes localStorage unless it asks to. */}
+      {/* P79-D: the framework provider owns the theme. No `persistence`, so a test neither reads nor writes
+          localStorage unless it asks to. */}
       {/* [P81-C] No Mantine: nothing rendered through this wrapper is a Mantine component, so its provider, and the
           CloseButton name P62-H mirrored onto it, went. The framework's close carries its own name. */}
       <MullionProvider theme={themeId}>
-        <ThemeProvider>
-          {/* The framework's page hosts, as main.tsx mounts them (P81-A). */}
-          <Notifications label="Notifications" closeButtonLabel="Close" />
-          <Confirmations />
-          {children}
-        </ThemeProvider>
+        {/* The framework's page hosts, as main.tsx mounts them (P81-A). */}
+        <Notifications label="Notifications" closeButtonLabel="Close" />
+        <Confirmations />
+        {children}
       </MullionProvider>
     </QueryClientProvider>
   );

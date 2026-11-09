@@ -20,7 +20,6 @@
 
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '@/hooks/useTheme';
 import {
   groupThemes,
   themeSwatches,
@@ -62,7 +61,7 @@ export function ThemeSelector({
   const { t } = useTranslation('mullion');
   const effectiveLabel = label ?? t('admin_theme_label', 'Theme');
   const effectiveDescription = description ?? t('admin_theme_desc', 'Choose a color theme. Preview applies instantly; saved when you click Save.');
-  const { themeId, setPreviewTheme } = useTheme();
+  const { themeId, setPreviewTheme } = useMullionTheme();
   const { themes } = useMullionTheme();
   const resolvedValue = value ?? themeId;
 

@@ -2,38 +2,27 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { DEFAULT_THEME_ID, getAllThemeMeta } from '@/themes/index';
-import { MullionProvider } from '@/ui';
+import { BRAND_THEME_ID, MullionProvider, listThemes } from '@/ui';
 
 const { setPreviewThemeSpy } = vi.hoisted(() => ({
   setPreviewThemeSpy: vi.fn(),
 }));
 
-vi.mock('@/hooks/useTheme', async () => {
-  const themes = await vi.importActual<typeof import('@/themes/index')>('@/themes/index');
-
+// The theme manager is the framework's; only its preview switch is spied on, so this suite stays about the widget.
+vi.mock('@/ui', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/ui')>();
   return {
-    useTheme: () => ({
-      themeId: themes.DEFAULT_THEME_ID,
-      availableThemes: themes.getAllThemeMeta(),
-      setPreviewTheme: setPreviewThemeSpy,
-      setTheme: vi.fn(),
-      colorScheme: 'dark' as const,
-      cssVars: '',
-      mantineTheme: {},
-    }),
+    ...actual,
+    useMullionTheme: () => ({ ...actual.useMullionTheme(), setPreviewTheme: setPreviewThemeSpy }),
   };
 });
 
 import { ThemeSelector } from './ThemeSelector';
 
-const allThemes = getAllThemeMeta();
-const defaultTheme = allThemes.find((theme) => theme.id === DEFAULT_THEME_ID)!;
-const alternateTheme = allThemes.find((theme) => theme.id !== DEFAULT_THEME_ID)!;
+const allThemes = listThemes();
+const defaultTheme = allThemes.find((theme) => theme.id === BRAND_THEME_ID)!;
+const alternateTheme = allThemes.find((theme) => theme.id !== BRAND_THEME_ID)!;
 
-// [P79-D] The selector reads the registry through `useMullionTheme()`, so it
-// needs the framework provider. `useTheme` stays mocked: this suite is about
-// the widget, not about who owns the theme.
 function wrapper({ children }: { children: ReactNode }) {
   return <MullionProvider>{children}</MullionProvider>;
 }

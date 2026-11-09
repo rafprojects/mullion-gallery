@@ -15,9 +15,8 @@ import {
   createEmptyTemplate,
 } from '@/hooks/useLayoutBuilderState';
 import { useBuilderShellColors } from '@/hooks/useBuilderShellColors';
-import { useTheme } from '@/hooks/useTheme';
 import { useGetSettings } from '@/services/settingsQuery';
-import { BRAND_THEME_ID, getThemeEntry, Group, Text, Box, Button, ActionIcon, MullionProvider, notify, Tooltip, Modal, Divider, UI_HOOKS } from '@/ui';
+import { BRAND_THEME_ID, getThemeEntry, Group, Text, Box, Button, ActionIcon, MullionProvider, notify, Tooltip, Modal, Divider, UI_HOOKS, useMullionTheme } from '@/ui';
 import { useLatestRef } from '@mullion/shared-utils';
 import { DockviewReact, DockviewDefaultTab, type IDockviewHeaderActionsProps } from 'dockview';
 import { debugGroup, debugLog, debugGroupEnd } from '@/utils/debug';
@@ -133,7 +132,7 @@ export function LayoutBuilderModal({
   const { t: tr } = useTranslation('mullion');
   const builder = useLayoutBuilderState(initialTemplate ?? createEmptyTemplate());
   const rootId = useRootId();
-  const { themeId } = useTheme();
+  const { themeId } = useMullionTheme();
   const settingsSpaceId = spaceId && spaceId !== 'all' && /^\d+$/.test(spaceId)
     ? Number(spaceId)
     : undefined;

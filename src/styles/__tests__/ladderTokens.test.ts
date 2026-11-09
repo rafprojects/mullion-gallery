@@ -15,8 +15,8 @@ const NEUTRAL = /--mantine-color-(body|default-border|default-hover|default|dark
 /** Any of Mantine's colours: its palette, its role names and its primary. None is a theme colour. */
 const ANY_COLOUR = /--mantine-(color|primary-color)[\w-]*/g;
 
-/** The theme adapter, which sets Mantine's variables until P81-D deletes it, is the one place allowed to name them. */
-const INFRASTRUCTURE = [join('themes', 'adapter.ts')];
+/** Once the place allowed to name them; P81-D deleted the theme adapter, so none is. */
+const INFRASTRUCTURE: string[] = [];
 
 /** Any of Mantine's variables: its spacing, type, radius and scale as well as its colours. */
 const ANY_VARIABLE = /--mantine-[\w-]+/g;

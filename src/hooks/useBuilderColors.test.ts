@@ -7,13 +7,14 @@ import { renderHook } from '@testing-library/react';
 import { useBuilderOverlayColors } from './useBuilderOverlayColors';
 import { useBuilderShellColors } from './useBuilderShellColors';
 import { resolveColors } from '@mullion/theme-engine';
-import { getTheme } from '@/themes/index';
+import { getThemeEntry } from '@/ui';
 
-// Spy on useTheme to control colorScheme
+// The framework's theme manager, mocked to control the theme and colour scheme.
 const useThemeMock = vi.hoisted(() => vi.fn());
 
-vi.mock('./useTheme', () => ({
-  useTheme: useThemeMock,
+vi.mock('@/ui', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/ui')>()),
+  useMullionTheme: useThemeMock,
 }));
 
 const darkTheme = { themeId: 'default-dark', colorScheme: 'dark' as const };
@@ -62,7 +63,7 @@ describe('useBuilderShellColors', () => {
   it('uses primaryStroke for builder accent, not hardcoded primary[5] (P75-E)', () => {
     useThemeMock.mockReturnValue({ themeId: 'tokyo-night', colorScheme: 'dark' as const });
     const { result } = renderHook(() => useBuilderShellColors(true));
-    const tokyo = getTheme('tokyo-night');
+    const tokyo = getThemeEntry('tokyo-night');
     const rc = resolveColors(tokyo.definition.colors, 'dark');
     expect(result.current.accent).toBe(rc.primaryStroke);
   });

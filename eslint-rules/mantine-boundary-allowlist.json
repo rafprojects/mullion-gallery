@@ -9,10 +9,6 @@
     "@mantine/notifications",
     "@base-ui/react"
   ],
-  "maxFiles": 3,
-  "files": [
-    "src/contexts/themeContextDef.ts",
-    "src/themes/adapter.ts",
-    "src/themes/index.ts"
-  ]
+  "maxFiles": 0,
+  "files": []
 }
