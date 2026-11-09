@@ -12,8 +12,8 @@ const json = (body: unknown) => (route: Route) =>
   route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
 
 const SPACE = {
-  id: 1, slug: 'harbour', name: 'Harbour', isolation_mode: 'open', archived: false, is_default: true,
-  settings_overrides: {}, access_grants: [], created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',
+  id: 1, slug: 'harbour', name: 'Harbour', isolationMode: 'open', isDefault: true, archived: false, grantCount: 0,
+  effectiveLevel: 'admin', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
 };
 
 /**

@@ -280,6 +280,8 @@ test('Escape asks "Discard changes?" only when something has changed', async ({ 
   // Nothing changed: straight out. The builder opens in its name field, whose Escape is its own, so Tab leaves it.
   await page.getByRole('button', { name: 'New Layout' }).click();
   await expect(canvas).toBeVisible();
+  // [P81-D] The name field takes focus a frame after the canvas shows; a Tab pressed first is undone by it.
+  await expect(page.getByRole('textbox', { name: 'Template name' })).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Escape');
   await expect(ask).toHaveCount(0);
