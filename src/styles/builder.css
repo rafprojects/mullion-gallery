@@ -8,7 +8,7 @@
  * [P81-D] The colours are the framework's tokens, which the builder's nested
  * provider paints in the chrome's palette wherever the modal is portaled. The
  * `--mullion-builder-*` variables React used to write inline carried them
- * past Mantine's portal; the four translucent ones are mixed here instead,
+ * past Mantine's portal; the five translucent ones are mixed here instead,
  * from opaque theme colours, so they match what `withAlpha` gave.
  */
 .dockview-theme-mullion {
