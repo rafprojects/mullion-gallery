@@ -7,7 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Alt text for each image.** An image in a campaign has alt text of its own, set in the media editor under Caption. An image added from the WordPress Media Library brings its Alternative Text with it. The gallery reads the alt text to people who cannot see the image, and falls back to the caption, then the title, when it is empty. Before, it always read the caption. (Phase 81)
+
 ### Fixed
+
+- **Exporting and importing a campaign keeps each image's caption and alt text.** A round trip used to drop every caption. (Phase 81)
+
+- **Editing a media item's title saves it, and the change shows at once.** The title was not stored, and any edit only appeared after reloading the page. (Phase 81)
+
+- **Every `wp mullion` command can be run.** Each command group answered only to its last command, so `wp mullion campaign list`, `archive`, `restore`, `duplicate` and `export`, and `wp mullion media list`, could not be reached, and `wp mullion campaign import file.zip` read the word "import" as the file. `wp help mullion campaign` lists each one again. (Phase 81)
+
+- **A database upgrade no longer rewrites every column of the plugin's tables.** The table definitions were spaced in a way WordPress's schema tool misread, so each version upgrade altered about sixty columns that needed no change, on the request that ran it. (Phase 81)
 
 - **Saving settings no longer loses what this version does not recognise.** One value from a newer version (a new adapter, theme or option) used to make the Settings panel reset the whole gallery layout configuration to its defaults, and the next save stored that reset. Now a value this version cannot read is kept as it is, and the gallery uses the default in its place until a version that knows it is installed. Downgrading and upgrading again loses nothing. The classic settings page keeps such a value too: its list shows it, marked as not available in this version, so a save sends it back. (Phase 81)
 

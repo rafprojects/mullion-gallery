@@ -87,7 +87,8 @@ Run it in parts (a spec or two at a time) after a deploy has warmed the site: on
 | LD3 | A settings save keeps a value this build does not know | The ladder answers | ✔ 2026-11-08, build 3a4a7d02, by the browser (`settings.spec.ts`) |
 | LD4 | The neutral light button on three themes, and a locked card's request form in a second browser | The rule 28 answers | Chrome ✔ 2026-11-08, build 1f951631: the designer, from the review sheets; the locked card in Firefox and the reader half Open |
 | G1 | A setting from a newer version survives a save on the dev site | P81-G | ✔ 2026-11-08, build a03a0800, by the browser (`settings.spec.ts`), the panel and the classic page. Failed first on build 3a4a7d02 (below) |
-| E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | Open |
+| E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | The tree ✔ 2026-11-08, by the browser: one name per tab in both lists (`research/p81e-nvda/`), the Settings tabs' icons now hidden; NVDA's reading Open |
+| E2 | The Admin menu at 320px does not flicker, with classic scrollbars | P81-E | ✔ 2026-11-08, by the browser with classic scrollbars, on the dev server and the dev site (P81-D's deployed build): no change in three seconds; Brave on Windows Open |
 
 ### What is left for a person, by sitting
 
@@ -97,7 +98,7 @@ With the browser's parts done, the rest falls into a few sittings, each needing 
 |---|---|---|
 | A screen reader | NVDA with Firefox or Chrome | AC1, AB2, ST2, TY2, TY6, TY9, UP3, AP2, AP3, AP6's reader half, BP1, BF1 to BF6's reader halves, SP1, LD4's reader half, E1 |
 | A touch screen | a phone or tablet on the dev site | TY3, AP4's tapping, AP6 on a phone, the touch halves of BC1, BC2, BP2 and BF5 |
-| Real Chrome | a desktop window | TY4 |
+| Real Chrome | a desktop window | TY4; E2 in Brave on Windows |
 | The review sheet | the screenshots in `DEVSITE_OUT`, laid out with `compose-sheet.py` | LD1, LD2 and LD4 on their themes, TY5, IR1's cover corners, ST1's tabs at both widths |
 | Not yet given to the browser | the dev site | TY1, TY7, the other three dialogs of UP1, UP2, AP1, FB1, and the builder's BC1 to BC3, BP2 and BF2 to BF6 by mouse: each could be, in a later session |
 
@@ -239,4 +240,6 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 
 ## Carried from P81-E
 
-**E1. Doubled list items.** NVDA's Speech viewer showed two entries for each item of the Admin panel's and the Settings panel's category lists, the first cut off after its first word. Compare the accessibility tree of both lists with NVDA's output, and record whether our markup is the cause.
+**E1. Doubled list items.** NVDA's Speech viewer showed two entries for each item of the Admin panel's and the Settings panel's category lists, the first cut off after its first word (2026-10-25, when both were Mantine's tabs). The tree today, read by the browser (2026-11-08): each list is a tab list of buttons, each tab named once by its text, and the Settings tabs' icons are hidden from assistive technology. With NVDA's Speech viewer open, Tab into each list and arrow through it. Expected: one entry per tab, "<name>, tab, n of m", the selected one "selected". If the doubled entry remains, note NVDA's version and browser: our markup holds nothing that repeats.
+
+**E2. The Admin menu at 320px.** In Brave or Chrome on Windows, with the system's classic scrollbars (Settings, Accessibility, Visual effects, "Always show scrollbars" on), open the dev site's front page signed in, narrow the window to 320px (or use device mode at 320px), and open the gallery's Admin menu. Expected: the menu stays still; the page's scrollbar goes once while the menu is open and comes back when it closes. Reported 2026-10-25 as flickering without end, under Mantine's menu; the browser could not reproduce it on 2026-11-08 in any of the three auth bar modes.
