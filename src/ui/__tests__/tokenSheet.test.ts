@@ -38,6 +38,20 @@ describe('buildTokenSheet', () => {
     expect(buildTokenSheet(getThemeEntry('catppuccin-latte'), ':host')).toContain('--mullion-caption-scrim: 81%;');
   });
 
+  // [P81-D] A root's trees inherit the theme's text and size their boxes by the border, in the base layer so any
+  // consumer rule wins; a nested provider leaves both to its root.
+  it('gives a root, and only a root, the baseline its trees inherit, in the base layer', () => {
+    const entry = getThemeEntry('default-dark');
+    const root = buildTokenSheet(entry, ':host', 1, true);
+    const block = /@layer mullion\.base \{\n([\s\S]*)\n\}$/.exec(root);
+    expect(block, 'the baseline is one block in the base layer, last in the sheet').not.toBeNull();
+    expect(block![1]).toContain(':host {\n    font-family: var(--mullion-font-family);\n    font-size: var(--mullion-font-size-md);');
+    expect(block![1]).toContain('line-height: var(--mullion-line-height-md);\n    color: var(--mullion-color-text);');
+    expect(block![1]).toContain(':host *, :host *::before, :host *::after { box-sizing: border-box; }');
+    expect(block![1]).toContain(':host :is(input, button, textarea, select) { font: inherit; }');
+    expect(buildTokenSheet(entry, ':host')).not.toContain('@layer');
+  });
+
   it('keys on :host for a shadow root and on :root for the document', () => {
     const entry = getThemeEntry('default-dark');
     expect(buildTokenSheet(entry, ':host')).toMatch(/^:host \{/);

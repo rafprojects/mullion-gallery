@@ -2,7 +2,7 @@
  * P77-A: static guards for the style-delivery contract.
  *
  * The contract (docs/guides/STYLING_GUIDE.md, "Style delivery contract")
- * says which delivery mechanism reaches which tree. Three of its rules can be
+ * says which delivery mechanism reaches which tree. Two of its rules can be
  * checked without a browser, and each check here was mutation-tested when it
  * landed (see the P77-A notes in docs/PHASE77_REPORT.md):
  *
@@ -10,17 +10,16 @@
  *     the shipped mount, document under a light mount). A selector in it that
  *     is not scoped under `.mullion-gallery` is either dead for portaled
  *     chrome or a leak into the host page, so every selector must carry that
- *     ancestor. P77-C moved the last unscoped rules to chrome-portable.scss.
+ *     ancestor.
  *  2. Every CSS module must be registered in `src/appStyles.ts`, the app's
  *     entries in the framework's one style list (P79-B). Vite injects module
  *     CSS into the document only; a module not on the list is silently dead
  *     in the gallery shadow root and in the overlay root. The document-only
  *     exemption P77-A carried is gone: since P77-I portaled chrome paints in
  *     the overlay root, so the one module it exempted was dead there too.
- *  3. Mantine's `styles` prop is inline style. Nested keys such as `'&:hover'`
- *     are dropped by the DOM without error (P76-I-1), so no component-level
- *     `styles={...}` may carry one. This extends the adapter-level guard in
- *     src/themes/__tests__/adapter.test.ts to the 14 call sites in components.
+ *
+ * A third, that no Mantine `styles={...}` prop carried a nested selector, left with Mantine in P81-D: nothing
+ * takes a `styles` prop any more (see Track P81-D in docs/PHASE81_REPORT.md).
  */
 
 import { describe, expect, it } from 'vitest';
@@ -74,8 +73,6 @@ describe('global.scss reaches only the gallery tree', () => {
     expect(selectors.length).toBeGreaterThan(10);
   });
 
-  // P77-C emptied the known-dead allowlist this test used to carry; the three
-  // Mantine state rules now live in chrome-portable.scss.
   it('scopes every selector under .mullion-gallery', () => {
     const offenders: string[] = [];
     for (const list of selectors) {
@@ -84,7 +81,7 @@ describe('global.scss reaches only the gallery tree', () => {
         if (!scoped) offenders.push(sel);
       }
     }
-    expect(offenders, 'unscoped global.scss selectors cannot reach portaled chrome and leak into the host page under a light mount; Mantine overrides belong in chrome-portable.scss').toEqual([]);
+    expect(offenders, 'unscoped global.scss selectors cannot reach portaled chrome and leak into the host page under a light mount').toEqual([]);
   });
 });
 
@@ -116,53 +113,5 @@ describe('CSS modules are registered on the style list', () => {
     const referenced = Array.from(appStylesSource.matchAll(/'\.\/([^']+\.module\.scss)\?inline'/g), (m) => m[1]!);
     expect(referenced.length).toBeGreaterThan(3);
     expect(referenced.filter((m) => !modules.includes(m))).toEqual([]);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// 3. No component-level styles={} carries a nested selector
-// ---------------------------------------------------------------------------
-
-/** Returns the balanced `{...}` blocks that follow every `styles={` in a source file. */
-function stylesPropBlocks(source: string): string[] {
-  const blocks: string[] = [];
-  const re = /\bstyles=\{/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(source))) {
-    let depth = 1;
-    let i = m.index + m[0].length;
-    const start = i;
-    while (i < source.length && depth > 0) {
-      const ch = source[i];
-      if (ch === '{') depth += 1;
-      else if (ch === '}') depth -= 1;
-      i += 1;
-    }
-    blocks.push(source.slice(start, i - 1));
-  }
-  return blocks;
-}
-
-describe('component styles props contain no nested selectors', () => {
-  // Keys like '&:hover', '&::before', ':focus-visible', '[data-active]'.
-  const NESTED_KEY = /['"`]\s*(&|:{1,2}[a-z-]+|\[data-)/;
-  const files = walk(SRC).filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx') && !f.endsWith('.stories.tsx'));
-
-  it('scans the component tree', () => {
-    expect(files.length).toBeGreaterThan(50);
-  });
-
-  it('finds no nested key inside any styles={...} block', () => {
-    const offenders: string[] = [];
-    for (const f of files) {
-      for (const block of stylesPropBlocks(readFileSync(f, 'utf8'))) {
-        const hit = NESTED_KEY.exec(block);
-        if (hit) offenders.push(`${path.relative(SRC, f)}: ${hit[0].trim()}`);
-      }
-    }
-    expect(
-      offenders,
-      'Mantine styles={} is inline style; a pseudo-selector or attribute key is dropped silently. Use vars or classNames + chrome-portable.scss',
-    ).toEqual([]);
   });
 });

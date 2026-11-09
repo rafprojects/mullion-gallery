@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { getThemeEntry } from '@/ui';
-import { resolveChromeThemeId } from '@/themes/chromeTheme';
+import { BRAND_THEME_ID, getThemeEntry } from '@/ui';
 import { resolveColors, withAlpha } from '@mullion/theme-engine';
 import { useTheme } from './useTheme';
 
@@ -23,7 +22,7 @@ export interface BuilderShellColors {
 
 export function useBuilderShellColors(applyThemeEverywhere = false): BuilderShellColors {
   const { themeId, colorScheme } = useTheme();
-  const chromeThemeId = resolveChromeThemeId(applyThemeEverywhere, themeId);
+  const chromeThemeId = applyThemeEverywhere ? themeId : BRAND_THEME_ID;
   const chromeEntry = getThemeEntry(chromeThemeId);
   const chromeScheme = applyThemeEverywhere ? colorScheme : chromeEntry.colorScheme;
 

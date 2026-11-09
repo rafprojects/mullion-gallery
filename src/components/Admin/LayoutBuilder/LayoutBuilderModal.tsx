@@ -17,9 +17,7 @@ import {
 import { useBuilderShellColors } from '@/hooks/useBuilderShellColors';
 import { useTheme } from '@/hooks/useTheme';
 import { useGetSettings } from '@/services/settingsQuery';
-import { AdminChromeProvider } from '@/components/Admin/AdminChromeProvider';
-import { adminChromeAttributes, adminChromeClassNames, adminChromeStyles, resolveChromeThemeId } from '@/themes/chromeTheme';
-import { getThemeEntry, Group, Text, Box, Button, ActionIcon, MullionProvider, notify, Tooltip, Modal, Divider, UI_HOOKS } from '@/ui';
+import { BRAND_THEME_ID, getThemeEntry, Group, Text, Box, Button, ActionIcon, MullionProvider, notify, Tooltip, Modal, Divider, UI_HOOKS } from '@/ui';
 import { useLatestRef } from '@mullion/shared-utils';
 import { DockviewReact, DockviewDefaultTab, type IDockviewHeaderActionsProps } from 'dockview';
 import { debugGroup, debugLog, debugGroupEnd } from '@/utils/debug';
@@ -142,7 +140,7 @@ export function LayoutBuilderModal({
   const { data: chromeSettings } = useGetSettings(apiClient, settingsSpaceId);
   const applyThemeEverywhere = chromeSettings?.applyThemeEverywhere === true;
   const shellColors = useBuilderShellColors(applyThemeEverywhere);
-  const chromeScheme = getThemeEntry(resolveChromeThemeId(applyThemeEverywhere, themeId)).colorScheme;
+  const chromeScheme = getThemeEntry(applyThemeEverywhere ? themeId : BRAND_THEME_ID).colorScheme;
   const [isSaving, setIsSaving] = useState(false);
   // [P81-B] Slots whose file failed to load, reported by the canvas and shown on their Layers rows.
   const [missingSlots, setMissingSlots] = useState<ReadonlySet<string>>(() => new Set());
@@ -561,22 +559,15 @@ export function LayoutBuilderModal({
     listingMode,
   };
 
-  const chromeClass = adminChromeClassNames(applyThemeEverywhere).content;
-  const chromeStyle = adminChromeStyles(applyThemeEverywhere, themeId);
   return (
-    <AdminChromeProvider applyThemeEverywhere={applyThemeEverywhere}>
-      {/* [P81-A] The builder and the framework controls inside read the framework's tokens, so they take the chrome's palette here. */}
-      <MullionProvider mode={applyThemeEverywhere ? 'follow' : 'lock'}>
+    // [P81-A] The builder and the framework controls inside read the framework's tokens, so they take the chrome's palette here.
+    <MullionProvider mode={applyThemeEverywhere ? 'follow' : 'lock'}>
       <Modal
       opened={opened}
       onClose={handleClose}
       fullScreen
       withCloseButton={false}
       closeOnEscape={false}
-      // The Mantine parts still inside resolve the chrome's palette from these.
-      {...(chromeClass ? { className: chromeClass } : {})}
-      {...adminChromeAttributes(applyThemeEverywhere, themeId).content}
-      style={{ ...chromeStyle.inner, ...chromeStyle.content }}
       // The builder lays out its own columns and scrolls them itself.
       scrollBody={false}
       aria-label={tr('lb_mod_aria', 'Layout Builder')}
@@ -809,8 +800,7 @@ export function LayoutBuilderModal({
         onKeepEditing={() => setAskingDiscard(false)}
         onDiscard={() => { setAskingDiscard(false); builder.clearDraft(); onClose(); }}
       />
-      </MullionProvider>
-    </AdminChromeProvider>
+    </MullionProvider>
   );
 }
 

@@ -1,7 +1,7 @@
 
 import { Stack, Text, Button, NumberInput, TextInput, MullionProvider, Menu, ColorInput, Select, Drawer, Accordion, Tabs } from '@/ui';
 import { IconChevronDown } from '@tabler/icons-react';
-import { useEffect, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { tFieldLabel, tFieldDescription, tFieldPlaceholder, tFieldOptions } from '@/utils/adapterSchemaI18n';
@@ -65,17 +65,9 @@ interface GalleryConfigEditorModalProps {
   blurEnabled?: boolean | undefined;
   /** The admin chrome's mode, so the editor and the framework controls inside take its palette (P81-A). */
   chromeMode?: 'lock' | 'follow' | undefined;
-  /** The chrome's class, attributes and variables, for the Mantine parts still inside the editor. */
-  chromeClassName?: string | undefined;
-  chromeAttributes?: Record<string, string> | undefined;
-  chromeStyle?: CSSProperties | undefined;
 }
 
-/**
- * The editor's framework controls read the framework's tokens, which the
- * Mantine chrome scoping above never sets, so a nested provider carries the
- * chrome's palette into the portaled drawer. Top level so it never remounts.
- */
+/** A nested provider carries the chrome's palette into the portaled drawer. Top level so it never remounts. */
 function ChromeScope({ mode, children }: { mode: 'lock' | 'follow' | undefined; children: ReactNode }) {
   return mode ? <MullionProvider mode={mode}>{children}</MullionProvider> : <>{children}</>;
 }
@@ -293,9 +285,6 @@ export function GalleryConfigEditorModal({
   zIndex,
   blurEnabled,
   chromeMode,
-  chromeClassName,
-  chromeAttributes,
-  chromeStyle,
 }: GalleryConfigEditorModalProps) {
   const { t } = useTranslation('mullion');
   const resolvedSaveLabel = saveLabel ?? t('set_ad_gce_save', 'Apply Gallery Config');
@@ -364,9 +353,6 @@ export function GalleryConfigEditorModal({
     <Drawer
       opened={opened}
       onClose={guardedClose}
-      {...(chromeClassName ? { className: chromeClassName } : {})}
-      {...chromeAttributes}
-      {...(chromeStyle ? { style: chromeStyle } : {})}
       title={
         <Text span weight={600} size="sm" style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</Text>
       }

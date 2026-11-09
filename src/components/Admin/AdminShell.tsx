@@ -3,12 +3,10 @@
  * provider scoped to that root, an overlay root for its drawers, dialogs and lists, and the managers' hosts.
  */
 import type { ReactNode } from 'react';
-import { MantineProvider } from '@mantine/core';
 import { Confirmations, MullionProvider, Notifications } from '@/ui';
 import i18n from '@/i18n';
 import { frameworkLabels } from '@/frameworkLabels';
-import { usePortalTarget, withPortalTarget } from '@/portalTarget';
-import { OverlayRootSync } from '@/OverlayRootSync';
+import { usePortalTarget } from '@/portalTarget';
 
 export function AdminShell({ shadowRoot, instanceId, children }: { shadowRoot: ShadowRoot; instanceId: string; children: ReactNode }) {
   const portal = usePortalTarget('overlay-root', instanceId, shadowRoot);
@@ -21,16 +19,9 @@ export function AdminShell({ shadowRoot, instanceId, children }: { shadowRoot: S
       instanceId={instanceId}
       labels={frameworkLabels()}
     >
-      <MantineProvider
-        theme={withPortalTarget({}, portal)}
-        cssVariablesSelector=":host"
-        getRootElement={() => shadowRoot.host as HTMLElement}
-      >
-        <OverlayRootSync portal={portal} colorScheme="light" />
-        <Notifications label={i18n.t('common_notifications', 'Notifications')} closeButtonLabel={i18n.t('common_close', 'Close')} />
-        <Confirmations />
-        {children}
-      </MantineProvider>
+      <Notifications label={i18n.t('common_notifications', 'Notifications')} closeButtonLabel={i18n.t('common_close', 'Close')} />
+      <Confirmations />
+      {children}
     </MullionProvider>
   );
 }

@@ -9,19 +9,10 @@
     "@mantine/notifications",
     "@base-ui/react"
   ],
-  "maxFiles": 12,
+  "maxFiles": 3,
   "files": [
-    "src/OverlayRootSync.tsx",
-    "src/__tests__/portalTarget.test.ts",
-    "src/appStyles.ts",
-    "src/components/Admin/AdminChromeProvider.test.tsx",
-    "src/components/Admin/AdminChromeProvider.tsx",
-    "src/components/Admin/AdminShell.tsx",
     "src/contexts/themeContextDef.ts",
-    "src/main.tsx",
-    "src/portalTarget.ts",
     "src/themes/adapter.ts",
-    "src/themes/chromeTheme.ts",
     "src/themes/index.ts"
   ]
 }

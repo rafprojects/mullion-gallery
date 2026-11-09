@@ -140,14 +140,31 @@ test.describe('where each overlay lands', () => {
 // ---------------------------------------------------------------------------
 
 /*
- * The fixture ground sets no font, so it shows the page's body font (here the
- * dev index's system stack) and a popup that inherited its type would too. In
- * the product the overlay root inherits the host page's body font the same way.
+ * [P81-D] Every root now hands its trees the theme's font (the root baseline in tokenSheet.ts), so a popup would read
+ * Inter by inheritance alone. A consumer rule in every tree sets the scopes and portal containers to a monospace
+ * face, which an unlayered rule may, and a popup that inherited its type would show it.
  */
+async function monospaceGround(page: Page) {
+  await page.evaluate(() => {
+    const css = ':host, [data-mullion-scope], [data-mullion-portal], [data-testid="inline-overlays"] { font-family: monospace; }';
+    const roots: (Document | ShadowRoot)[] = [document];
+    for (const el of document.querySelectorAll('*')) if (el.shadowRoot) roots.push(el.shadowRoot);
+    for (const root of roots) {
+      if ((root instanceof Document ? root.head : root).querySelector('style[data-ground]')) continue;
+      const style = document.createElement('style');
+      style.setAttribute('data-ground', '');
+      style.textContent = css;
+      (root instanceof Document ? root.head : root).append(style);
+    }
+  });
+}
+
 test('every popup sets the framework font rather than inheriting the page\'s', async ({ page }) => {
   await open(page, { extra: '&selects=1&managers=1' });
-  const font = (selector: string) =>
-    page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily.split(',')[0]!.trim());
+  const font = async (selector: string) => {
+    await monospaceGround(page);
+    return page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily.split(',')[0]!.trim());
+  };
 
   expect(await font('[data-testid="inline-overlays"]'), 'the fixture ground already uses Inter, so this proves nothing').not.toMatch(/Inter/);
   const seen: Record<string, string> = {};

@@ -2079,6 +2079,44 @@ Retarget rather than delete the guards that still describe something true: the s
 
 - Full suites twice, `npm run build`, `npm run size-check`, and a rebuilt plugin checked on the dev site.
 
+### Built (2026-11-08)
+
+**Verified first.** The six pieces were there as described, with `chrome-portable.scss` at 158 lines rather than 117, and `@mantine/dates` still has no importer. Two claims had drifted, one each way:
+
+- **The 146 direct `--mantine-*` reads are gone.** P81-B's colour slice and its fallback codemod took every one; outside the adapter, `chromeTheme.ts` and `chrome-portable.scss`, nothing in `src/` read a Mantine variable, and `ladderTokens.test.ts` already held that.
+- **The list missed Mantine's baseline sheet.** `@mantine/core/styles.css` opens with rules no component owns, and they reached every tree we paint: `box-sizing: border-box` on every element, `font: inherit` on form controls, and on each shadow root's host (`:host`) the font, size, line height and text colour, and a background. `main.tsx` also imported the sheet into the document, so on a WordPress page it styled the page's own `body` and every element on it: a leak. Deleted without a replacement, a drawer's text would have taken the host page's font through the overlay root's host, which is a child of the page's body.
+
+**The bundle before** (commit `337654e2`, `research/p81d-remove-mantine/bundle-before.tsv` in the working folder): 1,109 kB of JavaScript and 43 kB of CSS gzipped. Mantine's three chunks are 51.2 kB (`vendor-mantine-core` script), 32.8 kB (its stylesheet) and 4.1 kB (`vendor-mantine-helpers`), 88 kB in all. `npm run size-check` already failed before this track: the main entry is 373.8 kB against its 200 kB budget, and the builder's chunk 58.5 kB against 50.
+
+**The providers (first commit).** Nothing mounts Mantine any more:
+
+- `main.tsx` mounts the framework's provider, the theme context and the managers' hosts, and imports neither Mantine's sheet, `chrome-portable.scss` nor `wpAdminFormReset.css`; `AdminShell` lost its `MantineProvider` the same way. `OverlayRootSync` and the Mantine half of `portalTarget.ts` (`withPortalTarget`, `syncOverlayMantineVars`, the overlay root's variables `<style>`) are deleted.
+- `AdminChromeProvider` and the three `adminChrome*()` helpers are deleted. The Settings drawer, the gallery config editor and the Layout Builder each keep the nested `MullionProvider` that P81-A put round them, which is what carries the chrome's palette; the helpers only fed the Mantine parts, and there are none.
+- `appStyles.ts` registers neither Mantine's sheet nor `chrome-portable.scss`, and both files are deleted with `wpAdminFormReset.css`. The `mullion.vendor` layer keeps its place in the order with nothing in it.
+- **The root baseline.** A root provider's token sheet now ends with `rootBaseline()` (`src/ui/provider/tokenSheet.ts`): on the root's own scope, the theme's `font-family`, the `md` font size and line height, and `color: var(--mullion-color-text)`; `box-sizing: border-box` for everything under it; and `font: inherit` for form controls. It is written per scope, so it lands wherever the root's tokens do: `:host` for the gallery and the wp-admin apps, and the portal container for the overlay root, whose host carries no tokens. It sits in `@layer mullion.base`, so any consumer rule wins, and nested providers leave it to their root, as Mantine's sheet did. Text colour is the theme's `text` rather than Mantine's (its black on a light theme, `dark[0]` on a dark one); nothing in the sweep below paints with the inherited colour.
+- **The dev page sets its own `body { margin: 0 }`** (`index.html`). Mantine's sheet had set it, and without it every capture moved 8px. A real host page owns its body; the comment says why it is there.
+
+**Checked by a before-and-after sweep** (`captures/p81d-sweep.spec.ts` in the working folder, compared with `captures/diff-dirs.py`): 42 captures of the gallery, the Admin menu, every Settings and Admin panel tab, the campaign viewer, the signed-out page and the Layout Builder, on locked brand chrome and on a light theme applied everywhere, plus the two wp-admin apps on wp-admin's grey ground. The last commit was served from a scratch worktree and captured twice, to measure the noise (five frames, at most 8 pixels, from the builder's scrollbar and a caret). Against the working tree, every capture matched within that noise except the two wp-admin apps.
+
+**The wp-admin apps lost a white panel.** Mantine's `:host` rule painted each app's host in its body colour, white under the light scheme, so the Spaces and Asset Library apps sat on a white panel on wp-admin's grey `#f0f0f1`. Without it they sit on the grey directly; every glyph and edge is where it was. Painting the theme's `background` instead would not restore the white either (`default-light`'s is `#e9eef1`), so this is a look question for the designer, and it is in the next letter. Until the answer, the apps take wp-admin's own ground, as a WordPress settings page does.
+
+**Guards (first commit).**
+
+- `e2e/style-delivery.spec.ts` checked that `chrome-portable.scss` reached the document, the gallery and the overlay root. It now checks that the root baseline paints at the top of the gallery tree and of the overlay root, and of the document's portal container under a light mount, against the tokens it reads; and that no sheet the app delivers into the document styles the page's `body`, `html`, `:root` or every element.
+- `e2e/portal-mode.spec.ts` read `--mantine-primary-color-filled` in the drawer to prove `OverlayRootSync` had copied Mantine's variables into the overlay root. Its hostile host page now also sets a monospace 23px body with a line height of 3, and the test checks that the drawer's container inherits the theme's face and none of the three.
+- `e2e/ui-overlays.spec.ts`'s popup-font test (P80-G) proves each popup sets the framework's face itself. Its premise was a fixture ground in the page's face, which the root baseline now replaces with the theme's, so the test sets every scope and portal container to monospace with a consumer rule in each tree, and every popup still reads Inter.
+- `tokenSheet.test.ts` checks that a root, and only a root, gets the baseline, in the base layer.
+
+**Guards deleted, their subject gone.**
+
+| Guard | Why its subject no longer exists |
+|---|---|
+| `src/themes/chromeTheme.test.ts` (10 tests) | It tested the lock and follow choice, and the class, attribute and inline variables the three helpers gave Mantine's drawers. The helpers are deleted; lock and follow are `MullionProvider`'s, held by its own tests, including the identical element tree in both modes (P76-F). |
+| `src/components/Admin/AdminChromeProvider.test.tsx` (7 tests) | It tested the nested `MantineProvider`: its palette in each mode, that it never wrote Mantine's colour-scheme attribute onto the page's body, that flipping the mode remounted nothing, and that it kept Mantine's portal target. The provider is deleted, and `MullionProvider`'s lock-and-follow tests hold the same guarantees for the provider that replaced it. |
+| `withPortalTarget`'s two tests in `src/__tests__/portalTarget.test.ts` | They checked that the portal target survived Mantine's theme merge as the same element. The function is deleted; the file keeps its `resolvePortalMode` test. |
+| `styleDelivery.test.ts`'s "component styles props contain no nested selectors" | Mantine's `styles={...}` prop was inline style, which drops a nested key silently. Nothing passes a `styles` prop now, and the framework's components take none. |
+
+
 ---
 
 ## Track P81-F - The size basis

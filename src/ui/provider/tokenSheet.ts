@@ -28,17 +28,41 @@ const PREFIX = '--mullion';
 const DURATION_TOKENS = Object.keys(frameworkConstants(PREFIX)).filter((name) => name.startsWith('duration-'));
 
 /**
+ * [P81-D] What a root's trees inherit and how their boxes size, which Mantine's baseline sheet supplied until it left:
+ * the page's own body styles would otherwise reach a drawer's text through the overlay root's host. Layered, so any
+ * consumer rule wins; nested providers leave it to their root.
+ */
+function rootBaseline(selector: string): string {
+  const each = (suffix: string) => [`${selector} ${suffix}`, `${selector} ${suffix}::before`, `${selector} ${suffix}::after`].join(', ');
+  return [
+    '@layer mullion.base {',
+    `  ${selector} {`,
+    `    font-family: var(${PREFIX}-font-family);`,
+    `    font-size: var(${PREFIX}-font-size-md);`,
+    `    line-height: var(${PREFIX}-line-height-md);`,
+    `    color: var(${PREFIX}-color-text);`,
+    '    -webkit-font-smoothing: antialiased;',
+    '    -moz-osx-font-smoothing: grayscale;',
+    '  }',
+    `  ${each('*')} { box-sizing: border-box; }`,
+    `  ${selector} :is(input, button, textarea, select) { font: inherit; }`,
+    '}',
+  ].join('\n');
+}
+
+/**
  * `scale` is the page's size basis (P81-F, `../styles/rootScale.ts`): every
  * rem token the engine emits is multiplied by it, so it is declared on the
- * same scope as the tokens that read it.
+ * same scope as the tokens that read it. `root` adds the root baseline above.
  */
-export function buildTokenSheet(entry: MullionThemeEntry, selector: string, scale = 1): string {
+export function buildTokenSheet(entry: MullionThemeEntry, selector: string, scale = 1, root = false): string {
   const vars = generateCssVariables(entry.resolved, entry.definition, selector);
   const zeroed = DURATION_TOKENS.map((name) => `    ${PREFIX}-${name}: 0ms;`).join('\n');
   return [
     vars,
     `${selector} {\n  ${SCALE_VAR}: ${scale};\n  color-scheme: ${entry.colorScheme};\n}`,
     `@media (prefers-reduced-motion: reduce) {\n  ${selector} {\n${zeroed}\n  }\n}`,
+    ...(root ? [rootBaseline(selector)] : []),
   ].join('\n');
 }
 

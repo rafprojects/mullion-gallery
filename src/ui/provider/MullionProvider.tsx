@@ -303,7 +303,7 @@ export function MullionProvider({
     const cssFor = (sel: string) => {
       let css = cssBySelector.get(sel);
       if (css === undefined) {
-        css = buildTokenSheet(entry, sel, scale);
+        css = buildTokenSheet(entry, sel, scale, isRoot);
         cssBySelector.set(sel, css);
       }
       return css;
@@ -324,7 +324,7 @@ export function MullionProvider({
     }
     handlesRef.current = next;
     return complete;
-  }, [scope, selector, container, entry, scopeId, scale]);
+  }, [scope, selector, container, entry, scopeId, scale, isRoot]);
 
   const deferredRef = useRef(false);
   useLayoutEffect(() => {

@@ -33,6 +33,7 @@ async function installHostileHost(page: Page) {
       const style = document.createElement('style');
       style.textContent = `
         button { background: rgb(255, 0, 0) !important; border-radius: 0 !important; }
+        body { font-family: "Courier New", monospace; font-size: 23px; line-height: 3; color: rgb(0, 128, 0); }
         .host-header { position: sticky; top: 0; height: 60px; background: rgb(0, 0, 255); z-index: 9999; }
         .host-wrap { transform: translateZ(0); position: relative; z-index: 1; overflow: hidden; margin-top: 40px; }
       `;
@@ -143,14 +144,29 @@ test.describe('portal mode: overlay-root under a hostile host page', () => {
         top: Math.round(r.top),
         height: Math.round(r.height),
         mullionPrimary: cs.getPropertyValue('--mullion-color-primary').trim(),
-        mantinePrimary: cs.getPropertyValue('--mantine-primary-color-filled').trim(),
       };
+    });
+    // [P81-D] The overlay root's host is a child of the body, so what the body hands down reaches the drawer unless the
+    // root baseline stops it at the top of the tree. Mantine's baseline sheet did this, with its own variables, until it left.
+    const inherited = await dialog.evaluate((el) => {
+      const top = (el.getRootNode() as ShadowRoot).querySelector('[data-mullion-portal]')!;
+      const probe = document.createElement('span');
+      top.prepend(probe);
+      const cs = getComputedStyle(probe);
+      const got = { family: cs.fontFamily, size: cs.fontSize, lineHeight: cs.lineHeight };
+      probe.style.fontFamily = 'var(--mullion-font-family)';
+      const want = getComputedStyle(probe).fontFamily;
+      probe.remove();
+      return { ...got, want };
     });
     expect(drawer.rootIsOverlay).toBe(true);
     expect(drawer.top, 'a fixed overlay anchored to the transformed wrapper would sit above the viewport').toBe(0);
     expect(drawer.height).toBe(await page.evaluate(() => window.innerHeight));
     expect(drawer.mullionPrimary).toMatch(/^#/);
-    expect(drawer.mantinePrimary).toMatch(/^#/);
+    expect(inherited.family, 'the drawer takes the theme\'s face, not the host page\'s').toBe(inherited.want);
+    expect(inherited.family).not.toContain('Courier');
+    expect(inherited.size, 'nor the host page\'s size').not.toBe('23px');
+    expect(inherited.lineHeight, 'nor its line height').not.toBe('69px');
 
     const cancel = await dialog.getByRole('button', { name: 'Cancel' }).evaluate((el) => {
       const cs = getComputedStyle(el);

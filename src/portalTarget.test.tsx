@@ -7,7 +7,7 @@
  * therefore detached when the provider first saw it, and a nested provider's
  * container inside it went unpainted. The overlay-root and document modes were
  * never affected: the first attaches its target to a shadow root of its own
- * at creation, the second hands Mantine no target at all.
+ * at creation, the second hands the provider no target at all.
  */
 
 import { StrictMode } from 'react';

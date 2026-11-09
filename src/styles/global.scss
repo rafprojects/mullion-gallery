@@ -1,9 +1,9 @@
 // ==========================================================================
 // Global Styles — Structural / Reset Only
 //
-// All color styling is handled by the Mantine theme system. This file
-// contains only structural resets, accessibility utilities, responsive
-// adjustments, and layout scaffolding.
+// Colour comes from the theme's `--mullion-*` tokens. This file contains
+// only structural resets, accessibility utilities, responsive adjustments,
+// and layout scaffolding.
 //
 // The legacy --color-* / --radius-* / --shadow-* bridge (_tokens.scss) was
 // deleted in P76-E — every SCSS module now reads --mullion-* directly. Only
@@ -88,8 +88,4 @@
     max-height: 280px;
   }
 }
-
-// Mantine state rules (`[data-active]` tabs and segmented labels, checked
-// Select options) live in chrome-portable.scss since P77-C: this file never
-// reaches portaled chrome, and those parts render there.
 

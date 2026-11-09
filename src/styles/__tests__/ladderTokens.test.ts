@@ -16,7 +16,7 @@ const NEUTRAL = /--mantine-color-(body|default-border|default-hover|default|dark
 const ANY_COLOUR = /--mantine-(color|primary-color)[\w-]*/g;
 
 /** The theme adapter, which sets Mantine's variables until P81-D deletes it, is the one place allowed to name them. */
-const INFRASTRUCTURE = [join('themes', 'adapter.ts'), join('themes', 'chromeTheme.ts'), join('styles', 'chrome-portable.scss')];
+const INFRASTRUCTURE = [join('themes', 'adapter.ts')];
 
 /** Any of Mantine's variables: its spacing, type, radius and scale as well as its colours. */
 const ANY_VARIABLE = /--mantine-[\w-]+/g;

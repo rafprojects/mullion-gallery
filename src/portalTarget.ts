@@ -1,39 +1,26 @@
 /**
- * P77-B prototype: where Mantine portals go under a shadow mount.
+ * P77-B: where overlays go under a shadow mount.
  *
- * Mantine's `Portal` appends to `document.body` unless given a `target`, and
- * `theme.components.Portal.defaultProps.target` sets that target for every
- * Drawer, Modal, Menu, Popover and Select dropdown at once. Nested
- * `MantineProvider`s inherit the parent theme, so the target is set once, in
- * `ThemedApp`, and never re-declared: Mantine's theme merge spreads an object
- * it finds on both sides, which would turn the element into a plain object.
+ * `MullionProvider` portals every drawer, dialog, menu and list into the
+ * container it is handed, and paints its tokens and the component sheet into
+ * whichever tree that container is in. This module only decides where the
+ * container lives. Three modes, selected by `window.__MULLION_PORTAL_MODE__`
+ * or `?portal=`:
  *
- * Three modes, selected by `window.__MULLION_PORTAL_MODE__` or `?portal=`:
- *
- * - `document`: the shipped behaviour. Overlays render under `document.body`,
- *   outside the shadow root, exposed to host CSS and unreachable by our
- *   shadow-root stylesheets (the P77-A contract's boundary).
+ * - `document`: overlays render under `document.body`, outside the shadow
+ *   root, where host-page CSS reaches them.
  * - `shadow`: overlays render in a node inside the gallery's own shadow root.
- *   Every stylesheet and variable in that root reaches them, but they now sit
- *   inside whatever stacking context the host page wraps the gallery in.
- * - `overlay-root`: overlays render in a second shadow root of ours, attached
- *   to a host appended to `document.body`. It escapes the host page's
- *   stacking context like `document` does and is isolated from host CSS like
- *   `shadow` is. Since P79-B the component sheet and the `--mullion-*` tokens
- *   reach it through `MullionProvider`, which adopts the framework's shared
- *   sheet into whichever tree the portal target lives in; this module keeps
- *   only Mantine's own variables in sync, until Phase 81 removes them.
+ *   Host CSS cannot reach them, but they sit inside whatever stacking context
+ *   the host page wraps the gallery in.
+ * - `overlay-root` (the default): overlays render in a second shadow root of
+ *   ours, attached to a host appended to `document.body`. It escapes the host
+ *   page's stacking context like `document` does and is isolated from host CSS
+ *   like `shadow` is.
  *
- * Light mounts (`?shadow=0`, the wp-admin pages) always use `document`.
+ * Light mounts (`?shadow=0`) always use `document`.
  */
 
 import { useEffect, useState } from 'react';
-import {
-  convertCssVariables,
-  defaultCssVariablesResolver,
-  type MantineTheme,
-  type MantineThemeOverride,
-} from '@mantine/core';
 
 export type PortalMode = 'document' | 'shadow' | 'overlay-root';
 
@@ -55,16 +42,11 @@ export function resolvePortalMode(): PortalMode {
 
 export interface PortalTarget {
   mode: PortalMode;
-  /** The element Mantine portals into. Null means Mantine's default. */
+  /** The element overlays portal into. Null means the provider's own container under `document.body`. */
   target: HTMLElement | null;
-  /**
-   * Present in `overlay-root` mode only. Neither the `--mullion-*` token
-   * sheet (P79-A) nor the component sheet (P79-B) is written here:
-   * `MullionProvider` delivers both into whichever tree `target` is in.
-   */
+  /** Present in `overlay-root` mode only: the host of the overlay root, appended to `document.body`. */
   overlay?: {
     host: HTMLElement;
-    mantineVars: HTMLStyleElement;
   };
 }
 
@@ -105,19 +87,16 @@ function createPortalTarget(mode: PortalMode, rootId: string, shadowRootEl?: Sha
     // admin bar (`html { margin-top: 32px }`) put every menu and list 32px too high (found on the dev site).
     host.style.cssText = 'position: absolute; top: 0; left: 0;';
     const shadow = host.attachShadow({ mode: 'open' });
-    const mantineVars = document.createElement('style');
-    mantineVars.setAttribute('data-mantine-styles', 'variables');
     const target = createTarget(rootId);
-    shadow.append(mantineVars, target);
-    return { mode, target, overlay: { host, mantineVars } };
+    shadow.append(target);
+    return { mode, target, overlay: { host } };
   }
   return { mode: 'document', target: null };
 }
 
 /**
  * Creates the portal target once per mount and attaches it to the tree it
- * belongs to. Call above `MantineProvider`, then pass `target` through
- * `withPortalTarget`.
+ * belongs to. Call above `MullionProvider` and pass `target` as its `portal`.
  */
 export function usePortalTarget(mode: PortalMode, rootId: string, shadowRootEl?: ShadowRoot): PortalTarget {
   const [portal] = useState(() => createPortalTarget(mode, rootId, shadowRootEl));
@@ -134,28 +113,4 @@ export function usePortalTarget(mode: PortalMode, rootId: string, shadowRootEl?:
   }, [portal, shadowRootEl]);
 
   return portal;
-}
-
-/** Adds the Portal default target to a theme override without deep-merging the element. */
-export function withPortalTarget(theme: MantineThemeOverride, portal: PortalTarget): MantineThemeOverride {
-  if (!portal.target) return theme;
-  return {
-    ...theme,
-    components: {
-      ...theme.components,
-      Portal: { defaultProps: { target: portal.target } },
-    },
-  };
-}
-
-/**
- * Writes Mantine's variables and colour-scheme attribute into the overlay
- * root. Mantine keys its scheme-specific rules on the attribute, and the
- * variable sheet uses the same `:host` selector MantineProvider emits.
- */
-export function syncOverlayMantineVars(portal: PortalTarget, theme: MantineTheme, colorScheme: 'light' | 'dark'): void {
-  if (!portal.overlay) return;
-  portal.overlay.host.setAttribute('data-mantine-color-scheme', colorScheme);
-  portal.target?.setAttribute('data-mantine-color-scheme', colorScheme);
-  portal.overlay.mantineVars.textContent = convertCssVariables(defaultCssVariablesResolver(theme), ':host');
 }

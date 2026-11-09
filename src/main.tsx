@@ -1,5 +1,5 @@
 import './i18n'
-import { StrictMode, useMemo } from 'react'
+import { StrictMode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { createPortal } from 'react-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -7,28 +7,20 @@ import App from './App'
 // P79-B: registers every sheet the gallery needs with the framework's style
 // list; MullionProvider adopts it into each tree it paints.
 import './appStyles'
-import { MantineProvider, mergeThemeOverrides } from '@mantine/core'
 import i18n from './i18n'
 import { frameworkLabels } from './frameworkLabels'
-import '@mantine/core/styles.css'
-// Also on the P79-B list; this document copy serves the wp-admin apps, which
-// have no provider until P81-B, and leaves with Mantine in Phase 81.
-import './styles/chrome-portable.scss'
 import 'dockview/dist/styles/dockview.css'
 import './styles/builder.css'
-import './styles/wpAdminFormReset.css'
 import { startWebVitalsMonitoring } from './services/monitoring/webVitals'
 import { initSentry } from './services/monitoring/sentry'
 import { createAppQueryClient } from './services/queryClient'
 import { ThemeProvider } from './contexts/ThemeContext'
 import { resolveWpThemeIds } from './services/wpThemeId'
-import { useTheme } from './hooks/useTheme'
-import { Confirmations, MullionProvider, Notifications, useRootScale } from './ui'
+import { Confirmations, MullionProvider, Notifications } from './ui'
 import { RootIdProvider } from '@mullion/shared-utils'
 import { parseProps, parseNodeConfig, type MountProps, type NodeConfig } from './mountConfig'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import { resolvePortalMode, usePortalTarget, withPortalTarget } from './portalTarget'
-import { OverlayRootSync } from './OverlayRootSync'
+import { resolvePortalMode, usePortalTarget } from './portalTarget'
 
 const query = new URLSearchParams(window.location.search)
 const windowFlag = (window as Window & { __USE_SHADOW_DOM__?: boolean }).__USE_SHADOW_DOM__
@@ -83,13 +75,12 @@ const getRootId = (host: HTMLElement, index = 0): string => {
  * P79-D: `MullionProvider` is the owner. It picks the theme (a stored choice,
  * then this instance's default, then a host hint, then the brand theme) and
  * writes the `--mullion-*` token sheet into the gallery tree and the overlay
- * root. `ThemeProvider` below it is a Mantine adapter that follows whatever the
- * framework picked; Mantine keeps its own variables until Phase 81.
+ * root. `ThemeProvider` below it republishes the framework's theme for the
+ * consumers that still read `useTheme()`.
  */
 // eslint-disable-next-line react-refresh/only-export-components
 function ThemedApp({
   props,
-  isShadowDom,
   shadowRootEl,
   hostElement,
   rootId,
@@ -98,7 +89,6 @@ function ThemedApp({
   persistTheme = true,
 }: {
   props: MountProps
-  isShadowDom: boolean
   shadowRootEl?: ShadowRoot | undefined
   hostElement: HTMLElement
   rootId: string
@@ -124,72 +114,6 @@ function ThemedApp({
       labels={frameworkLabels()}
     >
       <ThemeProvider>
-        <MantineBridge
-          props={props}
-          isShadowDom={isShadowDom}
-          shadowRootEl={shadowRootEl}
-          portal={portal}
-        />
-      </ThemeProvider>
-    </MullionProvider>
-  )
-}
-
-/**
- * P79-D: everything below the framework provider that still needs Mantine.
- * `ThemedApp` cannot read `useTheme()` itself any more, because the context it
- * reads is now published by `ThemeProvider` inside its own tree.
- */
-// eslint-disable-next-line react-refresh/only-export-components
-function MantineBridge({
-  props,
-  isShadowDom,
-  shadowRootEl,
-  portal,
-}: {
-  props: MountProps
-  isShadowDom: boolean
-  shadowRootEl?: ShadowRoot | undefined
-  portal: ReturnType<typeof usePortalTarget>
-}) {
-  const { mantineTheme, colorScheme } = useTheme()
-
-  // P60-D: give every Mantine close button (modals, drawers) an accessible name.
-  // Mantine leaves CloseButton unlabeled by default, which trips axe `button-name`
-  // across the app's ~36 modals; components that pass their own aria-label still win.
-  // P81-F: the same size basis the framework's token sheet uses, so a host
-  // that shrinks its root does not shrink Mantine's lengths either.
-  const rootScale = useRootScale()
-  const themeWithA11y = useMemo(
-    () =>
-      withPortalTarget(
-        mergeThemeOverrides(mantineTheme, {
-          scale: rootScale,
-          components: {
-            CloseButton: { defaultProps: { 'aria-label': i18n.t('common_close', 'Close') } },
-          },
-        }),
-        portal,
-      ),
-    [mantineTheme, portal, rootScale],
-  )
-
-  return (
-      <MantineProvider
-        theme={themeWithA11y}
-        forceColorScheme={colorScheme}
-        deduplicateInlineStyles
-        // Scope Mantine CSS variables into shadow root or document :root
-        cssVariablesSelector={isShadowDom ? ':host' : ':root'}
-        // getRootElement controls where data-mantine-color-scheme is set.
-        // Must match cssVariablesSelector: :host → shadow host, :root → <html>.
-        getRootElement={() =>
-          isShadowDom && shadowRootEl
-            ? (shadowRootEl.host as HTMLElement) ?? document.documentElement
-            : document.documentElement
-        }
-      >
-        <OverlayRootSync portal={portal} colorScheme={colorScheme} />
         {/*
           * [P81-A] The framework's hosts, beside the app rather than around it so
           * a handover never remounts them. Each is a page singleton itself
@@ -205,14 +129,12 @@ function MantineBridge({
         <ErrorBoundary>
           <App {...props} />
         </ErrorBoundary>
-      </MantineProvider>
+      </ThemeProvider>
+    </MullionProvider>
   )
 }
 
-/**
- * Top-level render. `ThemedApp` mounts the provider stack: the framework
- * provider, the Mantine adapter, then Mantine itself.
- */
+/** Top-level render. `ThemedApp` mounts the provider stack. */
 const renderApp = (
   mountNode: Element,
   hostElement: HTMLElement,
@@ -221,7 +143,6 @@ const renderApp = (
   shadowRootEl?: ShadowRoot,
   nodeConfig: NodeConfig = {},
 ) => {
-  const isShadow = !!shadowRootEl
   const queryClient = createAppQueryClient()
   // The storage key is scoped by the space, never by the React root: see MullionProvider's `persistence.scope`.
   const persistenceScope = nodeConfig.spaceId != null ? String(nodeConfig.spaceId) : undefined
@@ -232,7 +153,6 @@ const renderApp = (
         <RootIdProvider value={rootId}>
           <ThemedApp
             props={props}
-            isShadowDom={isShadow}
             shadowRootEl={shadowRootEl}
             hostElement={hostElement}
             rootId={rootId}
@@ -274,8 +194,8 @@ const mountDefault = (host: HTMLElement, props: MountProps, rootId: string, node
  * Galleries rendered through portals share the same React tree, which means:
  *   • shared query/cache deduplication for settings and campaign data.
  *   • Reduced provider overhead — one StrictMode boundary for all galleries.
- * Each gallery still gets its own ThemeProvider + MantineProvider so shadow
- * DOM CSS variable scoping and per-instance config continue to work.
+ * Each gallery still gets its own provider stack, so shadow DOM token scoping
+ * and per-instance config continue to work.
  */
 const sharedRootMap = new WeakMap<HTMLElement, Root>();
 const sharedQueryClientMap = new WeakMap<HTMLElement, ReturnType<typeof createAppQueryClient>>();
@@ -346,7 +266,6 @@ const mountSharedRoot = (nodes: NodeListOf<HTMLElement>) => {
             <RootIdProvider value={inst.portalKey}>
               <ThemedApp
                 props={inst.props}
-                isShadowDom={!!inst.shadowRoot}
                 shadowRootEl={inst.shadowRoot}
                 hostElement={inst.hostElement}
                 rootId={inst.portalKey}

@@ -9,7 +9,8 @@
  * shadow root, the overlay root and a light-mount document; that the three
  * roots on a page share one parsed sheet object; and that the rules paint,
  * not merely arrive: the drawer's active tab, the Theme select's checked
- * option, and a CSS module whose only consumer portals into the overlay root.
+ * option, a CSS module whose only consumer portals into the overlay root, and
+ * the root baseline each tree inherits (P81-D, `rootBaseline` in tokenSheet.ts).
  *
  * Reading note: `root.styleSheets` lists `<style>` and `<link>` sheets only.
  * Adopted sheets live in `root.adoptedStyleSheets`, and a helper that forgets
@@ -43,8 +44,45 @@ function compiledSelectors(file: string): string[] {
   return out;
 }
 
-const CHROME_PORTABLE = compiledSelectors('chrome-portable.scss');
 const GLOBAL = compiledSelectors('global.scss');
+
+/**
+ * [P81-D] What an unstyled element inherits at the top of a tree, against the tokens it should come from. The probe
+ * goes into `where`'s tree as its first child; each token is resolved through a probe of its own beside it.
+ */
+async function baselineIn(page: Page, where: 'gallery' | 'overlay' | 'light') {
+  return page.evaluate((which) => {
+    const top = which === 'gallery'
+      ? document.getElementById('root')?.shadowRoot?.querySelector('[data-mullion-mount]')
+      : which === 'overlay'
+        ? document.querySelector('[data-mullion-overlay-root]')?.shadowRoot?.querySelector('[data-mullion-portal]')
+        : document.querySelector('body > [data-mullion-portal]');
+    if (!top) return null;
+    const probe = document.createElement('span');
+    top.prepend(probe);
+    const token = (name: string, property: 'fontFamily' | 'fontSize' | 'lineHeight' | 'color') => {
+      const p = document.createElement('span');
+      p.style[property] = `var(${name})`;
+      top.prepend(p);
+      const value = getComputedStyle(p)[property];
+      p.remove();
+      return value;
+    };
+    const cs = getComputedStyle(probe);
+    const out = {
+      got: { fontFamily: cs.fontFamily, fontSize: cs.fontSize, lineHeight: cs.lineHeight, color: cs.color, boxSizing: cs.boxSizing },
+      want: {
+        fontFamily: token('--mullion-font-family', 'fontFamily'),
+        fontSize: token('--mullion-font-size-md', 'fontSize'),
+        lineHeight: token('--mullion-line-height-md', 'lineHeight'),
+        color: token('--mullion-color-text', 'color'),
+        boxSizing: 'border-box',
+      },
+    };
+    probe.remove();
+    return out;
+  }, where);
+}
 
 async function installAdminSession(page: Page) {
   await page.addInitScript(() => {
@@ -147,12 +185,11 @@ const ONE_SPACE = [{
 const missingFrom = (haystack: string[], needles: string[]) => needles.filter((n) => !haystack.includes(n));
 
 test.describe('style delivery contract', () => {
-  test('the compiled fixtures are non-trivial', () => {
-    expect(CHROME_PORTABLE.length).toBeGreaterThan(1);
+  test('the compiled fixture is non-trivial', () => {
     expect(GLOBAL.length).toBeGreaterThan(10);
   });
 
-  test('shadow mount: chrome-portable reaches both trees, global.scss only the shadow root', async ({ page }) => {
+  test('shadow mount: global.scss reaches the gallery and the overlay root, not the document', async ({ page }) => {
     await installAdminSession(page);
     await page.goto('/');
     await expect.poll(() => page.evaluate(() => !!document.getElementById('root')?.shadowRoot)).toBe(true);
@@ -184,15 +221,41 @@ test.describe('style delivery contract', () => {
     const shadow = await selectorsIn(page, 'shadow');
     const overlay = await selectorsIn(page, 'overlay');
 
-    expect(missingFrom(doc, CHROME_PORTABLE), 'chrome-portable.scss selectors missing from the document (main.tsx import, kept for the wp-admin apps)').toEqual([]);
-    expect(missingFrom(shadow, CHROME_PORTABLE), 'chrome-portable.scss selectors missing from the shadow root (appStyles.ts entry)').toEqual([]);
-    expect(missingFrom(overlay, CHROME_PORTABLE), 'chrome-portable.scss selectors missing from the overlay root, which is the tree the drawer paints in').toEqual([]);
-
     expect(missingFrom(shadow, GLOBAL), 'global.scss selectors missing from the shadow root').toEqual([]);
     // What the overlay root bought: global.scss now reaches portaled chrome.
     // Before P77-B this was the defect class behind P76-I-2 and P77-C.
     expect(missingFrom(overlay, GLOBAL), 'global.scss selectors missing from the overlay root').toEqual([]);
     expect(GLOBAL.filter((s) => doc.includes(s)), 'global.scss must not be loaded into the document under a shadow mount').toEqual([]);
+    // [P81-D] Mantine's baseline sheet styled the host page's body and every element on it; nothing of ours may.
+    // Ours are the sheets the app delivers (Vite's injected styles and adopted sheets), not the dev page's own.
+    const ours = await page.evaluate(() => {
+      const out: string[] = [];
+      const walk = (rules: CSSRuleList) => {
+        for (const r of rules) {
+          if ('selectorText' in r && typeof r.selectorText === 'string') out.push(r.selectorText.replace(/\s+/g, ' ').trim());
+          if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules);
+        }
+      };
+      const delivered = [...document.styleSheets].filter((sheet) => sheet.ownerNode instanceof Element && sheet.ownerNode.hasAttribute('data-vite-dev-id'));
+      for (const sheet of [...delivered, ...document.adoptedStyleSheets]) walk(sheet.cssRules);
+      return { selectors: out, sheets: delivered.length };
+    });
+    expect(ours.sheets, 'the app delivers sheets into the document (dockview, builder), so the check reads something').toBeGreaterThan(0);
+    expect(ours.selectors.filter((s) => /(^|,\s*)(\*|body|html|:root)(\s*,|$)/.test(s)), 'no rule of ours may style the host page\'s body or every element').toEqual([]);
+  });
+
+  // [P81-D] The root baseline: what the top of each tree inherits, so a drawer's text is in the theme's face and
+  // size rather than the host page's, and every box sizes by its border. Mantine's baseline sheet did this until it left.
+  test('shadow mount: the top of the gallery and of the overlay root inherit the theme\'s text, not the page\'s', async ({ page }) => {
+    await installAdminSession(page);
+    await page.goto('/');
+    await openSettingsDrawer(page);
+    for (const tree of ['gallery', 'overlay'] as const) {
+      const baseline = await baselineIn(page, tree);
+      expect(baseline, `no top element in the ${tree} tree`).not.toBeNull();
+      expect(baseline!.want.fontFamily, `the ${tree} tree's font token resolves`).not.toBe('');
+      expect(baseline!.got, `the ${tree} tree's root baseline`).toEqual(baseline!.want);
+    }
   });
 
   // P79-B: the acceptance criterion "one parsed sheet per page rather than
@@ -310,7 +373,7 @@ test.describe('style delivery contract', () => {
     expect(option.checked, 'the chosen row carries the check, so it is not colour alone').toBe(true);
   });
 
-  test('light mount: chrome-portable and global.scss both reach the document', async ({ page }) => {
+  test('light mount: global.scss and the root baseline both reach the document', async ({ page }) => {
     await installAdminSession(page);
     await page.goto('/?shadow=0');
     await expect(page.getByRole('button', { name: 'Admin menu' })).toBeVisible();
@@ -320,13 +383,15 @@ test.describe('style delivery contract', () => {
     expect(hasShadow).toBe(false);
 
     const doc = await selectorsIn(page, 'document');
-    expect(missingFrom(doc, CHROME_PORTABLE)).toEqual([]);
     expect(missingFrom(doc, GLOBAL), 'global.scss reaches a light-mount document through the adopted framework sheet').toEqual([]);
 
-    // The document is the painted tree under a light mount, so it adopts the
-    // shared sheet exactly once; the Vite-injected document copies remain for
-    // the wp-admin apps until P81-B.
+    // The document is the painted tree under a light mount, so it adopts the shared sheet exactly once.
     const shape = await sheetShape(page);
     expect(shape.document).toEqual({ adopted: expect.any(Number), frameworkSheets: 1, legacyCopies: 0, fallbacks: 0 });
+
+    // [P81-D] The drawer's container sits on the body, so without the baseline its text takes the page's.
+    const baseline = await baselineIn(page, 'light');
+    expect(baseline, 'no portal container on the body').not.toBeNull();
+    expect(baseline!.got, 'the light mount\'s root baseline').toEqual(baseline!.want);
   });
 });

@@ -40,8 +40,6 @@ import { SettingsIntegrationsTab } from '../Settings/tabs/SettingsIntegrationsTa
 import { SettingsSystemAdminTab } from '../Settings/tabs/SettingsSystemAdminTab';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/hooks/useTheme';
-import { AdminChromeProvider } from '@/components/Admin/AdminChromeProvider';
-import { adminChromeAttributes, adminChromeClassNames, adminChromeStyles } from '@/themes/chromeTheme';
 import { useRootId } from '@mullion/shared-utils';
 import { useScrollRestore } from '@/hooks/useScrollRestore';
 import { getErrorMessage } from '@mullion/shared-utils';
@@ -340,7 +338,7 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
     return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); };
   }, [opened, draftAnswered]);
 
-  const { setPreviewTheme, setTheme, themeId } = useTheme();
+  const { setPreviewTheme, setTheme } = useTheme();
   const queryClient = useQueryClient();
   const { data: fetchedSettings } = useGetSettings(apiClient, spaceId);
   const updateSettingsMutation = useUpdateSettings(apiClient);
@@ -551,31 +549,16 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
   const handleClose = () => { revertThemePreview(); setInternalOpened(false); };
 
   const applyThemeEverywhere = settings.applyThemeEverywhere === true;
-  /*
-   * [P81-A] The framework controls in this drawer read the framework's tokens,
-   * which `AdminChromeProvider` (a Mantine provider) never sets, so they painted
-   * the gallery's theme inside locked chrome. A nested provider round the drawer
-   * gives it and them the chrome's palette; it renders `display: contents`.
-   */
+  // [P81-A] A nested provider round the drawer gives it the chrome's palette: the brand's, or the gallery's when the
+  // theme applies everywhere. It renders `display: contents`.
   const chromeMode = applyThemeEverywhere ? 'follow' : 'lock';
-  const chromeClass = adminChromeClassNames(applyThemeEverywhere).content;
-  const chromeAttributes = adminChromeAttributes(applyThemeEverywhere, themeId).content;
-  const chromeStyle = adminChromeStyles(applyThemeEverywhere, themeId);
   const panelTransition = resolveSettingsPanelTransition(settings.settingsPanelAnimation);
 
   return (
-    <AdminChromeProvider applyThemeEverywhere={applyThemeEverywhere}>
-      {/* P57-B: inline sentinel (lives in the shadow tree) used to resolve the
-          shadow-DOM portal target for the Drawer below. */}
-      <MullionProvider mode={chromeMode}>
+    <MullionProvider mode={chromeMode}>
       <Drawer
       opened={internalOpened}
       onClose={handleClose}
-      // The Mantine parts still inside the drawer resolve the chrome's palette from these.
-      {...(chromeClass ? { className: chromeClass } : {})}
-      {...chromeAttributes}
-      // [P81-B] No space edge: its hue, hashed from the space, matched badges that no longer exist (designer, 2026-11-08).
-      style={{ ...chromeStyle.inner, ...chromeStyle.content }}
       // [P81-B] Phrasing content in the heading, and the buttons beside it: inside, they were read as part of the
       // drawer's name, and a second heading sat inside the first.
       title={
@@ -664,9 +647,6 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
                 zIndex={uiLayer('popover')}
                 blurEnabled={settings.settingsDrawerBlurEnabled}
                 chromeMode={chromeMode}
-                {...(chromeClass ? { chromeClassName: chromeClass } : {})}
-                chromeAttributes={chromeAttributes}
-                chromeStyle={{ ...chromeStyle.inner, ...chromeStyle.content }}
               />
             </Suspense>
           )}
@@ -674,8 +654,7 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
         </>
       )}
       </Drawer>
-      </MullionProvider>
-    </AdminChromeProvider>
+    </MullionProvider>
   );
 }
 

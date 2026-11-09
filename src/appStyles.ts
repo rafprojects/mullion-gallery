@@ -13,24 +13,13 @@
  * consumed inside the gallery tree. `src/styles/__tests__/styleDelivery.test.ts`
  * checks that every `*.module.scss` in the tree is registered here; a module
  * left out is dead in every tree but the document.
- *
- * Mantine's two sheets are registered inside the `mullion.vendor` cascade
- * layer. Mantine's `styles.css` declares its default variables at `:root` and
- * `:host`, and its runtime variables sheet overrides them at the same
- * selector by coming later in the tree; an adopted sheet cascades after that
- * runtime sheet, so unlayered the defaults won (measured: the theme's dimmed
- * text reverted to Mantine's `#828282`). Layered, every unlayered rule in the
- * tree beats them whatever the order. See the P79-B notes in
- * docs/PHASE79_REPORT.md. Phase 81 deletes the Mantine lines.
  */
 
-import mantineCoreStyles from '@mantine/core/styles.css?inline';
 import rowsPhotoAlbumStyles from 'react-photo-album/rows.css?inline';
 import masonryPhotoAlbumStyles from 'react-photo-album/masonry.css?inline';
 import dockviewStyles from 'dockview/dist/styles/dockview.css?inline';
 import builderStyles from './styles/builder.css?inline';
 import globalStyles from './styles/global.scss?inline';
-import chromePortableStyles from './styles/chrome-portable.scss?inline';
 import campaignCardStyles from './components/CampaignGallery/CampaignCard.module.scss?inline';
 import cardGalleryStyles from './components/CampaignGallery/CardGallery.module.scss?inline';
 import campaignViewerStyles from './components/CardViewer/CampaignViewer.module.scss?inline';
@@ -50,9 +39,6 @@ import layerRowStyles from './components/Admin/LayoutBuilder/LayerRow.module.scs
 import spaceManagementViewStyles from './components/Admin/SpaceManagementView.module.scss?inline';
 import { registerUiStyles } from './ui';
 
-const VENDOR = { layer: 'mullion.vendor' };
-
-registerUiStyles('vendor/mantine-core', mantineCoreStyles, VENDOR);
 registerUiStyles('vendor/react-photo-album-rows', rowsPhotoAlbumStyles);
 registerUiStyles('vendor/react-photo-album-masonry', masonryPhotoAlbumStyles);
 // Dockview and builder.css were overlay-root-only until P79-B; the Layout
@@ -61,9 +47,6 @@ registerUiStyles('vendor/react-photo-album-masonry', masonryPhotoAlbumStyles);
 registerUiStyles('vendor/dockview', dockviewStyles);
 registerUiStyles('app/builder', builderStyles);
 registerUiStyles('app/global', globalStyles);
-// Also imported as a document stylesheet in main.tsx for the wp-admin apps,
-// which have no provider until P81-B. See the header of chrome-portable.scss.
-registerUiStyles('app/chrome-portable', chromePortableStyles);
 registerUiStyles('app/campaign-card', campaignCardStyles);
 registerUiStyles('app/card-gallery', cardGalleryStyles);
 registerUiStyles('app/campaign-viewer', campaignViewerStyles);
