@@ -1,13 +1,10 @@
 /**
- * Coverage tests for useBuilderOverlayColors and useBuilderShellColors —
- * covers the light colorScheme branches (line 72 in overlay, lines 29+45 in shell).
+ * Coverage tests for useBuilderOverlayColors: both colour scheme branches. The shell's colours, which
+ * useBuilderShellColors computed until P81-D, are the framework's tokens in builder.css (builderDock.test.ts).
  */
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useBuilderOverlayColors } from './useBuilderOverlayColors';
-import { useBuilderShellColors } from './useBuilderShellColors';
-import { resolveColors } from '@mullion/theme-engine';
-import { getThemeEntry } from '@/ui';
 
 // The framework's theme manager, mocked to control the theme and colour scheme.
 const useThemeMock = vi.hoisted(() => vi.fn());
@@ -33,38 +30,5 @@ describe('useBuilderOverlayColors', () => {
     useThemeMock.mockReturnValue(lightTheme);
     const { result } = renderHook(() => useBuilderOverlayColors());
     expect(result.current.rulerBg).toContain('rgba(215,215,215');
-  });
-});
-
-// ── useBuilderShellColors ─────────────────────────────────────────────────
-
-describe('useBuilderShellColors', () => {
-  it('computes scrollbar opacity with dark factor when colorScheme is dark (line 45)', () => {
-    useThemeMock.mockReturnValue(darkTheme);
-    const { result } = renderHook(() => useBuilderShellColors(true));
-    // scrollbar uses 0.35 for dark — just check it returns a string without throwing
-    expect(typeof result.current.scrollbar).toBe('string');
-    expect(result.current.scrollbar.length).toBeGreaterThan(0);
-  });
-
-  it('computes scrollbar opacity with light factor when colorScheme is light (line 45 else)', () => {
-    useThemeMock.mockReturnValue(lightTheme);
-    const { result } = renderHook(() => useBuilderShellColors(true));
-    expect(typeof result.current.scrollbar).toBe('string');
-  });
-
-  it('locks to Mullion brand chrome when applyThemeEverywhere is false (default)', () => {
-    useThemeMock.mockReturnValue({ themeId: 'tokyo-night', colorScheme: 'dark' as const });
-    const locked = renderHook(() => useBuilderShellColors(false));
-    const following = renderHook(() => useBuilderShellColors(true));
-    expect(locked.result.current.surface).not.toBe(following.result.current.surface);
-  });
-
-  it('uses primaryStroke for builder accent, not hardcoded primary[5] (P75-E)', () => {
-    useThemeMock.mockReturnValue({ themeId: 'tokyo-night', colorScheme: 'dark' as const });
-    const { result } = renderHook(() => useBuilderShellColors(true));
-    const tokyo = getThemeEntry('tokyo-night');
-    const rc = resolveColors(tokyo.definition.colors, 'dark');
-    expect(result.current.accent).toBe(rc.primaryStroke);
   });
 });

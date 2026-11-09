@@ -88,8 +88,8 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
   const panelStyle = {
     overflowY: 'auto' as const,
     height: '100%',
-    background: 'var(--mullion-builder-surface)',
-    color: 'var(--mullion-builder-text)',
+    background: 'var(--mullion-color-surface)',
+    color: 'var(--mullion-color-text)',
   };
 
   if (builder.isPreview) {

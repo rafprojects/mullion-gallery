@@ -306,8 +306,8 @@ export function LayerPanel({
       style={{
         width: '100%',
         height: '100%',
-        background: 'var(--mullion-builder-surface)',
-        color: 'var(--mullion-builder-text)',
+        background: 'var(--mullion-color-surface)',
+        color: 'var(--mullion-color-text)',
       }}
     >
       <Text
@@ -315,10 +315,10 @@ export function LayerPanel({
         size="xs"
         weight={600}
         style={{ paddingInline: uiRem(0.375), paddingBlock: uiRem(0.25),
-          borderBottom: '1px solid var(--mullion-builder-border)',
+          borderBottom: '1px solid var(--mullion-color-border)',
           letterSpacing: '0.05em',
           textTransform: 'uppercase',
-          color: 'var(--mullion-builder-text-muted)',
+          color: 'var(--mullion-color-text-muted)',
         }}
       >
         {t('lb_lp_layers', 'Layers')}

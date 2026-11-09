@@ -29,7 +29,7 @@ function tokens(artboard: Locator): Promise<Tokens> {
       stroke: resolve('--mullion-color-primary-stroke'), halo: resolve('--mullion-color-focus-halo'),
       surface: resolve('--mullion-color-surface'), borderStrong: resolve('--mullion-color-border-strong'),
       fill: resolve('--mullion-color-primary'), on: resolve('--mullion-color-primary-on'),
-      text: resolve('--mullion-color-text'), ground: resolve('--mullion-builder-background'),
+      text: resolve('--mullion-color-text'), ground: resolve('--mullion-color-background'),
     };
   });
 }

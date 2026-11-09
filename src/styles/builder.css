@@ -5,10 +5,11 @@
  * LayoutBuilderModal. Dockview otherwise defaults to themeAbyss, which is the
  * source of the built-in dark-blue panel chrome.
  *
- * The modal can render through a portal, so the concrete --mullion-builder-* vars
- * are injected by React on an ancestor shell. This class remaps Dockview's
- * built-in --dv-* variables on the active Dockview theme root so tabs, panel
- * chrome, and separators inherit the builder shell colors instead.
+ * [P81-D] The colours are the framework's tokens, which the builder's nested
+ * provider paints in the chrome's palette wherever the modal is portaled. The
+ * `--mullion-builder-*` variables React used to write inline carried them
+ * past Mantine's portal; the four translucent ones are mixed here instead,
+ * from opaque theme colours, so they match what `withAlpha` gave.
  */
 .dockview-theme-mullion {
   /* ── Structural (non-color) ──────────────────────────────────────────────── */
@@ -23,30 +24,42 @@
   --dv-active-sash-transition-duration: 0.1s;
   --dv-active-sash-transition-delay: 0.5s;
 
-  /* ── Theme-driven Dockview shell colors ──────────────────────────────────── */
-  --dv-group-view-background-color: var(--mullion-builder-surface);
-  --dv-tabs-and-actions-container-background-color: var(--mullion-builder-surface-2);
-  --dv-activegroup-visiblepanel-tab-background-color: var(--mullion-builder-surface);
-  --dv-activegroup-hiddenpanel-tab-background-color: var(--mullion-builder-surface-3);
-  --dv-inactivegroup-visiblepanel-tab-background-color: var(--mullion-builder-surface);
-  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--mullion-builder-surface-3);
-  --dv-tab-divider-color: var(--mullion-builder-border-muted);
-  --dv-activegroup-visiblepanel-tab-color: var(--mullion-builder-text);
-  --dv-activegroup-hiddenpanel-tab-color: var(--mullion-builder-text-muted);
-  --dv-inactivegroup-visiblepanel-tab-color: var(--mullion-builder-text-muted);
-  --dv-inactivegroup-hiddenpanel-tab-color: var(--mullion-builder-text-muted-2);
-  --dv-separator-border: var(--mullion-builder-border-muted);
-  --dv-paneview-header-border-color: var(--mullion-builder-border-muted);
-  --dv-tabs-container-scrollbar-color: var(--mullion-builder-scrollbar);
-  --dv-scrollbar-background-color: var(--mullion-builder-scrollbar);
-  --dv-icon-hover-background-color: var(--mullion-builder-icon-hover);
-  --dv-paneview-active-outline-color: var(--mullion-builder-accent);
-  --dv-drag-over-border-color: var(--mullion-builder-accent);
-  --dv-drag-over-background-color: var(--mullion-builder-accent-soft);
-  --dv-floating-box-shadow: var(--mullion-builder-shadow);
+  /* ── Mixed from the theme's colours ──────────────────────────────────────── */
+  --dock-border-muted: color-mix(in srgb, var(--mullion-color-border) 65%, transparent);
+  --dock-accent-soft: color-mix(in srgb, var(--mullion-color-primary-stroke) 14%, transparent);
+  --dock-icon-hover: color-mix(in srgb, var(--mullion-color-surface3) 78%, transparent);
+  --dock-scrollbar-strength: 35%;
+  --dock-scrollbar: color-mix(in srgb, var(--mullion-color-text-muted) var(--dock-scrollbar-strength), transparent);
 
-  background: var(--mullion-builder-surface);
-  color: var(--mullion-builder-text);
+  /* ── Theme-driven Dockview shell colors ──────────────────────────────────── */
+  --dv-group-view-background-color: var(--mullion-color-surface);
+  --dv-tabs-and-actions-container-background-color: var(--mullion-color-surface2);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--mullion-color-surface);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--mullion-color-surface3);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--mullion-color-surface);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--mullion-color-surface3);
+  --dv-tab-divider-color: var(--dock-border-muted);
+  --dv-activegroup-visiblepanel-tab-color: var(--mullion-color-text);
+  --dv-activegroup-hiddenpanel-tab-color: var(--mullion-color-text-muted);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--mullion-color-text-muted);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--mullion-color-text-muted2);
+  --dv-separator-border: var(--dock-border-muted);
+  --dv-paneview-header-border-color: var(--dock-border-muted);
+  --dv-tabs-container-scrollbar-color: var(--dock-scrollbar);
+  --dv-scrollbar-background-color: var(--dock-scrollbar);
+  --dv-icon-hover-background-color: var(--dock-icon-hover);
+  --dv-paneview-active-outline-color: var(--mullion-color-primary-stroke);
+  --dv-drag-over-border-color: var(--mullion-color-primary-stroke);
+  --dv-drag-over-background-color: var(--dock-accent-soft);
+  --dv-floating-box-shadow: 8px 8px 8px 0 color-mix(in srgb, var(--mullion-color-background) 32%, transparent);
+
+  background: var(--mullion-color-surface);
+  color: var(--mullion-color-text);
+}
+
+/* A light theme's scrollbar is a step fainter. */
+.dockview-theme-mullion-light {
+  --dock-scrollbar-strength: 28%;
 }
 
 /* [P81-B] The template name sizes to its text up to the room the header leaves it; past that it ends in an ellipsis,

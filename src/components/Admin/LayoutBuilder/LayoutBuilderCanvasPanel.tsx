@@ -359,7 +359,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
             tone="info"
             variant="light"
             padding="xs"
-            style={{ flexShrink: 0, borderRadius: 0, borderBottom: '1px solid var(--mullion-builder-border)' }}
+            style={{ flexShrink: 0, borderRadius: 0, borderBottom: '1px solid var(--mullion-color-border)' }}
           >
             <Text size="xs" align="center">
               {tr('lb_canvas_editing_pre', 'Editing ')}
@@ -380,7 +380,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
             flex: 1,
             overflow: 'hidden',
             // [P81-B] The builder's own ground round the artboard, as its panels stand on theirs.
-            background: 'var(--mullion-builder-background)',
+            background: 'var(--mullion-color-background)',
             // Centre the preview frame when a preset constrains width
             display: 'flex',
             flexDirection: 'column',
@@ -514,8 +514,8 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
             paddingInline="md"
             paddingBlock={6}
             style={{
-              borderTop: '1px solid var(--mullion-builder-border)',
-              background: 'var(--mullion-builder-surface)',
+              borderTop: '1px solid var(--mullion-color-border)',
+              background: 'var(--mullion-color-surface)',
               flexShrink: 0,
             }}
           >
@@ -645,8 +645,8 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
             paddingBlock={6}
             data-testid="preview-preset-bar"
             style={{
-              borderTop: '1px solid var(--mullion-builder-border)',
-              background: 'var(--mullion-builder-surface)',
+              borderTop: '1px solid var(--mullion-color-border)',
+              background: 'var(--mullion-color-surface)',
               flexShrink: 0,
             }}
           >

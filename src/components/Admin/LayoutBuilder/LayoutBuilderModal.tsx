@@ -14,7 +14,6 @@ import {
   useLayoutBuilderState,
   createEmptyTemplate,
 } from '@/hooks/useLayoutBuilderState';
-import { useBuilderShellColors } from '@/hooks/useBuilderShellColors';
 import { useGetSettings } from '@/services/settingsQuery';
 import { BRAND_THEME_ID, getThemeEntry, Group, Text, Box, Button, ActionIcon, MullionProvider, notify, Tooltip, Modal, Divider, UI_HOOKS, useMullionTheme } from '@/ui';
 import { useLatestRef } from '@mullion/shared-utils';
@@ -138,7 +137,6 @@ export function LayoutBuilderModal({
     : undefined;
   const { data: chromeSettings } = useGetSettings(apiClient, settingsSpaceId);
   const applyThemeEverywhere = chromeSettings?.applyThemeEverywhere === true;
-  const shellColors = useBuilderShellColors(applyThemeEverywhere);
   const chromeScheme = getThemeEntry(applyThemeEverywhere ? themeId : BRAND_THEME_ID).colorScheme;
   const [isSaving, setIsSaving] = useState(false);
   // [P81-B] Slots whose file failed to load, reported by the canvas and shown on their Layers rows.
@@ -154,33 +152,18 @@ export function LayoutBuilderModal({
   }, []);
   const missingMedia = useMemo(() => ({ slots: missingSlots, report: reportMissing }), [missingSlots, reportMissing]);
 
+  // [P81-D] The builder's surfaces read the framework's tokens, which its nested provider paints in the chrome's
+  // palette. The segmented control's track takes a step off the panels' `surface` (designer, 2026-11-03, §4.7).
   const builderShellVars = useMemo(
-    () => ({
-      '--mullion-builder-surface': shellColors.surface,
-      '--mullion-builder-surface-2': shellColors.surface2,
-      // [P81-B] The builder's panels stand on `surface`, the segmented control's own track, so its options read as
-      // loose words; the track takes a step off it here (designer, 2026-11-03, the builder pass §4.7).
-      [UI_HOOKS.segmentedTrack]: shellColors.surface2,
-      '--mullion-builder-surface-3': shellColors.surface3,
-      '--mullion-builder-background': shellColors.background,
-      '--mullion-builder-border': shellColors.border,
-      '--mullion-builder-border-muted': shellColors.borderMuted,
-      '--mullion-builder-text': shellColors.text,
-      '--mullion-builder-text-muted': shellColors.textMuted,
-      '--mullion-builder-text-muted-2': shellColors.textMuted2,
-      '--mullion-builder-accent': shellColors.accent,
-      '--mullion-builder-accent-soft': shellColors.accentSoft,
-      '--mullion-builder-icon-hover': shellColors.iconHover,
-      '--mullion-builder-shadow': shellColors.shadow,
-      '--mullion-builder-scrollbar': shellColors.scrollbar,
-    }) as CSSProperties,
-    [shellColors],
+    () => ({ [UI_HOOKS.segmentedTrack]: 'var(--mullion-color-surface2)' }) as CSSProperties,
+    [],
   );
 
   const dockTheme = useMemo(
     () => ({
       name: `mullion-builder-shell-${chromeScheme}`,
-      className: 'dockview-theme-mullion',
+      // The scheme class picks the scrollbar's strength in builder.css.
+      className: `dockview-theme-mullion dockview-theme-mullion-${chromeScheme}`,
     }),
     [chromeScheme],
   );
@@ -607,8 +590,8 @@ export function LayoutBuilderModal({
           display: 'flex',
           flexDirection: 'column',
           height: '100%',
-          background: 'var(--mullion-builder-surface)',
-          color: 'var(--mullion-builder-text)',
+          background: 'var(--mullion-color-surface)',
+          color: 'var(--mullion-color-text)',
         }}
       >
         {/* ── Header Bar ── */}
@@ -617,8 +600,8 @@ export function LayoutBuilderModal({
           paddingInline="md"
           paddingBlock="xs"
           style={{
-            borderBottom: '1px solid var(--mullion-builder-border)',
-            background: 'var(--mullion-builder-surface)',
+            borderBottom: '1px solid var(--mullion-color-border)',
+            background: 'var(--mullion-color-surface)',
             flexShrink: 0,
           }}
         >

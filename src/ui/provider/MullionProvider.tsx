@@ -2,10 +2,10 @@
  * `MullionProvider` (P79-A): one provider for scope, tokens, colour scheme,
  * portal container, lock and follow, persistence and runtime themes.
  *
- * It replaces five workarounds that exist because Mantine's provider does not
+ * It replaced five workarounds that existed because Mantine's provider did not
  * model a tree boundary: `ThemeContext`'s variable injection, `OverlayRootSync`,
  * `AdminChromeProvider`, `adminChromeStyles()` and the `--mullion-builder-*`
- * bridge. The rule that makes it work is simple: every element the provider
+ * bridge, all deleted in P81-D. The rule that makes it work is simple: every element the provider
  * paints, inline children and portaled overlays alike, sits under an element
  * carrying this provider's tokens, and both the tokens and the component
  * sheet (P79-B, `../styles/uiStyles.ts`) arrive by stylesheet in whichever

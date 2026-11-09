@@ -71,8 +71,8 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
         display: 'flex',
         flexDirection: 'column',
         padding: 'var(--mullion-spacing-sm)',
-        background: 'var(--mullion-builder-surface)',
-        color: 'var(--mullion-builder-text)',
+        background: 'var(--mullion-color-surface)',
+        color: 'var(--mullion-color-text)',
         overflow: 'hidden',
       }}
     >

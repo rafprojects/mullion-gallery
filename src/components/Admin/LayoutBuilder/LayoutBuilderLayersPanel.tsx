@@ -115,8 +115,8 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
         flexDirection: 'column',
         height: '100%',
         overflow: 'hidden',
-        background: 'var(--mullion-builder-surface)',
-        color: 'var(--mullion-builder-text)',
+        background: 'var(--mullion-color-surface)',
+        color: 'var(--mullion-color-text)',
       }}
     >
       {/* Slot toolbar. [P81-B] Neutral, as the header's controls are; Delete too, by rule 22, since Undo restores it. */}
@@ -126,7 +126,7 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
           paddingInline={6}
           paddingBlock={4}
           style={{
-            borderBottom: '1px solid var(--mullion-builder-border)',
+            borderBottom: '1px solid var(--mullion-color-border)',
             flexShrink: 0,
           }}
         >
@@ -216,7 +216,7 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
       )}
 
       {/* Layer search filter */}
-      <div style={{ padding: '4px 6px', borderBottom: '1px solid var(--mullion-builder-border)', flexShrink: 0 }}>
+      <div style={{ padding: '4px 6px', borderBottom: '1px solid var(--mullion-color-border)', flexShrink: 0 }}>
         <TextInput
           size="xs"
           placeholder={tr('lb_layers_filter_ph', 'Filter layers…')}
