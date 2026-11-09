@@ -246,10 +246,15 @@ export function LayoutBuilderModal({
   }, [opened, migrateGroupsRef]);
 
   // ── A11y announce helper ──
+  // [P81-D] One clearing timer, cancelled by the next announcement and on unmount: a builder closed within the 3s
+  // set state after it was gone, which a test sees as an error after its environment is torn down.
+  const announceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(announceTimer.current), []);
   const announce = useCallback((msg: string) => {
     setA11yAnnouncement(msg);
     // Clear after screen reader has time to read it
-    setTimeout(() => setA11yAnnouncement(''), 3000);
+    clearTimeout(announceTimer.current);
+    announceTimer.current = setTimeout(() => setA11yAnnouncement(''), 3000);
   }, []);
 
   // ── Close with dirty guard ──
