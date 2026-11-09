@@ -1,9 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useRef, memo } from 'react';
-
-// The memo worked around Mantine's SegmentedControl, whose ref callbacks set state and
-// looped under rapid re-renders. [P81-A] The framework's measures in a layout effect
-// instead, so P81-D deletes the workaround.
-const StableSegmentedControl = memo(SegmentedControl);
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -246,8 +241,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
     moveByKeyboard,
   } = useMediaDisplay({ media, setMedia, apiClient, campaignId, queryClient, onCampaignsUpdated, orphanFilter, usageSummary, usageSummaryLoading, sortMode, viewMode, listPage, setListPage });
 
-  // Stable data arrays for SegmentedControl — new array references on every render can trigger
-  // Mantine's internal ref-measurement loop and cause infinite setState cycles under rapid updates.
+  // Stable data arrays for SegmentedControl, rebuilt only when the labels change.
   const viewModeData = useMemo(() => [
     // Icon-only segments are named, since a tooltip gives assistive tech nothing (P81-A).
     { value: 'grid', 'aria-label': t('admin_media_view_grid', 'Grid View'), label: <Tooltip label={t('admin_media_view_grid', 'Grid View')}><Box><IconLayoutGrid size={16} /></Box></Tooltip> },
@@ -292,7 +286,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
         </Group>
         <Group gap="sm" wrap="wrap" style={{ flex: '1 1 auto', justifyContent: 'flex-end' }}>
           {/* View Mode Toggle */}
-          <StableSegmentedControl
+          <SegmentedControl
             size="xs"
             value={viewMode}
             onChange={handleViewModeChange}
@@ -301,7 +295,7 @@ export default function MediaTab({ campaignId, apiClient, onCampaignsUpdated, on
           />
           {/* Card Size (only for grid modes) */}
           {viewMode !== 'list' && (
-            <StableSegmentedControl
+            <SegmentedControl
               size="xs"
               value={cardSize}
               onChange={handleCardSizeChange}

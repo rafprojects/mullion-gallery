@@ -1,19 +1,16 @@
 /**
  * Component tokens and framework constants (P78-C).
  *
- * The adapter derives per-component colours from the resolved palette inside
- * 31 Mantine override blocks: the checkbox border from `borderStrong`, tab
- * colours from `textMuted` and `text`, option checked colours from
- * `primaryFill` and `primaryOnFill`, input focus from `primaryStroke`. Those
- * are theme decisions living in a translation layer, which is why the 1.4.11
- * audit has to know which Mantine variable an affordance reads in order to
+ * The Mantine adapter derived per-component colours from the resolved palette
+ * inside 31 override blocks: the checkbox border from `borderStrong`, tab
+ * colours from `textMuted` and `text`, input focus from `primaryStroke`. Those
+ * were theme decisions living in a translation layer, which is why the 1.4.11
+ * audit had to know which Mantine variable an affordance read in order to
  * audit it.
  *
- * The in-house framework will read tokens rather than an adapter, so the
- * derivations move here, where the audits can name them. Nothing reads these
- * yet: the adapter stays authoritative until Phase 81 deletes it, and this
- * tier is emitted alongside the role tokens so Phase 79 has something to read
- * on its first day.
+ * The framework reads tokens rather than an adapter, so the derivations live
+ * here, where the audits can name them. P81-D deleted the adapter; these are
+ * the only source.
  *
  * Two tiers, and the difference matters. **Component tokens** derive from role
  * tokens per theme and a theme may override one. **Framework constants** are
@@ -60,10 +57,9 @@ export const COMPONENT_TOKEN_DERIVATIONS = {
   'tab-active-color': (rc) => rc.text,
   'tab-indicator-color': (rc) => rc.primaryStroke,
 
-  // Select options. Lifted from `Select.styles`, where the checked pair rides
-  // on the dropdown as custom properties because the dropdown may be portaled.
-  'option-checked-bg': (rc) => rc.primaryFill,
-  'option-checked-color': (rc) => rc.primaryOnFill,
+  // [P81-D] The checked-option pair (`option-checked-bg`, `option-checked-color`) is retired: the framework's
+  // select marks the chosen option with a check and `primary-text` rather than a fill (P80-B), and its only
+  // readers were the Mantine adapter and `chrome-portable.scss`.
 
   // Menu and Select dropdowns. Lifted from `Menu.styles.dropdown` and
   // `Select.styles.dropdown`, which set the same pair. The audit needs these

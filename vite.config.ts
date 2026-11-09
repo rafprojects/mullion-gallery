@@ -11,8 +11,8 @@ import type { Plugin } from 'postcss'
 /**
  * P81-F: every rem in a stylesheet we own becomes rem times `--mullion-scale`,
  * so one step is the same physical size whatever the host sets its root to.
- * Mantine's sheet already multiplies by its own `--mantine-scale` and is left
- * alone; dockview's is ours to correct because the Layout Builder paints it.
+ * Other packages' sheets are left alone; dockview's is ours to correct
+ * because the Layout Builder paints it.
  */
 const REM = /(-?\d*\.?\d+)rem\b/g
 function remScale(): Plugin {
@@ -38,28 +38,9 @@ function resolveVendorChunk(id: string): string | undefined {
     return 'vendor-dockview'
   }
 
-  if (matchesAny([
-    '@mantine/core',
-    '@mantine/form',
-    '@mantine/modals',
-    '@mantine/notifications',
-    '@floating-ui/',
-  ])) {
-    return 'vendor-mantine-core'
-  }
-
-  if (matchesAny([
-    '@mantine/',
-    'react-transition-group',
-    'react-remove-scroll',
-    'react-remove-scroll-bar',
-    'react-style-singleton',
-    'use-callback-ref',
-    'use-sidecar',
-    'tabbable',
-    'aria-hidden',
-  ])) {
-    return 'vendor-mantine-helpers'
+  // [P81-D] Base UI's positioning; it shared Mantine's chunk until Mantine left.
+  if (matchesAny(['@floating-ui/'])) {
+    return 'vendor-floating'
   }
 
   if (matchesAny(['@tabler/icons-react'])) {

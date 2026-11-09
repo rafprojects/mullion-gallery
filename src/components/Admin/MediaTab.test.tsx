@@ -530,8 +530,7 @@ describe('MediaTab', () => {
       open = vi.fn();
       setRequestHeader = vi.fn();
       send = vi.fn(() => {
-        // Fire onload asynchronously to avoid synchronous state cascades
-        // that trigger Mantine SegmentedControl's setState-in-ref-callback loop.
+        // Fire onload asynchronously, as a real request does, to avoid synchronous state cascades.
         Promise.resolve().then(() => {
           if (this.upload.onprogress) {
             this.upload.onprogress({ lengthComputable: true, loaded: 5, total: 10 } as ProgressEvent);
