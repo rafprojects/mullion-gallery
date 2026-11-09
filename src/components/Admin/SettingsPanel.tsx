@@ -204,36 +204,37 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
       value={activeTab}
       onChange={setActiveTab}
     >
-      {/* Scrolls rather than wraps when the drawer is narrower than its nine tabs. */}
+      {/* Scrolls rather than wraps when the drawer is narrower than its nine tabs. Each icon repeats its tab's name,
+          so it is hidden from assistive technology (P81-E). */}
       <Tabs.List scrollable>
-        <Tabs.Tab value="appearance" leftSection={<IconSettings size={16} />}>
+        <Tabs.Tab value="appearance" leftSection={<IconSettings size={16} aria-hidden />}>
           {t('set_tab_appearance', 'Appearance')}
         </Tabs.Tab>
-        <Tabs.Tab value="cards" leftSection={<IconLayoutGrid size={16} />}>
+        <Tabs.Tab value="cards" leftSection={<IconLayoutGrid size={16} aria-hidden />}>
           {t('set_tab_cards', 'Campaign Cards')}
         </Tabs.Tab>
-        <Tabs.Tab value="gallery-layout" leftSection={<IconPhoto size={16} />}>
+        <Tabs.Tab value="gallery-layout" leftSection={<IconPhoto size={16} aria-hidden />}>
           {t('set_tab_gallery_layout', 'Gallery Layout')}
         </Tabs.Tab>
-        <Tabs.Tab value="gallery-style" leftSection={<IconPalette size={16} />}>
+        <Tabs.Tab value="gallery-style" leftSection={<IconPalette size={16} aria-hidden />}>
           {t('set_tab_gallery_style', 'Gallery Style')}
         </Tabs.Tab>
-        <Tabs.Tab value="gallery-navigation" leftSection={<IconArrowsHorizontal size={16} />}>
+        <Tabs.Tab value="gallery-navigation" leftSection={<IconArrowsHorizontal size={16} aria-hidden />}>
           {t('set_tab_gallery_nav', 'Gallery Navigation')}
         </Tabs.Tab>
-        <Tabs.Tab value="viewer" leftSection={<IconEye size={16} />}>
+        <Tabs.Tab value="viewer" leftSection={<IconEye size={16} aria-hidden />}>
           {t('set_tab_viewer', 'Campaign Viewer')}
         </Tabs.Tab>
-        <Tabs.Tab value="typography" leftSection={<IconTypography size={16} />}>
+        <Tabs.Tab value="typography" leftSection={<IconTypography size={16} aria-hidden />}>
           {t('set_tab_typography', 'Typography')}
         </Tabs.Tab>
         {!isSpaceMode && isSystemAdmin && (
-          <Tabs.Tab value="integrations" leftSection={<IconPlugConnected size={16} />}>
+          <Tabs.Tab value="integrations" leftSection={<IconPlugConnected size={16} aria-hidden />}>
             {t('set_tab_integrations', 'Integrations')}
           </Tabs.Tab>
         )}
         {isSystemAdmin && settings.advancedSettingsEnabled && (
-          <Tabs.Tab value="system-admin" leftSection={<IconAdjustments size={16} />}>
+          <Tabs.Tab value="system-admin" leftSection={<IconAdjustments size={16} aria-hidden />}>
             {t('set_tab_system_admin', 'System & Admin')}
           </Tabs.Tab>
         )}

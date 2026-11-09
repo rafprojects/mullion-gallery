@@ -205,6 +205,21 @@ describe('SettingsPanel', () => {
     expect(screen.getByRole('tab', { name: /Gallery Layout/i })).toBeDefined();
   });
 
+  // [P81-E] Each tab is named by its word alone: the icon beside it repeats it, so assistive technology skips it.
+  it('hides each tab\'s icon from assistive technology', async () => {
+    render(
+      <SettingsPanel opened={true} apiClient={apiClient} onClose={onClose} onNotify={onNotify} initialSettings={seedSettings} />
+    );
+    await waitForTabs();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.length).toBeGreaterThanOrEqual(7);
+    for (const tab of tabs) {
+      const icon = tab.querySelector('svg');
+      expect(icon, tab.textContent ?? '').not.toBeNull();
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
+    }
+  });
+
   // [P81-B] Its buttons were inside the heading that names it, and were read as part of the name.
   it('is named by its heading alone, with its buttons beside it', async () => {
     render(
