@@ -1,8 +1,7 @@
 /**
  * The presentational set under the framework's own provider (P79-C).
  *
- * `parameters: { mullion: true }` swaps Storybook's decorator from Mantine's
- * provider to `MullionProvider`, so everything here renders against the
+ * Every story renders under `MullionProvider` (since P81-C, the only decorator), so everything here renders against the
  * `--mullion-*` tokens and the framework's stylesheet with no Mantine in the
  * tree. The theme picker in the toolbar switches the provider's theme, which
  * is the thing worth looking at: nothing below names a colour, so every
@@ -76,7 +75,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 const meta = {
   title: 'Framework/Presentational set',
-  parameters: { mullion: true, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
 } satisfies Meta;
 
 export default meta;

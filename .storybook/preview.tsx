@@ -1,23 +1,16 @@
 import React from 'react';
-import { MantineProvider } from '@mantine/core';
-import '@mantine/core/styles.css';
 import type { Preview } from '@storybook/react-vite';
 import { MullionProvider } from '../src/ui';
 
 /**
- * Two providers, chosen per story.
- *
- * A story marked `parameters: { mullion: true }` renders under
- * `MullionProvider` alone: the framework's components read `--mullion-*`
- * tokens and its own stylesheet, and putting Mantine's provider around them
- * would prove the wrong thing (P79-C). Every other story keeps Mantine's
- * provider, because every other story still renders Mantine components.
- * Phase 81 deletes the second branch with the last of them.
+ * Every story renders under `MullionProvider`: the framework's components read `--mullion-*` tokens and its own
+ * stylesheet. [P81-C] The second branch, Mantine's provider for stories that still rendered Mantine components, went
+ * with the last of them; the `mullion` parameter that chose between the two has no meaning left.
  */
 const preview: Preview = {
   globalTypes: {
     mullionTheme: {
-      description: 'Framework theme (stories under MullionProvider)',
+      description: 'Framework theme',
       defaultValue: 'default-dark',
       toolbar: {
         title: 'Theme',
@@ -34,14 +27,11 @@ const preview: Preview = {
           <Story />
         </div>
       );
-      if (context.parameters.mullion) {
-        return (
-          <MullionProvider theme={context.globals.mullionTheme as string} scope="document">
-            {body}
-          </MullionProvider>
-        );
-      }
-      return <MantineProvider defaultColorScheme="light">{body}</MantineProvider>;
+      return (
+        <MullionProvider theme={context.globals.mullionTheme as string} scope="document">
+          {body}
+        </MullionProvider>
+      );
     },
   ],
   parameters: {

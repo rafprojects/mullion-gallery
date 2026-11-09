@@ -2,8 +2,7 @@
  * The notification and confirmation managers under the framework's own
  * provider (P80-C).
  *
- * `parameters: { mullion: true }` swaps Storybook's decorator from Mantine's
- * provider to `MullionProvider`, so the toast viewport portals into the
+ * Every story renders under `MullionProvider` (since P81-C, the only decorator), so the toast viewport portals into the
  * provider's container and reads `--mullion-*` tokens with no Mantine in the
  * tree. Switching the theme in the toolbar is the thing worth doing: nothing
  * below names a colour.
@@ -34,7 +33,7 @@ import {
 
 const meta = {
   title: 'Framework/Managers',
-  parameters: { mullion: true, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
 } satisfies Meta;
 
 export default meta;

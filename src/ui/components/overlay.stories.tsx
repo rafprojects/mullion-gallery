@@ -1,8 +1,7 @@
 /**
  * The overlays under the framework's own provider (P80-A).
  *
- * `parameters: { mullion: true }` swaps Storybook's decorator from Mantine's
- * provider to `MullionProvider`, so every popup here portals into the
+ * Every story renders under `MullionProvider` (since P81-C, the only decorator), so every popup here portals into the
  * provider's container and reads `--mullion-*` tokens with no Mantine in the
  * tree. Switching the theme in the toolbar is the thing worth doing: nothing
  * below names a colour, so a drawer, a menu's hover tint and a tooltip should
@@ -32,7 +31,7 @@ import {
 
 const meta = {
   title: 'Framework/Overlays',
-  parameters: { mullion: true, layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen' },
 } satisfies Meta;
 
 export default meta;
