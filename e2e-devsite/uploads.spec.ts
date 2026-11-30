@@ -42,7 +42,7 @@ test('UP1: a dropped connection keeps three files to retry, and the retry brings
   await page.goto('/');
   await page.getByRole('button', { name: 'Admin menu' }).click();
   await page.getByRole('menuitem', { name: 'Admin Panel' }).click();
-  await page.getByRole('button', { name: `More actions for ${TITLE}` }).click();
+  await page.getByRole('button', { name: `More actions for ${TITLE}`, exact: true }).click();
   await page.getByRole('menuitem', { name: 'Add media' }).click();
   const dialog = page.getByRole('dialog', { name: /Add media/i });
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), dialog.getByRole('button', { name: /Choose file/i }).click()]);
