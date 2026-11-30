@@ -5,9 +5,8 @@
  * photos are made fresh for each run, so the near-duplicate check has nothing to say, and removed afterwards.
  */
 import { test, expect } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
 import { deleteAttachmentsThroughSite, qaCampaign, rest, shotsDir } from './wp';
+import { freshPhotos } from './upload-helpers';
 
 const TITLE = 'Mullion QA: uploads';
 let campaignId = 0;
@@ -24,27 +23,6 @@ test.afterEach(async ({ page }) => {
   await deleteAttachmentsThroughSite(page.request, added.flatMap((m) => (m.attachmentId ? [m.attachmentId] : [])));
 });
 test.use({ viewport: { width: 1280, height: 900 } });
-
-/** Three small photos with content of their own, made for this run. */
-function freshPhotos(dir: string): string[] {
-  mkdirSync(dir, { recursive: true });
-  const stamp = Date.now();
-  const script = [
-    'import sys, random',
-    'from PIL import Image, ImageDraw',
-    'for i, path in enumerate(sys.argv[1:]):',
-    '    random.seed(f"{path}")',
-    '    img = Image.new("RGB", (600, 400), tuple(random.randrange(256) for _ in range(3)))',
-    '    d = ImageDraw.Draw(img)',
-    '    for _ in range(40):',
-    '        x0, y0 = random.randrange(560), random.randrange(360)',
-    '        d.rectangle([x0, y0, x0 + random.randrange(1, 200), y0 + random.randrange(1, 150)], fill=tuple(random.randrange(256) for _ in range(3)))',
-    '    img.save(path, quality=90)',
-  ].join('\n');
-  const paths = [1, 2, 3].map((n) => `${dir}/qa-upload-${stamp}-${n}.jpg`);
-  execFileSync('python3', ['-c', script, ...paths]);
-  return paths;
-}
 
 test('UP1: a dropped connection keeps three files to retry, and the retry brings each in once', async ({ page, context }, testInfo) => {
   const photos = freshPhotos(testInfo.outputDir);
