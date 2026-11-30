@@ -7,7 +7,7 @@
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-import { qaCampaign, rest, shotsDir, wp } from './wp';
+import { deleteAttachmentsThroughSite, qaCampaign, rest, shotsDir } from './wp';
 
 const TITLE = 'Mullion QA: uploads';
 let campaignId = 0;
@@ -16,13 +16,12 @@ test.beforeAll(() => { campaignId = qaCampaign(TITLE, { photos: 1, spaceId: 1 })
 test.beforeEach(() => {
   mediaBefore = rest<{ items: Array<{ id: string }> }>('GET', `/campaigns/${campaignId}/media`).data.items.map((m) => m.id);
 });
-test.afterEach(() => {
-  // Remove what the check added: the campaign's new media items, then their attachments.
+test.afterEach(async ({ page }) => {
+  // Remove what the check added: the campaign's new media items, then their attachments and files, through the site.
   const now = rest<{ items: Array<{ id: string; attachmentId?: number }> }>('GET', `/campaigns/${campaignId}/media`).data.items;
-  for (const item of now.filter((m) => !mediaBefore.includes(m.id))) {
-    rest('DELETE', `/campaigns/${campaignId}/media/${item.id}`);
-    if (item.attachmentId) wp('post', 'delete', String(item.attachmentId), '--force');
-  }
+  const added = now.filter((m) => !mediaBefore.includes(m.id));
+  for (const item of added) rest('DELETE', `/campaigns/${campaignId}/media/${item.id}`);
+  await deleteAttachmentsThroughSite(page.request, added.flatMap((m) => (m.attachmentId ? [m.attachmentId] : [])));
 });
 test.use({ viewport: { width: 1280, height: 900 } });
 

@@ -3,6 +3,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import type { APIRequestContext } from '@playwright/test';
 
 const WP_PATH = process.env.MULLION_DEVSITE_WP_PATH;
 
@@ -121,6 +122,19 @@ export function rest<T = unknown>(method: string, route: string, body?: unknown,
     `echo wp_json_encode(['status' => $res->get_status(), 'data' => rest_get_server()->response_to_data($res, false)]);`,
   ].join(' ');
   return JSON.parse(wp('eval', php, `--user=${user}`)) as { status: number; data: T };
+}
+
+/**
+ * Delete attachments through the site itself, with the signed-in administrator's session. WP-CLI runs as the user, who
+ * cannot remove the files the web server wrote, so its deletes left every upload's photos behind (P81-I, I23).
+ */
+export async function deleteAttachmentsThroughSite(request: APIRequestContext, ids: number[]): Promise<void> {
+  if (ids.length === 0) return;
+  const nonce = (await (await request.get('/wp-admin/admin-ajax.php?action=rest-nonce')).text()).trim();
+  for (const id of ids) {
+    const res = await request.delete(`/wp-json/wp/v2/media/${id}?force=true`, { headers: { 'X-WP-Nonce': nonce } });
+    if (!res.ok() && res.status() !== 404) throw new Error(`Deleting attachment ${id} answered ${res.status()}: ${await res.text()}`);
+  }
 }
 
 /** The media library's images, oldest first: the photos the checks put in their campaigns. */
