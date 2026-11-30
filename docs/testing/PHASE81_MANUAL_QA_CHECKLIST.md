@@ -26,6 +26,21 @@ This is the working checklist for the part of [PHASE81_MANUAL_QA_RUNBOOK.md](PHA
 
 - [x] **The build to check is deployed.** If the dev site does not run the branch's latest commit, run `npm run build:wp` and then `./update_dev_plugin.sh` from the repository (the script asks for your sudo password). Write the commit (`git log -1 --format=%h`) in each sitting's record.
 - [x] **It is the Pro build.** `cat ~/wordpress/wp-content/plugins/mullion-gallery/assets/mullion-edition.json` shows `"premium": true`. `npm run build:wp` builds Pro unless `MULLION_PREMIUM=false` is set. BF3 needs the Pro build.
+- [ ] **Pro is switched on.** The Pro build is not enough on its own: the site also needs a licence, which on the dev site is a fake one. This command prints `bool(true)`:
+  ```bash
+  wp --path=$HOME/wordpress eval 'var_dump(Mullion_License::can_use_premium_code());'
+  ```
+  If it prints `bool(false)`, check that `~/wordpress/wp-content/mu-plugins/mullion-fake-pro.php` holds `add_filter( 'mullion_license_is_pro', '__return_true' );` (see `docs/guides/PRO_FEATURES.md`). Text layers (R12, T6, M10, M11) and the breakpoints (M13) need it. (Added 2026-11-30: the old switch still used the filter's name from before the rename, so Pro was off for every sitting.)
+- [ ] **The web server can write to wp-content.** Since an Apache update on 2026-11-27, Apache's service makes the home folder read-only, and WordPress lives in it, so every upload and the ZIP export fail. This command lists `/home/pointer/wordpress/wp-content`:
+  ```bash
+  systemctl show apache2 -p ReadWritePaths
+  ```
+  If it does not, add the exception and restart Apache:
+  ```bash
+  sudo mkdir -p /etc/systemd/system/apache2.service.d
+  printf '[Service]\nReadWritePaths=/home/pointer/wordpress/wp-content\n' | sudo tee /etc/systemd/system/apache2.service.d/wordpress-home.conf
+  sudo systemctl daemon-reload && sudo systemctl restart apache2
+  ```
 - [x] **The database is backed up,** so anything a check changes can be put back:
   ```bash
   mkdir -p ~/projects/mullion-gallery-work/research/p81-manual-qa
@@ -200,6 +215,7 @@ To use it: in DevTools' **Network** tab, open the throttling menu (it reads "No 
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30, from the interview: the gallery icon was visible in the row. NVDA never reached or named it, and hovering it showed no tooltip.
 
 ```text
 
@@ -221,6 +237,7 @@ To use it: in DevTools' **Network** tab, open the throttling menu (it reads "No 
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30: the sitting's date is not known, so this may have run after 2026-11-27, when the server stopped being able to write uploads. The missing reason line and Retry may come from that, since the server refused the files. Redo once uploads work. The long Tab path from the toast to its Open is a fault either way.
 
 ```text
 
@@ -241,6 +258,7 @@ To use it: in DevTools' **Network** tab, open the throttling menu (it reads "No 
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30, from the interview: the Edit button's reading passes as it is (the user's decision). The ZIP export's 404 is a fault of the product, not the dev site: a browser probe on 2026-11-30, after uploads worked again, saw the same 404, and the server's log shows the ZIP failing to build (P81-I, I22). Redo that step once I22 is fixed.
 
 ```text
 
@@ -317,6 +335,7 @@ To use it: in DevTools' **Network** tab, open the throttling menu (it reads "No 
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30, from the interview: after one Ctrl+Z on a slot auto-filled with the campaign's photo, the whole slot vanished from the canvas and Layers, while the history still showed "Add slot" as active; the next undo was spent on it. "Jump to initial state, button" is the expected reading. "Current step" and the history's look were not checked.
 
 ```text
 
@@ -336,6 +355,7 @@ To use it: in DevTools' **Network** tab, open the throttling menu (it reads "No 
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30, from the interview: the builder should say "layer" everywhere, never "slot": "Add layer", "Layer 1", "Properties · Layer". The icon before each layer's name tells a media layer from a text layer and any other kind. The upload failures here are the server's (see "The web server can write to wp-content"); "Choose" reads "Replace" once a slot has a photo.
 
 ```text
 
@@ -352,6 +372,7 @@ To use it: in DevTools' **Network** tab, open the throttling menu (it reads "No 
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30: counted as a pass. NVDA does not pause between an item's name, its state and its position, and the page cannot add one; the state itself was read right on every item.
 
 ```text
 
@@ -418,6 +439,7 @@ To use it: in DevTools' **Network** tab, open the throttling menu (it reads "No 
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30: counted as a pass, with a follow-up. The name, role and value were right; the trailing "L delete" is the guide's key hints read without their meaning, which should read as words (for example "L to lock, Delete to remove") or not at all.
 
 ```text
 
@@ -453,6 +475,7 @@ To use it: in DevTools' **Network** tab, open the throttling menu (it reads "No 
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30: a signed-out visitor is never sent private campaigns, so the locked card cannot appear in a private window. The user's decision (2026-11-30): each private campaign gets a "Hide" toggle. Hidden, only people with access ever see it. Not hidden (the default, for new and existing campaigns), everyone, signed out included, sees it as a locked card, a teaser. R20 and R21 wait for that. The gallery's existing Access mode switch (Lock or Hide, above the gallery for admins) is gallery-wide, and works only on what the server sends.
 
 ```text
 
@@ -471,6 +494,7 @@ To use it: in DevTools' **Network** tab, open the throttling menu (it reads "No 
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30: blocked as R20 is; see its notes.
 
 ```text
 
@@ -558,11 +582,13 @@ For each header: all its buttons and the close are visible, and nothing overlaps
 - [x] Settings after changing one setting (a change adds buttons to its header). Leave without saving.
 - [x] Keyboard Shortcuts, if the phone layout offers it. If it does not, say so in the notes.
 - [ ] Open a card's dots menu. **See:** Delete in a group of its own, after a separator line.  - Delete isn't there
+- [ ] (Added 2026-11-30, since the step above did not say which card.) In the Admin Panel, open a campaign card's dots menu, the one T2 used. **See:** Delete in a group of its own, after a separator line.
 
 **Result:** Not done
 
 **Notes:**
 - There are no keyboard shortcuts
+- Agent, 2026-11-30, from the interview: the menu checked above was the dots menu inside an opened campaign (the viewer's), which has no Delete. The Admin Panel card's menu, which T2 used, has Delete in red; whether it sits after a separator is still to check.
 
 ```text
 
@@ -574,6 +600,7 @@ For each header: all its buttons and the close are visible, and nothing overlaps
 
 - [x] On the tablet, open the manual layout (Admin Panel, **Layouts**, its Edit). Add a slot if there is none, and tap it to select it.
 - [ ] Set the zoom to 25%, 100% and 400% in turn, from the footer's zoom control. At each, tap every button of the slot toolbar. Use the builder's Undo after any tap that changes the layout.  - there are no zoom controls.  There's a zoom button that says 100%, does nothing with tap nor tap&swipe in any direction.  To it's left is a expand/full looking button, centers the canvas, the zoom button then says 51%.  Tapping zoom button then resets it and the view to 100%
+- [ ] (Added 2026-11-30: the footer has no zoom buttons, so the step above could not be done.) Zoom with two fingers on the canvas. The footer's readout shows the zoom, and tapping it returns to 100%. Go to about 25%, 100% and 400% in turn, and at each tap every button of the slot toolbar, using the builder's Undo after any tap that changes the layout. If pinching does nothing, write so in the notes.
 
 | Each toolbar button takes the tap | 25% | 100% | 400% |
 |---|---|---|---|
@@ -584,6 +611,7 @@ For each header: all its buttons and the close are visible, and nothing overlaps
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30, from the interview: pinching was not tried.
 
 ```text
 
@@ -669,7 +697,7 @@ For each header: all its buttons and the close are visible, and nothing overlaps
 - [x] Choose another tab, such as **Gallery Style**, and try to drag sideways on a number field's label. **See:** nothing drags. Only Typography's labels drag.
 - [x] Leave Settings without saving.
 
-**Result:** Not done
+**Result:** Pass (confirmed in the interview, 2026-11-30)
 
 **Notes:**
 
@@ -688,7 +716,7 @@ For each header: all its buttons and the close are visible, and nothing overlaps
 - [x] **See:** the page's scrollbar goes away once when the menu opens, and comes back once when it closes. It fails if the menu or the scrollbar keeps flickering.
 - [x] Put **Always show scrollbars** back as it was.
 
-**Result:** Not done
+**Result:** Pass (confirmed in the interview, 2026-11-30)
 
 **Notes:**
 
@@ -711,7 +739,7 @@ For each header: all its buttons and the close are visible, and nothing overlaps
 
 **Prep**
 
-- [ ] Capture on the deployed build. In WSL, from the repository, run the two specs one at a time (never two Playwright runs at once). Both put back everything they change.
+- [x] Capture on the deployed build. In WSL, from the repository, run the two specs one at a time (never two Playwright runs at once). Both put back everything they change.
   ```bash
   export MULLION_DEVSITE_USER=... MULLION_DEVSITE_PASSWORD=...   # the /see-wp skill has them
   export MULLION_DEVSITE_WP_PATH=$HOME/wordpress
@@ -720,7 +748,7 @@ For each header: all its buttons and the close are visible, and nothing overlaps
   npx playwright test -c playwright.devsite.config.ts review-sheet.spec.ts
   npx playwright test -c playwright.devsite.config.ts settings-walk.spec.ts
   ```
-- [ ] Lay them out as two sheets:
+- [x] Lay them out as two sheets:
   ```bash
   W=~/projects/mullion-gallery-work
   S=$DEVSITE_OUT
@@ -739,12 +767,12 @@ Open `sheets/ir1-cover-<build>.png` and zoom in on the cover photo's two top cor
 
 | Theme | The corners follow the dialog's, with one even border |
 |---|---|
-| default-light | |
-| default-dark | |
-| solarized-light | |
-| darcula | |
+| default-light | ok|
+| default-dark | ok|
+| solarized-light | ok|
+| darcula |ok |
 
-**Result:** Not done
+**Result:** done
 
 **Notes:**
 
@@ -760,17 +788,19 @@ Open `sheets/st1-tabs-<build>.png`. Pass a cell when nothing is cut off at any e
 
 | Tab | Desktop | Phone |
 |---|---|---|
-| Appearance | | |
-| Campaign Cards | | |
-| Campaign Viewer | | |
-| Gallery Layout | | |
-| Gallery Navigation | | |
-| Gallery Style | | |
-| Typography | | |
+| Appearance | ok|ok |
+| Campaign Cards |ok |ok |
+| Campaign Viewer |ok | ok|
+| Gallery Layout |ok |ok |
+| Gallery Navigation |ok |ok |
+| Gallery Style | ok| ok|
+| Typography |ok |ok |
 
-**Result:** Not done
+**Result:** done
 
 **Notes:**
+- the bottom of the hook of the lowercase letter "g" in the "Save Changes" button gets cut off.  Might be simpler to just change the language to "Save", which should be self explanatory. 
+- Agent, 2026-11-30, from the interview: fix the clipped descender (it would cut other buttons and translations too) and relabel the button "Save".
 
 ```text
 
@@ -786,30 +816,31 @@ These checks have not been given to the browser suite yet. Each could be in a la
 
 **Sitting record**
 
-- Date:
-- Build (commit deployed):
-- Chrome version and OS:
+- Date: 11/30/26
+- Build (commit deployed):  ba4517b535c02188f282ab55477f3ac0d74e86e2
+- Chrome version and OS: 158.0.8127.88, Windows 11
 
 **Setup**
 
-- [ ] The manual layout exists (see Sitting 1's setup): Admin Panel, **Layouts**, **New Layout**, named "Mullion QA: manual layout".
-- [ ] You know where the site's theme is set: Settings, **Appearance**. Items M1 and M7 change it; write its current value here before you start: ________
+- [x] The manual layout exists (see Sitting 1's setup): Admin Panel, **Layouts**, **New Layout**, named "Mullion QA: manual layout".
+- [x] You know where the site's theme is set: Settings, **Appearance**. Items M1 and M7 change it; write its current value here before you start: ________
 
 ### M1. TY1: Typography with a saved theme and with none
 
 **Closes:** all of TY1.
 
-- [ ] On the front page, open Settings, **Appearance**, choose **solarized-light** and save.
-- [ ] Open **Typography** and open **Gallery Title**. **See:** its specimen in the theme's typeface, and its empty fields showing the theme's values followed by "· theme" (for example "22 · theme").
-- [ ] Put the theme back (Appearance, the value from the setup) and save.
-- [ ] In wp-admin, **Gallery Spaces**, create a space named "Mullion QA: no theme". Its Settings have never been saved.
-- [ ] In wp-admin, **Pages**, **Add New**: title "Mullion QA: no theme", content the shortcode `[mullion-gallery space="<the new space's slug>"]`. Publish it and open it.
-- [ ] In that gallery, open Settings, **Typography**, **Gallery Title**. **See:** the specimen in the typeface of the theme the gallery is drawn in, its empty fields showing that theme's values with "· theme", and nothing blank or broken. If the empty fields show anything else, write it in the notes.
-- [ ] Leave Settings without saving. Keep the space and page for the next run, or archive the space and trash the page. Say which in the notes.
+- [x] On the front page, open Settings, **Appearance**, choose **solarized-light** and save.
+- [x] Open **Typography** and open **Gallery Title**. **See:** its specimen in the theme's typeface, and its empty fields showing the theme's values followed by "· theme" (for example "22 · theme").
+- [x] Put the theme back (Appearance, the value from the setup) and save.
+- [x] In wp-admin, **Gallery Spaces**, create a space named "Mullion QA: no theme". Its Settings have never been saved.
+- [x] In wp-admin, **Pages**, **Add New**: title "Mullion QA: no theme", content the shortcode `[mullion-gallery space="<the new space's slug>"]`. Publish it and open it.
+- [x] In that gallery, open Settings, **Typography**, **Gallery Title**. **See:** the specimen in the typeface of the theme the gallery is drawn in, its empty fields showing that theme's values with "· theme", and nothing blank or broken. If the empty fields show anything else, write it in the notes.
+- [x] Leave Settings without saving. Keep the space and page for the next run, or archive the space and trash the page. Say which in the notes.
 
-**Result:** Not done
+**Result:** done
 
 **Notes:**
+- space and page kept
 
 ```text
 
@@ -819,15 +850,15 @@ These checks have not been given to the browser suite yet. Each could be in a la
 
 **Closes:** TY7, except the screen reader's name for Reset (R6).
 
-- [ ] On the front page, open the gear beside the gallery's heading. **See:** "Title Typography" is a closed row under the popover's title, the popover's title is larger and bolder than the row, and the row lines up with the fields above it.
-- [ ] Open a campaign, then the gear on its cover (top left of the photo). **See:** the same, with a "Title Typography" row.
-- [ ] In the same viewer, open the gear beside the About heading. **See:** the same, with the row named "Heading Typography".
-- [ ] Open the gear by the viewer's Stats section. **See:** its title is the same size as the other popovers' titles.
-- [ ] In any of these, open the Typography row. **See:** the fields run one to a row, none sits under the scroll bar, and every placeholder reads in full (for example "22 · theme" beside px, and "0 · theme").
-- [ ] In the cover's popover, open its Typography row. **See:** its fields show the title's values, not "Default".
-- [ ] Set one field and close the row. **See:** the row reads "1 set", with a Reset at its right. Press Reset. **See:** the field is empty again.
+- [x] On the front page, open the gear beside the gallery's heading. **See:** "Title Typography" is a closed row under the popover's title, the popover's title is larger and bolder than the row, and the row lines up with the fields above it.
+- [x] Open a campaign, then the gear on its cover (top left of the photo). **See:** the same, with a "Title Typography" row.
+- [x] In the same viewer, open the gear beside the About heading. **See:** the same, with the row named "Heading Typography".
+- [x] Open the gear by the viewer's Stats section. **See:** its title is the same size as the other popovers' titles.
+- [x] In any of these, open the Typography row. **See:** the fields run one to a row, none sits under the scroll bar, and every placeholder reads in full (for example "22 · theme" beside px, and "0 · theme").
+- [x] In the cover's popover, open its Typography row. **See:** its fields show the title's values, not "Default".
+- [x] Set one field and close the row. **See:** the row reads "1 set", with a Reset at its right. Press Reset. **See:** the field is empty again.
 
-**Result:** Not done
+**Result:** done
 
 **Notes:**
 
@@ -839,12 +870,12 @@ These checks have not been given to the browser suite yet. Each could be in a la
 
 **Closes:** TY8's gear popover half. Its Settings half passed in the browser. This half is open in the runbook's status table but missing from its summary table.
 
-- [ ] Open the gear beside the gallery's heading, then its **Title Typography** row.
-- [ ] Change Font Size's unit from px to em. **See:** the placeholder converts to em: its number changes to the em value, still followed by "· theme".
-- [ ] Type a value, then clear it. **See:** the placeholder comes back, in em.
-- [ ] Change the unit back to px. Check the field is empty, and close the popover.
+- [x] Open the gear beside the gallery's heading, then its **Title Typography** row.
+- [x] Change Font Size's unit from px to em. **See:** the placeholder converts to em: its number changes to the em value, still followed by "· theme".
+- [x] Type a value, then clear it. **See:** the placeholder comes back, in em.
+- [x] Change the unit back to px. Check the field is empty, and close the popover.
 
-**Result:** Not done
+**Result:** done
 
 **Notes:**
 
@@ -875,6 +906,8 @@ In each: choose the three photos, choose "Slow upload", start the upload, and ch
 **Result:** Not done
 
 **Notes:**
+- skipped because the expected things aren't there for upload, as I noted in previous tasks in this checklist.  Once that's fixed, I'll revisit these upload-based ones
+- Agent, 2026-11-30: since 2026-11-27 the server could not write any upload (see "The web server can write to wp-content" in "Before any sitting"). M4 to M7 wait for that fix.
 
 ```text
 
@@ -967,6 +1000,12 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 **Result:** Not done
 
 **Notes:**
+- upload is broken: "code": "mullion_bad_request",
+    "message": "The uploaded file could not be moved to wp-content\/uploads\/2026\/11.",
+    "data": {
+        "status": 400
+    }
+- Agent, 2026-11-30: the server's fault, not the product's: Apache could not write to wp-content after its update of 2026-11-27 (see "Before any sitting").
 
 ```text
 
@@ -976,15 +1015,16 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 
 **Closes:** BC1's mouse part. The touch part is T4.
 
-- [ ] Open the manual layout, add a slot (**Add Slot**) and select it.
-- [ ] Zoom from 25% to 400% and back, with the + and - keys (0 returns to 100%) and with the footer's zoom readout. **See,** at every zoom: the slot toolbar, the size chip above the artboard, the index badge, the rotate handle and the corner dots stay the same size on screen. Only the layout grows and shrinks.
-- [ ] **See:** the size chip is never cut off at any zoom.
-- [ ] Make the browser window short (about 600px tall) and press **Fit**, so the artboard fits by its height. **See:** the size chip is still whole.
-- [ ] Leave the builder without saving.
+- [x] Open the manual layout, add a slot (**Add Slot**) and select it.
+- [x] Zoom from 25% to 400% and back, with the + and - keys (0 returns to 100%) and with the footer's zoom readout. **See,** at every zoom: the slot toolbar, the size chip above the artboard, the index badge, the rotate handle and the corner dots stay the same size on screen. Only the layout grows and shrinks.
+- [x] **See:** the size chip is never cut off at any zoom.  - Not cut off, but moves out of sight, I'm guessing that's expected behavior
+- [x] Make the browser window short (about 600px tall) and press **Fit**, so the artboard fits by its height. **See:** the size chip is still whole.
+- [x] Leave the builder without saving.
 
-**Result:** Not done
+**Result:** done
 
 **Notes:**
+- Agent, 2026-11-30: the chip moving out of sight is expected. It hangs above the artboard, so at a high zoom it scrolls away with the artboard's top edge; it is never cut.
 
 ```text
 
@@ -998,19 +1038,21 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 
 | What you should see | 25% | 100% | 200% |
 |---|---|---|---|
-| Dragging a corner dot resizes the slot | | | |
-| Dragging an edge stretches it | | | |
-| Dragging the rotate handle turns it | | | |
-| Each drag starts on the first press, within about 12px of the dot's centre | | | |
-| The live size readout under the slot stays legible | | | |
+| Dragging a corner dot resizes the slot | ok| ok| ok|
+| Dragging an edge stretches it | ok| ok| ok|
+| Dragging the rotate handle turns it | ok| ok| ok|
+| Each drag starts on the first press, within about 12px of the dot's centre | ok| ok| ok|
+| The live size readout under the slot stays legible | x|x | x|
 
-- [ ] Add a second slot and select the first. Hover the second, unselected one. **See:** a thin outline and its corner dots. Drag one of its corners. **See:** it resizes.
-- [ ] Move the pointer away from it. **See:** its dots go. Start a drag near that same corner. **See:** it selects the slot or draws a marquee, and does not resize.
-- [ ] Leave the builder without saving.
+- [x] Add a second slot and select the first. Hover the second, unselected one. **See:** a thin outline and its corner dots. Drag one of its corners. **See:** it resizes.
+- [x] Move the pointer away from it. **See:** its dots go. Start a drag near that same corner. **See:** it selects the slot or draws a marquee, and does not resize.
+- [x] Leave the builder without saving.
 
-**Result:** Not done
+**Result:** done
 
 **Notes:**
+- there is no live size readout under the slot
+- Agent, 2026-11-30, from the interview: the readout appears during a drag only from about 155% zoom, half cut off by the slot's bottom edge, and sits a little closer to the centre as the zoom grows. Below 155% it does not appear at all.
 
 ```text
 
@@ -1020,7 +1062,8 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 
 **Closes:** BC3, except its screen reader line (R14).
 
-- [ ] Open the manual layout. Click the empty canvas to show **Properties · Canvas**, and set its background colour to white (#ffffff).
+- [ ] Open the manual layout. Click the empty canvas to show **Properties · Canvas**, and set its background colour to white (#ffffff).  - There is no place to change the background color in this location
+- [ ] (Added 2026-11-30: the step above pointed to the wrong place.) In the Layers panel, select the **Background** row. In its properties, set the mode to **Color** and the colour to white (#ffffff). For black later, the same.
 - [ ] Bring each item in the table into view and check it is clearly visible against what is behind it. Then repeat on a black background (#000000), and then over a photo: add a slot, choose any photo for it that is not a throwaway, and drag its corners until it covers the whole artboard.
 
 | Item, and how to make it show | White | Black | Photo |
@@ -1043,6 +1086,8 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 **Result:** Not done
 
 **Notes:**
+- Can't do because can't change the background color
+- Agent, 2026-11-30: the background is set from the Background row in Layers (box added above). The text layer needs Pro switched on, and the missing file needs uploads; both were broken on the dev site (see "Before any sitting").
 
 ```text
 
@@ -1066,6 +1111,7 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 **Result:** Not done
 
 **Notes:**
+- unable to do, can't add the text layer despite the pro setting set, as I've mentioned earlier
 
 ```text
 
@@ -1076,7 +1122,7 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 **Closes:** BF2, except its screen reader lines (R14).
 
 - [ ] Open the manual layout and add a new slot with no media. Select it.
-- [ ] With the keyboard only, Tab to **Choose** in its Media row and press Enter. **See:** the Media panel comes forward with "Choosing for Slot N" at its top, and focus is on the first file.
+- [ ] With the keyboard only, Tab to **Choose** in its Media row and press Enter. **See:** the Media panel comes forward with "Choosing for Slot N" at its top, and focus is on the first file.  -- I don't see this "Choose" anywhere
 - [ ] Press Enter on a file (not a throwaway). **See:** the slot shows it, the Media row names it, and focus is back on the row's button, which now reads **Replace**.
 - [ ] Press Enter on **Replace** again, then Escape. **See:** focus is back on Replace, nothing has changed, and the slot is still selected.
 - [ ] Close the Media panel from its tab row. Press Enter on **Replace**. **See:** the Media panel comes back.
@@ -1086,6 +1132,8 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 **Result:** Not done
 
 **Notes:**
+- can't do, can't find "Choose"
+- Agent, 2026-11-30: the Media row is in the selected slot's **Image** section, and it reads **Replace** when the slot already has a photo. R13's notes say the slots added there came filled with a campaign's photo, which would show Replace; a slot with no media shows Choose.
 
 ```text
 
@@ -1106,6 +1154,8 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 **Result:** Not done
 
 **Notes:**
+- Pro not working
+- Agent, 2026-11-30: Pro was off on the dev site for every sitting (see "Pro is switched on" in "Before any sitting").
 
 ```text
 
@@ -1115,14 +1165,14 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 
 **Closes:** BF4, except its screen reader half (R16).
 
-- [ ] Open the manual layout with three slots, and select all three. In **Edit**, **Align**, choose **Align left edges**. **See:** the slots move.
-- [ ] Press Ctrl+Z once. **See:** all three return in one step. Open the history (the clock icon). **See:** the step is named after the action.
-- [ ] Select only two slots and open **Edit**, **Distribute**. **See:** the line "Select three or more slots to distribute." is fully in view.
-- [ ] With a menu open, type N and then press Delete. **See:** no slot is added and none is deleted.
-- [ ] Set Snap to **Off** in the footer. **See:** the sensitivity slider stays in view with its value, and it cannot be dragged.
-- [ ] Leave the builder without saving.
+- [x] Open the manual layout with three slots, and select all three. In **Edit**, **Align**, choose **Align left edges**. **See:** the slots move.
+- [x] Press Ctrl+Z once. **See:** all three return in one step. Open the history (the clock icon). **See:** the step is named after the action.
+- [x] Select only two slots and open **Edit**, **Distribute**. **See:** the line "Select three or more slots to distribute." is fully in view.
+- [x] With a menu open, type N and then press Delete. **See:** no slot is added and none is deleted.
+- [x] Set Snap to **Off** in the footer. **See:** the sensitivity slider stays in view with its value, and it cannot be dragged.
+- [x] Leave the builder without saving.
 
-**Result:** Not done
+**Result:** done
 
 **Notes:**
 
@@ -1134,14 +1184,15 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 
 **Closes:** BF5's mouse part. Its screen reader half is R17 and its touch half is T7.
 
-- [ ] Open the manual layout with four slots. Group two, then use the Layers rows' own buttons to hide one slot and lock another.
-- [ ] Hide the group with its eye. **See:** its members' names turn muted.
-- [ ] Open the group row's **Group options** with the mouse. **See:** Ungroup and Rename. Choose **Rename**. **See:** the name field is ready to type in. Press Escape.
+- [x] Open the manual layout with four slots. Group two, then use the Layers rows' own buttons to hide one slot and lock another.
+- [x] Hide the group with its eye. **See:** its members' names turn muted.
+- [ ] Open the group row's **Group options** with the mouse. **See:** Ungroup and Rename. Choose **Rename**. **See:** the name field is ready to type in. Press Escape.  -- Broken. Menu opens, but moving mouse to select an option moves the layer selection and it's own menu.  Infinite chase of menus, can't actually click an option
 - [ ] Leave the builder without saving.
 
 **Result:** Not done
 
 **Notes:**
+- Agent, 2026-11-30, from the user: every Layers row's more-options menu does the same. It opens, but moving the pointer onto it moves the selection among the rows, and the menu follows, so no item can be chosen.
 
 ```text
 
@@ -1158,10 +1209,20 @@ Then check the two campaigns on **default-light** and on **default-dark** (Setti
 **Result:** Not done
 
 **Notes:**
+- Can't do, can't change background
+- Agent, 2026-11-30: the background is set from the Background row in Layers; see the box added to M10.
 
 ```text
 
 ```
+
+### Found along the way
+
+Faults the user noticed outside the items, 2026-11-30. They are filed with the rest (see [For the agent afterwards](#for-the-agent-afterwards)).
+
+- Layout Builder: adding a slot zooms the canvas in a little, and each slot added zooms further. The user's suggestion: no zoom on adding; offer "Center on new slot" as a choice in the Options menu instead.
+- Layout Builder: renaming the layout writes one history step per character typed ("Rename template" repeated). It should make one step, when the name is accepted (Enter), or after a pause in typing.
+- Layout Builder, on a touch screen (T5's notes): with a layer selected, tapping another layer or empty canvas moves the selected layer to the tapped spot. A layer should move only by a press and drag.
 
 ---
 

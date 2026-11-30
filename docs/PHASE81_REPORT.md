@@ -2,7 +2,7 @@
 
 **Status:** In progress (P81-A, P81-F and P81-G done; P81-B built, closing on the manual checks; P81-H, P81-C, P81-D and P81-E done)
 **Created:** 2026-09-10
-**Last updated:** 2026-11-09, P81-E checked on the dev site after the deploy. 2026-11-08, P81-E done (alt text an image's own field, kept by export and import; every `wp mullion` command reachable; the table definitions no longer rewrite their columns, found when the PHP suite took over an hour; the flicker and the doubled list items not reproducing in today's markup, their person checks in the runbook). Earlier, the designer's answers on P81-D built (the wp-admin apps on the theme's `background`; every destructive answer in a dialog without a glyph; on a transparent gallery ground nothing reads straight off the page; the changelog line). Earlier, P81-D done (Mantine removed: no package, import or provider left; each root gives its trees their font and box sizing; 82 kB less gzipped; Mantine's sheet found restyling every host page's body; checked on the dev site, the letter sent). Earlier, P81-C done (the harness off Mantine, the snapshots regenerated and held exact). Earlier, the designer's runbook answers built and P81-H done. Earlier, P81-B's runbook on the dev site (a browser suite for the checks it can reach; ten defects found and eight fixed; the designer's Access tab answer built; WP1 open with the user, the phone header with the designer). Earlier, P81-G (a save keeps what this build does not know; the last colours' answers and the count icons built before it). Earlier, closing (P81-B built: the last colour reads, Mantine's fallbacks gone, the acceptance criteria checked and the carried rows settled; it closes on the designer's three colour answers and the checks by hand). Earlier the same day: the locked card's words in muted inks and its brand edge faded; Firefox a release step. Earlier the same day: rule 28, the lock chip and the faded request form built; P81-G's configuration reset marked for before release by the designer. 2026-11-08, later (the designer's ladder answers built; P81-G filed for the settings save path). 2026-11-08 (paused after P81-B's ladder row). 2026-11-03 (P81-B's Admin panel follow-up: the close set apart, Delete in a group of its own, the last two Mantine colours in the rows. Earlier, the third Typography batch: the rename, the badges' ink, the cover's fade ended above the title. Earlier, the Admin panel batch, and a manual checks runbook for the phase, `testing/PHASE81_MANUAL_QA_RUNBOOK.md`. Earlier, P81-B's Settings batch: the unit field onto the framework, the clipping measured and held, the theme selector's snapshot exact. Earlier, the auth bar batch: the four auth files moved and the floating Admin control into the overlay root; earlier the same day P81-A closed). 2026-10-25 (P81-E added from Phase 80's audit). 2026-10-02 (P80-F settled the manager hosts and the tooltip rule, and placed the 22 tooltips that break it into B; earlier the same day Phase 80's follow-ons were placed into B and D, including `useBroadcastStaleness` and the notification and confirm migration; the Settings panel clipping defect added to B on 2026-09-14)
+**Last updated:** 2026-11-30, the checks by hand recorded in the runbook, and P81-I filed for the 23 faults and decisions they found; a dozen checks wait on two dev-site faults (Pro off, uploads unwritable). Earlier, 2026-11-09, P81-E checked on the dev site after the deploy. 2026-11-08, P81-E done (alt text an image's own field, kept by export and import; every `wp mullion` command reachable; the table definitions no longer rewrite their columns, found when the PHP suite took over an hour; the flicker and the doubled list items not reproducing in today's markup, their person checks in the runbook). Earlier, the designer's answers on P81-D built (the wp-admin apps on the theme's `background`; every destructive answer in a dialog without a glyph; on a transparent gallery ground nothing reads straight off the page; the changelog line). Earlier, P81-D done (Mantine removed: no package, import or provider left; each root gives its trees their font and box sizing; 82 kB less gzipped; Mantine's sheet found restyling every host page's body; checked on the dev site, the letter sent). Earlier, P81-C done (the harness off Mantine, the snapshots regenerated and held exact). Earlier, the designer's runbook answers built and P81-H done. Earlier, P81-B's runbook on the dev site (a browser suite for the checks it can reach; ten defects found and eight fixed; the designer's Access tab answer built; WP1 open with the user, the phone header with the designer). Earlier, P81-G (a save keeps what this build does not know; the last colours' answers and the count icons built before it). Earlier, closing (P81-B built: the last colour reads, Mantine's fallbacks gone, the acceptance criteria checked and the carried rows settled; it closes on the designer's three colour answers and the checks by hand). Earlier the same day: the locked card's words in muted inks and its brand edge faded; Firefox a release step. Earlier the same day: rule 28, the lock chip and the faded request form built; P81-G's configuration reset marked for before release by the designer. 2026-11-08, later (the designer's ladder answers built; P81-G filed for the settings save path). 2026-11-08 (paused after P81-B's ladder row). 2026-11-03 (P81-B's Admin panel follow-up: the close set apart, Delete in a group of its own, the last two Mantine colours in the rows. Earlier, the third Typography batch: the rename, the badges' ink, the cover's fade ended above the title. Earlier, the Admin panel batch, and a manual checks runbook for the phase, `testing/PHASE81_MANUAL_QA_RUNBOOK.md`. Earlier, P81-B's Settings batch: the unit field onto the framework, the clipping measured and held, the theme selector's snapshot exact. Earlier, the auth bar batch: the four auth files moved and the floating Admin control into the overlay root; earlier the same day P81-A closed). 2026-10-25 (P81-E added from Phase 80's audit). 2026-10-02 (P80-F settled the manager hosts and the tooltip rule, and placed the 22 tooltips that break it into B; earlier the same day Phase 80's follow-ons were placed into B and D, including `useBroadcastStaleness` and the notification and confirm migration; the Settings panel clipping defect added to B on 2026-09-14)
 **Manual checks:** [PHASE81_MANUAL_QA_RUNBOOK.md](testing/PHASE81_MANUAL_QA_RUNBOOK.md) lists every check this phase needs by hand, with its status. Each batch adds its own.
 
 ### Where it stands (2026-11-08, last)
@@ -45,6 +45,7 @@
 | P81-F | The size basis: one token step is the same physical size on every host, whatever the host's root font size | Done | Small-Medium |
 | P81-G | Settings keep what this build does not know: an unknown key or value passes through a save, and only a retired key goes | Done 2026-11-08 | Medium |
 | P81-H | The wp-admin apps in a shadow root: WordPress's admin styles no longer reach Gallery Spaces or the Asset Library (criterion C10) | Done 2026-11-08, confirmed on the dev site | Small-Medium |
+| P81-I | What the checks by hand found: screen reader names and descriptions, the dialogs read whole, the builder's touch, history and menus, and two of the user's decisions (layers, not slots; a Hide toggle for private campaigns) | Planned 2026-11-30 | Medium-Large |
 
 ---
 
@@ -2401,6 +2402,59 @@ Runbook WP1, run on the dev site on 2026-11-08 (P81-B, "The runbook on the dev s
 ### Validation
 
 - The new browser test, the full suites, and WP1 on the dev site.
+
+---
+
+## Track P81-I - What the checks by hand found
+
+### Problem
+
+The user worked through the runbook's checks for a person ([PHASE81_MANUAL_QA_CHECKLIST.md](testing/PHASE81_MANUAL_QA_CHECKLIST.md)) on build ba4517b5, between 2026-11-16 and 2026-11-30, and was interviewed on the results on 2026-11-30. The runbook's status table holds each check's result, with a dated line under each failure; this track holds the faults and decisions, each against the check and the checklist item that found it.
+
+Two faults of the dev site, not the product, kept a dozen items from running. Pro was off for every sitting: the fake licence in `mu-plugins/wpsg-fake-pro.php` hooked `wpsg_license_is_pro`, which P74-H renamed to `mullion_license_is_pro`. From 2026-11-27 nothing could be uploaded: Ubuntu's Apache 2.4.66-2ubuntu2.9 ships a service with `ProtectHome=read-only`, and the WordPress install lives in the home folder. The fix for both is the user's to run (sudo), and the checklist's "Before any sitting" now checks both.
+
+### The faults and decisions
+
+| # | Check (item) | Fault or decision |
+|---|---|---|
+| I1 | AB2 (R3) | NVDA does not read "Signed in as" and the account's name when the Admin menu opens. |
+| I2 | TY2 (R4) | An element's header in Typography is not read with its "N set" count. |
+| I3 | TY6 (R5) | "Not applied on the badge's own color." is not read as Color's description, on Card Company Name or Access Badge Text. |
+| I4 | TY9 (R7) | The custom-gallery icon is visible in the campaign row but never reached or named by NVDA, and hovering it shows no tooltip; the same on the narrow card. |
+| I5 | UP3 (R8) | From the toast left by a closed upload, its Open is reached only after Tab crosses the whole Admin panel and WordPress's footer. |
+| I6 | AP3 (R10) | The campaign editor, Settings, Keyboard Shortcuts and the gallery config editor are each read with every button and field as they open, not their title alone. The follow-on candidate "A dialog's name includes its header buttons" is part of this. |
+| I7 | ST1 (S2) | The foot of the "g" in the Settings header's Save Changes is cut off. The user's decision: fix the clipping and relabel the button "Save". |
+| I8 | BC2 (M9) | A slot's live size readout appears during a drag only from about 155% zoom, half cut off by the slot's bottom edge; below 155% it does not appear. |
+| I9 | BC2 (T5) | On a tablet, a drag on the selected slot's corner dot does not resize it. |
+| I10 | BC2 (T5's notes) | On a tablet, with a slot selected, a tap on another slot or on empty canvas moves the selected slot to the tap. A slot should move only by a press and drag. |
+| I11 | BF1 (R13) | The unsaved dot is read as "unsaved" alone, not as an image named "Unsaved changes". |
+| I12 | BF1 (R13) | A slot that is added already filled with a photo writes two history steps, "Add slot" and "Update slot". One undo removes the slot whole, while "Add slot" stays as the current step and takes the next undo. |
+| I13 | BF1 (found 2026-11-30) | Renaming the layout writes one history step per character typed. It should write one step, when the name is accepted, with care for the typing experience. |
+| I14 | BF2 (R14) | Enter on the Media row's Choose or Replace is read as "Open Dialog" and then the file names, not "Choosing for Slot N". |
+| I15 | BF4 (R16) | With Snap off, the sensitivity slider's value is not read, and a click on the greyed slider makes NVDA read every control in the footer. |
+| I16 | BF5 (R17) | On a group's row in Layers, Right Arrow does not move to the row's buttons. |
+| I17 | BF5 (R17, M15) | Every Layers row's options menu opens, but moving the pointer onto it moves the selection among the rows and the menu with it, so no item can be chosen. |
+| I18 | BF6 (R18) | A focused guide's key hints are read as "L delete", without their meaning. Read them as words ("L to lock, Delete to remove") or not at all. |
+| I19 | BC1 (found 2026-11-30) | Adding a slot zooms the canvas in, and each slot added zooms further. The user's suggestion: no zoom on adding, and "Center on new slot" as a choice in the Options menu. |
+| I20 | BF2 (R14), the user's decision | The builder says "layer" everywhere, never "slot": "Add layer", "Layer 1", "Properties · Layer", and in what a screen reader hears. The icon before each layer's name tells a media layer from a text layer and any other kind. |
+| I21 | LD4 (R20, R21), the user's decision | Each private campaign gets a Hide toggle. Hidden, only people with access ever see it. Not hidden, the default for new and existing campaigns, everyone sees it as a locked card, signed-out visitors included. Today the campaigns route sends a signed-out visitor no private campaign, and the gallery-wide Access mode (Lock or Hide) filters only what it sends. LD4's reader half and its Firefox half wait for this. |
+| I22 | AP2 (R9; a browser probe 2026-11-30) | The campaign ZIP export never produces a file. WP-Cron builds the job, `ZipArchive::close()` fails with "Failure to create temporary file: No such file or directory" because `uploads/mullion-exports/` is never created, and `build_zip()` does not check `close()`, so the job reads "complete" and the download answers 404 "Export file not found". Apache's log shows the same on 2026-11-22, when uploads worked, so it is not the dev site's write fault; why the folder is not created is still to find. Two faults: the build, and a failed build reported as complete. |
+| I23 | The devsite suite (found 2026-11-30) | Its cleanup deletes attachments with WP-CLI, which runs as the user and cannot remove files the web server wrote, so each upload run leaves its photos in `uploads/2026/11` (63 so far). |
+
+### Still to run by hand
+
+Once Pro is on and uploads work, these are redone from the checklist: R8 (UP3), R12 (BP1), R14 and M12 (BF2, BC3's reader line), M4 to M7 (UP1, UP2, AP1, FB1), M10 and M16 (BC3, BF6's ring), M11 and T6 (BP2), M13 (BF3), T4 with a pinch (BC1), and T3's last step on the Admin panel card's menu (AP6). R20 and R21 follow I21, and R9's ZIP export follows I22.
+
+The checklist was wrong in four places, corrected beside the original steps: Pro needs a licence as well as the Pro build; the layout's background is set from the Background row in Layers, not the canvas's properties (M10, M16); the builder's footer has no zoom buttons (T4); and T3 did not say which card's menu.
+
+### Acceptance criteria
+
+- Each fault I1 to I19, I22 and I23 fixed with a test seen failing first where a test can reach it, and its check passed again by hand where only a person can.
+- I20 and I21 built as the user decided, and their checks rerun.
+
+### Validation
+
+- The checks named above, from the checklist, on a build with I1 to I21.
 
 ---
 
