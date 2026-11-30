@@ -279,9 +279,12 @@ export function useExternalMediaModal({
       const successCount = batchItems.length - batchAddFailures;
       const hasFailures = failedUploadEntries.length > 0 || batchAddFailures > 0;
       const summary = `${successCount} of ${selectedFiles.length} file${selectedFiles.length === 1 ? '' : 's'} uploaded successfully.${batchAddFailures > 0 ? ` ${batchAddFailures} file${batchAddFailures === 1 ? '' : 's'} could not be added to the campaign.` : ''}`;
-      // A list left behind a closed dialog is reached from the toast.
+      // A list left behind a closed dialog is reached from the toast. A finish after the dialog closed is said in a
+      // toast too: the page's line sits behind the campaign viewer this dialog opens from (P81-I, I24).
       if (!openRef.current && left.entries.length > 0) {
         notify.show({ message: summary, color: 'red', action: reopen });
+      } else if (!openRef.current) {
+        notify.show({ message: summary, color: hasFailures ? 'red' : 'green' });
       } else {
         onNotify({ type: hasFailures ? 'error' : 'success', text: summary });
       }

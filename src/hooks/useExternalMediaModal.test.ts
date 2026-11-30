@@ -288,6 +288,47 @@ describe('useExternalMediaModal', () => {
     });
   });
 
+  describe('where a finish is said', () => {
+    // P81-I, I24: the page's message line sits behind the campaign viewer this dialog opens from, so a finish
+    // reached after the dialog closed is said in a toast, as the other upload dialogs say it.
+    it('says in a toast how many arrived when the dialog was closed mid-upload', async () => {
+      const { notify } = await import('@/ui');
+      const show = vi.spyOn(notify, 'show');
+      const onNotify = vi.fn();
+      let finish: (value: unknown) => void = () => {};
+      mockUploadMany.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+      const apiClient = makeApiClient({ addCampaignMediaBatch: vi.fn().mockResolvedValue({ success: [{ id: 1 }], failed: [] }) });
+      const { result, rerender } = renderHook((props: { opened: boolean }) =>
+        useExternalMediaModal({ apiClient, ...baseOptions, onNotify, ...props }), { initialProps: { opened: true } });
+      act(() => result.current.setSelectedFiles([makeImageFile('a.jpg')]));
+      let pending: Promise<void> = Promise.resolve();
+      act(() => { pending = result.current.confirmUploadMedia(); });
+      act(() => result.current.closeExternalMediaModal());
+      rerender({ opened: false });
+
+      await act(async () => {
+        finish({ results: [{ success: true, attachmentId: 1, url: 'https://example.com/a.jpg', thumbnail: null }] });
+        await pending;
+      });
+      expect(onNotify, 'not the page line behind the viewer').not.toHaveBeenCalled();
+      const options = show.mock.calls.at(-1)?.[0];
+      expect(options?.message).toBe('1 of 1 file uploaded successfully.');
+      expect(options?.color).toBe('green');
+      expect(options?.action, 'nothing is left to open').toBeUndefined();
+      show.mockRestore();
+    });
+
+    it('still says it on the page line while the dialog is open', async () => {
+      const onNotify = vi.fn();
+      mockUploadMany.mockResolvedValueOnce({ results: [{ success: true, attachmentId: 1, url: 'https://example.com/a.jpg', thumbnail: null }] });
+      const apiClient = makeApiClient({ addCampaignMediaBatch: vi.fn().mockResolvedValue({ success: [{ id: 1 }], failed: [] }) });
+      const { result } = renderHook(() => useExternalMediaModal({ apiClient, ...baseOptions, onNotify }));
+      act(() => result.current.setSelectedFiles([makeImageFile('a.jpg')]));
+      await act(async () => { await result.current.confirmUploadMedia(); });
+      expect(onNotify).toHaveBeenCalledWith({ type: 'success', text: '1 of 1 file uploaded successfully.' });
+    });
+  });
+
   describe('closeExternalMediaModal', () => {
     it('resets all state', () => {
       const { result } = renderHook(() =>
