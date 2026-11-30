@@ -17,9 +17,13 @@ test.beforeEach(() => { restore = keepSpace(HOME_SPACE); });
 test.afterEach(() => restore());
 test.use({ viewport: { width: 1280, height: 900 } });
 
-/** The home page with no panel restored: the product reopens an open panel after a reload, from browser storage. */
+/**
+ * The home page with no panel restored: the product reopens an open panel after a reload, from browser storage. The
+ * storage is cleared on a same-origin page with no gallery, since a gallery page still restoring its view (about 20ms
+ * after `load`) writes it straight back before the next navigation lands.
+ */
 async function home(page: Page) {
-  await page.goto('/');
+  await page.goto('/robots.txt');
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.goto('/');
 }
