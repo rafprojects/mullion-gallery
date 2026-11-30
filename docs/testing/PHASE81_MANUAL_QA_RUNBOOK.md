@@ -92,7 +92,7 @@ Run it in parts (a spec or two at a time) after a deploy has warmed the site: on
 
 ### What is left for a person, by sitting
 
-With the browser's parts done, the rest falls into a few sittings, each needing one thing set up once.
+With the browser's parts done, the rest falls into a few sittings, each needing one thing set up once. Each sitting is written out as a checklist, with its setup and a place for notes, in [PHASE81_MANUAL_QA_CHECKLIST.md](PHASE81_MANUAL_QA_CHECKLIST.md).
 
 | Sitting | Needs | Checks, or the part of them still open |
 |---|---|---|
