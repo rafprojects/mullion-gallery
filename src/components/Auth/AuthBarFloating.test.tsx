@@ -56,6 +56,18 @@ describe('AuthBarFloating — the menu', () => {
         expect(menu).toHaveAccessibleDescription('Signed in as admin@example.com');
     });
 
+    // P81-I, I1: NVDA never speaks a menu container's description (opening moves focus to the first item), so the
+    // line is also the button's description, heard on reaching it.
+    it('says who is signed in on the Admin button itself, before the menu opens', () => {
+        render(<AuthBarFloating {...adminProps} />);
+        expect(screen.getByRole('button', { name: 'Admin menu' })).toHaveAccessibleDescription('Signed in as admin@example.com');
+    });
+
+    it('says the sign-in prompt on a visitor\'s Admin button', () => {
+        render(<AuthBarFloating {...adminProps} isAdmin={false} isAuthenticated={false} />);
+        expect(screen.getByRole('button', { name: 'Admin menu' })).toHaveAccessibleDescription('Sign in to access private campaigns.');
+    });
+
     it('draws Sign out neutral, by rule 22', async () => {
         render(<AuthBarFloating {...adminProps} />);
         const menu = await openMenu();

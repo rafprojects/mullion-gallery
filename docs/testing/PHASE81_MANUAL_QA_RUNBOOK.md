@@ -126,7 +126,7 @@ With the browser's parts done, the rest falls into a few sittings, each needing 
 
 **AB1. Two galleries, one Admin button.** On the two-gallery page in a real theme: one floating Admin button for the page, its Space group lists both galleries' spaces, and picking the other space opens that gallery. Tab from the top of the page: "Skip to admin menu" appears before the first gallery and moves focus to the button. Drag the button somewhere else and check the menu still opens beside it.
 
-**AB2. The menu with a screen reader.** Open the Admin menu. Expected: the "Signed in as" line is read as the menu's description when it opens, the space items are read as radio items with the current one checked, and Sign out is read as an ordinary item.
+**AB2. The menu with a screen reader.** Move to the Admin button. Expected: it is read with "Signed in as" and the account's name, as its description. Open the menu: the space items are read as radio items with the current one checked, and Sign out is read as an ordinary item. *Changed 2026-11-30 (P81-I, I1): the line was the menu's description only, which NVDA never speaks, since opening a menu moves focus to its first item.*
 
 *By hand, build ba4517b5 (R3):* NVDA does not read "Signed in as" and the account's name when the menu opens. The space items and Sign out read as expected.
 

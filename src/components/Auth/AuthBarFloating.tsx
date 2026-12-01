@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { IconMenu2, IconGripVertical, IconLogin } from '@tabler/icons-react';
 import { safeLocalStorage } from '@mullion/shared-utils';
-import { uiLayer, useMullionPortal, ActionIcon, Anchor, Menu } from '@/ui';
+import { uiLayer, useMullionPortal, ActionIcon, Anchor, Menu, VisuallyHidden } from '@/ui';
 import { type SpaceSwitcherSpace } from './SpaceSwitcher';
 import { AuthMenuItems } from './AuthMenuItems';
 import { useSpaceTarget } from './useSpaceTarget';
@@ -84,6 +84,7 @@ export function AuthBarFloating({
   const owner = useFloatingAdminOwner();
   const target = useSpaceTarget(instanceId, onOpenAdminPanel, onOpenSettings);
   const descriptionId = useId();
+  const buttonDescriptionId = useId();
 
   // Read saved position (works in SSR — just returns null)
   const saved = readSavedPos();
@@ -207,6 +208,7 @@ export function AuthBarFloating({
                 radius="xl"
                 variant="filled"
                 aria-label={t('auth_admin_menu_label', 'Admin menu')}
+                aria-describedby={buttonDescriptionId}
                 {...(draggable
                   ? { onPointerDown, onPointerMove, onPointerUp, onMouseDown: suppressBaseUi, onClick }
                   : {})}
@@ -216,6 +218,10 @@ export function AuthBarFloating({
           >
             {draggable ? <IconGripVertical size={22} /> : <IconMenu2 size={22} />}
           </Menu.Trigger>
+          {/* [P81-I] I1: NVDA never speaks a menu's description, so the button carries the line too, heard on reaching it. */}
+          <VisuallyHidden id={buttonDescriptionId}>
+            {isAuthenticated ? t('auth_signed_in_as', 'Signed in as {{email}}', { email }) : t('auth_sign_in_prompt', 'Sign in to access private campaigns.')}
+          </VisuallyHidden>
           {/* [P81-B] The minimal bar's menu (designer, 2026-11-03), led by the line the minimal bar shows beside it. */}
           <Menu.Content side="top" align="end" width={220} aria-describedby={descriptionId}>
             {isAuthenticated ? (
