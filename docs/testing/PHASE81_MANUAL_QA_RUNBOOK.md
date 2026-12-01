@@ -91,12 +91,12 @@ Run it in parts (a spec or two at a time) after a deploy has warmed the site: on
 | G1 | A setting from a newer version survives a save on the dev site | P81-G | ✔ 2026-11-08, build a03a0800, by the browser (`settings.spec.ts`), the panel and the classic page. Failed first on build 3a4a7d02 (below) |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | The tree ✔ 2026-11-08, by the browser: one name per tab in both lists (`research/p81e-nvda/`), the Settings tabs' icons now hidden; NVDA's reading Open; NVDA's reading ✔ by hand (R22): one entry per tab |
 | E2 | The Admin menu at 320px does not flicker, with classic scrollbars | P81-E | ✔ 2026-11-08, by the browser with classic scrollbars, on the dev server and the dev site (P81-D's deployed build): no change in three seconds; Brave on Windows Open; Brave on Windows ✔ by hand (C2) |
-| CJ1 | The card gallery's cards even in width and row height, their counts aligned, and a hovered top-row card whole | P81-J | Open: by hand on the dev site (S2-C, the cards). The widths, heights, counts and hover ✔ 2026-12-01 on the dev server, by the browser (`card-gallery-cards.spec.ts`) |
-| CK1 | The Layout Builder keeps one selection at a time; Escape clears a selection before it closes the builder | P81-K | Open: by hand on the dev site. Each way of selecting and Escape ✔ 2026-12-01 on the dev server, by the browser (`layout-builder-selection.spec.ts`) |
+| CJ1 | The card gallery's cards even in width and row height, their counts aligned, and a hovered top-row card whole | P81-J | Open: by hand on the dev site (the follow-up checklist's C6). The widths, heights, counts and hover ✔ 2026-12-01 on the dev server, by the browser (`card-gallery-cards.spec.ts`) |
+| CK1 | The Layout Builder keeps one selection at a time; Escape clears a selection before it closes the builder | P81-K | Open: by hand on the dev site (the follow-up checklist's C7). Each way of selecting and Escape ✔ 2026-12-01 on the dev server, by the browser (`layout-builder-selection.spec.ts`) |
 
 ### What is left for a person, by sitting
 
-With the browser's parts done, the rest falls into a few sittings, each needing one thing set up once. Each sitting is written out as a checklist, with its setup and a place for notes, in [PHASE81_MANUAL_QA_CHECKLIST.md](PHASE81_MANUAL_QA_CHECKLIST.md).
+With the browser's parts done, the rest falls into a few sittings, each needing one thing set up once. Each sitting is written out as a checklist, with its setup and a place for notes, in [PHASE81_MANUAL_QA_CHECKLIST.md](PHASE81_MANUAL_QA_CHECKLIST.md). Since the second round's NVDA sitting (S2-R, 2026-12-01), every check still open is written out in full in [PHASE81_MANUAL_QA_FOLLOWUP.md](PHASE81_MANUAL_QA_FOLLOWUP.md), with what that sitting found.
 
 | Sitting | Needs | Checks, or the part of them still open |
 |---|---|---|

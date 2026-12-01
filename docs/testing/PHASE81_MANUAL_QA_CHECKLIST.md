@@ -1228,7 +1228,7 @@ Faults the user noticed outside the items, 2026-11-30. They are filed with the r
 
 ## Second round: after the P81-I build is deployed
 
-The first round found faults and blocked items; P81-I fixed them (see its table in `docs/PHASE81_REPORT.md`). This round is only what still needs a person. Everything else from the first round is now checked by tests:
+The first round found faults and blocked items; P81-I fixed them (see its table in `docs/PHASE81_REPORT.md`). This round is only what still needs a person. Since S2-R (2026-12-01), everything still open in it is in [PHASE81_MANUAL_QA_FOLLOWUP.md](PHASE81_MANUAL_QA_FOLLOWUP.md). Everything else from the first round is now checked by tests:
 
 | First-round items | Now checked by |
 |---|---|
@@ -1249,61 +1249,36 @@ The builder now says "layer" where it said "slot" ("Add Layer", "Layer 1"). Each
 
 One box per item; NVDA's Speech viewer open, as in Sitting 1.
 
-- [ ] **AB2.** Tab to the floating Admin button. **Hear:** "Admin menu", then "Signed in as" and your account, as its description. Open the menu. **Hear:** the space items as radio items, the current one checked; Sign out as an ordinary item.
-- [ ] **TY2.** Settings, Typography, Gallery Title: set two fields, then move through the element headers. **Hear:** "Gallery Title, 2 set".
-- [ ] **TY6.** Typography, Card Company Name, Tab to Color. **Hear:** "Not applied on the badge's own color." after the label. The same for Access Badge Text.
-- [ ] **TY9.** Give "Mullion QA: manual A" a unified masonry gallery (note its settings first, and put them back after). In Admin Panel, Campaigns, move through its row's title cell in browse mode. **Hear:** "Custom gallery (Unified: masonry; Mode: unified)" as one phrase. The icon beside it says nothing and has no tooltip, by design.
-- [ ] **UP3.** Admin Panel, a campaign's Add media, three photos, "Slow upload", start, then Offline. **Hear:** the line above the button (the connection dropped) read once. Then close a dialog mid-upload and let it fail (Offline). Press F6. **Hear:** the toast's message. Press Tab. **Hear:** "Open", button, at once.
-- [ ] **AP2's ZIP.** A campaign row's More actions, Export as ZIP. **See:** the file downloads. While it builds, open the menu again. **Hear:** the ZIP item read as unavailable.
-- [ ] **AP3.** Open each dialog and listen to what NVDA says first. The campaign editor (a row's Edit), Settings and the gallery config editor now put the first focus in their form: **Hear:** the dialog's name, then only the field or tab focused (Title; the chosen tab; Gallery Mode), not every button and field. Keyboard Shortcuts is unchanged on purpose: say whether it still reads whole.
-- [ ] **BP1.** All of R12 above, now that Pro is on: Add text works.
-- [ ] **BF1.** In a new layout, add a layer. **Hear:** "Unsaved" after the name. Add two more, undo one, open the history. **Hear:** the current entry as the current step. Add a layer that comes filled with a photo, then press Ctrl+Z once. **See:** only its photo goes; a second Ctrl+Z takes the layer.
-- [ ] **BF2.** All of R14 above: "Choosing for Layer 1" is heard when Choose is pressed; the missing file is read "Layer 1: qa-throwaway-slot, not found".
-- [ ] **BF4.** Snap Off, then reach the sensitivity slider in browse mode. **Hear:** its value ("8px") and that it is unavailable. Click it. **Hear:** nothing beyond that.
-- [ ] **BF5.** All of R17 above: Right Arrow on a group's row reaches "Hide group"; Group options holds Ungroup and Rename; the rest of R17.
-- [ ] **BF6.** Tab to a guide. **Hear:** "Vertical guide, slider, 50%", then "Press L to lock, Delete to remove."
-- [ ] **LD4.** Signed out (a private window): "Mullion QA: access" shows as a locked card. **Hear:** the card as a group, "Campaign Mullion QA: access is locked", with the email field and Request Access inside it. Then R21 in Firefox.
-- [ ] **New: Hide.** Edit "Mullion QA: manual B", make it Private, and turn on "Hide from people without access"; save. Signed out, it is not listed at all. Turn Hide off and make it public again.
+- [x] **AB2.** Tab to the floating Admin button. **Hear:** "Admin menu", then "Signed in as" and your account, as its description. Open the menu. **Hear:** the space items as radio items, the current one checked; Sign out as an ordinary item.
+- [x] **TY2.** Settings, Typography, Gallery Title: set two fields, then move through the element headers. **Hear:** "Gallery Title, 2 set".
+- [x] **TY6.** Typography, Card Company Name, Tab to Color. **Hear:** "Not applied on the badge's own color." after the label. The same for Access Badge Text.
+- [x] **TY9.** Give "Mullion QA: manual A" a unified masonry gallery (note its settings first, and put them back after). In Admin Panel, Campaigns, move through its row's title cell in browse mode. **Hear:** "Custom gallery (Unified: masonry; Mode: unified)" as one phrase. The icon beside it says nothing and has no tooltip, by design.   - NOTE This works, but there's no indicator of what's being read. I'm assuming this is NVDA's issue and not ours.
+- [x] **UP3.** Admin Panel, a campaign's Add media, three photos, "Slow upload", start, then Offline. **Hear:** the line above the button (the connection dropped) read once. Then close a dialog mid-upload and let it fail (Offline). Press F6. **Hear:** the toast's message. Press Tab. **Hear:** "Open", button, at once.
+- [ ] **AP2's ZIP.** A campaign row's More actions, Export as ZIP. **See:** the file downloads. While it builds, open the menu again. **Hear:** the ZIP item read as unavailable.  - UNCERTAIN: zip works, it exported. What do you mean "while it builds"?  The campaigns export almost instantly, there's no way to open the menu again while it's building the export. 
+- [ ] **AP3.** Open each dialog and listen to what NVDA says first. The campaign editor (a row's Edit), Settings and the gallery config editor now put the first focus in their form: **Hear:** the dialog's name, then only the field or tab focused (Title; the chosen tab; Gallery Mode), not every button and field. Keyboard Shortcuts is unchanged on purpose: say whether it still reads whole.  - Keyboard repeats the 2 buttons two different ways.  It also reads everything in the tables automatically, not sure if that's intentional or just NVDA
+- [ ] **BP1.** All of R12 above, now that Pro is on: Add text works.  - NOTE The original text is clearly outdated, update needed
+- [ ] **BF1.** In a new layout, add a layer. **Hear:** "Unsaved" after the name. Add two more, undo one, open the history. **Hear:** the current entry as the current step. Add a layer that comes filled with a photo, then press Ctrl+Z once. **See:** only its photo goes; a second Ctrl+Z takes the layer. - NOTES: "Unsaved" never heard spoken after the name.  Serious undo bug where layers are added, undo first *moves* the last layer to another location on the canvas and a second undo is needed to remove it.  This ocurred both with a campaign source who had and did not have media.  Noticed another bug during the testing: in a layout without a media source (no images for layers), if we switch the source to a campaign with media and exit without saving, *the association is saved anyway*, so when the layout is reopened any new layers will have the images
+- [ ] **BF2.** All of R14 above: "Choosing for Layer 1" is heard when Choose is pressed; the missing file is read "Layer 1: qa-throwaway-slot, not found".  -  **WHERE IS "CHOOSE"**.  The task is either not clear, or something is wrong
+- [x] **BF4.** Snap Off, then reach the sensitivity slider in browse mode. **Hear:** its value ("8px") and that it is unavailable. Click it. **Hear:** nothing beyond that.
+- [x] **BF5.** All of R17 above: Right Arrow on a group's row reaches "Hide group"; Group options holds Ungroup and Rename; the rest of R17.
+- [x] **BF6.** Tab to a guide. **Hear:** "Vertical guide, slider, 50%", then "Press L to lock, Delete to remove."
+- [x] **LD4.** Signed out (a private window): "Mullion QA: access" shows as a locked card. **Hear:** the card as a group, "Campaign Mullion QA: access is locked", with the email field and Request Access inside it. Then R21 in Firefox.
+- [ ] **New: Hide.** Edit "Mullion QA: manual B", make it Private, and turn on "Hide from people without access"; save. Signed out, it is not listed at all. Turn Hide off and make it public again.   - Works, but a few UX things: 1. there are no indicators for an admin to quickly see what's toggled as hidden nor what's private in the campaign gallery.  Not strict necessity but would be useful for a quick glance.  Should be small unobtrusive icons rather than badges.  The "Access" badge should probably be just the icon too and relegate the text to a hover tooltip.  2. Minor, but when testing this, I needed to hard reload the page after signing out to see the changes in the campaign gallery. Might want to have some note or toast somewhere obvious for an admin who is doing the hide or changing a campaign's accessibility from private to public or vice-versa, or is changing the campaign status between draft to active or whatever else.  Unless the instant refresh is possible and without any potential side-effects, then in that case might as well just fix it.  3.  Following from 1, we should have a column or icon or something to indicate a campaign is hidden.  4. Following from 1, the campaign gallery filter/search should allow an admin to filter by drafts, hidden, private, etc.  Might have to think this through to ensure that the UX is excellent and intuitive.  5. Following from 3, we have sort, but we don't have filter.  Say an admin wants to see only the private ones, or only the active ones, or only the hidden ones, or only active + hidden.  We don't have any ability to do that. The potential for hundreds of campaigns is there, and this is an essential funcion.
+For any of the above UX things, if they are simple fixes, go ahead and make track(s) and handle them now.  Else add them to another future phase.  Keep in mind whether we need the designer's input for anything here
 
 **Result:** Not done
 
 **Notes:**
+- We clearly don't visually support "browse mode", although we appear to support it audibly.  For example, browse mode can read the titles in the admin panel > campaigns, but there's no indicator for what's being read.  Not sure if intentional, or if this isn't something normally supported / a typical accessibility practice
+- Agent, 2026-12-01: the unticked items continue in [PHASE81_MANUAL_QA_FOLLOWUP.md](PHASE81_MANUAL_QA_FOLLOWUP.md): AP2's ZIP as N1, AP3 as N2, BP1 as N3, BF1 as N4 and BF2 as N5. What these notes found is its table F1 to F9: the Hide toggle passed, and its UX points are F8; the browse mode question is F9.
 
 ```text
 
 ```
 
-### S2-T. On the tablet
+### S2-T and S2-C. On the tablet, and by hand in Chrome
 
-- [ ] **BC1.** Open a layout and select a layer. Pinch to zoom to about 25%, 100% and 400%; at each, tap every button of the layer's toolbar (Undo after any change). If pinching does nothing, say so.
-- [ ] **BC2.** Drag the selected layer's corner dot. **See:** it resizes, and does not move. Then, with it selected, tap another layer and tap empty canvas. **See:** the first layer stays where it is.
-- [ ] **BP2.** T6 above, now that text layers work.
-
-**Result:** Not done
-
-**Notes:**
-
-```text
-
-```
-
-### S2-C. By hand in Chrome
-
-- [ ] **FB1.** M7 above, now that uploads work.
-- [ ] **BC3.** M10 above. The layout's background is set from the Background row in Layers (Properties, Color).
-- [ ] **BF2's missing file.** M12's last two boxes: the warning glyph and "qa-throwaway-slot: not found", "not found" in amber.
-- [ ] **BF5.** M15: Group options by mouse; the menu stays where it opened while the pointer travels to Rename, and Rename works.
-- [ ] **BF6.** M16: the guide's focus ring on a white and a black background.
-- [ ] **New: the builder.** Double-click the canvas to add layers: the zoom stays put. In Options, turn on "Center on new layer" and add one: it is centred, at the same zoom. Rename the layout by typing: the history gains one "Rename template" step, not one per letter.
-- [ ] **New: the cards (P81-J).** On the gallery, with the card settings as shipped: every card in a row is the same width and height, whatever its cover, and the photo and video counts line up along the bottom. Hover a card in the top row: **See:** its top edge whole. Then the same signed out, where a locked card sits among them. If you want every row the same height too, Settings, Cards, Aspect Ratio does that: say whether that is enough.
-
-**Result:** Not done
-
-**Notes:**
-
-```text
-
-```
+Moved, 2026-12-01, before any was done, to [PHASE81_MANUAL_QA_FOLLOWUP.md](PHASE81_MANUAL_QA_FOLLOWUP.md), written out in full there: S2-T's BC1, BC2 and BP2 as T1 to T3; S2-C's FB1 as C1, BC3 as C2, BF2's missing file within N5, BF5 as C3, BF6 as C4, the builder as C5 and the cards as C6. P81-K's check, CK1, is C7.
 
 ---
 
