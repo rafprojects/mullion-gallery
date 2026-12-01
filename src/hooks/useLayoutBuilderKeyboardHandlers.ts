@@ -31,8 +31,8 @@ export function useLayoutBuilderKeyboardHandlers({
   handleDeleteSelected,
   handleDuplicateSelected,
   handleSave,
-  setSelectedOverlayId,
-  setIsBackgroundSelected,
+  clearNonSlotSelection,
+  hasNonSlotSelection,
   setBuilderShortcutsOpen,
   scope,
 }: {
@@ -43,8 +43,10 @@ export function useLayoutBuilderKeyboardHandlers({
   handleDeleteSelected: () => void;
   handleDuplicateSelected: () => void;
   handleSave: () => Promise<boolean>;
-  setSelectedOverlayId: Dispatch<SetStateAction<string | null>>;
-  setIsBackgroundSelected: Dispatch<SetStateAction<boolean>>;
+  /** Clears every selection kept beside the slots' (P81-K). */
+  clearNonSlotSelection: () => void;
+  /** Whether a graphic, the background, a mask, a text layer or a guide is selected (P81-K). */
+  hasNonSlotSelection: boolean;
   setBuilderShortcutsOpen: Dispatch<SetStateAction<boolean>>;
   /**
    * An element inside the builder's dialog, held in state so the listener moves
@@ -94,8 +96,7 @@ export function useLayoutBuilderKeyboardHandlers({
       if ((e.metaKey || e.ctrlKey) && key === 'v' && !e.shiftKey && !builder.isPreview) {
         const pastedIds = builder.pasteSlots();
         if (pastedIds.length > 0) {
-          setSelectedOverlayId(null);
-          setIsBackgroundSelected(false);
+          clearNonSlotSelection();
           announce(t('lbkbd_pasted', 'Pasted {{count}} layer', { count: pastedIds.length }));
         }
         e.preventDefault();
@@ -162,10 +163,12 @@ export function useLayoutBuilderKeyboardHandlers({
       // the whole builder when nothing was selected.
       if (e.key === 'Escape' && origin?.closest('[aria-expanded="true"]')) return;
       if (e.key === 'Escape') {
-        if (builder.selectedSlotIds.size > 0) {
+        // [P81-K] Any selection counts, not only the slots': with a text layer alone selected, Escape closed the builder.
+        if (builder.selectedSlotIds.size > 0 || hasNonSlotSelection) {
           // Something is selected — deselect and absorb the event so the
           // Modal's own Escape-to-close handler does not fire.
           builder.clearSelection();
+          clearNonSlotSelection();
           e.preventDefault();
           e.stopPropagation();
         } else {
@@ -186,8 +189,7 @@ export function useLayoutBuilderKeyboardHandlers({
       if (key === 'n' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !builder.isPreview) {
         const id = builder.addSlot();
         builder.selectSlot(id);
-        setSelectedOverlayId(null);
-        setIsBackgroundSelected(false);
+        clearNonSlotSelection();
         announce(t('lbkbd_new_slot', 'New layer added'));
         e.preventDefault();
       }
@@ -236,7 +238,7 @@ export function useLayoutBuilderKeyboardHandlers({
         }
       }
     },
-    [announce, builder, handleClose, handleDeleteSelected, handleDuplicateSelected, handleSave, setSelectedOverlayId, setIsBackgroundSelected, setBuilderShortcutsOpen],
+    [announce, builder, handleClose, handleDeleteSelected, handleDuplicateSelected, handleSave, clearNonSlotSelection, hasNonSlotSelection, setBuilderShortcutsOpen],
   );
 
   // Attach/detach the listener whenever the modal opens/closes: on the builder's dialog when there

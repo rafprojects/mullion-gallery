@@ -203,6 +203,17 @@ export function LayoutBuilderModal({
   const [selectedMaskSlotId, setSelectedMaskSlotId] = useState<string | null>(null);
   const [selectedTextId, setSelectedTextId] = useState<string | null>(null);
   const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null);
+  // [P81-K] The selections kept beside the slots' clear together here. Each handler had cleared them from its own
+  // list, and those that left out the text layer kept it selected beside a slot.
+  const clearNonSlotSelection = useCallback(() => {
+    setSelectedOverlayId(null);
+    setIsBackgroundSelected(false);
+    setSelectedMaskSlotId(null);
+    setSelectedTextId(null);
+    setSelectedGuideId(null);
+  }, []);
+  const hasNonSlotSelection = selectedOverlayId !== null || isBackgroundSelected || selectedMaskSlotId !== null
+    || selectedTextId !== null || selectedGuideId !== null;
   const [a11yAnnouncement, setA11yAnnouncement] = useState('');
 
   // ── P30-D: Cross-tab stale detection ──
@@ -430,8 +441,8 @@ export function LayoutBuilderModal({
     handleDeleteSelected,
     handleDuplicateSelected,
     handleSave,
-    setSelectedOverlayId,
-    setIsBackgroundSelected,
+    clearNonSlotSelection,
+    hasNonSlotSelection,
     setBuilderShortcutsOpen,
   });
 
@@ -526,7 +537,7 @@ export function LayoutBuilderModal({
     selectedSlot, selectedOverlayId, setSelectedOverlayId, selectedOverlay,
     selectedOverlayIndex, isBackgroundSelected, setIsBackgroundSelected,
     selectedMaskSlotId, setSelectedMaskSlotId,
-    selectedTextId, setSelectedTextId, selectedText,
+    selectedTextId, setSelectedTextId, selectedText, clearNonSlotSelection,
     snapMode, setSnapMode, snapThreshold, setSnapThreshold,
     showGrid, setShowGrid, gridSizePx, setGridSizePx, showSlotIndices, setShowSlotIndices,
     showRulers, setShowRulers, showMeasurements, setShowMeasurements, centerOnNewSlot,
@@ -751,9 +762,7 @@ export function LayoutBuilderModal({
           onGenerate={(opts) => {
             const ids = builder.generateGrid(opts);
             if (ids.length > 0) {
-              setSelectedOverlayId(null);
-              setIsBackgroundSelected(false);
-              setSelectedGuideId(null);
+              clearNonSlotSelection();
               announce(tr('lb_mod_generated', 'Generated {{count}} layer', { count: ids.length }));
             }
           }}

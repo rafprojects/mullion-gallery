@@ -82,12 +82,12 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
     showRulers,
     showMeasurements,
     setSelectedOverlayId,
-    setIsBackgroundSelected,
     setSelectedTextId,
     selectedTextId,
     selectedMaskSlotId,
     setSelectedGuideId,
     selectedGuideId,
+    clearNonSlotSelection,
     announce,
     handleDeleteSelected,
     handleDuplicateSelected,
@@ -142,13 +142,10 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
       const id = builder.addSlot();
       builder.updateSlot(id, { x: Math.max(0, pctX - 10), y: Math.max(0, pctY - 10) });
       builder.selectSlot(id);
-      setSelectedOverlayId(null);
-      setIsBackgroundSelected(false);
-      setSelectedTextId(null);
-      setSelectedGuideId(null);
+      clearNonSlotSelection();
       announce(tr('lb_canvas_ann_slot_added', 'New layer added at cursor position'));
     },
-    [builder, setSelectedOverlayId, setIsBackgroundSelected, setSelectedTextId, setSelectedGuideId, announce, tr],
+    [builder, clearNonSlotSelection, announce, tr],
   );
 
   // ── Canvas drop handlers ──────────────────────────────────────────────────
@@ -156,14 +153,12 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
     (assetUrl: string, x: number, y: number) => {
       const id = builder.addOverlay(assetUrl);
       builder.moveOverlay(id, x, y);
-      setSelectedOverlayId(id);
-      setIsBackgroundSelected(false);
-      setSelectedTextId(null);
-      setSelectedGuideId(null);
+      clearNonSlotSelection();
       builder.clearSelection();
+      setSelectedOverlayId(id);
       announce(tr('lb_canvas_ann_graphic_added', 'Graphic layer added to canvas'));
     },
-    [builder, setSelectedOverlayId, setIsBackgroundSelected, setSelectedTextId, setSelectedGuideId, announce, tr],
+    [builder, clearNonSlotSelection, setSelectedOverlayId, announce, tr],
   );
 
   const handleMediaCanvasDrop = useCallback(
@@ -171,12 +166,10 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
       const slotId = builder.addSlot();
       builder.updateSlot(slotId, { x, y });
       builder.assignMediaToSlot(slotId, mediaId, meta);
-      setIsBackgroundSelected(false);
-      setSelectedTextId(null);
-      setSelectedGuideId(null);
+      clearNonSlotSelection();
       announce(tr('lb_canvas_ann_media_slot', 'New layer created with assigned media'));
     },
-    [builder, setIsBackgroundSelected, setSelectedTextId, setSelectedGuideId, announce, tr],
+    [builder, clearNonSlotSelection, announce, tr],
   );
 
   // ── Zoom / pan state ──────────────────────────────────────────────────────
@@ -458,25 +451,19 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
                   onSlotMove={builder.moveSlot}
                   onSlotResize={builder.resizeSlot}
                   onSlotSelect={(id) => {
-                    setSelectedOverlayId(null);
-                    setIsBackgroundSelected(false);
-                    setSelectedTextId(null);
-                    setSelectedGuideId(null);
+                    clearNonSlotSelection();
                     builder.selectSlot(id);
                   }}
-                  onSlotToggleSelect={builder.toggleSlotSelection}
+                  onSlotToggleSelect={(id) => {
+                    clearNonSlotSelection();
+                    builder.toggleSlotSelection(id);
+                  }}
                   onCanvasClick={() => {
-                    setSelectedOverlayId(null);
-                    setIsBackgroundSelected(false);
-                    setSelectedTextId(null);
-                    setSelectedGuideId(null);
+                    clearNonSlotSelection();
                     builder.clearSelection();
                   }}
                   onMarqueeSelect={(ids, additive) => {
-                    setSelectedOverlayId(null);
-                    setIsBackgroundSelected(false);
-                    setSelectedTextId(null);
-                    setSelectedGuideId(null);
+                    clearNonSlotSelection();
                     if (additive) builder.addSlotsToSelection(ids);
                     else builder.selectSlotsInRange(ids);
                   }}
@@ -488,9 +475,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
                   onTextMove={builder.moveText}
                   onTextResize={builder.resizeText}
                   onTextSelect={(id) => {
-                    setSelectedOverlayId(null);
-                    setIsBackgroundSelected(false);
-                    setSelectedGuideId(null);
+                    clearNonSlotSelection();
                     builder.clearSelection();
                     setSelectedTextId(id);
                   }}
@@ -507,9 +492,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
                   onRemoveGuide={removeGuide}
                   onToggleGuideLock={toggleGuideLock}
                   onSelectGuide={(id) => {
-                    setSelectedOverlayId(null);
-                    setIsBackgroundSelected(false);
-                    setSelectedTextId(null);
+                    clearNonSlotSelection();
                     builder.clearSelection();
                     setSelectedGuideId(id);
                   }}

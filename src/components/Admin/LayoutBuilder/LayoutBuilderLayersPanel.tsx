@@ -30,7 +30,7 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
     setSelectedMaskSlotId,
     selectedTextId,
     setSelectedTextId,
-    setSelectedGuideId,
+    clearNonSlotSelection,
     designAssetsOpen: _designAssetsOpen,
     setDesignAssetsOpen,
     bgSectionRef,
@@ -103,9 +103,12 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
       builder.updateSlot(slotId, {
         maskLayer: { ...DEFAULT_MASK_LAYER, url: '' },
       });
+      // [P81-K] The new mask is selected with its slot, as a click on a mask row selects them.
+      clearNonSlotSelection();
       setSelectedMaskSlotId(slotId);
+      builder.selectSlot(slotId);
     },
-    [builder, setSelectedMaskSlotId],
+    [builder, clearNonSlotSelection, setSelectedMaskSlotId],
   );
 
   return (
@@ -135,7 +138,7 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
               size="sm"
               variant="subtle"
               tone="default"
-              onClick={() => builder.addSlot()}
+              onClick={() => { clearNonSlotSelection(); builder.addSlot(); }}
               aria-label={tr('lb_layers_add_slot', 'Add layer')}
             >
               <IconPlus size={14} />
@@ -163,10 +166,7 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
                     return;
                   }
                   const id = builder.addText();
-                  setSelectedOverlayId(null);
-                  setIsBackgroundSelected(false);
-                  setSelectedMaskSlotId(null);
-                  setSelectedGuideId(null);
+                  clearNonSlotSelection();
                   builder.clearSelection();
                   setSelectedTextId(id);
                 }}
@@ -246,24 +246,15 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
           isBackgroundSelected={isBackgroundSelected}
           selectedMaskSlotId={selectedMaskSlotId}
           onSelectSlot={(id) => {
-            setSelectedOverlayId(null);
-            setIsBackgroundSelected(false);
-            setSelectedMaskSlotId(null);
-            setSelectedGuideId(null);
+            clearNonSlotSelection();
             builder.selectSlot(id);
           }}
           onToggleSelectSlot={(id) => {
-            setSelectedOverlayId(null);
-            setIsBackgroundSelected(false);
-            setSelectedMaskSlotId(null);
-            setSelectedGuideId(null);
+            clearNonSlotSelection();
             builder.toggleSlotSelection(id);
           }}
           onRangeSelectSlot={(id) => {
-            setSelectedOverlayId(null);
-            setIsBackgroundSelected(false);
-            setSelectedMaskSlotId(null);
-            setSelectedGuideId(null);
+            clearNonSlotSelection();
             const slotLayers = buildLayerList(builder.template).filter((l) => l.kind === 'slot');
             const clickedIdx = slotLayers.findIndex((l) => l.id === id);
             const selectedArr = [...builder.selectedSlotIds];
@@ -277,27 +268,19 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
             }
           }}
           onSelectOverlay={(id) => {
-            setSelectedOverlayId(id);
-            setIsBackgroundSelected(false);
-            setSelectedMaskSlotId(null);
-            setSelectedTextId(null);
-            setSelectedGuideId(null);
+            clearNonSlotSelection();
             builder.clearSelection();
+            setSelectedOverlayId(id);
           }}
           onSelectText={(id) => {
-            setSelectedOverlayId(null);
-            setIsBackgroundSelected(false);
-            setSelectedMaskSlotId(null);
-            setSelectedGuideId(null);
+            clearNonSlotSelection();
             builder.clearSelection();
             setSelectedTextId(id);
           }}
           onSelectBackground={() => {
-            setSelectedOverlayId(null);
-            setIsBackgroundSelected(true);
-            setSelectedMaskSlotId(null);
-            setSelectedGuideId(null);
+            clearNonSlotSelection();
             builder.clearSelection();
+            setIsBackgroundSelected(true);
             // Focus media panel in dockview and expand Design Assets accordion
             dockApiRef.current?.getPanel('media')?.api.setActive();
             setDesignAssetsOpen(true);
@@ -309,10 +292,8 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
             );
           }}
           onSelectMask={(parentSlotId) => {
-            setSelectedOverlayId(null);
-            setIsBackgroundSelected(false);
+            clearNonSlotSelection();
             setSelectedMaskSlotId(parentSlotId);
-            setSelectedGuideId(null);
             // Also select the parent slot so properties panel shows slot props
             builder.selectSlot(parentSlotId);
           }}
@@ -362,11 +343,8 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
           onDeleteLayer={handleDeleteLayer}
           onAddMask={handleAddMaskForSlot}
           onSelectGroup={(groupId) => {
+            clearNonSlotSelection();
             builder.selectGroup(groupId);
-            setSelectedOverlayId(null);
-            setIsBackgroundSelected(false);
-            setSelectedMaskSlotId(null);
-            setSelectedGuideId(null);
           }}
           onDissolveGroup={builder.dissolveGroup}
           onToggleGroupVisible={handleGroupVisibilityToggle}

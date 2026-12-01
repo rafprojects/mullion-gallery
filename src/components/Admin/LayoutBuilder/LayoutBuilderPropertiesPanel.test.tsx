@@ -39,6 +39,7 @@ vi.mock('./BuilderDockContext', () => ({
     setSelectedOverlayId: vi.fn(),
     selectedText,
     setSelectedTextId: vi.fn(),
+    clearNonSlotSelection: vi.fn(),
     selectedMaskSlotId: null,
     handleUploadMask: vi.fn(),
     assetLibrary: [],

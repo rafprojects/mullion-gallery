@@ -56,7 +56,7 @@ vi.mock('./BuilderDockContext', () => ({
     showRulers: false, setShowRulers: vi.fn(),
     showMeasurements: false, setShowMeasurements: vi.fn(),
     setSelectedOverlayId: vi.fn(), setIsBackgroundSelected: vi.fn(),
-    setSelectedTextId: vi.fn(), selectedTextId: null,
+    setSelectedTextId: vi.fn(), selectedTextId: null, clearNonSlotSelection: vi.fn(),
     selectedMaskSlotId: null, setSelectedGuideId: vi.fn(), selectedGuideId: null,
     announce: vi.fn(),
     handleDeleteSelected: vi.fn(), handleDuplicateSelected: vi.fn(),

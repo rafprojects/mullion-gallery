@@ -50,7 +50,7 @@ vi.mock('./BuilderDockContext', () => ({
     selectedOverlayId: null, setSelectedOverlayId: vi.fn(),
     isBackgroundSelected: false, setIsBackgroundSelected: vi.fn(),
     selectedMaskSlotId: null, setSelectedMaskSlotId: vi.fn(),
-    selectedTextId: null, setSelectedTextId: vi.fn(),
+    selectedTextId: null, setSelectedTextId: vi.fn(), clearNonSlotSelection: vi.fn(),
     setSelectedGuideId: vi.fn(),
     designAssetsOpen: false, setDesignAssetsOpen: vi.fn(),
     bgSectionRef: { current: null }, dockApiRef: { current: null },

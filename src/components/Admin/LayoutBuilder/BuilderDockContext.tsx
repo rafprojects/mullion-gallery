@@ -55,6 +55,11 @@ export interface BuilderDockContextValue {
   setSelectedTextId: Dispatch<SetStateAction<string | null>>;
   /** The selected text layer object, resolved from `selectedTextId`. */
   selectedText: LayoutTextLayer | undefined;
+  /**
+   * Clears every selection kept beside the slots': graphic, background, mask, text and guide (P81-K). Whatever selects
+   * something calls it first, so a plain click never leaves two layers selected.
+   */
+  clearNonSlotSelection: () => void;
 
   // Snap & grid (P30-B)
   snapMode: SnapMode;
