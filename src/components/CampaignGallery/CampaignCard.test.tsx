@@ -173,3 +173,13 @@ describe('CampaignCard with no company', () => {
     expect(styled.some((s) => /border-left:/.test(s))).toBe(true);
   });
 });
+
+// P81-I, I21: a teaser comes without its media, so its locked card counts what the server says it holds.
+describe('CampaignCard, a teaser', () => {
+  it('shows the counts it was sent, not its empty media', () => {
+    const teaser: Campaign = { ...campaign, visibility: 'private', locked: true, imageCount: 2, videoCount: 1 };
+    render(<CampaignCard campaign={teaser} hasAccess={false} onClick={vi.fn()} settings={DEFAULT_GALLERY_BEHAVIOR_SETTINGS} />);
+    expect(screen.getByText('1 video')).toBeInTheDocument();
+    expect(screen.getByText('2 images')).toBeInTheDocument();
+  });
+});

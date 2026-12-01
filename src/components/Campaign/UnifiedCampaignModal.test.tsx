@@ -111,6 +111,7 @@ function makeMockModal(overrides: Partial<UnifiedCampaignModalHandle> = {}): Uni
       coverImage: '',
       status: 'active',
       visibility: 'private',
+      hidden: false,
       tags: ['tag1', 'tag2'],
       publishAt: '',
       unpublishAt: '',
@@ -275,6 +276,24 @@ describe('UnifiedCampaignModal', () => {
     expect(screen.getByText('Inheriting global gallery settings')).toBeInTheDocument();
     expect(screen.getByText('Tags')).toBeInTheDocument();
     expect(screen.getByText('Categories')).toBeInTheDocument();
+  });
+
+  // P81-I, I21: a private campaign shows everyone its locked card unless it is hidden (the user, 2026-11-30).
+  it('offers to hide a private campaign from people without access', () => {
+    const modal = makeMockModal({ activeTab: 'settings' });
+    render(<UnifiedCampaignModal modal={modal} />);
+    const hide = screen.getByRole('switch', { name: 'Hide from people without access' });
+    expect(hide).not.toBeChecked();
+    expect(hide).toHaveAccessibleDescription(/everyone sees it as a locked card/);
+    fireEvent.click(hide);
+    expect(modal.updateForm).toHaveBeenCalledWith(expect.objectContaining({ hidden: true }));
+  });
+
+  it('offers no Hide for a public campaign', () => {
+    const base = makeMockModal({ activeTab: 'settings' });
+    const modal = makeMockModal({ activeTab: 'settings', formState: { ...base.formState, visibility: 'public' } });
+    render(<UnifiedCampaignModal modal={modal} />);
+    expect(screen.queryByRole('switch', { name: 'Hide from people without access' })).toBeNull();
   });
 
   it('opens the campaign responsive config editor above the parent campaign modal', async () => {

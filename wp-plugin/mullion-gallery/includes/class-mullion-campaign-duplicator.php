@@ -34,6 +34,7 @@ class Mullion_Campaign_Duplicator {
 
         $meta_keys = [
             'visibility',
+            'hidden',
             'tags',
             'cover_image',
             '_mullion_gallery_overrides',

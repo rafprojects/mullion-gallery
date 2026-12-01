@@ -297,6 +297,8 @@
   "admin_status_active": "Active",
   "admin_status_archived": "Archived",
   "admin_camp_visibility_label": "Visibility",
+  "admin_camp_hidden_label": "Hide from people without access",
+  "admin_camp_hidden_desc": "Off, everyone sees it as a locked card and can ask for access. On, only people with access see it.",
   "admin_visibility_private": "Private",
   "admin_visibility_public": "Public",
   "admin_camp_tags_label": "Tags",

@@ -11123,3 +11123,9 @@ msgstr "texto"
 
 msgid "graphic"
 msgstr "gráfico"
+
+msgid "Hide from people without access"
+msgstr "Ocultar a quienes no tienen acceso"
+
+msgid "Off, everyone sees it as a locked card and can ask for access. On, only people with access see it."
+msgstr "Desactivado: todos la ven como una tarjeta bloqueada y pueden solicitar acceso. Activado: solo la ven las personas con acceso."

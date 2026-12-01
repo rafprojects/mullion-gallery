@@ -63,6 +63,8 @@ export interface UnifiedCampaignFormState {
   coverImage: string;
   status: Campaign['status'];
   visibility: Campaign['visibility'];
+  /** P81-I, I21: hidden from everyone without access, when private. */
+  hidden: boolean;
   tags: string[];
   borderColor?: string | undefined;
   publishAt: string;
@@ -79,6 +81,7 @@ const emptyForm: UnifiedCampaignFormState = {
   coverImage: '',
   status: 'draft',
   visibility: 'private',
+  hidden: false,
   tags: [],
   publishAt: '',
   unpublishAt: '',
@@ -165,6 +168,7 @@ export function useUnifiedCampaignModal({
           : '',
       status: c.status ?? 'draft',
       visibility: c.visibility ?? 'private',
+      hidden: c.hidden ?? false,
       tags: c.tags ?? [],
       publishAt: c.publishAt ?? '',
       unpublishAt: c.unpublishAt ?? '',
@@ -272,6 +276,7 @@ export function useUnifiedCampaignModal({
       company: companyPayload,
       status: formState.status,
       visibility: formState.visibility,
+      hidden: formState.hidden,
       tags: formState.tags,
       categories: formState.categories,
       publishAt: formState.publishAt || '',

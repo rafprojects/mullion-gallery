@@ -368,6 +368,8 @@ class Mullion_Frontend_Strings {
             'admin_status_active' => __('Active', 'mullion-gallery'),
             'admin_status_archived' => __('Archived', 'mullion-gallery'),
             'admin_camp_visibility_label' => __('Visibility', 'mullion-gallery'),
+            'admin_camp_hidden_label' => __('Hide from people without access', 'mullion-gallery'),
+            'admin_camp_hidden_desc' => __('Off, everyone sees it as a locked card and can ask for access. On, only people with access see it.', 'mullion-gallery'),
             'admin_visibility_private' => __('Private', 'mullion-gallery'),
             'admin_visibility_public' => __('Public', 'mullion-gallery'),
             'admin_camp_tags_label' => __('Tags', 'mullion-gallery'),

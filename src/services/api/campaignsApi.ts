@@ -37,6 +37,10 @@ export interface CampaignTemplate {
   editable: boolean;
   settings: {
     visibility: 'public' | 'private';
+    hidden?: boolean;
+    locked?: boolean;
+    imageCount?: number;
+    videoCount?: number;
     galleryOverrides: Record<string, unknown> | null;
     layoutTemplateId: string | null;
   };

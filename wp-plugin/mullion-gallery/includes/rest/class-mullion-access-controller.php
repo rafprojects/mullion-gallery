@@ -404,6 +404,10 @@ class Mullion_Access_Controller extends Mullion_REST_Base {
         if (!self::campaign_exists($post_id)) {
             return new WP_Error('mullion_campaign_not_found', 'Campaign not found', ['status' => 404]);
         }
+        // P81-I, I21: a hidden campaign is not there for anyone without access, so it takes no request either.
+        if (get_post_meta($post_id, 'hidden', true) === '1' && !self::can_view_campaign($post_id, get_current_user_id())) {
+            return new WP_Error('mullion_campaign_not_found', 'Campaign not found', ['status' => 404]);
+        }
         if (!is_email($email)) {
             return new WP_Error('mullion_invalid_email', 'A valid email address is required', ['status' => 400]);
         }

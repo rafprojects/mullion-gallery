@@ -169,6 +169,16 @@ class Mullion_CPT {
             'sanitize_callback' => [ self::class, 'sanitize_visibility' ],
         ]);
 
+        // P81-I, I21: a private campaign shows everyone a locked card, a teaser, unless it is hidden; hidden, only people
+        // with access ever see it (the user's decision, 2026-11-30). Stored '1' or '0'.
+        register_post_meta(self::POST_TYPE, 'hidden', [
+            'type' => 'string',
+            'single' => true,
+            'show_in_rest' => true,
+            'default' => '0',
+            'sanitize_callback' => static fn($value) => ($value === true || $value === '1' || $value === 1 || $value === 'true') ? '1' : '0',
+        ]);
+
         register_post_meta(self::POST_TYPE, 'status', [
             'type' => 'string',
             'single' => true,

@@ -175,6 +175,10 @@ class Mullion_Campaign_IO {
             'unpublishAt' => 'unpublish_at',
         ];
         update_post_meta($post_id, 'status', 'draft');
+        // P81-I, I21: hidden is a boolean, and false is worth keeping, so it is not left to the empty() skip below.
+        if (array_key_exists('hidden', $src)) {
+            update_post_meta($post_id, 'hidden', rest_sanitize_boolean($src['hidden']) ? '1' : '0');
+        }
         foreach ($meta_map as $src_key => $meta_key) {
             if (empty($src[$src_key])) {
                 continue;

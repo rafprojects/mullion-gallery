@@ -28,6 +28,12 @@ export interface Campaign {
   tags: string[];
   status: 'draft' | 'active' | 'archived';
   visibility: 'public' | 'private';
+  /** P81-I, I21: a private campaign only people with access ever see; otherwise everyone sees its locked card. */
+  hidden?: boolean;
+  /** P81-I, I21: the server sent it as a teaser, what its locked card shows: no media, with its counts. */
+  locked?: boolean;
+  imageCount?: number;
+  videoCount?: number;
   createdAt: string;
   updatedAt: string;
   /** Per-campaign border color override (used when cardBorderMode is 'individual') */

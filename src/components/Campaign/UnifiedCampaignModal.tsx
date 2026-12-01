@@ -25,7 +25,7 @@ import {
   setCampaignBreakpointScopeAdapterOverride,
   syncCampaignGalleryOverrideMode,
 } from '@/utils/campaignGalleryOverrides';
-import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, CloseButton, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs, Image, Loader, Progress, useMediaQuery } from '@/ui';
+import { uiRem, Group, Stack, Text, Box, Center, SimpleGrid, Badge, Card, ActionIcon, Button, CloseButton, FileButton, TextInput, Textarea, Tooltip, ColorInput, Select, MultiSelect, TagsInput, Modal, Tabs, Image, Loader, Progress, useMediaQuery, Switch } from '@/ui';
 import { mediaAlt } from '@/utils/mediaAlt';
 
 
@@ -334,6 +334,15 @@ const UnifiedCampaignSettingsPanel: NamedComponent<UnifiedCampaignSettingsPanelP
           onChange={(v) => updateForm({ ...formState, visibility: (v ?? 'private') as 'public' | 'private' })}
         />
       </Group>
+      {/* [P81-I] I21: a private campaign shows everyone its locked card unless it is hidden (the user, 2026-11-30). */}
+      {formState.visibility === 'private' && (
+        <Switch
+          label={t('admin_camp_hidden_label', 'Hide from people without access')}
+          description={t('admin_camp_hidden_desc', 'Off, everyone sees it as a locked card and can ask for access. On, only people with access see it.')}
+          checked={formState.hidden}
+          onChange={(checked) => updateForm({ ...formState, hidden: checked })}
+        />
+      )}
       <TagsInput
         label={t('admin_camp_tags_label', 'Tags')}
         placeholder={t('admin_camp_tags_ph', 'Add tags…')}

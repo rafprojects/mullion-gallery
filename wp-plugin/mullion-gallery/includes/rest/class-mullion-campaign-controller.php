@@ -31,6 +31,9 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
                         'type' => 'string',
                         'enum' => ['public', 'private'],
                     ],
+                    'hidden'      => [
+                        'type' => 'boolean',
+                    ],
                     'status'      => [
                         'type' => 'string',
                         'enum' => ['draft', 'active', 'archived'],
@@ -64,6 +67,9 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
                     'visibility' => [
                         'type' => 'string',
                         'enum' => ['public', 'private'],
+                    ],
+                    'hidden'      => [
+                        'type' => 'boolean',
                     ],
                     'status'     => [
                         'type' => 'string',
@@ -344,9 +350,19 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
 
         if (!$is_system_admin) {
             if (!$user_id) {
+                // P81-I, I21: public campaigns, and private ones that are not hidden, as teasers (redacted in the list).
                 $meta_query[] = [
-                    'key' => 'visibility',
-                    'value' => 'public',
+                    'relation' => 'OR',
+                    ['key' => 'visibility', 'value' => 'public'],
+                    [
+                        'relation' => 'AND',
+                        ['key' => 'visibility', 'value' => 'private'],
+                        [
+                            'relation' => 'OR',
+                            ['key' => 'hidden', 'compare' => 'NOT EXISTS'],
+                            ['key' => 'hidden', 'value' => '1', 'compare' => '!='],
+                        ],
+                    ],
                 ];
                 // P36-C: Exclude campaigns with an explicit draft status from anonymous listings.
                 $meta_query[] = [
@@ -362,7 +378,8 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
                 } else {
                     $accessible_ids = array_map('intval', $accessible_ids);
                 }
-                $args['post__in'] = $accessible_ids;
+                // P81-I, I21: and every private campaign that is not hidden, as a teaser (redacted in the list).
+                $args['post__in'] = array_values(array_unique(array_merge($accessible_ids, self::get_teaser_campaign_ids())));
             }
 
             // P13-D: Hide campaigns outside their scheduled window.
@@ -443,7 +460,14 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
         $args = self::build_campaign_query_args($filters, $is_system_admin, $user_id);
 
         $query = new WP_Query($args);
-        $items = array_map([self::class, 'format_campaign'], $query->posts);
+        // P81-I, I21: a campaign the viewer cannot open is sent as its locked card shows it, with no media.
+        $openable = $is_system_admin ? null : array_flip(array_map('intval', $user_id ? self::get_accessible_campaign_ids($user_id) : []));
+        $may_open = static function ($post) use ($openable) {
+            return $openable === null
+                || get_post_meta($post->ID, 'visibility', true) === 'public'
+                || isset($openable[(int) $post->ID]);
+        };
+        $items = array_map(static fn($post) => $may_open($post) ? self::format_campaign($post) : self::format_campaign_teaser($post), $query->posts);
 
         $media_by_campaign = [];
         if ($include_media && !empty($query->posts)) {
@@ -452,6 +476,9 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
             update_meta_cache('post', wp_list_pluck($query->posts, 'ID'));
 
             foreach ($query->posts as $post) {
+                if (!$may_open($post)) {
+                    continue;
+                }
                 $campaign_id = (string) $post->ID;
                 $media_items = get_post_meta($post->ID, 'media_items', true);
                 $media_items = is_array($media_items) ? $media_items : [];
@@ -1058,6 +1085,37 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
         $response->header('Content-Disposition', 'attachment; filename="audit-log.csv"');
         return $response;
     }
+    /**
+     * P81-I, I21: the private campaigns everyone may see as a locked card: published, not drafts, not hidden. The
+     * list's other filters (space, schedule, archive) still apply on top.
+     *
+     * @return int[]
+     */
+    private static function get_teaser_campaign_ids(): array {
+        $ids = get_posts([
+            'post_type'      => Mullion_CPT::POST_TYPE,
+            'post_status'    => 'publish',
+            'fields'         => 'ids',
+            'posts_per_page' => -1,
+            'no_found_rows'  => true,
+            'meta_query'     => [
+                'relation' => 'AND',
+                ['key' => 'visibility', 'value' => 'private'],
+                [
+                    'relation' => 'OR',
+                    ['key' => 'hidden', 'compare' => 'NOT EXISTS'],
+                    ['key' => 'hidden', 'value' => '1', 'compare' => '!='],
+                ],
+                [
+                    'relation' => 'OR',
+                    ['key' => 'status', 'compare' => 'NOT EXISTS'],
+                    ['key' => 'status', 'value' => 'draft', 'compare' => '!='],
+                ],
+            ],
+        ]);
+        return array_map('intval', $ids);
+    }
+
     private static function apply_campaign_meta($post_id, $request) {
         $visibility = sanitize_text_field($request->get_param('visibility'));
         $status = sanitize_text_field($request->get_param('status'));
@@ -1071,6 +1129,10 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
                 return new WP_Error('mullion_invalid_visibility', 'Invalid visibility value', ['status' => 400]);
             }
             update_post_meta($post_id, 'visibility', $visibility);
+        }
+        // P81-I, I21: only when sent, so an update that leaves it out keeps it.
+        if ($request->has_param('hidden')) {
+            update_post_meta($post_id, 'hidden', rest_sanitize_boolean($request->get_param('hidden')) ? '1' : '0');
         }
         $allowed_status = ['draft', 'active', 'archived'];
         if (!empty($status)) {

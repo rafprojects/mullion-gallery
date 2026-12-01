@@ -231,8 +231,8 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
                 {/* [P81-B] The icon set's glyphs in the count's own ink, not emoji (designer, 2026-11-08). */}
                 {settings?.showCardMediaCounts !== false && (
                   <Group gap="xs" style={{ marginTop: 'auto' }} {...(styles.mediaStats ? { className: styles.mediaStats } : {})}>
-                    <span className={styles.mediaStat} style={{ ...cardMediaCountsStyle, ...(lockedInk && { color: lockedInk }) }}><IconVideo size="1.1em" aria-hidden="true" />{t('campcard_videos', '{{count}} video', { count: campaign.videos.length })}</span>
-                    <span className={styles.mediaStat} style={{ ...cardMediaCountsStyle, ...(lockedInk && { color: lockedInk }) }}><IconPhoto size="1.1em" aria-hidden="true" />{t('campcard_images', '{{count}} image', { count: campaign.images.length })}</span>
+                    <span className={styles.mediaStat} style={{ ...cardMediaCountsStyle, ...(lockedInk && { color: lockedInk }) }}><IconVideo size="1.1em" aria-hidden="true" />{t('campcard_videos', '{{count}} video', { count: campaign.videoCount ?? campaign.videos.length })}</span>
+                    <span className={styles.mediaStat} style={{ ...cardMediaCountsStyle, ...(lockedInk && { color: lockedInk }) }}><IconPhoto size="1.1em" aria-hidden="true" />{t('campcard_images', '{{count}} image', { count: campaign.imageCount ?? campaign.images.length })}</span>
                   </Group>
                 )}
               </Stack>

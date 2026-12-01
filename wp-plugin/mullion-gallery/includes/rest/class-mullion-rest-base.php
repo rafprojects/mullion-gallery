@@ -1382,6 +1382,7 @@ abstract class Mullion_REST_Base {
             'coverImage' => (string) get_post_meta($post->ID, 'cover_image', true),
             'status' => (string) get_post_meta($post->ID, 'status', true) ?: 'draft',
             'visibility' => (string) get_post_meta($post->ID, 'visibility', true) ?: 'private',
+            'hidden' => get_post_meta($post->ID, 'hidden', true) === '1',
             'tags' => get_post_meta($post->ID, 'tags', true) ?: [],
             'categories' => self::get_campaign_category_ids($post->ID),
             'publishAt' => self::meta_to_iso8601($post->ID, 'publish_at'),
@@ -1391,6 +1392,33 @@ abstract class Mullion_REST_Base {
             'galleryOverrides' => self::get_campaign_gallery_overrides($post->ID),
             'createdAt' => get_post_time('c', true, $post),
             'updatedAt' => get_post_modified_time('c', true, $post),
+        ];
+    }
+
+    /**
+     * P81-I, I21: a private campaign the viewer cannot open, as its locked card shows it: name, words, cover, company,
+     * tags and how many images and videos it holds. No media, no layout or gallery settings, no schedule.
+     */
+    public static function format_campaign_teaser($post) {
+        $full = self::format_campaign($post);
+        $media = get_post_meta($post->ID, 'media_items', true);
+        $media = is_array($media) ? $media : [];
+        $videos = count(array_filter($media, static fn($m) => is_array($m) && ($m['type'] ?? '') === 'video'));
+        return [
+            'id' => $full['id'],
+            'companyId' => $full['companyId'],
+            'companyName' => $full['companyName'],
+            'title' => $full['title'],
+            'description' => $full['description'],
+            'thumbnail' => $full['thumbnail'],
+            'coverImage' => $full['coverImage'],
+            'status' => $full['status'],
+            'visibility' => 'private',
+            'tags' => $full['tags'],
+            'categories' => $full['categories'],
+            'locked' => true,
+            'imageCount' => count($media) - $videos,
+            'videoCount' => $videos,
         ];
     }
 

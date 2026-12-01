@@ -11203,3 +11203,9 @@ msgstr "текст"
 
 msgid "graphic"
 msgstr "графика"
+
+msgid "Hide from people without access"
+msgstr "Скрыть от тех, у кого нет доступа"
+
+msgid "Off, everyone sees it as a locked card and can ask for access. On, only people with access see it."
+msgstr "Выкл.: все видят её как заблокированную карточку и могут запросить доступ. Вкл.: её видят только те, у кого есть доступ."
