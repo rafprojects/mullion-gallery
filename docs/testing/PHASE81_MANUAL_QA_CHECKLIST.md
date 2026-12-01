@@ -1226,6 +1226,85 @@ Faults the user noticed outside the items, 2026-11-30. They are filed with the r
 
 ---
 
+## Second round: after the P81-I build is deployed
+
+The first round found faults and blocked items; P81-I fixed them (see its table in `docs/PHASE81_REPORT.md`). This round is only what still needs a person. Everything else from the first round is now checked by tests:
+
+| First-round items | Now checked by |
+|---|---|
+| M4, M5, M6 (UP1's other dialogs, UP2, AP1) | `e2e-devsite/upload-dialogs.spec.ts` on the dev site |
+| M11 (BP2 by mouse), M13 (BF3), M14 (BF4) | the builder's browser tests (`layout-builder-properties`, `-footer`, `-arrange`) |
+| T3's last step (Delete in its own group on a phone) | `CampaignRowActions.test.tsx`: the phone's card menu is the same component |
+| M8, M9 (BC1, BC2 by mouse), R15, R19, R22 | passed in the first round |
+
+**Before you start**
+
+- [ ] The build is deployed: `npm run build:wp`, then `./update_dev_plugin.sh` (it asks for your sudo password). Write the commit here: ________
+- [ ] "Before any sitting" at the top of this checklist: Pro is on, and Apache can write to wp-content and make folders there. Both changed since the first round.
+- [ ] A fresh database export, as "Before any sitting" describes.
+
+The builder now says "layer" where it said "slot" ("Add Layer", "Layer 1"). Each kind is counted on its own, so a media layer and a text layer can both be "Layer 1": the icon tells them apart, and a screen reader hears the kind after the name ("Layer 1, media").
+
+### S2-R. With NVDA (Chrome)
+
+One box per item; NVDA's Speech viewer open, as in Sitting 1.
+
+- [ ] **AB2.** Tab to the floating Admin button. **Hear:** "Admin menu", then "Signed in as" and your account, as its description. Open the menu. **Hear:** the space items as radio items, the current one checked; Sign out as an ordinary item.
+- [ ] **TY2.** Settings, Typography, Gallery Title: set two fields, then move through the element headers. **Hear:** "Gallery Title, 2 set".
+- [ ] **TY6.** Typography, Card Company Name, Tab to Color. **Hear:** "Not applied on the badge's own color." after the label. The same for Access Badge Text.
+- [ ] **TY9.** Give "Mullion QA: manual A" a unified masonry gallery (note its settings first, and put them back after). In Admin Panel, Campaigns, move through its row's title cell in browse mode. **Hear:** "Custom gallery (Unified: masonry; Mode: unified)" as one phrase. The icon beside it says nothing and has no tooltip, by design.
+- [ ] **UP3.** Admin Panel, a campaign's Add media, three photos, "Slow upload", start, then Offline. **Hear:** the line above the button (the connection dropped) read once. Then close a dialog mid-upload and let it fail (Offline). Press F6. **Hear:** the toast's message. Press Tab. **Hear:** "Open", button, at once.
+- [ ] **AP2's ZIP.** A campaign row's More actions, Export as ZIP. **See:** the file downloads. While it builds, open the menu again. **Hear:** the ZIP item read as unavailable.
+- [ ] **BP1.** All of R12 above, now that Pro is on: Add text works.
+- [ ] **BF1.** In a new layout, add a layer. **Hear:** "Unsaved" after the name. Add two more, undo one, open the history. **Hear:** the current entry as the current step. Add a layer that comes filled with a photo, then press Ctrl+Z once. **See:** only its photo goes; a second Ctrl+Z takes the layer.
+- [ ] **BF2.** All of R14 above: "Choosing for Layer 1" is heard when Choose is pressed; the missing file is read "Layer 1: qa-throwaway-slot, not found".
+- [ ] **BF4.** Snap Off, then reach the sensitivity slider in browse mode. **Hear:** its value ("8px") and that it is unavailable. Click it. **Hear:** nothing beyond that.
+- [ ] **BF5.** All of R17 above: Right Arrow on a group's row reaches "Hide group"; Group options holds Ungroup and Rename; the rest of R17.
+- [ ] **BF6.** Tab to a guide. **Hear:** "Vertical guide, slider, 50%", then "Press L to lock, Delete to remove."
+- [ ] **LD4.** Signed out (a private window): "Mullion QA: access" shows as a locked card. **Hear:** the card as a group, "Campaign Mullion QA: access is locked", with the email field and Request Access inside it. Then R21 in Firefox.
+- [ ] **New: Hide.** Edit "Mullion QA: manual B", make it Private, and turn on "Hide from people without access"; save. Signed out, it is not listed at all. Turn Hide off and make it public again.
+
+**Result:** Not done
+
+**Notes:**
+
+```text
+
+```
+
+### S2-T. On the tablet
+
+- [ ] **BC1.** Open a layout and select a layer. Pinch to zoom to about 25%, 100% and 400%; at each, tap every button of the layer's toolbar (Undo after any change). If pinching does nothing, say so.
+- [ ] **BC2.** Drag the selected layer's corner dot. **See:** it resizes, and does not move. Then, with it selected, tap another layer and tap empty canvas. **See:** the first layer stays where it is.
+- [ ] **BP2.** T6 above, now that text layers work.
+
+**Result:** Not done
+
+**Notes:**
+
+```text
+
+```
+
+### S2-C. By hand in Chrome
+
+- [ ] **FB1.** M7 above, now that uploads work.
+- [ ] **BC3.** M10 above. The layout's background is set from the Background row in Layers (Properties, Color).
+- [ ] **BF2's missing file.** M12's last two boxes: the warning glyph and "qa-throwaway-slot: not found", "not found" in amber.
+- [ ] **BF5.** M15: Group options by mouse; the menu stays where it opened while the pointer travels to Rename, and Rename works.
+- [ ] **BF6.** M16: the guide's focus ring on a white and a black background.
+- [ ] **New: the builder.** Double-click the canvas to add layers: the zoom stays put. In Options, turn on "Center on new layer" and add one: it is centred, at the same zoom. Rename the layout by typing: the history gains one "Rename template" step, not one per letter.
+
+**Result:** Not done
+
+**Notes:**
+
+```text
+
+```
+
+---
+
 ## For the agent afterwards
 
 Once the sittings are done, an agent reads this file and does the following.
