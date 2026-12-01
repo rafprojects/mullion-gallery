@@ -2502,9 +2502,9 @@ Each fix with a test seen failing first, in the order built. The browser tests r
 | I21 | A `hidden` flag on campaigns; the list sends a private campaign that is not hidden to everyone without access as a teaser (title, words, cover, company, tags, counts; no media or settings); a hidden one, and an access request for it, is not there; the editor offers "Hide from people without access" for a private campaign, off by default | `Mullion_P81I_Teaser_Test.php` (written, not yet run: wp-env), the editor and card tests | 1fb87086 |
 | I22 | An export job whose folder or archive could not be written fails with its reason, instead of reading complete | `Mullion_P39CM1_Export_Test.php` (written, not yet run) | c816cb09 |
 
-Two PHPUnit files are written and not yet run, because wp-env cannot create a network while the user's VPN routes every address: they run, with the full PHP suite, before the next deploy.
+Two PHPUnit files are written and not yet run. wp-env cannot create its Docker network while the user's VPN routes every address, and a network made by hand does not last: wp-env tears down what it labels its own as each start begins. With @wordpress/env 12.2.0 (installed with Node 26) a second start also fails to check out WordPress 7.0 in its own clone. They run with the VPN off for a few minutes.
 
-**I6 is open.** NVDA reads each of the four dialogs whole as it opens. The cause found: the first focus lands on a header button, NVDA stays in browse mode, treats the dialog as a document and says all of it. The candidate fix moves the first focus into each dialog's content (the campaign editor's Title, Settings' chosen tab, the config editor's first field, the Shortcuts list), where NVDA switches to focus mode. Where a dialog first focuses is a design choice, and only NVDA can show the fix works, so it waits for the user's word and a listen.
+**I6, built as a candidate (2b7784ef), to confirm by ear.** NVDA read each dialog whole because the first focus landed on a header button, which leaves it in browse mode. The campaign editor now first focuses Title (on Details), Settings its chosen tab, and the gallery config editor Gallery Mode, where NVDA switches to focus mode. Keyboard Shortcuts has no form to start in and is left as it was: if it alone still reads whole, the cause is confirmed.
 
 ### Still to run by hand
 
