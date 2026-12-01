@@ -322,3 +322,34 @@ function chromeSizes(page: Page) {
     };
   });
 }
+
+// P81-I, I9: on a tablet, dragging the selected slot's corner moved the slot. Real touch events, through the DevTools
+// protocol as a touch screen sends them: the slot must grow from that corner and keep its top-left.
+test.describe('the Layout Builder canvas on a touch screen', () => {
+  test.setTimeout(180_000);
+  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true });
+
+  test('dragging the selected slot\'s corner dot resizes it, and does not move it', async ({ page }) => {
+    await openBuilder(page);
+    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    const slot = page.locator('[data-slot-id]').first();
+    await expect(slot).toBeVisible();
+    const before = (await slot.boundingBox())!;
+    const dot = await slot.evaluate((el) => {
+      const dots = [...el.querySelectorAll<HTMLElement>('[data-lb-handle-dot]')].map((d) => d.getBoundingClientRect());
+      const corner = dots.reduce((a, b) => (b.right + b.bottom > a.right + a.bottom ? b : a));
+      return { x: corner.left + corner.width / 2, y: corner.top + corner.height / 2 };
+    });
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+    await touch('touchStart', dot.x, dot.y);
+    for (let i = 1; i <= 8; i++) await touch('touchMove', dot.x + i * 6, dot.y + i * 4);
+    await touch('touchEnd', dot.x + 48, dot.y + 32);
+    await page.waitForTimeout(300);
+    const after = (await slot.boundingBox())!;
+    expect(Math.round(after.x - before.x), 'the left edge stays').toBe(0);
+    expect(Math.round(after.y - before.y), 'the top edge stays').toBe(0);
+    expect(after.width - before.width, 'it grew from the corner').toBeGreaterThan(30);
+  });
+});

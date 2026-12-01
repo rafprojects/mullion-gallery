@@ -327,6 +327,13 @@ interface SlotLiveInfo {
   h: number;
 }
 
+/** The class on react-rnd's handle wrappers, so a touch on one is told from a touch on the slot (P81-I, I9). */
+const RESIZE_HANDLE_CLASS = 'lb-resize-handle';
+const RESIZE_HANDLE_CLASSES = {
+  top: RESIZE_HANDLE_CLASS, right: RESIZE_HANDLE_CLASS, bottom: RESIZE_HANDLE_CLASS, left: RESIZE_HANDLE_CLASS,
+  topRight: RESIZE_HANDLE_CLASS, bottomRight: RESIZE_HANDLE_CLASS, bottomLeft: RESIZE_HANDLE_CLASS, topLeft: RESIZE_HANDLE_CLASS,
+};
+
 function SlotLiveInfoOverlay({ liveInfo, bg }: { liveInfo: SlotLiveInfo; bg: string }) {
   return (
     <div
@@ -443,7 +450,10 @@ export function LayoutSlotComponent({
 
   const handleMouseDown = useCallback(
     (e: MouseEvent) => {
-      e.stopPropagation();
+      // react-draggable calls this from its own native touchstart, before React's root sees the event; stopping it
+      // there kept a corner handle's touch start from ever running, and the drag moved the slot (P81-I, I9).
+      const onHandle = e.type === 'touchstart' && (e.target as Element | null)?.closest?.(`.${RESIZE_HANDLE_CLASS}`);
+      if (!onHandle) e.stopPropagation();
       wasInMultiSelectRef.current = isInMultiSelect;
       if (e.metaKey || e.ctrlKey) {
         onToggleSelect(slot.id);
@@ -816,6 +826,9 @@ export function LayoutSlotComponent({
         boxShadow: isSelected ? SELECTION_RING : hovered ? HOVER_OUTLINE : undefined,
       }}
       resizeHandleStyles={HANDLE_STYLES}
+      resizeHandleClasses={RESIZE_HANDLE_CLASSES}
+      // A press that starts on a handle resizes; it never starts a drag of the slot (P81-I, I9).
+      cancel={`.${RESIZE_HANDLE_CLASS}`}
       resizeHandleComponent={handleDots(handleDot)}
     >
       {/* Rotation handle (P57-F): inside slot top-center to avoid overflow:hidden clipping */}
