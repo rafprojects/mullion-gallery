@@ -330,6 +330,12 @@ function NotificationsHost({
         <Toast.Viewport
           className="mullion-toast-viewport"
           aria-label={label}
+          // F6 focuses the stack, whose focus guards send the next Tab to a toast; NVDA's browse mode Tab never passes
+          // them, and walked the whole page to reach a toast's Open (P81-I, I5). F6 lands on the first toast instead.
+          onFocus={(event: React.FocusEvent<HTMLElement>) => {
+            if (event.target !== event.currentTarget) return;
+            event.currentTarget.querySelector<HTMLElement>('.mullion-toast')?.focus();
+          }}
           data-position={position}
           style={customProperties({ '--mullion-overlay-layer': zIndex ?? uiLayer('notification') })}
         >

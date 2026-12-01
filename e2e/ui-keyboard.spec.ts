@@ -606,8 +606,8 @@ test.describe('the managers', () => {
       await byId(page, 'inline-tab-one').focus();
 
       await press(page, 'F6');
-      expect((await focused(page))?.role).toBe('region');
-      await press(page, 'Tab');
+      // P81-I, I5: F6 lands on the toast itself, so its controls are the next Tab stops, as NVDA's browse mode needs.
+      expect((await focused(page))?.role).toBe('dialog');
       await press(page, 'Tab');
       expect(await focusName(page)).toBe('Dismiss');
       expect(await indicator(page), 'the close button paints no ring').not.toBeNull();
@@ -638,7 +638,6 @@ test.describe('the managers', () => {
     await byId(page, 'notify-danger').click();
     await byId(page, 'inline-tab-one').focus();
     await press(page, 'F6');
-    await press(page, 'Tab');
     expect((await focused(page))?.role).toBe('dialog');
     expect(await indicator(page)).not.toBeNull();
   });
