@@ -2498,9 +2498,13 @@ Each fix with a test seen failing first, in the order built. The browser tests r
 | I9 | A touch on a resize handle reaches it and starts no drag | real touch through `Input.dispatchTouchEvent`: the slot moved 48px before | ced08aee |
 | I10 | A cancelled touch drag is ended where it was cancelled | the same, with `touchCancel`: the slot jumped to the tap before | ba66a392 |
 | I4, I11 | Checks rewritten to the tooltip rule | | 76cbbe77 |
-| I20 | "Layer" in place of "slot" in every builder string, layout count and history label; "Layer N" for every kind, each counted on its own, with the kind spoken after the name; the background its own icon. 79 strings in five locales, drafted from their existing translations and reviewed | the full unit suite (4,935) and the builder specs | (this commit) |
+| I20 | "Layer" in place of "slot" in every builder string, layout count and history label; "Layer N" for every kind, each counted on its own, with the kind spoken after the name; the background its own icon. 79 strings in five locales, drafted from their existing translations and reviewed | the full unit suite (4,935) and the builder specs | 3b30d75a |
+| I21 | A `hidden` flag on campaigns; the list sends a private campaign that is not hidden to everyone without access as a teaser (title, words, cover, company, tags, counts; no media or settings); a hidden one, and an access request for it, is not there; the editor offers "Hide from people without access" for a private campaign, off by default | `Mullion_P81I_Teaser_Test.php` (written, not yet run: wp-env), the editor and card tests | 1fb87086 |
+| I22 | An export job whose folder or archive could not be written fails with its reason, instead of reading complete | `Mullion_P39CM1_Export_Test.php` (written, not yet run) | c816cb09 |
 
-I22's code is written with its PHPUnit test, unrun: wp-env cannot create a network while the user's VPN routes every address. I6 and I21 are next.
+Two PHPUnit files are written and not yet run, because wp-env cannot create a network while the user's VPN routes every address: they run, with the full PHP suite, before the next deploy.
+
+**I6 is open.** NVDA reads each of the four dialogs whole as it opens. The cause found: the first focus lands on a header button, NVDA stays in browse mode, treats the dialog as a document and says all of it. The candidate fix moves the first focus into each dialog's content (the campaign editor's Title, Settings' chosen tab, the config editor's first field, the Shortcuts list), where NVDA switches to focus mode. Where a dialog first focuses is a design choice, and only NVDA can show the fix works, so it waits for the user's word and a listen.
 
 ### Still to run by hand
 
