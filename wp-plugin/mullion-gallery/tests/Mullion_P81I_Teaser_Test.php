@@ -43,11 +43,11 @@ class Mullion_P81I_Teaser_Test extends WP_UnitTestCase {
     }
 
     /** @return array{items: array<int, array<string, mixed>>, media: array<string, mixed>} */
-    private function list_as(int $user_id): array {
+    private function list_as(int $user_id, bool $teasers = true): array {
         wp_set_current_user($user_id);
         Mullion_REST_Base::clear_accessible_campaigns_cache();
         $req = new WP_REST_Request('GET', '/mullion-gallery/v1/campaigns');
-        $req->set_query_params(['include_media' => '1']);
+        $req->set_query_params($teasers ? ['include_media' => '1', 'teasers' => '1'] : ['include_media' => '1']);
         $data = rest_do_request($req)->get_data();
         return ['items' => (array) ($data['items'] ?? []), 'media' => (array) ($data['mediaByCampaign'] ?? [])];
     }
@@ -98,6 +98,28 @@ class Mullion_P81I_Teaser_Test extends WP_UnitTestCase {
         $this->assertArrayHasKey('galleryOverrides', $full);
         $this->assertArrayHasKey((string) $teaser, $mine['media']);
         $this->assertNotNull($this->find($mine['items'], $hidden), 'hidden from others, not from those with access');
+    }
+
+    public function test_only_the_gallerys_list_asks_for_teasers_so_an_editor_manages_only_what_it_can_open() {
+        $teaser = $this->campaign('Teaser', 'private');
+        $public = $this->campaign('Public', 'public');
+        // A space the editor has no grant for (an unspaced campaign is the editor's to open, as P53-A has it).
+        $space = Mullion_DB::insert_space(['name' => 'Elsewhere', 'slug' => 'elsewhere-' . wp_generate_password(6, false), 'isolation_mode' => 'delegated']);
+        update_post_meta($teaser, '_mullion_space_id', $space);
+        update_post_meta($public, '_mullion_space_id', $space);
+        $editor = (int) self::factory()->user->create(['role' => 'subscriber']);
+        get_user_by('id', $editor)->add_cap('manage_mullion');
+
+        // The Admin panel's list first, then the gallery's, for the same user: a shared cache entry would fail this.
+        $admin = $this->list_as($editor, false);
+        $this->assertNull($this->find($admin['items'], $teaser), 'no locked rows in the Admin panel');
+        $this->assertNotNull($this->find($admin['items'], $public));
+        $gallery = $this->list_as($editor, true);
+        $this->assertTrue($this->find($gallery['items'], $teaser)['locked'] ?? false, 'the gallery still shows the locked card');
+
+        $signed_out = $this->list_as(0, false);
+        $this->assertNull($this->find($signed_out['items'], $teaser), 'without the flag, signed out sees only public campaigns');
+        $this->assertNotNull($this->find($signed_out['items'], $public));
     }
 
     public function test_an_access_request_for_a_hidden_campaign_finds_nothing() {

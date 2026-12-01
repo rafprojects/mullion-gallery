@@ -209,7 +209,7 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
         $search_key = $f['search'] ? md5($f['search']) : 'none';
         $cv = self::get_cache_version();
         return 'mullion_campaigns_' . md5(sprintf(
-            'v%d_%d_%s_%s_%s_%s_%d_%d_%s_%s_%s_%s_%s_%s_%s_%s',
+            'v%d_%d_%s_%s_%s_%s_%d_%d_%s_%s_%s_%s_%s_%s_%s_%s_%s',
             $cv,
             $user_id,
             $f['status'] ?: 'all',
@@ -225,7 +225,8 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
             $f['sort'],
             $f['include_archived'] ? 'incl' : 'excl',
             $f['template_id'] ? md5($f['template_id']) : 'none',
-            is_numeric($f['space']) ? $f['space'] : 'all'
+            is_numeric($f['space']) ? $f['space'] : 'all',
+            empty($f['teasers']) ? 'no_teasers' : 'teasers'
         ));
     }
 
@@ -350,8 +351,9 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
 
         if (!$is_system_admin) {
             if (!$user_id) {
-                // P81-I, I21: public campaigns, and private ones that are not hidden, as teasers (redacted in the list).
-                $meta_query[] = [
+                // P81-I, I21: public campaigns, and when the gallery asks for teasers, private ones that are not hidden
+                // (redacted in the list).
+                $meta_query[] = empty($f['teasers']) ? ['key' => 'visibility', 'value' => 'public'] : [
                     'relation' => 'OR',
                     ['key' => 'visibility', 'value' => 'public'],
                     [
@@ -378,8 +380,11 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
                 } else {
                     $accessible_ids = array_map('intval', $accessible_ids);
                 }
-                // P81-I, I21: and every private campaign that is not hidden, as a teaser (redacted in the list).
-                $args['post__in'] = array_values(array_unique(array_merge($accessible_ids, self::get_teaser_campaign_ids())));
+                // P81-I, I21: the gallery's list adds every private campaign that is not hidden, as a teaser (redacted).
+                // The Admin panel's lists do not ask, so an editor manages only what it can open.
+                $args['post__in'] = empty($f['teasers'])
+                    ? $accessible_ids
+                    : array_values(array_unique(array_merge($accessible_ids, self::get_teaser_campaign_ids())));
             }
 
             // P13-D: Hide campaigns outside their scheduled window.
@@ -420,6 +425,8 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
         $tag                = sanitize_text_field($request->get_param('tag') ?? '');
         $sort               = sanitize_text_field($request->get_param('sort') ?: 'created_desc');
         $include_archived   = in_array(strtolower((string) $request->get_param('include_archived')), ['1', 'true', 'yes'], true);
+        // P81-I, I21: only the gallery asks for teasers; the Admin panel's lists stay what the actor can open.
+        $teasers            = in_array(strtolower((string) $request->get_param('teasers')), ['1', 'true', 'yes'], true);
         $template_id_filter = sanitize_text_field($request->get_param('template_id') ?? '');
         // P47-C: optional space filter — numeric id scopes to that space; omitted/all = no filter.
         $space_param = sanitize_text_field($request->get_param('space') ?? '');
@@ -448,6 +455,7 @@ class Mullion_Campaign_Controller extends Mullion_REST_Base {
             'include_archived' => $include_archived,
             'template_id'      => $template_id_filter,
             'space'            => $space_param,
+            'teasers'          => $teasers,
         ];
 
         // Try to get cached data

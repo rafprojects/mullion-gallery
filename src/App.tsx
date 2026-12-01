@@ -231,10 +231,11 @@ function AppContent({
     // only the server's default first 10 — any space with >10 campaigns was
     // silently truncated before. [P68-D] The per-page callback drives a real
     // progress signal (page N of M) rather than the old synchronous 0→N flash.
+    // [P81-I] teasers=1: the gallery alone asks for the locked cards of private campaigns.
     const pages = await fetchAllPages<ApiCampaignResponse>(
       (page) =>
         apiClient.get<ApiCampaignResponse>(
-          `/wp-json/mullion-gallery/v1/campaigns?include_media=1&per_page=50&page=${page}${spaceParam}`,
+          `/wp-json/mullion-gallery/v1/campaigns?include_media=1&teasers=1&per_page=50&page=${page}${spaceParam}`,
         ),
       { onPage: (completed, total) => setCampaignLoadProgress({ completed, total }) },
     );
