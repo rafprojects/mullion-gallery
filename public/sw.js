@@ -94,9 +94,15 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
+  if (request.method !== 'GET') {
+    // [P81-L] A change made through the plugin's API clears the lists kept for signed-out visitors, which a signed-in
+    // change never refreshed: after signing out, a campaign just made private or hidden still showed. Not intercepted.
+    const route = url.pathname.startsWith('/wp-json/') ? url.pathname.slice(8) : (url.searchParams.get('rest_route') || '');
+    if (url.origin === self.location.origin && route.startsWith('/mullion-gallery/')) event.waitUntil(caches.delete(META_CACHE));
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/wp-login.php')) return;
 
