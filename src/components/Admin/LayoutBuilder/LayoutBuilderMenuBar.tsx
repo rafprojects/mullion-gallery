@@ -56,6 +56,8 @@ export interface LayoutBuilderMenuBarProps {
   setShowRulers: (v: boolean) => void;
   showMeasurements: boolean;
   setShowMeasurements: (v: boolean) => void;
+  centerOnNewSlot: boolean;
+  setCenterOnNewSlot: (v: boolean) => void;
   showSlotIndices: boolean;
   setShowSlotIndices: (v: boolean) => void;
   // dockview
@@ -97,6 +99,7 @@ export function LayoutBuilderMenuBar({
   showGrid, setShowGrid,
   showRulers, setShowRulers,
   showMeasurements, setShowMeasurements,
+  centerOnNewSlot, setCenterOnNewSlot,
   showSlotIndices, setShowSlotIndices,
   dockApiRef, templateId, rootId,
   layoutScope, setLayoutScope,
@@ -271,6 +274,11 @@ export function LayoutBuilderMenuBar({
           <Menu.RadioItem value="global" closeOnClick>{t('lb_menu_scope_global', 'Shared across all templates')}</Menu.RadioItem>
           <Menu.RadioItem value="per-template" closeOnClick>{t('lb_menu_scope_per', 'Save per template')}</Menu.RadioItem>
         </Menu.RadioGroup>
+        <Menu.Divider />
+        {/* [P81-I] I19: adding a slot no longer zooms; this centres it instead, for those who want it (the user, 2026-11-30). */}
+        <Menu.CheckboxItem checked={centerOnNewSlot} onCheckedChange={setCenterOnNewSlot} closeOnClick>
+          {t('lb_menu_center_new_layer', 'Center on new layer')}
+        </Menu.CheckboxItem>
       </MenuButton>
 
       <Divider orientation="vertical" style={{ marginInline: uiRem(0.25) }} />

@@ -65,6 +65,33 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     await expect(page.getByRole('img', { name: /^Slot 2:/ })).toBeVisible();
   });
 
+  // P81-I, I19: in place of the zoom, Options offers to centre each new slot at the zoom it is at. At the fitted zoom a
+  // new slot is already in view, so only the choice can move it.
+  test('with "Center on new layer" on, a slot added is centred in the view without a change of zoom', async ({ page }) => {
+    const artboard = await openBuilder(page);
+    const view = await viewOf(page);
+    const offCentre = async (name: RegExp) => {
+      const b = (await page.getByRole('img', { name }).boundingBox())!;
+      return Math.round(Math.abs(b.x + b.width / 2 - (view.left + view.right) / 2));
+    };
+    const before = await settledZoom(page);
+
+    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeVisible();
+    await page.waitForTimeout(400);
+    expect(await offCentre(/^Slot 1:/), 'off, a new slot in view stays where it is').toBeGreaterThan(40);
+
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'Center on new layer' }).click();
+    // The properties panel offers Add Slot while nothing is selected: a click on empty artboard clears Slot 1.
+    const box = (await artboard.boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.92, box.y + box.height * 0.92);
+    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await expect(page.getByRole('img', { name: /^Slot 2:/ })).toBeVisible();
+    await expect.poll(() => offCentre(/^Slot 2:/), { message: 'on, the new slot is centred across the view' }).toBeLessThan(4);
+    expect(await settledZoom(page), 'the zoom').toBe(before);
+  });
+
   test('the slot properties fit the 320px panel', async ({ page }) => {
     // At 320px the Size row's H field and the Border row's colour field ran past the panel's edge.
     await openBuilder(page);

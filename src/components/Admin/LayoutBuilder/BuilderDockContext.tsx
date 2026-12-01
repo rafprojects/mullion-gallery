@@ -63,6 +63,8 @@ export interface BuilderDockContextValue {
   setSnapThreshold: Dispatch<SetStateAction<number>>;
   showGrid: boolean;
   setShowGrid: Dispatch<SetStateAction<boolean>>;
+  /** P81-I, I19: centre a new slot in the view (Options). */
+  centerOnNewSlot: boolean;
   gridSizePx: number;
   setGridSizePx: Dispatch<SetStateAction<number>>;
 

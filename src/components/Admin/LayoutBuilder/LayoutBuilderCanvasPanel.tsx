@@ -76,6 +76,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
     snapThreshold,
     setSnapThreshold,
     showGrid,
+    centerOnNewSlot,
     gridSizePx,
     showSlotIndices,
     showRulers,
@@ -251,18 +252,26 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
   // [P81-A] A slot selected from anywhere, the Layers panel included, is brought into view if it
   // lies outside what the canvas shows. Keyed on the selection itself, which every select call
   // replaces, so choosing the already-selected slot again also reveals it.
+  // [P81-I] I19: with Options' "Center on new slot", a slot just added is centred even when it is already in view.
   const { selectedSlotIds } = builder;
+  const knownSlotIdsRef = useRef<Set<string> | null>(null);
   useEffect(() => {
     const singleSelectedId = selectedSlotIds.size === 1 ? [...selectedSlotIds][0] : undefined;
     if (!singleSelectedId) return;
     const area = canvasAreaRef.current;
     const slot = area?.querySelector<HTMLElement>(`[data-slot-id="${CSS.escape(singleSelectedId)}"]`);
     if (!area || !slot) return;
+    const isNew = knownSlotIdsRef.current !== null && !knownSlotIdsRef.current.has(singleSelectedId);
     const view = area.getBoundingClientRect();
     const box = slot.getBoundingClientRect();
     const shown = box.left >= view.left && box.top >= view.top && box.right <= view.right && box.bottom <= view.bottom;
-    if (!shown) transformRef.current?.zoomToElement(slot, transformRef.current.instance.transformState.scale, 200);
-  }, [selectedSlotIds]);
+    if (!shown || (isNew && centerOnNewSlot)) transformRef.current?.zoomToElement(slot, transformRef.current.instance.transformState.scale, 200);
+  }, [selectedSlotIds, centerOnNewSlot]);
+  // After the reveal above, so a slot added in this render still reads as new there.
+  const slotIds = builder.template.slots;
+  useEffect(() => {
+    knownSlotIdsRef.current = new Set(slotIds.map((s) => s.id));
+  }, [slotIds]);
 
   // react-hooks/refs: getHotkeyHandler only stores these callbacks for a later
   // keydown and never calls them during render, so the transformRef reads inside

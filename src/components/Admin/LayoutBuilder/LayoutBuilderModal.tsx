@@ -192,6 +192,7 @@ export function LayoutBuilderModal({
     showMeasurements, setShowMeasurements,
     designAssetsOpen, setDesignAssetsOpen,
     layoutScope, setLayoutScope,
+    centerOnNewSlot, setCenterOnNewSlot,
     savedSwatches, addSwatch,
   } = useBuilderWorkspacePrefs(rootId);
 
@@ -524,7 +525,7 @@ export function LayoutBuilderModal({
     selectedTextId, setSelectedTextId, selectedText,
     snapMode, setSnapMode, snapThreshold, setSnapThreshold,
     showGrid, setShowGrid, gridSizePx, setGridSizePx, showSlotIndices, setShowSlotIndices,
-    showRulers, setShowRulers, showMeasurements, setShowMeasurements,
+    showRulers, setShowRulers, showMeasurements, setShowMeasurements, centerOnNewSlot,
     designAssetsOpen, setDesignAssetsOpen, bgSectionRef, dockApiRef,
     choosing, startChoosing, endChoosing,
     savedSwatches, addSwatch,
@@ -669,6 +670,8 @@ export function LayoutBuilderModal({
               setShowRulers={setShowRulers}
               showMeasurements={showMeasurements}
               setShowMeasurements={setShowMeasurements}
+              centerOnNewSlot={centerOnNewSlot}
+              setCenterOnNewSlot={setCenterOnNewSlot}
               showSlotIndices={showSlotIndices}
               setShowSlotIndices={setShowSlotIndices}
               onAddGuide={builder.addGuide}

@@ -21,6 +21,9 @@ export interface BuilderWorkspacePrefs {
   setDesignAssetsOpen: (open: boolean) => void;
   layoutScope: LayoutScope;
   setLayoutScope: (scope: LayoutScope) => void;
+  /** P81-I, I19: a new slot is centred in the view, at the zoom it is at. Off, a new slot is only brought into view. */
+  centerOnNewSlot: boolean;
+  setCenterOnNewSlot: Dispatch<SetStateAction<boolean>>;
   /** P57-C: recently-used colors shown as swatches in the builder color pickers. */
   savedSwatches: string[];
   addSwatch: (color: string) => void;
@@ -43,6 +46,9 @@ export function useBuilderWorkspacePrefs(rootId: string): BuilderWorkspacePrefs 
   });
   const [showMeasurements, setShowMeasurements] = useState(() => {
     try { return safeLocalStorage.getItem(`mullion_builder_${rootId}_show_measurements`) === 'true'; } catch { return false; }
+  });
+  const [centerOnNewSlot, setCenterOnNewSlot] = useState(() => {
+    try { return safeLocalStorage.getItem(`mullion_builder_${rootId}_center_new_slot`) === 'true'; } catch { return false; }
   });
   const [designAssetsOpen, setDesignAssetsOpen] = useState<boolean>(() => {
     try {
@@ -92,6 +98,7 @@ export function useBuilderWorkspacePrefs(rootId: string): BuilderWorkspacePrefs 
   useEffect(() => { safeLocalStorage.setItem(`mullion_builder_${rootId}_grid_size`, String(gridSizePx)); }, [rootId, gridSizePx]);
   useEffect(() => { safeLocalStorage.setItem(`mullion_builder_${rootId}_show_rulers`, String(showRulers)); }, [rootId, showRulers]);
   useEffect(() => { safeLocalStorage.setItem(`mullion_builder_${rootId}_show_measurements`, String(showMeasurements)); }, [rootId, showMeasurements]);
+  useEffect(() => { safeLocalStorage.setItem(`mullion_builder_${rootId}_center_new_slot`, String(centerOnNewSlot)); }, [rootId, centerOnNewSlot]);
 
   // P37-KS1: one-time migration of legacy global builder workspace keys to root-scoped keys.
   useEffect(() => {
@@ -125,6 +132,7 @@ export function useBuilderWorkspacePrefs(rootId: string): BuilderWorkspacePrefs 
     showMeasurements, setShowMeasurements,
     designAssetsOpen, setDesignAssetsOpen,
     layoutScope, setLayoutScope,
+    centerOnNewSlot, setCenterOnNewSlot,
     savedSwatches, addSwatch,
   };
 }

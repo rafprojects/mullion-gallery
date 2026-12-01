@@ -10981,3 +10981,6 @@ msgstr "Альтернативный текст"
 
 msgid "Describes the image for people who cannot see it. Left empty, the caption is read instead."
 msgstr "Описывает изображение для тех, кто не может его увидеть. Если поле пустое, вместо него зачитывается подпись."
+
+msgid "Center on new layer"
+msgstr "Центрировать новый слой"

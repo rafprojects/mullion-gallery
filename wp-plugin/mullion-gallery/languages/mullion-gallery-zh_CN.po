@@ -10845,3 +10845,6 @@ msgstr "替代文本"
 
 msgid "Describes the image for people who cannot see it. Left empty, the caption is read instead."
 msgstr "为看不到图片的人描述图片。留空时，将改为朗读标题。"
+
+msgid "Center on new layer"
+msgstr "居中显示新图层"

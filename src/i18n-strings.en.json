@@ -2482,6 +2482,7 @@
   "lb_menu_workspace": "Layout workspace",
   "lb_menu_scope_global": "Shared across all templates",
   "lb_menu_scope_per": "Save per template",
+  "lb_menu_center_new_layer": "Center on new layer",
   "lb_hist_none": "No history yet.",
   "lb_hist_none_hint": "Make a change to see the history.",
   "lb_hist_title": "History ({{count}})",

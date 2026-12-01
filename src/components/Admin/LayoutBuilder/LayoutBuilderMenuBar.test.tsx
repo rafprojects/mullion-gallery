@@ -36,6 +36,8 @@ function makeProps(overrides: Partial<LayoutBuilderMenuBarProps> = {}): LayoutBu
     showRulers: false,
     setShowRulers: vi.fn(),
     showMeasurements: false,
+    centerOnNewSlot: false,
+    setCenterOnNewSlot: vi.fn(),
     setShowMeasurements: vi.fn(),
     showSlotIndices: true,
     setShowSlotIndices: vi.fn(),
@@ -141,6 +143,16 @@ describe('LayoutBuilderMenuBar — View and Options (P81-B)', () => {
     expect(state('menuitemradio', 'Save per template')).toBe('false');
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Save per template' }));
     expect(setLayoutScope).toHaveBeenCalledWith('per-template');
+  });
+
+  // P81-I, I19: adding a slot no longer zooms; centring a new one is a choice of its own.
+  it('offers to centre a new layer, as a checkable item', () => {
+    const setCenterOnNewSlot = vi.fn();
+    render(<LayoutBuilderMenuBar {...makeProps({ centerOnNewSlot: false, setCenterOnNewSlot })} />);
+    fireEvent.click(screen.getByText('Options'));
+    expect(state('menuitemcheckbox', 'Center on new layer')).toBe('false');
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Center on new layer' }));
+    expect(setCenterOnNewSlot).toHaveBeenCalledWith(true);
   });
 });
 

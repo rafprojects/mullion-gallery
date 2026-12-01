@@ -10913,3 +10913,6 @@ msgstr "Texte alternatif"
 
 msgid "Describes the image for people who cannot see it. Left empty, the caption is read instead."
 msgstr "Décrit l’image pour les personnes qui ne peuvent pas la voir. Laissé vide, c’est la légende qui est lue."
+
+msgid "Center on new layer"
+msgstr "Centrer le nouveau calque"

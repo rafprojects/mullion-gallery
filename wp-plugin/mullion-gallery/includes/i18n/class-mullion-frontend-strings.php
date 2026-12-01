@@ -2605,6 +2605,7 @@ class Mullion_Frontend_Strings {
             'lb_menu_workspace' => __('Layout workspace', 'mullion-gallery'),
             'lb_menu_scope_global' => __('Shared across all templates', 'mullion-gallery'),
             'lb_menu_scope_per' => __('Save per template', 'mullion-gallery'),
+            'lb_menu_center_new_layer' => __('Center on new layer', 'mullion-gallery'),
             'lb_hist_none' => __('No history yet.', 'mullion-gallery'),
             'lb_hist_none_hint' => __('Make a change to see the history.', 'mullion-gallery'),
             'lb_hist_title' => _n('History ({{count}})', 'History ({{count}})', 1, 'mullion-gallery'),
