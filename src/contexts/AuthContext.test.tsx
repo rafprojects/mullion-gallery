@@ -338,6 +338,7 @@ describe('AuthProvider', () => {
       getPermissions,
     };
 
+    const listen = vi.spyOn(document, 'addEventListener');
     render(
       <AuthProvider provider={provider}>
         <AuthConsumer />
@@ -346,6 +347,8 @@ describe('AuthProvider', () => {
 
     await waitFor(() => expect(screen.getByText('1')).toBeInTheDocument());
     expect(init).toHaveBeenCalledTimes(1);
+    // [P81-L] The listener comes from an effect after that render; under the full suite's load it came after the event.
+    await waitFor(() => expect(listen).toHaveBeenCalledWith('visibilitychange', expect.any(Function)));
 
     // User returns to the tab.
     await act(async () => {
