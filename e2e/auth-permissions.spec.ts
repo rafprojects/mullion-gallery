@@ -82,7 +82,8 @@ test.describe('auth and permissions', () => {
 
     await expect(page.getByText('Public Campaign')).toBeVisible();
     await page.getByRole('button', { name: 'Admin menu' }).click();
-    await expect(page.getByText('Sign in to access private campaigns.')).toBeVisible();
+    // The Admin button carries the line too, as its description (P81-I, I1); this is the menu's own.
+    await expect(page.getByRole('menu').getByText('Sign in to access private campaigns.')).toBeVisible();
     await page.getByRole('menuitem', { name: 'Sign in' }).click();
     const signInDialog = page.getByRole('dialog', { name: 'Sign in' });
     await expect(signInDialog).toBeVisible();
