@@ -263,6 +263,8 @@ export function LayerRow({
       {...(dragOver ? { 'data-drop-target': '' } : {})}
       draggable={!isNonInteractive}
       onFocus={(e) => { if (e.target === e.currentTarget) onFocusRow(item.id); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) delete e.currentTarget.dataset.keys; }}
+      onPointerDown={(e) => { delete e.currentTarget.dataset.keys; }}
       onKeyDown={handleRowKeyDown}
       onDragStart={(e) => onDragStart(e as DragEvent<HTMLDivElement>, item.id)}
       onDragOver={handleDragOver}

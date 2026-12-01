@@ -279,6 +279,9 @@ export function LayerPanel({
         focusRow(visibleIds[visibleIds.length - 1]);
         break;
       case 'ArrowRight':
+        // A row focused by a click is not :focus-visible, so its buttons were display:none and Right focused nothing
+        // (P81-I, I16). A key pressed in the row shows them, until focus leaves the row or the pointer presses.
+        rowEl.dataset.keys = '';
         if (onRow && item.kind === 'group' && collapsedGroups.has(item.id)) toggleGroup(item.id, false);
         else (onRow ? actions[0] : actions[at + 1])?.focus();
         break;

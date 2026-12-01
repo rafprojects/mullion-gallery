@@ -247,3 +247,35 @@ test('a row\'s options menu stays put while the pointer travels to an item, and 
   await expect(menu).toBeHidden();
   await expect(rows.filter({ hasNotText: 'Background' }).last(), 'the item took effect: the layer went to the back').toContainText('Media Layer 2');
 });
+
+// P81-I, I16: with NVDA, Right Arrow on a group's row never reached its buttons, though it did on a layer's row.
+test('Right Arrow on an expanded group\'s row moves into its buttons, as on a layer\'s row', async ({ page }) => {
+  await openBuilder(page);
+  await addSlots(page, 3);
+  const rows = page.locator('[data-layer-id]');
+  await rows.filter({ hasText: 'Media Layer 1' }).first().click();
+  await rows.filter({ hasText: 'Media Layer 2' }).first().click({ modifiers: ['Control'] });
+  await page.keyboard.press('Control+g');
+  const group = tree(page).getByRole('row', { name: /^Group/ });
+  await group.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(group).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('ArrowRight');
+  await expect(group).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('ArrowRight');
+  await expect(group.getByRole('button', { name: 'Hide group' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(group.getByRole('button', { name: 'Lock group' })).toBeFocused();
+});
+
+// A row reached by a click, as NVDA's browse mode activates it, is not :focus-visible, and its buttons were display:none.
+test('Right Arrow reaches a row\'s buttons after the row was focused by a click', async ({ page }) => {
+  await openBuilder(page);
+  await addSlots(page, 2);
+  const layer = tree(page).getByRole('row', { name: /^Media Layer 1/ });
+  await layer.click();
+  await page.mouse.move(700, 450);
+  await expect(layer).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(layer.getByRole('button', { name: 'Hide layer' })).toBeFocused();
+});

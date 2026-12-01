@@ -104,6 +104,7 @@
 // While the row's options menu is open its trigger stays: hidden, its anchor collapsed and the menu jumped (P81-I, I17).
 .action[data-active],
 .row[data-menu-open] .action,
+.row[data-keys] .action,
 .row:is(:hover, :focus-visible, :has(:focus-visible)) .action {
   display: inline-flex;
 }
