@@ -458,6 +458,10 @@ export function LayoutBuilderModal({
   const startChoosing = useCallback((slotId: string, trigger: HTMLElement) => {
     chooseTriggerRef.current = trigger;
     setChoosingSlotId(slotId);
+    // [P81-I] I14: said through the builder's live region, which is always there; the panel's status line is new when
+    // it appears, and a live region says nothing it was born with.
+    const slotNumber = builder.template.slots.findIndex((s) => s.id === slotId) + 1;
+    if (slotNumber > 0) announce(tr('lb_mp_choosing_for', 'Choosing for Slot {{n}}', { n: slotNumber }));
     const api = dockApiRef.current;
     if (!api) return;
     if (!api.getPanel('media')) addSidePanel(api, 'media', tr('lb_menu_panel_media', 'Media & Assets'));
@@ -472,7 +476,7 @@ export function LayoutBuilderModal({
       else if (frames++ < 10) requestAnimationFrame(focusList);
     };
     requestAnimationFrame(focusList);
-  }, [dockApiRef, tr]);
+  }, [dockApiRef, tr, announce, builder.template.slots]);
 
   const endChoosing = useCallback(() => {
     setChoosingSlotId(null);

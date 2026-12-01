@@ -124,6 +124,7 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
           onAutoAssign={handleAutoAssign}
           onAssignSlots={builder.updateSlots}
           choosingSlotId={choosing?.slotId ?? null}
+          {...(choosing ? { choosingLabel: t('lb_mp_choosing_for', 'Choosing for Slot {{n}}', { n: choosing.slotNumber }) } : {})}
           onChosen={endChoosing}
         />
       </Box>

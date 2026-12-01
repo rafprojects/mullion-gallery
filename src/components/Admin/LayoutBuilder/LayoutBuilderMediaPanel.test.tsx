@@ -88,9 +88,17 @@ describe('LayoutBuilderMediaPanel (P81-B)', () => {
     expect(line.compareDocumentPosition(screen.getByRole('button', { name: 'Add media' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  // P81-I, I14: the status is mounted with its text, which a live region does not announce, and focus moves into the
+  // files a frame later. The files are a group named for the choice, which a reader says as focus enters it.
+  it('names the files it offers for the slot it is choosing for', () => {
+    renderPanel(false, { slotId: 's2', slotNumber: 2 });
+    expect(screen.getByRole('group', { name: 'Choosing for Slot 2' })).toBeInTheDocument();
+  });
+
   it('says nothing of choosing otherwise', () => {
     renderPanel(false);
     expect(screen.queryByText(/Choosing for/)).toBeNull();
+    expect(screen.queryByRole('group', { name: /Choosing for/ })).toBeNull();
   });
 
   it('leaves choosing on Escape, before the builder can take the key', () => {

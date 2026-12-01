@@ -133,9 +133,12 @@ test('Choose brings the Media panel forward for the slot, and choosing returns f
   await expect(page.getByRole('status').filter({ hasText: 'Choosing for Slot 1' })).toBeVisible();
   const gull = page.getByRole('button', { name: /^Gull/ });
   await expect(gull, 'focus goes to the first file').toBeFocused();
+  // P81-I, I14: said aloud through the builder's live region, and the files are a group named for the choice.
+  await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Choosing for Slot 1' })).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'Choosing for Slot 1' }).getByRole('button', { name: /^Gull/ })).toBeFocused();
 
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Choosing for Slot 1')).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'Choosing for Slot 1' })).toHaveCount(0);
   await expect(mediaRow(page)).toContainText('Gull');
   await expect(mediaRow(page).getByRole('button', { name: 'Replace' }), 'focus comes back to the row').toBeFocused();
   await expect(page.getByRole('img', { name: 'Slot 1: assigned' })).toBeVisible();

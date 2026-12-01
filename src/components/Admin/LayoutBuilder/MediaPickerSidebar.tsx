@@ -44,6 +44,8 @@ export interface MediaPickerSidebarProps {
   onAssignSlots: (updates: Record<string, Partial<LayoutSlot>>, label: string) => void;
   /** [P81-B] The slot its Media row is choosing for: an item chosen goes to it, and the choice is reported. */
   choosingSlotId?: string | null | undefined;
+  /** [P81-I] I14: what the files are offered for while choosing, named on their group so a reader says it on entering. */
+  choosingLabel?: string | undefined;
   onChosen?: (() => void) | undefined;
 }
 
@@ -81,6 +83,7 @@ export function MediaPickerSidebar({
   onAutoAssign,
   onAssignSlots,
   choosingSlotId,
+  choosingLabel,
   onChosen,
 }: MediaPickerSidebarProps) {
   const { t } = useTranslation('mullion');
@@ -216,6 +219,7 @@ export function MediaPickerSidebar({
     [onClearMedia],
   );
 
+  const choosingGroup = choosingLabel ? { role: 'group', 'aria-label': choosingLabel } : {};
   return (
     <Stack gap="sm" style={{ height: '100%' }}>
       <Group justify="space-between" wrap="nowrap">
@@ -324,7 +328,7 @@ export function MediaPickerSidebar({
       {/* Media items scroll area */}
       <ScrollArea style={{ flex: 1 }} offsetScrollbars>
         {viewMode === 'list' ? (
-          <Stack gap="3xs">
+          <Stack gap="3xs" {...choosingGroup}>
             {filteredMedia.map((item) => {
               const assignedToSlots = mediaSlotMap.get(item.id);
               return (
@@ -378,6 +382,7 @@ export function MediaPickerSidebar({
           </Stack>
         ) : (
           <div
+            {...choosingGroup}
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fill, minmax(80px, 1fr))',
