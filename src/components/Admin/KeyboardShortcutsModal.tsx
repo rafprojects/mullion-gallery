@@ -185,6 +185,8 @@ export function KeyboardShortcutsModal({ opened, onClose, config }: KeyboardShor
       ) : undefined}
       size="lg"
       centered
+      // [P81-L] Read from its title: opened on Edit shortcuts, NVDA read the sheet and then the button again.
+      initialFocus="title"
     >
       <Stack gap="xl">
         {/* Navigation section — static entries */}

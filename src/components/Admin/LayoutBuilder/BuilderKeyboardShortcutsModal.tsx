@@ -87,6 +87,8 @@ export function BuilderKeyboardShortcutsModal({
       title={t('lb_bksc_title', 'Builder Keyboard Shortcuts')}
       size="md"
       aria-label={t('lb_bksc_aria', 'Builder keyboard shortcuts reference')}
+      // [P81-L] Read from its title, as the Admin panel's sheet: opened on the close, NVDA read the close twice.
+      initialFocus="title"
     >
       <Stack gap="lg">
         {SECTIONS.map((section) => (

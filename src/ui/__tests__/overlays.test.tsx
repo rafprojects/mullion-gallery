@@ -431,6 +431,19 @@ describe('the dialog shell', () => {
     expect(onKeyDown.mock.calls[0]![0].key).toBe('ArrowRight');
   });
 
+  // [P81-L] A dialog of reading matter, such as Keyboard Shortcuts, opened on a header button: NVDA read the whole
+  // dialog, buttons and all, and then the focused button again. Its title is where such a dialog starts.
+  it('can open with focus on its title, which is not a tab stop', async () => {
+    mount(
+      <Modal opened onClose={() => {}} title="Keyboard Shortcuts" headerActions={<Button>Edit shortcuts</Button>} initialFocus="title">
+        body
+      </Modal>,
+    );
+    const heading = screen.getByRole('heading', { name: 'Keyboard Shortcuts' });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(heading).toHaveAttribute('tabindex', '-1');
+  });
+
   /*
    * [P81-A] A menu or a select opened from inside a dialog must paint above it.
    * Both sat on the `dropdown` step, under `modal`, so the Settings drawer's

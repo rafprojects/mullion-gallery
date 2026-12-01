@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Confirmations, MullionProvider } from '@/ui';
 import { type ReactNode, useState } from 'react';
 import { createTestQueryClient } from '@/services/queryClient';
@@ -204,6 +204,13 @@ function pressKey(
 // ── Test suites ──────────────────────────────────────────────────────────────
 
 describe('BuilderKeyboardShortcutsModal', () => {
+  // [P81-L] As the Admin panel's sheet: opened on its close button, NVDA read the sheet and then the close again.
+  it('opens with focus on its title, so the sheet is read once', async () => {
+    render(<BuilderKeyboardShortcutsModal opened onClose={vi.fn()} />, { wrapper: Wrapper });
+    const heading = screen.getByRole('heading', { name: 'Builder Keyboard Shortcuts' });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+  });
+
   it('renders shortcut sections when opened', () => {
     render(<BuilderKeyboardShortcutsModal opened onClose={vi.fn()} />, { wrapper: Wrapper });
     expect(screen.getByText('Builder Keyboard Shortcuts')).toBeDefined();

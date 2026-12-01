@@ -86,6 +86,11 @@
     color: var(--mullion-color-text);
   }
 
+  /* Focused on open in a dialog of reading matter (P81-L); not a control, so it draws no ring. */
+  .mullion-overlay-title:focus {
+    outline: none;
+  }
+
   .mullion-overlay-actions {
     display: flex;
     flex: none;

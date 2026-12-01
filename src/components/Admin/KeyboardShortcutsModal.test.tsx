@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '../../test/test-utils';
+import { render, screen, fireEvent, waitFor } from '../../test/test-utils';
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
 import type { ShortcutConfigHandle } from '@/hooks/useShortcutConfig';
 import { ACTION_DEFAULTS } from '@/hooks/useShortcutConfig';
@@ -25,6 +25,13 @@ beforeEach(() => {
 });
 
 describe('KeyboardShortcutsModal', () => {
+  // [P81-L] Opened on its Edit shortcuts button, NVDA read the sheet with both header buttons, then the button again.
+  it('opens with focus on its title, so the sheet is read once', async () => {
+    render(<KeyboardShortcutsModal opened onClose={vi.fn()} config={makeConfig()} />);
+    const heading = screen.getByRole('heading', { name: 'Keyboard Shortcuts' });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+  });
+
   it('renders nothing when closed', () => {
     render(<KeyboardShortcutsModal opened={false} onClose={vi.fn()} />);
     expect(screen.queryByText('Keyboard Shortcuts')).not.toBeInTheDocument();

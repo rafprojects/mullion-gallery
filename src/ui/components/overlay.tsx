@@ -203,8 +203,12 @@ interface DialogCommonProps extends OverlayStyleProps, PortalProps {
    * shared backdrop. The dialog is still modal.
    */
   withBackdrop?: boolean | undefined;
-  /** What takes focus on open. Base UI's default is the first tabbable element. */
-  initialFocus?: RefObject<HTMLElement | null> | undefined;
+  /**
+   * What takes focus on open. Base UI's default is the first tabbable element. `'title'` focuses the heading, which
+   * is not a tab stop: for a dialog of reading matter, where NVDA reads the dialog and then a focused header button
+   * again (P81-L).
+   */
+  initialFocus?: RefObject<HTMLElement | null> | 'title' | undefined;
   /**
    * Keys pressed anywhere inside the dialog. A dialog stops the keys it handles
    * before they reach `window`, so a caller that moves on the arrows listens here.
@@ -328,6 +332,8 @@ function DialogShell({
 }) {
   const target = usePortalContainer(container);
   const [scrolled, setScrolled] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const focusTarget = initialFocus === 'title' ? titleRef : initialFocus;
   const [headerRef, headerWrapped] = useHeaderRows();
   const duration = customProperties({
     '--mullion-dialog-duration': transitionDuration !== undefined ? `${transitionDuration}ms` : undefined,
@@ -382,7 +388,7 @@ function DialogShell({
         )}
         <Dialog.Popup
           ref={stackRef}
-          {...(initialFocus ? { initialFocus } : {})}
+          {...(focusTarget ? { initialFocus: focusTarget } : {})}
           className={cx('mullion-overlay-popup', popupClassName, className)}
           style={{ ...layerStyle(layer, zIndex), ...vars, ...duration, ...style }}
           {...(transition ? { 'data-transition': transition } : {})}
@@ -399,7 +405,13 @@ function DialogShell({
               {...(headerWrapped ? { 'data-wrapped': '' } : {})}
             >
               {title !== undefined ? (
-                <Dialog.Title className="mullion-overlay-title">{title}</Dialog.Title>
+                <Dialog.Title
+                  ref={titleRef}
+                  className="mullion-overlay-title"
+                  {...(initialFocus === 'title' ? { tabIndex: -1 } : {})}
+                >
+                  {title}
+                </Dialog.Title>
               ) : (
                 <span />
               )}
