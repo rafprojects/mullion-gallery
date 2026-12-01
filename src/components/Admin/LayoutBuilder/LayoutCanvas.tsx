@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text } from '@/ui';
 import { Rnd } from 'react-rnd';
@@ -181,6 +181,24 @@ export function LayoutCanvas({
 }: LayoutCanvasProps) {
   const { t } = useTranslation('mullion');
   const canvasRef = useRef<HTMLDivElement>(null);
+
+  // react-draggable ends a drag on touchend only. A touch the browser cancels (Android does, taking over a gesture) left
+  // the drag open, and the next tap's touchend ended it there, moving the slot to the tap (P81-I, I10).
+  useEffect(() => {
+    const doc = canvasRef.current?.ownerDocument;
+    if (!doc || typeof TouchEvent === 'undefined') return;
+    const endCancelled = (e: TouchEvent) => {
+      doc.dispatchEvent(new TouchEvent('touchend', {
+        bubbles: true,
+        cancelable: true,
+        touches: [...e.touches],
+        targetTouches: [...e.targetTouches],
+        changedTouches: [...e.changedTouches],
+      }));
+    };
+    doc.addEventListener('touchcancel', endCancelled, true);
+    return () => doc.removeEventListener('touchcancel', endCancelled, true);
+  }, []);
   const { scale, isHandTool } = useCanvasTransform();
   // [P81-B] The text or graphic layer under a mouse, which shows its handles; a corner resizes only where they show.
   const [hoveredLayerId, setHoveredLayerId] = useState<string | null>(null);

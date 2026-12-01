@@ -352,4 +352,32 @@ test.describe('the Layout Builder canvas on a touch screen', () => {
     expect(Math.round(after.y - before.y), 'the top edge stays').toBe(0);
     expect(after.width - before.width, 'it grew from the corner').toBeGreaterThan(30);
   });
+
+  // P81-I, I10: with a slot selected, a tap on empty canvas moved the selected slot to the tap.
+  test('a tap on empty canvas leaves the selected slot where it is', async ({ page }) => {
+    const artboard = await openBuilder(page);
+    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    const slot = page.locator('[data-slot-id]').first();
+    await expect(slot).toBeVisible();
+    const cdp = await page.context().newCDPSession(page);
+    const tap = async (x: number, y: number) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForTimeout(250);
+    };
+    const s = (await slot.boundingBox())!;
+    await tap(s.x + s.width / 2, s.y + s.height / 2);
+    // A touch drag of the slot first, as on the tablet: the tap after it must not be read as that drag's end.
+    const from = { x: s.x + s.width / 2, y: s.y + s.height / 2 };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...from, id: 1 }] });
+    for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + i * 5, y: from.y + i * 3, id: 1 }] });
+    // Android cancels a touch it takes over (a scroll, a long press); react-draggable did not listen for that.
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await page.waitForTimeout(300);
+    const before = (await slot.boundingBox())!;
+    const box = (await artboard.boundingBox())!;
+    await tap(box.x + box.width * 0.85, box.y + box.height * 0.85);
+    const after = (await slot.boundingBox())!;
+    expect({ x: Math.round(after.x), y: Math.round(after.y) }, 'the slot did not move').toEqual({ x: Math.round(before.x), y: Math.round(before.y) });
+  });
 });
