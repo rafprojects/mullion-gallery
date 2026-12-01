@@ -731,6 +731,24 @@ describe('useLayoutBuilderState — Preview', () => {
 // ── Undo / Redo ─────────────────────────────────────────────
 
 describe('useLayoutBuilderState — Undo / Redo', () => {
+  // [P81-L] A layer added where the pointer was went in as two steps, the add and then a move, so the first undo only
+  // moved it back to where an added layer starts.
+  it('a layer added at a point is one undo step, there from the start', () => {
+    const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
+    act(() => { result.current.addSlot({ x: 40, y: 30 }); });
+    expect(result.current.template.slots[0]).toMatchObject({ x: 40, y: 30 });
+    act(() => result.current.undo());
+    expect(result.current.template.slots).toHaveLength(0);
+  });
+
+  it('a graphic added at a point is one undo step, there from the start', () => {
+    const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
+    act(() => { result.current.addOverlay('https://example.com/a.png', { x: 40, y: 30 }); });
+    expect(result.current.template.overlays[0]).toMatchObject({ x: 40, y: 30 });
+    act(() => result.current.undo());
+    expect(result.current.template.overlays).toHaveLength(0);
+  });
+
   it('canUndo is false initially', () => {
     const { result } = renderHook(() =>
       useLayoutBuilderState(createEmptyTemplate()),

@@ -139,8 +139,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
   const handleCanvasBgDoubleClick = useCallback(
     (pctX: number, pctY: number) => {
       if (builder.isPreview) return;
-      const id = builder.addSlot();
-      builder.updateSlot(id, { x: Math.max(0, pctX - 10), y: Math.max(0, pctY - 10) });
+      const id = builder.addSlot({ x: Math.max(0, pctX - 10), y: Math.max(0, pctY - 10) });
       builder.selectSlot(id);
       clearNonSlotSelection();
       announce(tr('lb_canvas_ann_slot_added', 'New layer added at cursor position'));
@@ -151,8 +150,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
   // ── Canvas drop handlers ──────────────────────────────────────────────────
   const handleAssetCanvasDrop = useCallback(
     (assetUrl: string, x: number, y: number) => {
-      const id = builder.addOverlay(assetUrl);
-      builder.moveOverlay(id, x, y);
+      const id = builder.addOverlay(assetUrl, { x, y });
       clearNonSlotSelection();
       builder.clearSelection();
       setSelectedOverlayId(id);
@@ -163,8 +161,8 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
 
   const handleMediaCanvasDrop = useCallback(
     (mediaId: string, meta: { attachmentId?: number | undefined; url?: string | undefined }, x: number, y: number) => {
-      const slotId = builder.addSlot();
-      builder.updateSlot(slotId, { x, y });
+      // The photo stays a step of its own: the first undo takes it, the next the layer (P81-I, I12).
+      const slotId = builder.addSlot({ x, y });
       builder.assignMediaToSlot(slotId, mediaId, meta);
       clearNonSlotSelection();
       announce(tr('lb_canvas_ann_media_slot', 'New layer created with assigned media'));

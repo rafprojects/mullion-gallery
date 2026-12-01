@@ -65,6 +65,18 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     await expect(page.getByRole('img', { name: /^Layer 2:/ })).toBeVisible();
   });
 
+  // [P81-L] The add and the move to the pointer were two history steps: one Ctrl+Z moved the layer, the next removed it.
+  test('a layer added by double-clicking the canvas goes with one undo', async ({ page }) => {
+    const artboard = await openBuilder(page);
+    const box = (await artboard.boundingBox())!;
+    await page.mouse.dblclick(box.x + box.width * 0.6, box.y + box.height * 0.5);
+    const layer = page.getByRole('img', { name: /^Layer 1:/ });
+    await expect(layer).toBeVisible();
+    await page.locator('[data-lb-header]').getByRole('button', { name: 'Undo' }).focus();
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(layer, 'one undo takes the layer away whole').toHaveCount(0);
+  });
+
   // P81-I, I19: in place of the zoom, Options offers to centre each new slot at the zoom it is at. At the fitted zoom a
   // new slot is already in view, so only the choice can move it. Run with some other spec files at once it has failed, the
   // view never moving although the centring is asked for (P81-I, I25); alone, in its file and in the full run it passes.

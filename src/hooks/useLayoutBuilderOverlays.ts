@@ -4,7 +4,7 @@ import type { MutateFn } from './useLayoutBuilderHistory';
 
 export function useLayoutBuilderOverlays({ mutate }: { mutate: MutateFn }) {
   const addOverlay = useCallback(
-    (imageUrl: string): string => {
+    (imageUrl: string, at?: { x: number; y: number }): string => {
       const newId = crypto.randomUUID?.() ?? `overlay-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       mutate((d) => {
         const maxZ = Math.max(
@@ -16,8 +16,9 @@ export function useLayoutBuilderOverlays({ mutate }: { mutate: MutateFn }) {
         d.overlays.push({
           id: newId,
           imageUrl,
-          x: 10,
-          y: 10,
+          // [P81-L] Where it was dropped, in this step, not a move after it.
+          x: at?.x ?? 10,
+          y: at?.y ?? 10,
           width: 30,
           height: 30,
           zIndex: maxZ + 100, // Overlays above slots by default

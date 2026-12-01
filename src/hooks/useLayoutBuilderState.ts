@@ -133,8 +133,8 @@ export interface LayoutBuilderActions {
   setTemplateField: <K extends keyof LayoutTemplate>(key: K, value: LayoutTemplate[K]) => void;
 
   // ── Slot CRUD ──
-  /** Add a new slot with defaults. Returns the new slot's ID. */
-  addSlot: () => string;
+  /** Add a new slot with defaults, at `at` (percent) when given, in one history step. Returns the new slot's ID. */
+  addSlot: (at?: { x: number; y: number }) => string;
   /** Remove slot(s) by ID. */
   removeSlots: (ids: string[]) => void;
   /** Duplicate selected slot(s) with a slight offset. */
@@ -181,8 +181,8 @@ export interface LayoutBuilderActions {
   setCanvasHeightVh: (vh: number) => void;
 
   // ── Overlay CRUD (P15-H) ──
-  /** Add a new overlay. Returns the overlay's ID. */
-  addOverlay: (imageUrl: string) => string;
+  /** Add a new overlay, at `at` (percent) when given, in one history step. Returns the overlay's ID. */
+  addOverlay: (imageUrl: string, at?: { x: number; y: number }) => string;
   /** Remove an overlay by ID. */
   removeOverlay: (id: string) => void;
   /** Update arbitrary overlay properties. */
@@ -411,18 +411,19 @@ export function useLayoutBuilderState(
 
   // ── Slot CRUD ──
 
-  const addSlot = useCallback((): string => {
+  const addSlot = useCallback((at?: { x: number; y: number }): string => {
     const newId = generateSlotId();
     mutate((d) => {
       const slotCount = d.slots.length;
-      // Stagger new slots so they don't stack on top of each other
+      // Stagger new slots so they don't stack on top of each other. [P81-L] A slot placed where the pointer was is placed
+      // here, in the same step: a move after the add was a second step, which the first undo spent.
       const offsetX = (slotCount * 5) % 75;
       const offsetY = (slotCount * 5) % 75;
       d.slots.push({
         ...DEFAULT_LAYOUT_SLOT,
         id: newId,
-        x: offsetX,
-        y: offsetY,
+        x: at?.x ?? offsetX,
+        y: at?.y ?? offsetY,
         zIndex: slotCount + 1,
       });
     }, 'Add layer');
