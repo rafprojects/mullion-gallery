@@ -56,7 +56,20 @@ export interface AnchorContainer {
 export function useAnchorContainer(override?: HTMLElement | null | undefined): AnchorContainer {
   const [resolved, setResolved] = useState<{ container: HTMLElement | ShadowRoot; id: string | null } | null>(null);
   const anchorRef = useCallback((el: HTMLElement | null) => {
-    if (el) setResolved({ container: resolveAnchorContainer(el), id: el.id || null });
+    if (!el) return;
+    const resolve = () => setResolved({ container: resolveAnchorContainer(el), id: el.id || null });
+    // A trigger mounted before its tree is attached (Dockview builds a panel, then attaches it) has no root to read
+    // yet, and would fall back to the page's body, under the overlay it lives in (P81-I, I17). Wait for it.
+    if (el.isConnected) {
+      resolve();
+      return;
+    }
+    let frames = 0;
+    const wait = () => {
+      if (el.isConnected) resolve();
+      else if (frames++ < 120) requestAnimationFrame(wait);
+    };
+    requestAnimationFrame(wait);
   }, []);
   return {
     container: override !== undefined ? override : (resolved?.container ?? null),

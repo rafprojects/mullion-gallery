@@ -216,3 +216,34 @@ test('a group row has a layer row\'s controls, renames from its menu, and delete
   await expect(tree(page).getByRole('row', { name: 'Header, Hidden' })).toBeVisible();
   await expect(page.getByRole('img', { name: /^Slot \d:/ })).toHaveCount(3);
 });
+
+// P81-I, I17: the row's options menu chased the pointer. The trigger shows only while its row is hovered, so moving
+// towards the menu hid it, its anchor collapsed and the menu jumped; rows crossed lit up instead. The pointer travels
+// here as a hand moves it, in steps, from the trigger to the item.
+test('a row\'s options menu stays put while the pointer travels to an item, and the item works', async ({ page }) => {
+  await openBuilder(page);
+  await addSlots(page, 4);
+  const rows = page.locator('[data-layer-id]');
+  const target = rows.filter({ hasText: 'Media Layer 2' }).first();
+  await target.hover();
+  await target.getByRole('button', { name: /options/i }).click();
+  const menu = page.getByRole('menu').last();
+  await expect(menu).toBeVisible();
+  // Measured once it has finished opening: its entrance scales it in, so two reads 100ms apart must agree.
+  let before = (await menu.boundingBox())!;
+  await expect.poll(async () => {
+    await page.waitForTimeout(100);
+    const now = (await menu.boundingBox())!;
+    const same = now.width === before.width && now.height === before.height && now.x === before.x;
+    before = now;
+    return same;
+  }).toBe(true);
+  const item = menu.getByRole('menuitem', { name: 'Send to Back' });
+  const box = (await item.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 25 });
+  const after = (await menu.boundingBox())!;
+  expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y), 'the menu moved under the pointer').toBeLessThan(2);
+  await item.click();
+  await expect(menu).toBeHidden();
+  await expect(rows.filter({ hasNotText: 'Background' }).last(), 'the item took effect: the layer went to the back').toContainText('Media Layer 2');
+});

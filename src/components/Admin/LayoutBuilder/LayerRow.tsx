@@ -160,6 +160,7 @@ export function LayerRow({
   const inputRef = useRef<HTMLInputElement>(null);
   const ownRef = useRef<HTMLDivElement | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const editDone = useRef(false);
   // Rename chosen from the menu: the menu, closing, hands focus to the field rather than back to its button.
@@ -257,6 +258,7 @@ export function LayerRow({
       className={styles.row}
       style={{ '--layer-indent': `${indent}px` } as CSSProperties}
       data-layer-id={item.id}
+      {...(menuOpen ? { 'data-menu-open': '' } : {})}
       {...((!visible || hiddenByGroup) && !isBackground ? { 'data-layer-hidden': '' } : {})}
       {...(dragOver ? { 'data-drop-target': '' } : {})}
       draggable={!isNonInteractive}
@@ -267,6 +269,8 @@ export function LayerRow({
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
       onClick={(e) => {
+        // A click in the row's options menu bubbles here through React's portal; it is not a click on the row (I17).
+        if (!e.currentTarget.contains(e.target as Node)) return;
         if (!isNonInteractive && item.kind === 'slot' && (e.ctrlKey || e.metaKey)) {
           onToggleSelect?.(item.id);
         } else if (!isNonInteractive && item.kind === 'slot' && e.shiftKey) {
@@ -373,7 +377,8 @@ export function LayerRow({
 
       {!isNonInteractive && (
         <span role="gridcell" className={styles.action}>
-          <Menu>
+          {/* [P81-I] I17: the row keeps its trigger shown while the menu is open, so the menu's anchor stays put. */}
+          <Menu onChange={setMenuOpen}>
             <Menu.Trigger render={<ActionIcon size="xs"
                 variant="subtle"
                 tone="default"
