@@ -174,7 +174,9 @@ class Mullion_Export_Engine {
 
         $upload_dir = wp_upload_dir();
         $export_dir = trailingslashit($upload_dir['basedir']) . 'mullion-exports/';
-        wp_mkdir_p($export_dir);
+        if (!wp_mkdir_p($export_dir)) {
+            throw new RuntimeException(__('Could not create the export folder in the uploads directory.', 'mullion-gallery'));
+        }
 
         $zip_path = $export_dir . 'mullion-export-' . $id . '.zip';
         $zip      = new ZipArchive();
@@ -272,9 +274,13 @@ class Mullion_Export_Engine {
         if (!empty($skipped)) {
             $zip->addFromString('skipped_media.json', wp_json_encode($skipped) ?: '[]');
         }
-        $zip->close();
+        // P81-I, I22: close() writes the archive; a failed write must fail the job, not leave it complete with no file.
+        $written = $zip->close();
         foreach ($tmp_files as $f) {
             @unlink($f); // phpcs:ignore
+        }
+        if (!$written || !file_exists($zip_path)) {
+            throw new RuntimeException(__('Could not write the export archive.', 'mullion-gallery'));
         }
 
         return $zip_path;

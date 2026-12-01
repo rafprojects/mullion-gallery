@@ -230,6 +230,38 @@ class Mullion_P39CM1_Export_Test extends WP_UnitTestCase {
         Mullion_Export_Engine::delete_job($id);
     }
 
+    /**
+     * P81-I, I22: a host that cannot make the export folder (on the dev site, Apache's RestrictSUIDSGID against setgid
+     * upload folders) left the job "complete" with no file, so the download answered 404. A plain file where the folder
+     * belongs makes the same failure here whatever user the tests run as.
+     */
+    public function test_process_job_fails_when_the_export_folder_cannot_be_made() {
+        if (!Mullion_Export_Engine::check_zip_available()) {
+            $this->markTestSkipped('ext-zip not available');
+        }
+        $base = trailingslashit(get_temp_dir()) . 'mullion-i22-' . wp_generate_password(8, false);
+        wp_mkdir_p($base);
+        file_put_contents($base . '/mullion-exports', 'not a folder');
+        $move_uploads = function ($dirs) use ($base) {
+            $dirs['basedir'] = $base;
+            return $dirs;
+        };
+        add_filter('upload_dir', $move_uploads);
+
+        $id = Mullion_Export_Engine::create_job('campaign', '{"version":2}', []);
+        Mullion_Export_Engine::process_job($id);
+        remove_filter('upload_dir', $move_uploads);
+
+        $job = Mullion_Export_Engine::get_job($id);
+        $this->assertSame('failed', $job['status'], 'A build that wrote no archive must not read as complete');
+        $this->assertStringContainsString('export folder', (string) $job['error']);
+        $this->assertSame('', $job['zip_path']);
+
+        Mullion_Export_Engine::delete_job($id);
+        unlink($base . '/mullion-exports');
+        rmdir($base);
+    }
+
     public function test_reset_job_allows_stuck_processing_job_to_be_retried() {
         if (!Mullion_Export_Engine::check_zip_available()) {
             $this->markTestSkipped('ext-zip not available');
