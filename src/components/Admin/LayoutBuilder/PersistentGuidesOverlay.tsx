@@ -194,7 +194,8 @@ export function PersistentGuidesOverlay({
               aria-valuemax={100}
               aria-valuenow={value}
               aria-valuetext={`${value}%`}
-              aria-keyshortcuts="L Delete"
+              // [P81-I] I18: aria-keyshortcuts="L Delete" was read as it stands, "L delete"; this says it in words.
+              aria-description={t('lb_guide_keys', 'Press L to lock, Delete to remove.')}
               style={{ outline: 'none' }}
               onFocus={() => { if (!pointerDown.current) setFocusedId(guide.id); }}
               onBlur={() => setFocusedId((id) => (id === guide.id ? null : id))}

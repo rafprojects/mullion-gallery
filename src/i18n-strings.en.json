@@ -2374,6 +2374,7 @@
   "lb_guide_h": "Horizontal guide",
   "lb_guide_v_locked": "Vertical guide, locked",
   "lb_guide_h_locked": "Horizontal guide, locked",
+  "lb_guide_keys": "Press L to lock, Delete to remove.",
   "lb_ctb_rename_group": "Rename group",
   "lb_ctb_group_name_ph": "Group name",
   "lb_ctb_cancel": "Cancel",

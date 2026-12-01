@@ -10984,3 +10984,6 @@ msgstr "Описывает изображение для тех, кто не м�
 
 msgid "Center on new layer"
 msgstr "Центрировать новый слой"
+
+msgid "Press L to lock, Delete to remove."
+msgstr "Нажмите L, чтобы заблокировать, или Delete, чтобы удалить."

@@ -220,6 +220,14 @@ describe('PersistentGuidesOverlay — guides by keyboard (P81-B)', () => {
     for (const slider of sliders) expect(slider).toHaveAttribute('tabindex', '0');
   });
 
+  // P81-I, I18: aria-keyshortcuts="L Delete" was read word for word after the value ("L delete").
+  it('says what its keys do in words, after its value', () => {
+    render(<Wrapper guides={[v60]} />);
+    const slider = screen.getByRole('slider');
+    expect(slider).not.toHaveAttribute('aria-keyshortcuts');
+    expect(slider).toHaveAccessibleDescription('Press L to lock, Delete to remove.');
+  });
+
   it('moves along its axis as a slot nudges: 1%, 10% with Shift, 0.1% with Alt', () => {
     const onMoveGuide = vi.fn();
     render(<Wrapper guides={[v20, h70]} onMoveGuide={onMoveGuide} />);

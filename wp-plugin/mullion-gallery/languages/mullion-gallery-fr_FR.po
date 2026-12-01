@@ -10916,3 +10916,6 @@ msgstr "Décrit l’image pour les personnes qui ne peuvent pas la voir. Laissé
 
 msgid "Center on new layer"
 msgstr "Centrer le nouveau calque"
+
+msgid "Press L to lock, Delete to remove."
+msgstr "Appuyez sur L pour verrouiller et sur Suppr pour supprimer."

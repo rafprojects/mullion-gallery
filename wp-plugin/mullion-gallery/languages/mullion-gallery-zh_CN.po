@@ -10848,3 +10848,6 @@ msgstr "为看不到图片的人描述图片。留空时，将改为朗读标题
 
 msgid "Center on new layer"
 msgstr "居中显示新图层"
+
+msgid "Press L to lock, Delete to remove."
+msgstr "按 L 锁定，按 Delete 删除。"

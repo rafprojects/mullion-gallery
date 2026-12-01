@@ -2495,6 +2495,7 @@ class Mullion_Frontend_Strings {
             'lb_guide_h' => __('Horizontal guide', 'mullion-gallery'),
             'lb_guide_v_locked' => __('Vertical guide, locked', 'mullion-gallery'),
             'lb_guide_h_locked' => __('Horizontal guide, locked', 'mullion-gallery'),
+            'lb_guide_keys' => __('Press L to lock, Delete to remove.', 'mullion-gallery'),
             'lb_ctb_rename_group' => __('Rename group', 'mullion-gallery'),
             'lb_ctb_group_name_ph' => __('Group name', 'mullion-gallery'),
             'lb_ctb_cancel' => __('Cancel', 'mullion-gallery'),

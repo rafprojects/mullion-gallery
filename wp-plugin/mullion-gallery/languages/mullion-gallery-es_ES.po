@@ -10916,3 +10916,6 @@ msgstr "Describe la imagen para quienes no pueden verla. Si se deja vacío, se l
 
 msgid "Center on new layer"
 msgstr "Centrar la capa nueva"
+
+msgid "Press L to lock, Delete to remove."
+msgstr "Pulse L para bloquear y Supr para eliminar."

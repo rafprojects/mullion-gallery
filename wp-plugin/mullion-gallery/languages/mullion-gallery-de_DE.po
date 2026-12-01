@@ -10916,3 +10916,6 @@ msgstr "Beschreibt das Bild für Menschen, die es nicht sehen können. Bleibt da
 
 msgid "Center on new layer"
 msgstr "Neue Ebene zentrieren"
+
+msgid "Press L to lock, Delete to remove."
+msgstr "Drücken Sie L zum Sperren und Entf zum Entfernen."
