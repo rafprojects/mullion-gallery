@@ -36,6 +36,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { Combobox } from '@base-ui/react/combobox';
@@ -45,6 +46,7 @@ import { FieldShell, type FieldShellProps, type FieldStyleProps } from './field'
 import { customProperties, spacingValue, type UiSpacing } from './scale';
 import { uiLayer } from '../styles/layers';
 import { useAnchorContainer } from './anchor';
+import { useMergedRef } from '../hooks';
 import { useUiLabels } from '../provider/hooks';
 import { formatUiLabel } from '../provider/labels';
 
@@ -236,6 +238,8 @@ function popupStyle({ width, maxHeight }: PopupChromeProps) {
 // ---------------------------------------------------------------------------
 
 export interface SelectProps extends FieldShellProps, FieldStyleProps {
+  /** The control's element. Merged with the anchor ref the list's root is read from, so passing one keeps the list in place (P81-I). */
+  ref?: Ref<HTMLElement> | undefined;
   data: UiSelectData;
   /** Controlled value. `null` is the empty state, as the 45 call sites spell it. */
   value?: string | null | undefined;
@@ -309,11 +313,15 @@ export function Select({
   rightSection,
   className,
   style,
+  ref,
   ...rest
 }: SelectProps) {
   const labels = useUiLabels();
   const model = useMemo(() => prepare(data), [data]);
   const { container: target, anchorRef } = useAnchorContainer(container);
+  // A caller's ref joins the anchor ref rather than replacing it through the rest spread, which left the list
+  // with no root (P81-I).
+  const triggerRef = useMergedRef<HTMLElement>(anchorRef, ref);
   const labelId = useId();
   const triggerId = useId();
   const rowRef = useRef<HTMLDivElement>(null);
@@ -354,7 +362,7 @@ export function Select({
         width={width}
         maxHeight={maxHeight}
         target={target}
-        anchorRef={anchorRef}
+        anchorRef={triggerRef}
         listboxName={listboxName}
       />
     );
@@ -379,7 +387,7 @@ export function Select({
       <FieldShell {...shell} labelFor={triggerId} controlRef={rowRef} variantClass="mullion-field-control-select">
         <BaseSelect.Trigger
           id={triggerId}
-          ref={anchorRef}
+          ref={triggerRef}
           className={cx('mullion-field-input', 'mullion-select-trigger')}
           {...focusableInset}
           {...rest}
@@ -807,6 +815,8 @@ function ComboboxOption({ option, renderOption, onPick }: ComboboxOptionProps) {
 // ---------------------------------------------------------------------------
 
 export interface MultiSelectProps extends FieldShellProps, FieldStyleProps {
+  /** The control's element. Merged with the anchor ref the list's root is read from, so passing one keeps the list in place (P81-I). */
+  ref?: Ref<HTMLElement> | undefined;
   data: UiSelectData;
   value?: readonly string[] | undefined;
   defaultValue?: readonly string[] | undefined;
@@ -890,10 +900,12 @@ function ChipCombobox({
   rightSection,
   className,
   style,
+  ref,
   ...rest
 }: ChipComboboxProps) {
   const labels = useUiLabels();
   const { container: target, anchorRef } = useAnchorContainer(container);
+  const triggerRef = useMergedRef<HTMLElement>(anchorRef, ref);
   const inputId = useId();
   const labelId = useId();
   const rowRef = useRef<HTMLDivElement>(null);
@@ -1008,7 +1020,7 @@ function ChipCombobox({
           ))}
           <Combobox.Input
             id={inputId}
-            ref={anchorRef}
+            ref={triggerRef}
             className={cx('mullion-field-input', 'mullion-select-input')}
             {...(placeholder !== undefined ? { placeholder } : {})}
             {...(creatable ? { onKeyDown } : {})}
@@ -1044,6 +1056,8 @@ function ChipCombobox({
 // ---------------------------------------------------------------------------
 
 export interface AutocompleteProps extends FieldShellProps, FieldStyleProps {
+  /** The control's element. Merged with the anchor ref the list's root is read from, so passing one keeps the list in place (P81-I). */
+  ref?: Ref<HTMLElement> | undefined;
   /** Suggestions. */
   data: UiSelectData;
   /** The text in the field. */
@@ -1112,10 +1126,12 @@ export function Autocomplete({
   rightSection,
   className,
   style,
+  ref,
   ...rest
 }: AutocompleteProps) {
   const model = useMemo(() => prepare(data), [data]);
   const { container: target, anchorRef } = useAnchorContainer(container);
+  const triggerRef = useMergedRef<HTMLElement>(anchorRef, ref);
   const labelId = useId();
   const rowRef = useRef<HTMLDivElement>(null);
   const groups = useMemo(() => model.groups.map((g) => ({ value: g.group ?? '', items: g.items })), [model]);
@@ -1153,7 +1169,7 @@ export function Autocomplete({
         variantClass="mullion-field-control-select"
       >
         <BaseAutocomplete.Input
-          ref={anchorRef}
+          ref={triggerRef}
           className={cx('mullion-field-input', 'mullion-select-input')}
           {...(placeholder !== undefined ? { placeholder } : {})}
           {...focusableInset}

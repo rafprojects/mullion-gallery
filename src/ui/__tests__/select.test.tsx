@@ -268,6 +268,31 @@ describe('where the listbox mounts', () => {
     expect(list.closest(`[${SCOPE_ATTR}]`)).not.toBeNull();
   });
 
+  /*
+   * P81-I, I6 follow-up: a caller's `ref` (React 19 passes it as a prop) reached the trigger through the rest spread
+   * and replaced the anchor ref, so the list was never told its root and fell back to the page's body, behind a
+   * dialog's modal stack. The Gallery Mode select, given the config editor's first focus, opened onto nothing.
+   */
+  const withRef: Array<[string, (ref: React.RefObject<HTMLElement | null>) => React.ReactNode]> = [
+    ['Select', (ref) => <Select ref={ref} label="Apple" data={FRUIT} />],
+    ['a searchable Select', (ref) => <Select ref={ref} searchable label="Apple" data={FRUIT} />],
+    ['MultiSelect', (ref) => <MultiSelect ref={ref} label="Apple" data={FRUIT} />],
+    ['TagsInput', (ref) => <TagsInput ref={ref} label="Apple" data={['Gala', 'Fuji']} />],
+    ['Autocomplete', (ref) => <Autocomplete ref={ref} label="Apple" data={FRUIT} />],
+  ];
+  for (const [name, ui] of withRef) {
+    it(`keeps its root when ${name} is given a ref, and the ref holds the control`, async () => {
+      const user = userEvent.setup();
+      const ref = { current: null as HTMLElement | null };
+      mount(ui(ref));
+      expect(ref.current, 'the ref holds the control').toBe(control());
+      await user.click(control());
+      if (name === 'Autocomplete' || name === 'TagsInput') await user.keyboard('a');
+      const list = await screen.findByRole('listbox');
+      expect(list.closest(`[${SCOPE_ATTR}]`), 'the list is in the scoped tree, not the page body').not.toBeNull();
+    });
+  }
+
   it('honours an explicit container, which is the only way out', async () => {
     const user = userEvent.setup();
     const host = document.createElement('div');
