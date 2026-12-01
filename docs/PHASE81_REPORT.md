@@ -2656,7 +2656,7 @@ Validation: Vitest passes 4,965 tests in 308 files. The full Playwright suite pa
 
 ### Not in this track
 
-The Hide toggle's other three points need the designer or a phase of their own, and are filed in `FUTURE_TASKS.md` ("Campaign status at a glance, and filters by status and access"): small admin-only icons for private, hidden and draft campaigns on the gallery's cards, with the Access badge as its icon alone (H1); the same at a glance in the Admin panel's campaign list (H3); and filters by status and access in both (H4). F4 (where Choose is), F5 (BP1's steps), F6 (AP2's ZIP) and F9 (NVDA's browse cursor) needed only the checklist's words, and are in it.
+The Hide toggle's other three points need the designer or a phase of their own, and are filed as Phase 82's track P82-F (moved there from `FUTURE_TASKS.md` the same day, at the user's request), which starts with a letter to the designer: small admin-only icons for private, hidden and draft campaigns on the gallery's cards, with the Access badge as its icon alone (H1); the same at a glance in the Admin panel's campaign list (H3); and filters by status and access in both (H4). F4 (where Choose is), F5 (BP1's steps), F6 (AP2's ZIP) and F9 (NVDA's browse cursor) needed only the checklist's words, and are in it.
 
 ### Acceptance criteria
 

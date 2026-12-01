@@ -37,7 +37,7 @@ Every check by hand still open after the S2-R sitting (2026-12-01), each written
 
 | ID | What | Designer | Next |
 |---|---|---|---|
-| H1 | In the gallery, small icons, seen only by admins, on cards that are private, hidden or draft; the "Access" badge shown as its icon alone, with its words in a tooltip. | Yes: the icons, and the Access badge, which visitors see too. | Filed in `FUTURE_TASKS.md`, "Campaign Status at a Glance, and Filters by Status and Access", for the designer. |
+| H1 | In the gallery, small icons, seen only by admins, on cards that are private, hidden or draft; the "Access" badge shown as its icon alone, with its words in a tooltip. | Yes: the icons, and the Access badge, which visitors see too. | Phase 82, track P82-F, which starts with a letter to the designer. |
 | H2 | After signing out, the gallery still showed the campaign until a hard reload. | No | Built (P81-L, 007c8b5b). The service worker gives signed-out visitors a kept copy of the campaign lists, refreshed at most every five minutes, and a signed-in change never touched it. Any change made through the plugin now clears that copy. Check: C8. |
 | H3 | In Admin Panel, **Campaigns**: see at a glance which campaigns are hidden, by a column or an icon. | Probably, for the icon | Filed with H1. |
 | H4 | Filters in Admin Panel and the gallery's admin view: by status (active, draft, archived) and by access (public, private, hidden), combined, for example "active and hidden". Sort exists; filter does not. | Yes, for the UX | Filed with H1, to plan with the designer. |

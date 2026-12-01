@@ -1,8 +1,8 @@
 # Phase 82 - Release pipeline hygiene
 
-**Status:** Planned — no code yet
+**Status:** Planned — no code yet. P82-F starts with a letter to the designer.
 **Created:** 2026-08-25
-**Last updated:** 2026-10-24 (P82-E added at the user's request: adopt the standalone theme package that raftools extracts from `packages/theme-engine`). 2026-10-02 (P82-D added from Phase 80's follow-ons: recover from a stale chunk after a deploy)
+**Last updated:** 2026-12-01 (P82-F added at the user's request: campaign status at a glance and filters by status and access, from Phase 81's checks by hand; it needs the designer first). 2026-10-24 (P82-E added at the user's request: adopt the standalone theme package that raftools extracts from `packages/theme-engine`). 2026-10-02 (P82-D added from Phase 80's follow-ons: recover from a stale chunk after a deploy)
 
 ### Tracks
 
@@ -13,6 +13,7 @@
 | P82-C | Make `mullion_fs()`'s no-op result actually cache — `isset()` is false for `null`, so the credential-less path re-runs on every entitlement check | Planned | Small |
 | P82-D | Recover from a stale chunk after a deploy, instead of showing an error to every tab that was open when the release landed | Planned | Small |
 | P82-E | Adopt the standalone theme package in place of `packages/theme-engine`, with byte-identical token output on every bundled theme | Planned, blocked on P81-D and on the package's first release | Medium |
+| P82-F | Campaign status at a glance (admin-only icons for private, hidden and draft; the Access badge as an icon) and filters by status and access, in the gallery and the Admin panel. **Reach out to the designer first.** | Planned, waits on the designer's answers | Medium |
 
 ---
 
@@ -34,6 +35,8 @@
 
 4. **P82-E has a different origin.** On 2026-10-24 the user chose to move the theme engine into its own repository, as one package that Mullion and raftools (a local tool suite) both consume, instead of two copies that drift. raftools extracts and publishes it first. Mullion adopts it here, after Phase 81 has deleted the Mantine adapter, so the extraction never has to carry adapter-only fields. It belongs in this phase because it is a dependency and packaging change, and the acceptance criteria make it invisible to users.
 
+5. **P82-F has a different origin too.** The user's notes on the Hide toggle in Phase 81's second round of checks by hand (2026-12-01) asked for campaign status at a glance and for filters. It is the only user-facing track here: the user placed it in this phase on 2026-12-01, ahead of the release, rather than in `FUTURE_TASKS.md`. It needs the designer before any code.
+
 ## Key Decisions
 
 | # | Decision | Resolution |
@@ -48,7 +51,7 @@
 
 ## Execution Priority
 
-All five are independent of each other. **P82-B** is the smallest and validates itself on its own PR, so land it first if they are split. **P82-C** touches PHP only and cannot collide with A or B. **P82-D** touches only the front end's loading path and must land before the first public release, since the first release is also the first deploy a real user's open tab will meet. **P82-E** waits on P81-D and on the package's first tagged release; it does not block the release (Key Decision F).
+All six are independent of each other. **P82-B** is the smallest and validates itself on its own PR, so land it first if they are split. **P82-C** touches PHP only and cannot collide with A or B. **P82-D** touches only the front end's loading path and must land before the first public release, since the first release is also the first deploy a real user's open tab will meet. **P82-E** waits on P81-D and on the package's first tagged release; it does not block the release (Key Decision F). **P82-F** starts with the letter to the designer, which can go at once, so the answers are back by the time A to D are done.
 
 ---
 
@@ -258,6 +261,41 @@ raftools extracts the package in its Phase 08, starting from this directory as i
 
 ---
 
+## Track P82-F - Campaign status at a glance, and filters by status and access
+
+> **Reminder: reach out to the designer before any code.** Write to them with the three questions under "First, the designer" below, attaching captures of today's cards (signed in and signed out), the Admin panel's campaign list, and the gallery's search and sort bar. Nothing here is built until their answers are in.
+
+### Problem
+
+From the user's notes on the Hide toggle (P81-I's I21), checked by hand on 2026-12-01 (Phase 81's S2-R sitting, filed as H1, H3 and H4 in `testing/PHASE81_MANUAL_QA_FOLLOWUP.md`). The toggle works, but an admin cannot tell, without opening a campaign, which campaigns are private, hidden or drafts: not on the gallery's cards, and not in the Admin panel's campaign list. The list sorts but does not filter, and a space may hold hundreds of campaigns. The user: "Say an admin wants to see only the private ones, or only the active ones, or only the hidden ones, or only active + hidden. We don't have any ability to do that."
+
+### First, the designer
+
+1. **H1, the cards.** Small, unobtrusive icons, not badges, on the gallery's cards for private, hidden and draft, seen only by admins. Which glyphs, where on the card, and in which ink? And the "Access" badge (`CampaignCard.tsx`), which visitors see too: the user suggests its icon alone, with its words in a tooltip. Does the designer agree, and how is it named for a screen reader?
+2. **H3, the Admin panel's list.** The same at a glance in the Campaigns table and its phone cards: a column, or the same icons beside the title?
+3. **H4, filters.** Where filters sit in the Admin panel's list and in the gallery's admin view, and how they combine: status (active, draft, archived) and access (public, private, hidden), with several chosen at once ("active and hidden"). Chips, a menu of checkable items, or something else, and how the active filters show and clear.
+
+### Fix
+
+As the designer answers. The fields exist already: a campaign's `status`, `visibility` and `hidden` (the Hide flag) are on its type, so H1 and H3 should be presentation; check that each list's payload carries `hidden` before relying on it. H4 filters the lists the Admin panel and the gallery already hold; whether the server filters too, for a space with hundreds of campaigns, is settled with the list's paging when the UX is.
+
+**Files, as far as known:** `src/components/CampaignGallery/CampaignCard.tsx` (the cards and the Access badge), `src/components/Admin/CampaignsTab.tsx` (the Admin panel's list), the gallery's search and sort bar in `src/components/CampaignGallery/CardGallery.tsx`, and `src/components/Campaign/UnifiedCampaignModal.tsx` for the Hide toggle's wording if it changes.
+
+### Acceptance criteria
+
+- The designer's answers to the three questions are recorded here, with the letter's date.
+- Signed in as an admin, each card that is private, hidden or a draft shows its icon, each named for a screen reader; a visitor sees none of them.
+- The Admin panel's list shows the same at a glance, on desktop and on a phone.
+- An admin can filter both lists by status and by access, several at once, and see and clear the filters in force.
+
+### Validation
+
+- Unit tests for each icon's presence and name, by role (admin and visitor), and for the filters' combinations.
+- A browser test on the dev site's fixtures: a private, a hidden and a draft campaign, each shown and filtered as expected.
+- The designer's review of captures on a light and a dark theme.
+
+---
+
 ## Follow-On Candidates
 
 | Candidate | Why it is deferred |
@@ -268,7 +306,7 @@ raftools extracts the package in its Phase 08, starting from this directory as i
 
 ## Implementation Notes
 
-Not started. A, B and C are the residue of the [Phase 75 branch review](archive/phases/PHASE75_REPORT.md#branch-review-2026-08-25) after its findings were placed into Phase 76: the items that were not blocked on a human gate and had nowhere else to go. With P82-C filed, every item that review surfaced has an owner. P82-D came later, from Phase 80's follow-ons (2026-10-02). P82-E was added on 2026-10-24 from raftools' planning, where the standalone theme package is created.
+Not started. A, B and C are the residue of the [Phase 75 branch review](archive/phases/PHASE75_REPORT.md#branch-review-2026-08-25) after its findings were placed into Phase 76: the items that were not blocked on a human gate and had nowhere else to go. With P82-C filed, every item that review surfaced has an owner. P82-D came later, from Phase 80's follow-ons (2026-10-02). P82-E was added on 2026-10-24 from raftools' planning, where the standalone theme package is created. P82-F was added on 2026-12-01 from Phase 81's checks by hand, at the user's request; it waits on the designer.
 
 ## Outcome
 

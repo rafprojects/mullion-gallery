@@ -682,6 +682,8 @@ Transparent silent refresh of the in-memory JWT access token before expiry via a
 
 ## Settings & Admin UI
 
+> "Campaign Status at a Glance, and Filters by Status and Access" (added 2026-12-01 from Phase 81's P81-L) was moved the same day, at the user's request, to [PHASE82_REPORT.md](PHASE82_REPORT.md) track **P82-F**, and removed from this backlog.
+
 > Two prior entries — "Admin Notice on Unresolved Shortcode Space Reference" and "Unify settings-write authorization behavior (space-panel silent drop vs. explicit 403)" — were promoted to [PHASE72_REPORT.md](archive/phases/PHASE72_REPORT.md) tracks **P72-D** and **P72-C** (2026-07-23) and removed from this backlog.
 
 ### Spaces Admin — UX Pass, Including Restore-Archived-Spaces
@@ -713,22 +715,6 @@ Transparent silent refresh of the in-memory JWT access token before expiry via a
 **Dependencies / risk:** The component has two mount points (admin-panel modal and the standalone WP-admin page) with different widths — a master/detail layout has to work in both, which is the main design constraint and the reason this is a pass rather than a quick fix. `SpaceManagementView.test.tsx` drives the current tab structure directly (`clickTab('Access')`, `selectSpace(name)`), so the suite will need rewriting alongside, not after. The restore endpoint is additive and independently shippable — it can land before the layout work if the UX decision stalls.
 
 **Effort:** Medium-Large (Medium for the restore endpoint + archived filter alone) | **Impact:** Medium-High — Spaces is the top-level organizing concept of the plugin and its admin surface is the most-used multi-step flow; the archived-space gap is also a correctness-adjacent hole users can fall into (P75-J).
-
----
-
-### Campaign Status at a Glance, and Filters by Status and Access
-
-**Origin:** the user's notes on the Hide toggle in the second round of Phase 81's checks by hand (2026-12-01), filed from [PHASE81_REPORT.md](PHASE81_REPORT.md) P81-L as H1, H3 and H4 of [testing/PHASE81_MANUAL_QA_FOLLOWUP.md](testing/PHASE81_MANUAL_QA_FOLLOWUP.md). It needs the designer.
-
-**Context:** P81-I gave each private campaign a Hide toggle. An admin cannot tell, without opening a campaign, which ones are private, hidden or drafts: not on the gallery's cards, and not in the Admin panel's campaign list, which sorts but does not filter. A space may hold hundreds of campaigns.
-
-**What to implement:**
-
-- **H1.** On the gallery's cards, seen only by admins, small unobtrusive icons (not badges) for private, hidden and draft. The card's "Access" badge becomes its icon alone, with its words in a tooltip; visitors see that badge too, so the designer decides it.
-- **H3.** In the Admin panel's Campaigns list, the same at a glance: a column or the same icons.
-- **H4.** Filters, in the Admin panel's list and the gallery's admin view: by status (active, draft, archived) and by access (public, private, hidden), combinable, for example "active and hidden". Plan the UX with the designer before building.
-
-**Effort:** Medium (H1 and H3 Small once designed) | **Impact:** Medium-High for sites with many campaigns.
 
 ---
 
