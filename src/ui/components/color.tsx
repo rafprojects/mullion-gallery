@@ -459,8 +459,10 @@ export function ColorInput({
   return (
     <FieldShell
       label={label}
-      // The input is ours, not the primitive's, so the label names it by id (P80-F's nesting fix).
+      // The input is ours, not the primitive's, so the label names it by id (P80-F's nesting fix), and it points at
+      // its description itself (P81-I, I3).
       labelFor={inputId}
+      descriptionId={description !== undefined ? `${inputId}-description` : undefined}
       description={description}
       error={error}
       required={required}
@@ -532,6 +534,7 @@ export function ColorInput({
     >
       <input
         id={inputId}
+        {...(description !== undefined ? { 'aria-describedby': `${inputId}-description` } : {})}
         className="mullion-field-input mullion-color-text"
         type="text"
         spellCheck={false}

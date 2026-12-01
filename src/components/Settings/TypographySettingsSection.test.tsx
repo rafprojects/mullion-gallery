@@ -84,6 +84,8 @@ describe('TypographySettingsSection', () => {
     for (const name of [/^Card Company Name/, /^Access Badge Text/]) {
       fireEvent.click(screen.getByRole('button', { name }));
       expect(await screen.findByText('Not applied on the badge\'s own color.')).toBeTruthy();
+      // P81-I, I3: and the Color field says it, as its description.
+      expect(screen.getByRole('textbox', { name: /^Color/ })).toHaveAccessibleDescription('Not applied on the badge\'s own color.');
       fireEvent.click(screen.getByRole('button', { name }));
       await waitFor(() => expect(screen.queryByText('Not applied on the badge\'s own color.')).toBeNull());
     }

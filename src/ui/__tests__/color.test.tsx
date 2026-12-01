@@ -300,3 +300,12 @@ describe('the structural axe gate', () => {
     await expectNoA11yViolations(container);
   });
 });
+
+// P81-I, I3: the field's description was shown but not tied to the input, which is ours and not the primitive's
+// control, so a reader skipped it ("Not applied on the badge's own color." under a badge's Color).
+describe('ColorInput description', () => {
+  it('is the input\'s accessible description', () => {
+    mount(<ColorInput label="Color" description="Not applied on the badge's own color." value="#112233" />);
+    expect(screen.getByRole('textbox', { name: 'Color' })).toHaveAccessibleDescription("Not applied on the badge's own color.");
+  });
+});

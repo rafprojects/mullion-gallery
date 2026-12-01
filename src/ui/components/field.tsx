@@ -55,6 +55,8 @@ export type FieldShellInternal = FieldShellProps &
     labelId?: string | undefined;
     /** The control the label points at, when it is not the field's own control. */
     labelFor?: string | undefined;
+    /** The description's id, for a control that is ours rather than the primitive's and names it itself (P81-I, I3). */
+    descriptionId?: string | undefined;
     /** The bordered row, for a popup that lines up with the field rather than its control. */
     controlRef?: Ref<HTMLDivElement> | undefined;
   };
@@ -94,6 +96,7 @@ export function FieldShell({
   after,
   labelId,
   labelFor,
+  descriptionId,
   controlRef,
 }: FieldShellInternal) {
   const invalid = isFieldError(error);
@@ -121,7 +124,9 @@ export function FieldShell({
       )}
       {/* Label, description, input, error: what you need before typing comes first (designer, 2026-10-26). */}
       {description !== undefined && (
-        <Field.Description className="mullion-field-description">{description}</Field.Description>
+        <Field.Description className="mullion-field-description" {...(descriptionId !== undefined ? { id: descriptionId } : {})}>
+          {description}
+        </Field.Description>
       )}
       <div ref={controlRef} className={cx('mullion-field-control', variantClass)}>
         {leftSection !== undefined && <span className="mullion-field-section">{leftSection}</span>}
