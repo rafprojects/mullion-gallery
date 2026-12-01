@@ -2,7 +2,7 @@
 
 **Status:** In progress (P81-A, P81-F and P81-G done; P81-B built, closing on the manual checks; P81-H, P81-C, P81-D and P81-E done)
 **Created:** 2026-09-10
-**Last updated:** 2026-12-01, P81-J built (cards fill their column, a hovered top-row card whole) and a select given a ref keeping its list, found by the full suite after I6. Earlier, 2026-11-30, later: the PHP suite run with the VPN up (1,383 pass) once wp-env's network had a fixed subnet, and teasers kept out of the Admin panel's lists. Earlier, 2026-11-30, the checks by hand recorded in the runbook, and P81-I filed for the 23 faults and decisions they found; a dozen checks wait on two dev-site faults (Pro off, uploads unwritable). Earlier, 2026-11-09, P81-E checked on the dev site after the deploy. 2026-11-08, P81-E done (alt text an image's own field, kept by export and import; every `wp mullion` command reachable; the table definitions no longer rewrite their columns, found when the PHP suite took over an hour; the flicker and the doubled list items not reproducing in today's markup, their person checks in the runbook). Earlier, the designer's answers on P81-D built (the wp-admin apps on the theme's `background`; every destructive answer in a dialog without a glyph; on a transparent gallery ground nothing reads straight off the page; the changelog line). Earlier, P81-D done (Mantine removed: no package, import or provider left; each root gives its trees their font and box sizing; 82 kB less gzipped; Mantine's sheet found restyling every host page's body; checked on the dev site, the letter sent). Earlier, P81-C done (the harness off Mantine, the snapshots regenerated and held exact). Earlier, the designer's runbook answers built and P81-H done. Earlier, P81-B's runbook on the dev site (a browser suite for the checks it can reach; ten defects found and eight fixed; the designer's Access tab answer built; WP1 open with the user, the phone header with the designer). Earlier, P81-G (a save keeps what this build does not know; the last colours' answers and the count icons built before it). Earlier, closing (P81-B built: the last colour reads, Mantine's fallbacks gone, the acceptance criteria checked and the carried rows settled; it closes on the designer's three colour answers and the checks by hand). Earlier the same day: the locked card's words in muted inks and its brand edge faded; Firefox a release step. Earlier the same day: rule 28, the lock chip and the faded request form built; P81-G's configuration reset marked for before release by the designer. 2026-11-08, later (the designer's ladder answers built; P81-G filed for the settings save path). 2026-11-08 (paused after P81-B's ladder row). 2026-11-03 (P81-B's Admin panel follow-up: the close set apart, Delete in a group of its own, the last two Mantine colours in the rows. Earlier, the third Typography batch: the rename, the badges' ink, the cover's fade ended above the title. Earlier, the Admin panel batch, and a manual checks runbook for the phase, `testing/PHASE81_MANUAL_QA_RUNBOOK.md`. Earlier, P81-B's Settings batch: the unit field onto the framework, the clipping measured and held, the theme selector's snapshot exact. Earlier, the auth bar batch: the four auth files moved and the floating Admin control into the overlay root; earlier the same day P81-A closed). 2026-10-25 (P81-E added from Phase 80's audit). 2026-10-02 (P80-F settled the manager hosts and the tooltip rule, and placed the 22 tooltips that break it into B; earlier the same day Phase 80's follow-ons were placed into B and D, including `useBroadcastStaleness` and the notification and confirm migration; the Settings panel clipping defect added to B on 2026-09-14)
+**Last updated:** 2026-12-01, later: P81-K built (one selection at a time in the Layout Builder; Escape clears any selection before it closes the builder). Earlier, 2026-12-01, P81-J built (cards fill their column, a hovered top-row card whole) and a select given a ref keeping its list, found by the full suite after I6. Earlier, 2026-11-30, later: the PHP suite run with the VPN up (1,383 pass) once wp-env's network had a fixed subnet, and teasers kept out of the Admin panel's lists. Earlier, 2026-11-30, the checks by hand recorded in the runbook, and P81-I filed for the 23 faults and decisions they found; a dozen checks wait on two dev-site faults (Pro off, uploads unwritable). Earlier, 2026-11-09, P81-E checked on the dev site after the deploy. 2026-11-08, P81-E done (alt text an image's own field, kept by export and import; every `wp mullion` command reachable; the table definitions no longer rewrite their columns, found when the PHP suite took over an hour; the flicker and the doubled list items not reproducing in today's markup, their person checks in the runbook). Earlier, the designer's answers on P81-D built (the wp-admin apps on the theme's `background`; every destructive answer in a dialog without a glyph; on a transparent gallery ground nothing reads straight off the page; the changelog line). Earlier, P81-D done (Mantine removed: no package, import or provider left; each root gives its trees their font and box sizing; 82 kB less gzipped; Mantine's sheet found restyling every host page's body; checked on the dev site, the letter sent). Earlier, P81-C done (the harness off Mantine, the snapshots regenerated and held exact). Earlier, the designer's runbook answers built and P81-H done. Earlier, P81-B's runbook on the dev site (a browser suite for the checks it can reach; ten defects found and eight fixed; the designer's Access tab answer built; WP1 open with the user, the phone header with the designer). Earlier, P81-G (a save keeps what this build does not know; the last colours' answers and the count icons built before it). Earlier, closing (P81-B built: the last colour reads, Mantine's fallbacks gone, the acceptance criteria checked and the carried rows settled; it closes on the designer's three colour answers and the checks by hand). Earlier the same day: the locked card's words in muted inks and its brand edge faded; Firefox a release step. Earlier the same day: rule 28, the lock chip and the faded request form built; P81-G's configuration reset marked for before release by the designer. 2026-11-08, later (the designer's ladder answers built; P81-G filed for the settings save path). 2026-11-08 (paused after P81-B's ladder row). 2026-11-03 (P81-B's Admin panel follow-up: the close set apart, Delete in a group of its own, the last two Mantine colours in the rows. Earlier, the third Typography batch: the rename, the badges' ink, the cover's fade ended above the title. Earlier, the Admin panel batch, and a manual checks runbook for the phase, `testing/PHASE81_MANUAL_QA_RUNBOOK.md`. Earlier, P81-B's Settings batch: the unit field onto the framework, the clipping measured and held, the theme selector's snapshot exact. Earlier, the auth bar batch: the four auth files moved and the floating Admin control into the overlay root; earlier the same day P81-A closed). 2026-10-25 (P81-E added from Phase 80's audit). 2026-10-02 (P80-F settled the manager hosts and the tooltip rule, and placed the 22 tooltips that break it into B; earlier the same day Phase 80's follow-ons were placed into B and D, including `useBroadcastStaleness` and the notification and confirm migration; the Settings panel clipping defect added to B on 2026-09-14)
 **Manual checks:** [PHASE81_MANUAL_QA_RUNBOOK.md](testing/PHASE81_MANUAL_QA_RUNBOOK.md) lists every check this phase needs by hand, with its status. Each batch adds its own.
 
 ### Where it stands (2026-11-08, last)
@@ -47,6 +47,7 @@
 | P81-H | The wp-admin apps in a shadow root: WordPress's admin styles no longer reach Gallery Spaces or the Asset Library (criterion C10) | Done 2026-11-08, confirmed on the dev site | Small-Medium |
 | P81-I | What the checks by hand found: screen reader names and descriptions, the dialogs read whole, the builder's touch, history and menus, and two of the user's decisions (layers, not slots; a Hide toggle for private campaigns) | Planned 2026-11-30 | Medium-Large |
 | P81-J | The card gallery's cards: each takes its cover image's width instead of its column's, and the top row's hover lift is cut off | Built 2026-12-01; the check by hand is in the second round (CJ1) | Small |
+| P81-K | The Layout Builder: a selected text layer stays selected when another layer is chosen, and Escape with only a text layer selected closes the builder | Built 2026-12-01; the check by hand is in the second round (CK1) | Small |
 
 ---
 
@@ -2571,6 +2572,46 @@ Validation: Vitest passes 4,946 tests in 306 files, and the full Playwright suit
 - Under the shipped settings, every card in the card gallery is its column's width, cards in a row are the same height, and their counts line up.
 - A hovered card in the top row is whole, in every display mode.
 - A page slide in paginated mode is still clipped at the shell's edges.
+
+## Track P81-K - One selection at a time in the Layout Builder
+
+### Problem
+
+The user, 2026-12-01, on the dev site in the second round: with a layer and a text layer added, a selected text layer stayed selected when another layer was chosen in the Layers list, whichever was added first. Only a click on the canvas's empty area let it go. A layer chosen after another layer switched as expected. Several layers should be selected only with the usual keys (Ctrl or Cmd, and Shift).
+
+### The cause (2026-12-01)
+
+The layers' (slots') selection is the builder state's set. A graphic, the background, a mask, a text layer and a guide each keep a selection of their own in the builder's modal. Every handler that selected something cleared the others itself, from its own list, and the lists had drifted apart:
+
+| Where something is selected | What it left selected |
+|---|---|
+| The Layers list: a layer, Ctrl or Shift and a layer, a group, a mask, the Background | The text layer |
+| The Layers list's Add layer (the builder selects the new layer) | Any of them |
+| The canvas: Ctrl and a layer | Any of them |
+| The canvas: a layer, a text layer, a guide, a marquee, the empty area, a double-click, a drop | The mask |
+| N, Ctrl+V, the grid generator | The text layer and the mask, and the guide for N and Ctrl+V |
+| A mask added from a row's menu | The selected layers, so the Properties panel could show the mask against another layer |
+| Escape | Nothing, but it counted only the layers' selection: with a text layer alone selected it closed the builder |
+
+A text layer and a layer cannot be selected together by design (the text layer's selection is one id), so the list showed both rows selected while the canvas and the Properties panel followed the layer.
+
+### Fix
+
+One helper in the modal, `clearNonSlotSelection`, clears the five selections kept beside the layers'. It is passed through the dock context and the keyboard handler, and every handler that selects something calls it, in place of its own list. Escape counts every kind of selection: with anything selected it clears the selection and keeps the builder open, and with nothing selected it closes the builder as before. A mask added from a row's menu is selected with its layer, as a click on a mask row selects them. Ctrl or Cmd and Shift still add layers to a selection; a text layer, a graphic or the background chosen with them is selected alone, as before.
+
+### Built (2026-12-01)
+
+| Fix | Proof | Commit |
+|---|---|---|
+| Every way of selecting clears the selections kept beside the layers' through one helper; Escape counts them all | `layout-builder-selection.spec.ts`, from the user's steps. Before: a layer chosen in the list or with Ctrl on the canvas left "Layer 1, text" and "Layer 1, media" both selected, and Escape with the text layer selected closed the builder. After: one row selected through a layer's row, the text layer's row, Ctrl on the canvas, Add layer, N and the Background row; Escape clears and a second Escape closes; a layer chosen on the canvas lets a selected mask go (before: the mask's row stayed selected) | 19f4aa54 |
+
+Validation: Vitest passes 4,946 tests in 306 files. The full Playwright suite passed 443 with one failure, the new mask test, whose click landed on the selected layer's corner resize handle; clicking its centre, the spec's four tests pass.
+
+### Acceptance criteria
+
+- A plain click or key that selects something in the Layout Builder leaves only that selected, in the Layers list, on the canvas and in the Properties panel.
+- Only Ctrl or Cmd, and Shift, add layers to a selection.
+- Escape with anything selected clears the selection and leaves the builder open; with nothing selected it closes the builder.
 
 ## Follow-On Candidates
 

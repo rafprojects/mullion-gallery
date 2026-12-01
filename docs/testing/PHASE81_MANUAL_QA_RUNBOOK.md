@@ -92,6 +92,7 @@ Run it in parts (a spec or two at a time) after a deploy has warmed the site: on
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | The tree ✔ 2026-11-08, by the browser: one name per tab in both lists (`research/p81e-nvda/`), the Settings tabs' icons now hidden; NVDA's reading Open; NVDA's reading ✔ by hand (R22): one entry per tab |
 | E2 | The Admin menu at 320px does not flicker, with classic scrollbars | P81-E | ✔ 2026-11-08, by the browser with classic scrollbars, on the dev server and the dev site (P81-D's deployed build): no change in three seconds; Brave on Windows Open; Brave on Windows ✔ by hand (C2) |
 | CJ1 | The card gallery's cards even in width and row height, their counts aligned, and a hovered top-row card whole | P81-J | Open: by hand on the dev site (S2-C, the cards). The widths, heights, counts and hover ✔ 2026-12-01 on the dev server, by the browser (`card-gallery-cards.spec.ts`) |
+| CK1 | The Layout Builder keeps one selection at a time; Escape clears a selection before it closes the builder | P81-K | Open: by hand on the dev site. Each way of selecting and Escape ✔ 2026-12-01 on the dev server, by the browser (`layout-builder-selection.spec.ts`) |
 
 ### What is left for a person, by sitting
 
@@ -282,6 +283,12 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **CJ1. Even cards and a whole hover.** On the dev site's gallery, with the card settings as shipped (Auto columns, no card width, Aspect Ratio Auto). Expected: every card in a row has its column's width and the row's height, whatever its cover or description; the photo and video counts sit along each card's foot; a hovered card in the top row lifts with its top edge whole. The same signed out, with a locked card among them. In paginated mode a page still slides inside the gallery's edges.
 
 *2026-12-01, the user on the dev site:* cards took their cover image's width, and a hovered top-row card lost its top edge. Measured there: 221 to 372px cards in 372px columns, and 6px cut by the pagination shell. P81-J.
+
+## The Layout Builder's selection (P81-K)
+
+**CK1. One selection at a time.** On the dev site, open the Layout Builder on a layout, add a layer and a text layer. Expected: choosing either one's row in Layers leaves only that row selected, and the canvas and Properties follow it, whichever was added first. Then, with the text layer selected each time: Ctrl or Cmd and a layer on the canvas, the Layers panel's Add layer, N, and the Background row each leave only what they chose selected. Ctrl or Cmd and Shift still add layers to a selection of layers. With the text layer selected, Escape clears it and the builder stays open; a second Escape closes it.
+
+*2026-12-01, the user on the dev site:* a selected text layer held its selection when another layer was chosen in the Layers list; only a click on the canvas's empty area cleared it. P81-K.
 
 ## Carried from P81-E
 
