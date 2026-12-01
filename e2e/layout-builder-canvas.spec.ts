@@ -145,7 +145,7 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     // At 320px the Size row's H field and the Border row's colour field ran past the panel's edge.
     await openBuilder(page);
     await page.getByRole('button', { name: 'Add Layer' }).last().click();
-    // The slot's own Name field, named since P81-B; before, this matched only the layout's "Template name".
+    // The slot's own Name field, named since P81-B; before, this matched only the layout's name field.
     const name = page.getByRole('textbox', { name: 'Name', exact: true });
     await expect(name).toBeVisible();
     const over = await name.evaluate((el) => {

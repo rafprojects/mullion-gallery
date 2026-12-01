@@ -141,7 +141,7 @@ for (const [scheme, settings] of [
     await expect(word).toBeVisible();
     const dot = header.locator('[data-lb-unsaved]');
     await expect(dot).toHaveAttribute('aria-hidden', 'true');
-    const name = (await header.getByRole('textbox', { name: 'Template name' }).boundingBox())!;
+    const name = (await header.getByRole('textbox', { name: 'Layout name' }).boundingBox())!;
     const [d, w] = [(await dot.boundingBox())!, (await word.boundingBox())!];
     expect(d.x, 'the dot follows the name').toBeGreaterThanOrEqual(name.x + name.width - 1);
     expect(w.x, 'the word follows the dot').toBeGreaterThan(d.x + d.width);
@@ -173,7 +173,7 @@ for (const [scheme, settings] of [
 test('the template name sizes to its text, and the unsaved mark follows it', async ({ page }) => {
   await openBuilder(page);
   const header = page.locator('[data-lb-header]');
-  const name = header.getByRole('textbox', { name: 'Template name' });
+  const name = header.getByRole('textbox', { name: 'Layout name' });
   await page.getByRole('button', { name: 'Add Layer' }).last().click();
   const dot = header.locator('[data-lb-unsaved]');
   await expect(dot).toBeVisible();
@@ -281,7 +281,7 @@ test('Escape asks "Discard changes?" only when something has changed', async ({ 
   await page.getByRole('button', { name: 'New Layout' }).click();
   await expect(canvas).toBeVisible();
   // [P81-D] The name field takes focus a frame after the canvas shows; a Tab pressed first is undone by it.
-  await expect(page.getByRole('textbox', { name: 'Template name' })).toBeFocused();
+  await expect(page.getByRole('textbox', { name: 'Layout name' })).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Escape');
   await expect(ask).toHaveCount(0);

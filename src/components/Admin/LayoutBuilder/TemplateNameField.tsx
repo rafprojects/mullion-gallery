@@ -6,7 +6,7 @@
  * the field's title. The mark sits `xs` after the field, clear of its focus ring, so it shows while the name is typed.
  */
 
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Group, Text, TextInput } from '@/ui';
 
@@ -28,6 +28,7 @@ export function TemplateNameField({ value, onChange, onCommit, isDirty }: {
   isDirty: boolean;
 }) {
   const { t } = useTranslation('mullion');
+  const unsavedId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
   const [fit, setFit] = useState<Fit | null>(null);
@@ -80,7 +81,9 @@ export function TemplateNameField({ value, onChange, onCommit, isDirty }: {
         variant="bare"
         title={value}
         style={fieldStyle}
-        aria-label={t('lb_mod_template_name', 'Template name')}
+        // [P81-L] Named for what the user calls it, and described by "Unsaved", which Tab alone never reached beside it.
+        aria-label={t('lb_mod_layout_name', 'Layout name')}
+        {...(isDirty ? { 'aria-describedby': unsavedId } : {})}
       />
       <span ref={probeRef} aria-hidden style={{ position: 'absolute', visibility: 'hidden', whiteSpace: 'pre', pointerEvents: 'none' }} />
       {isDirty && (
@@ -92,7 +95,7 @@ export function TemplateNameField({ value, onChange, onCommit, isDirty }: {
             data-lb-unsaved=""
             style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--mullion-warning-text)', flexShrink: 0 }}
           />
-          <Text size="sm" weight={500} style={{ color: 'var(--mullion-warning-text)', whiteSpace: 'nowrap' }}>
+          <Text id={unsavedId} size="sm" weight={500} style={{ color: 'var(--mullion-warning-text)', whiteSpace: 'nowrap' }}>
             {t('lb_mod_unsaved_short', 'Unsaved')}
           </Text>
         </Group>

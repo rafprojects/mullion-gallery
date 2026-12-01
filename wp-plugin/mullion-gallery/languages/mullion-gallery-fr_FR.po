@@ -11129,3 +11129,6 @@ msgstr "Masquer aux personnes sans accès"
 
 msgid "Off, everyone sees it as a locked card and can ask for access. On, only people with access see it."
 msgstr "Désactivé : tout le monde la voit comme une carte verrouillée et peut demander l’accès. Activé : seules les personnes ayant accès la voient."
+
+msgid "Layout name"
+msgstr "Nom de la mise en page"

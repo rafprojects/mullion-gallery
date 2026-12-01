@@ -11129,3 +11129,6 @@ msgstr "Vor Personen ohne Zugriff verbergen"
 
 msgid "Off, everyone sees it as a locked card and can ask for access. On, only people with access see it."
 msgstr "Aus: Alle sehen sie als gesperrte Karte und können Zugriff anfragen. An: Nur Personen mit Zugriff sehen sie."
+
+msgid "Layout name"
+msgstr "Layoutname"

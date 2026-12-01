@@ -11049,3 +11049,6 @@ msgstr "对没有访问权限的人隐藏"
 
 msgid "Off, everyone sees it as a locked card and can ask for access. On, only people with access see it."
 msgstr "关闭：所有人都会看到一张锁定的卡片，并可以申请访问。开启：只有拥有访问权限的人才能看到。"
+
+msgid "Layout name"
+msgstr "布局名称"

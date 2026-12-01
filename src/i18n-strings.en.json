@@ -2541,7 +2541,7 @@
   "lb_mod_err_body": "An unexpected error occurred. Close the editor and try again.",
   "lb_mod_close_editor": "Close Editor",
   "lb_mod_unsaved_short": "Unsaved",
-  "lb_mod_template_name": "Template name",
+  "lb_mod_layout_name": "Layout name",
   "lb_mod_undo_tt": "Undo (Ctrl+Z)",
   "lb_mod_undo": "Undo",
   "lb_mod_redo_tt": "Redo (Ctrl+Shift+Z)",

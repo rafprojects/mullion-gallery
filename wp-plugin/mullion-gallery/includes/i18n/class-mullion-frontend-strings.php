@@ -2680,7 +2680,7 @@ class Mullion_Frontend_Strings {
             'lb_mod_err_body' => __('An unexpected error occurred. Close the editor and try again.', 'mullion-gallery'),
             'lb_mod_close_editor' => __('Close Editor', 'mullion-gallery'),
             'lb_mod_unsaved_short' => __('Unsaved', 'mullion-gallery'),
-            'lb_mod_template_name' => __('Template name', 'mullion-gallery'),
+            'lb_mod_layout_name' => __('Layout name', 'mullion-gallery'),
             'lb_mod_undo_tt' => __('Undo (Ctrl+Z)', 'mullion-gallery'),
             'lb_mod_undo' => __('Undo', 'mullion-gallery'),
             'lb_mod_redo_tt' => __('Redo (Ctrl+Shift+Z)', 'mullion-gallery'),
