@@ -66,8 +66,8 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
   });
 
   // P81-I, I19: in place of the zoom, Options offers to centre each new slot at the zoom it is at. At the fitted zoom a
-  // new slot is already in view, so only the choice can move it. It fails when other spec files run alongside it, the
-  // view never moving although the centring is asked for (P81-I, I25); alone, and within its file, it passes.
+  // new slot is already in view, so only the choice can move it. Run with some other spec files at once it has failed, the
+  // view never moving although the centring is asked for (P81-I, I25); alone, in its file and in the full run it passes.
   test('with "Center on new layer" on, a slot added is centred in the view without a change of zoom', async ({ page }) => {
     const artboard = await openBuilder(page);
     const view = await viewOf(page);
