@@ -330,9 +330,13 @@ interface SlotLiveInfo {
 function SlotLiveInfoOverlay({ liveInfo, bg }: { liveInfo: SlotLiveInfo; bg: string }) {
   return (
     <div
+      data-lb-live-info=""
       style={{
         position: 'absolute',
-        bottom: screenPx(-22),
+        // Its top edge hangs just below the slot, then it is scaled to screen size about that edge: placed by its
+        // bottom, its unscaled height pushed it into the slot at any zoom under about 150% (P81-I, I8).
+        top: '100%',
+        marginTop: screenPx(6),
         left: '50%',
         transform: 'translateX(-50%) scale(var(--lb-inv, 1))',
         transformOrigin: 'top center',
@@ -1055,11 +1059,12 @@ export function LayoutSlotComponent({
           {(slot.locked ?? false) && <SlotLockBadge lockBg={overlayColors.slotLockBg} />}
           {broken && <SlotMissingMark />}
 
-          {/* Live dimensions overlay during drag / resize */}
-          {liveInfo && <SlotLiveInfoOverlay liveInfo={liveInfo} bg={overlayColors.slotLiveInfoBg} />}
         </div>
       )}
       </div>{/* end rotation wrapper */}
+      {/* Live dimensions during a drag or resize. Outside the slot's clipped box and its rotation, so it shows whole and
+          upright at every zoom (P81-I, I8). */}
+      {liveInfo && <SlotLiveInfoOverlay liveInfo={liveInfo} bg={overlayColors.slotLiveInfoBg} />}
     </Rnd>
   );
 }

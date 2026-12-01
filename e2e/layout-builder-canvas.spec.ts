@@ -92,6 +92,39 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     expect(await settledZoom(page), 'the zoom').toBe(before);
   });
 
+  // P81-I, I8: the live size readout hung inside the slot's clipped box and was scaled about its top, so below about
+  // 150% zoom it did not show at all, and above it showed cut by the slot's bottom edge.
+  test('a slot\'s live size readout shows whole, below the slot, while a corner is dragged at the fitted zoom', async ({ page }) => {
+    await openBuilder(page);
+    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    const slot = page.locator('[data-slot-id]').first();
+    await expect(slot).toBeVisible();
+    const dot = await slot.evaluate((el) => {
+      const dots = [...el.querySelectorAll<HTMLElement>('[data-lb-handle-dot]')].map((d) => d.getBoundingClientRect());
+      const corner = dots.reduce((a, b) => (b.right + b.bottom > a.right + a.bottom ? b : a));
+      return { x: corner.left + corner.width / 2, y: corner.top + corner.height / 2 };
+    });
+    await page.mouse.move(dot.x, dot.y);
+    await page.mouse.down();
+    await page.mouse.move(dot.x + 30, dot.y + 20, { steps: 6 });
+    const readout = page.locator('[data-lb-live-info]');
+    await expect(readout).toBeVisible();
+    const seen = await readout.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      // It ignores the pointer, which hit testing would skip; made hit-testable for the measurement only.
+      (el as HTMLElement).style.pointerEvents = 'auto';
+      const slotBox = el.closest('[data-slot-id]')!.getBoundingClientRect();
+      const top = el.getRootNode() instanceof ShadowRoot ? (el.getRootNode() as ShadowRoot).elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const desc = (n: Element | null) => n ? `${n.tagName.toLowerCase()}${[...n.attributes].filter((a) => a.name.startsWith('data-') || a.name === 'class' || a.name === 'role').map((a) => `[${a.name}=${a.value.slice(0, 30)}]`).join('')}` : 'none';
+      (el as HTMLElement).style.pointerEvents = '';
+      return { height: r.height, gap: r.top - slotBox.bottom, onTop: !!top && (top === el || el.contains(top)), what: desc(top) };
+    });
+    await page.mouse.up();
+    expect(seen.height, 'legible').toBeGreaterThan(10);
+    expect(seen.gap, 'below the slot, not over its edge').toBeGreaterThanOrEqual(0);
+    expect(seen.onTop, `not clipped or covered (on top: ${seen.what})`).toBe(true);
+  });
+
   test('the slot properties fit the 320px panel', async ({ page }) => {
     // At 320px the Size row's H field and the Border row's colour field ran past the panel's edge.
     await openBuilder(page);

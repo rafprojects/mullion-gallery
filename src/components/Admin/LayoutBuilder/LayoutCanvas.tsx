@@ -613,6 +613,7 @@ export function LayoutCanvas({
         onDragOver={handleCanvasDragOver}
         onDrop={handleCanvasDrop}
         role="application"
+        data-lb-canvas=""
         aria-label={t('lb_canvas_layout_aria', 'Layout canvas')}
         style={{
           position: 'relative',

@@ -67,3 +67,9 @@
 [data-lb-name] .mullion-field-input {
   text-overflow: ellipsis;
 }
+
+/* [P81-I] I8: while a slot is dragged or resized its live size readout hangs below it, where the selection's toolbar
+   also sits; the toolbar steps aside for the drag, as a design tool's does. */
+[data-lb-canvas]:has([data-lb-live-info]) [data-testid="contextual-toolbar"] {
+  visibility: hidden;
+}
