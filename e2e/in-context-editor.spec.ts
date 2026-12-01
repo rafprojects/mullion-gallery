@@ -124,7 +124,7 @@ test('the heading gear popover: the typography folds under its title, Letter Spa
   // Closed, the section's row says what is set and resets it, as an element's row does in Settings.
   const section = popover.getByRole('button', { name: /^Title Typography/ });
   await expect(section).toHaveAttribute('aria-expanded', 'false');
-  await expect(section).toHaveText('Title Typography1 set');
+  await expect(section).toHaveAccessibleName(/^Title Typography ?, 1 set$/);
   await expect(popover.getByRole('textbox', { name: /^Font Size/ })).toHaveCount(0);
   const reset = popover.getByRole('button', { name: 'Reset Title Typography' });
   const [h, r] = [(await section.boundingBox())!, (await reset.boundingBox())!];

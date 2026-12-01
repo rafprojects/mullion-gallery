@@ -1,15 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import {
-  Group,
-  Stack,
-  Text,
-  Alert,
-  Button,
-  NumberInput,
-  ColorInput,
-  Select,
-  Accordion,
-} from '@/ui';
+import { Group, Stack, Text, Alert, Button, NumberInput, ColorInput, Select, Accordion, VisuallyHidden } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { CssValueInput } from '@/components/Common/CssValueInput';
 import type { TypographyOverride } from '@/types';
@@ -250,6 +240,8 @@ export function TypographyEditor({ value, onChange, customFonts, inherited, with
   // (designer, 2026-11-04).
   const setCount = (count: number) => count > 0 && (
     <Text render={<span />} size="xs" tone="muted" style={{ marginInlineStart: 'var(--mullion-spacing-xs)' }}>
+      {/* The name and the count ran together for a reader, "Gallery Title2 set" (P81-I, I2). */}
+      <VisuallyHidden>, </VisuallyHidden>
       {t('typo_n_set', '{{count}} set', { count })}
     </Text>
   );

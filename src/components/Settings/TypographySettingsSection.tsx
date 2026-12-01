@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Stack, Text, Button, Group, Accordion, useMullionTheme } from '@/ui';
+import { Stack, Text, Button, Group, Accordion, useMullionTheme, VisuallyHidden } from '@/ui';
 import { useTranslation } from 'react-i18next';
 import { usePersistentAccordion } from '@/hooks/usePersistentAccordion';
 
@@ -106,6 +106,8 @@ export function TypographySettingsSection({
                 {name}
                 {count > 0 && (
                   <Text render={<span />} size="xs" tone="muted" style={{ marginInlineStart: 'var(--mullion-spacing-xs)' }}>
+                    {/* The name and the count ran together for a reader, "Gallery Title2 set" (P81-I, I2). */}
+                    <VisuallyHidden>, </VisuallyHidden>
                     {t('typo_n_set', '{{count}} set', { count })}
                   </Text>
                 )}

@@ -122,7 +122,7 @@ describe('TypographyEditor, redesigned', () => {
   it('draws Stroke, Shadow and Glow as flat sections that say how many of their fields are set', () => {
     const { container } = render(<TypographyEditor value={{ textStrokeWidth: '1px', textStrokeColor: '#000' }} onChange={vi.fn()} />);
     expect(container.ownerDocument.querySelector('.mullion-accordion')?.getAttribute('data-variant')).toBe('flat');
-    expect(screen.getByRole('button', { name: /^Stroke/ })).toHaveTextContent('Stroke2 set');
+    expect(screen.getByRole('button', { name: /^Stroke/ })).toHaveAccessibleName(/^Stroke ?, 2 set$/);
     expect(screen.getByRole('button', { name: /^Shadow/ })).toHaveTextContent(/^Shadow$/);
   });
 
@@ -131,7 +131,7 @@ describe('TypographyEditor, redesigned', () => {
   it('puts an effect\'s count beside its name, leaving the right end of its row empty', () => {
     render(<TypographyEditor value={{ textStrokeWidth: '1px', textStrokeColor: '#000' }} onChange={vi.fn()} />);
     const stroke = screen.getByRole('button', { name: /^Stroke/ });
-    expect(stroke.querySelector('.mullion-accordion-label')).toHaveTextContent('Stroke2 set');
+    expect(stroke.querySelector('.mullion-accordion-label')).toHaveTextContent(/^Stroke ?, 2 set$/);
     expect(stroke.querySelector('.mullion-accordion-section')).toBeNull();
   });
 
@@ -183,7 +183,7 @@ describe('TypographyEditor, titled', () => {
     expect(screen.getByRole('button', { name: /^Title Typography/ })).toHaveTextContent(/^Title Typography$/);
     expect(screen.queryByRole('button', { name: /reset/i })).toBeNull();
     rerender(titled({ fontSize: '28px', color: '#ffffff' }, onChange));
-    expect(screen.getByRole('button', { name: /^Title Typography/ })).toHaveTextContent('Title Typography2 set');
+    expect(screen.getByRole('button', { name: /^Title Typography/ })).toHaveAccessibleName(/^Title Typography ?, 2 set$/);
     const reset = screen.getByRole('button', { name: 'Reset Title Typography' });
     expect(reset).not.toHaveAttribute('data-mullion-tone', 'danger');
     fireEvent.click(reset);

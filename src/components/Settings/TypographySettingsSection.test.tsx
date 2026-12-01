@@ -27,7 +27,7 @@ describe('TypographySettingsSection', () => {
         onOverrideChange={onOverrideChange}
       />,
     );
-    expect(screen.getByRole('button', { name: /^Gallery Title/ })).toHaveTextContent(/Gallery Title\s*3 set/);
+    expect(screen.getByRole('button', { name: /^Gallery Title/ })).toHaveAccessibleName(/^Gallery Title ?, 3 set$/); // P81-I, I2
     const reset = screen.getByRole('button', { name: 'Reset Gallery Title' });
     expect(reset).not.toHaveAttribute('data-mullion-tone', 'danger');
     expect(screen.queryByRole('button', { name: 'Reset Card Title' })).toBeNull();
