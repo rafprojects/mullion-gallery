@@ -220,3 +220,26 @@ describe('useLayoutBuilderHistory — two changes in one handler', () => {
     expect(result.current.canUndo).toBe(false);
   });
 });
+
+// P81-I, I13: renaming the layout wrote one step per character typed. Changes made as one session (the same
+// coalesce key, nothing else between) make one step, which closes when the field is left or any other step comes.
+describe('useLayoutBuilderHistory — one step for a typing session', () => {
+  it('makes one step of changes that share a session, and takes them back together', () => {
+    const { result } = makeHook();
+    for (const name of ['a', 'ab', 'abc']) act(() => result.current.mutate((d) => { d.name = name; }, 'Rename template', { coalesce: 'name' }));
+    expect(result.current.template.name).toBe('abc');
+    expect(result.current.historyEntries.map((e) => e.label)).toEqual(['Rename template']);
+    act(() => result.current.undo());
+    expect(result.current.template.name).toBe('test');
+  });
+
+  it('starts a new step once the session is closed, or another step comes between', () => {
+    const { result } = makeHook();
+    act(() => result.current.mutate((d) => { d.name = 'a'; }, 'Rename template', { coalesce: 'name' }));
+    act(() => result.current.closeStep());
+    act(() => result.current.mutate((d) => { d.name = 'ab'; }, 'Rename template', { coalesce: 'name' }));
+    act(() => result.current.mutate((d) => { d.backgroundColor = '#000000'; }, 'Background'));
+    act(() => result.current.mutate((d) => { d.name = 'abc'; }, 'Rename template', { coalesce: 'name' }));
+    expect(result.current.historyEntries.map((e) => e.label)).toEqual(['Rename template', 'Rename template', 'Background', 'Rename template']);
+  });
+});

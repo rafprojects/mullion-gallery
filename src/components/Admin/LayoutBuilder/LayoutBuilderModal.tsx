@@ -611,6 +611,7 @@ export function LayoutBuilderModal({
               <TemplateNameField
                 value={builder.template.name}
                 onChange={(name) => builder.setTemplateField('name', name)}
+                onCommit={builder.closeHistoryStep}
                 isDirty={builder.isDirty}
               />
               <Divider orientation="vertical" />

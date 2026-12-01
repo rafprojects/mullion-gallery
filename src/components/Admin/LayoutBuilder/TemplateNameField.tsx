@@ -20,7 +20,13 @@ interface Fit {
   min: number;
 }
 
-export function TemplateNameField({ value, onChange, isDirty }: { value: string; onChange: (name: string) => void; isDirty: boolean }) {
+export function TemplateNameField({ value, onChange, onCommit, isDirty }: {
+  value: string;
+  onChange: (name: string) => void;
+  /** The name is accepted (Enter, or focus leaves): the edits so far are one history step. */
+  onCommit?: () => void;
+  isDirty: boolean;
+}) {
   const { t } = useTranslation('mullion');
   const inputRef = useRef<HTMLInputElement>(null);
   const probeRef = useRef<HTMLSpanElement>(null);
@@ -69,6 +75,8 @@ export function TemplateNameField({ value, onChange, isDirty }: { value: string;
         ref={inputRef}
         value={value}
         onChange={(e) => onChange(e.currentTarget.value)}
+        onBlur={() => onCommit?.()}
+        onKeyDown={(e) => { if (e.key === 'Enter') onCommit?.(); }}
         variant="bare"
         title={value}
         style={fieldStyle}

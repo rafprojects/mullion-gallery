@@ -80,6 +80,16 @@ describe('useLayoutBuilderState — history entries (P19-B)', () => {
     expect(result.current.historyEntries.at(-1)?.label).toBe('Rename template');
   });
 
+  // P81-I, I13: typing a name made a step per character.
+  it('typing a name makes one "Rename template" step until the field is left', () => {
+    const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
+    for (const name of ['M', 'My', 'My L']) act(() => { result.current.setTemplateField('name', name); });
+    expect(result.current.historyEntries.map((e) => e.label)).toEqual(['Rename template']);
+    act(() => { result.current.closeHistoryStep(); });
+    act(() => { result.current.setTemplateField('name', 'My La'); });
+    expect(result.current.historyEntries.map((e) => e.label)).toEqual(['Rename template', 'Rename template']);
+  });
+
   it('multiple mutations create multiple history entries in order', () => {
     const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
     act(() => { result.current.addSlot(); });

@@ -758,6 +758,7 @@ describe('useLayoutBuilderState — Undo / Redo', () => {
       useLayoutBuilderState(createEmptyTemplate()),
     );
     act(() => result.current.setTemplateField('name', 'First'));
+    act(() => result.current.closeHistoryStep()); // the name field was left: the next name is a step of its own
     act(() => result.current.setTemplateField('name', 'Second'));
     expect(result.current.template.name).toBe('Second');
 
@@ -781,6 +782,7 @@ describe('useLayoutBuilderState — Undo / Redo', () => {
       useLayoutBuilderState(createEmptyTemplate()),
     );
     act(() => result.current.setTemplateField('name', 'First'));
+    act(() => result.current.closeHistoryStep()); // the name field was left: the next name is a step of its own
     act(() => result.current.setTemplateField('name', 'Second'));
     act(() => result.current.undo());
     expect(result.current.template.name).toBe('First');

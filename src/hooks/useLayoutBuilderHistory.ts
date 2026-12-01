@@ -22,7 +22,11 @@ interface HistoryItem {
 }
 
 /** Applies an Immer recipe to the template and records a history entry. */
-export type MutateFn = (recipe: (draft: LayoutTemplate) => void, label?: string) => void;
+/**
+ * `coalesce` names a session of changes (a field being typed in): while nothing else comes between, they make one step,
+ * which keeps the template from before the first (P81-I, I13). `closeStep` ends the session.
+ */
+export type MutateFn = (recipe: (draft: LayoutTemplate) => void, label?: string, options?: { coalesce?: string }) => void;
 
 export interface LayoutBuilderHistoryReturn {
   mutate: MutateFn;
@@ -35,6 +39,8 @@ export interface LayoutBuilderHistoryReturn {
   jumpToHistoryIndex: (target: number) => void;
   isHistoryTrimmed: boolean;
   resetHistory: () => void;
+  /** Ends a typing session, so the next change makes a step of its own. */
+  closeStep: () => void;
 }
 
 export function useLayoutBuilderHistory({
@@ -53,6 +59,7 @@ export function useLayoutBuilderHistory({
   // The template as the last change left it. Two changes in one handler run before a render, so the second must not
   // record the render's template, which the first has already replaced (P81-I, I12).
   const latestRef = useRef(template);
+  const sessionRef = useRef<string | null>(null);
   useLayoutEffect(() => {
     latestRef.current = template;
   }, [template]);
@@ -74,17 +81,25 @@ export function useLayoutBuilderHistory({
   }, [past, historyTrimmed]);
 
   const mutate: MutateFn = useCallback(
-    (recipe, label = 'Edit') => {
+    (recipe, label = 'Edit', options) => {
       const before = latestRef.current;
       latestRef.current = produce(before, recipe);
-      pushHistory(label, before);
+      const session = options?.coalesce ?? null;
+      const joins = session !== null && sessionRef.current === session;
+      sessionRef.current = session;
+      if (!joins) pushHistory(label, before);
       setTemplateRaw((prev) => produce(prev, recipe));
       setIsDirty(true);
     },
     [pushHistory, setTemplateRaw, setIsDirty],
   );
 
+  const closeStep = useCallback(() => {
+    sessionRef.current = null;
+  }, []);
+
   const resetHistory = useCallback(() => {
+    sessionRef.current = null;
     setPast([]);
     setFuture([]);
     setHistoryTrimmed(false);
@@ -94,6 +109,7 @@ export function useLayoutBuilderHistory({
   const canRedo = future.length > 0;
 
   const undo = useCallback(() => {
+    sessionRef.current = null;
     if (past.length === 0) return;
     const lastItem = past[past.length - 1]!;
     setFuture((prev) => [{ snapshot: template, entry: lastItem.entry }, ...prev]);
@@ -103,6 +119,7 @@ export function useLayoutBuilderHistory({
   }, [past, template, setTemplateRaw, setIsDirty]);
 
   const redo = useCallback(() => {
+    sessionRef.current = null;
     if (future.length === 0) return;
     const nextItem = future[0]!;
     setPast((prev) => {
@@ -123,6 +140,7 @@ export function useLayoutBuilderHistory({
    * (repeated calls in one tick would all read the same pre-update state).
    */
   const jumpToHistoryIndex = useCallback((target: number) => {
+    sessionRef.current = null;
     if (past.length === 0 && future.length === 0) return;
 
     const maxIndex = past.length + future.length - 1;
@@ -175,5 +193,6 @@ export function useLayoutBuilderHistory({
     jumpToHistoryIndex,
     isHistoryTrimmed: historyTrimmed,
     resetHistory,
+    closeStep,
   };
 }

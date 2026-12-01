@@ -252,6 +252,8 @@ export interface LayoutBuilderActions {
   historyCurrentIndex: number;
   /** Jump directly to any entry in one synchronous state transition. target -1 = initial state. */
   jumpToHistoryIndex: (target: number) => void;
+  /** Ends a typing session in the history, so the next change makes a step of its own (P81-I, I13). */
+  closeHistoryStep: () => void;
   /** True once the history stack has been trimmed (oldest snapshot is no longer the initial one). */
   isHistoryTrimmed: boolean;
 
@@ -346,7 +348,7 @@ export function useLayoutBuilderState(
   // ── Sub-hooks ──
 
   const {
-    mutate, resetHistory,
+    mutate, resetHistory, closeStep,
     undo, redo, canUndo, canRedo,
     historyEntries, historyCurrentIndex,
     jumpToHistoryIndex, isHistoryTrimmed,
@@ -391,7 +393,8 @@ export function useLayoutBuilderState(
   // history labels the named setters used.
   const setTemplateField = useCallback(
     <K extends keyof LayoutTemplate>(key: K, value: LayoutTemplate[K]) =>
-      mutate((d) => { d[key] = value; }, TEMPLATE_FIELD_LABELS[key] ?? 'Update template'),
+      // Typing a name makes one step until the field is left (P81-I, I13).
+      mutate((d) => { d[key] = value; }, TEMPLATE_FIELD_LABELS[key] ?? 'Update template', key === 'name' ? { coalesce: 'name' } : undefined),
     [mutate],
   );
 
@@ -1019,6 +1022,7 @@ export function useLayoutBuilderState(
     historyEntries,
     historyCurrentIndex,
     jumpToHistoryIndex,
+    closeHistoryStep: closeStep,
     isHistoryTrimmed,
     // Preview
     togglePreview,
