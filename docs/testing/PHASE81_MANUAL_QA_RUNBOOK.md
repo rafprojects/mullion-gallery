@@ -91,6 +91,7 @@ Run it in parts (a spec or two at a time) after a deploy has warmed the site: on
 | G1 | A setting from a newer version survives a save on the dev site | P81-G | ✔ 2026-11-08, build a03a0800, by the browser (`settings.spec.ts`), the panel and the classic page. Failed first on build 3a4a7d02 (below) |
 | E1 | Why NVDA reads each item twice in the Admin and Settings category lists | P81-E | The tree ✔ 2026-11-08, by the browser: one name per tab in both lists (`research/p81e-nvda/`), the Settings tabs' icons now hidden; NVDA's reading Open; NVDA's reading ✔ by hand (R22): one entry per tab |
 | E2 | The Admin menu at 320px does not flicker, with classic scrollbars | P81-E | ✔ 2026-11-08, by the browser with classic scrollbars, on the dev server and the dev site (P81-D's deployed build): no change in three seconds; Brave on Windows Open; Brave on Windows ✔ by hand (C2) |
+| CJ1 | The card gallery's cards even in width and row height, their counts aligned, and a hovered top-row card whole | P81-J | Open: by hand on the dev site (S2-C, the cards). The widths, heights, counts and hover ✔ 2026-12-01 on the dev server, by the browser (`card-gallery-cards.spec.ts`) |
 
 ### What is left for a person, by sitting
 
@@ -275,6 +276,12 @@ Then delete a slot's file from the WordPress media library and reopen the layout
 **G1. A newer version's settings survive a save.** On the dev site, with WP-CLI, give the gallery a theme and an adapter this version does not have: `wp option patch update mullion_settings theme a-newer-theme`, and `wp option patch update mullion_settings gallery_config breakpoints tablet image adapterId a-newer-adapter`. Open the gallery: it draws with the default theme, and at tablet width with the classic adapter, with no error (`getTheme` and `resolveAdapter` fall back). Open Settings, change any one setting and save, then `wp option get mullion_settings --format=json` still shows `a-newer-theme` and `a-newer-adapter`. Save once more from the classic settings page (Settings, Mullion in wp-admin) and check again.
 
 *2026-11-08, build 3a4a7d02:* the panel's save kept both values; the classic page's save did not, since its theme list had no option for the stored one and the browser sent the first. Each of its lists now offers the stored value (bfa2b969).
+
+## The card gallery (P81-J)
+
+**CJ1. Even cards and a whole hover.** On the dev site's gallery, with the card settings as shipped (Auto columns, no card width, Aspect Ratio Auto). Expected: every card in a row has its column's width and the row's height, whatever its cover or description; the photo and video counts sit along each card's foot; a hovered card in the top row lifts with its top edge whole. The same signed out, with a locked card among them. In paginated mode a page still slides inside the gallery's edges.
+
+*2026-12-01, the user on the dev site:* cards took their cover image's width, and a hovered top-row card lost its top edge. Measured there: 221 to 372px cards in 372px columns, and 6px cut by the pagination shell. P81-J.
 
 ## Carried from P81-E
 

@@ -1295,6 +1295,7 @@ One box per item; NVDA's Speech viewer open, as in Sitting 1.
 - [ ] **BF5.** M15: Group options by mouse; the menu stays where it opened while the pointer travels to Rename, and Rename works.
 - [ ] **BF6.** M16: the guide's focus ring on a white and a black background.
 - [ ] **New: the builder.** Double-click the canvas to add layers: the zoom stays put. In Options, turn on "Center on new layer" and add one: it is centred, at the same zoom. Rename the layout by typing: the history gains one "Rename template" step, not one per letter.
+- [ ] **New: the cards (P81-J).** On the gallery, with the card settings as shipped: every card in a row is the same width and height, whatever its cover, and the photo and video counts line up along the bottom. Hover a card in the top row: **See:** its top edge whole. Then the same signed out, where a locked card sits among them. If you want every row the same height too, Settings, Cards, Aspect Ratio does that: say whether that is enough.
 
 **Result:** Not done
 
