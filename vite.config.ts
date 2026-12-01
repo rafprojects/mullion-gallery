@@ -157,6 +157,9 @@ export default defineConfig({
     testTimeout: 60000,
     hookTimeout: 60000,
     pool: 'forks',
+    // Node 25 and later give each process a `localStorage` of its own, which hides jsdom's: without this flag every test
+    // that touches storage fails, the push hook's run with them. Node 20, which CI runs, does not know the flag.
+    execArgv: process.allowedNodeEnvironmentFlags.has('--experimental-webstorage') ? ['--no-experimental-webstorage'] : [],
     // Cap concurrent workers to avoid OOM/hang when heavyweight jsdom
     // test files (GalleryConfigEditorModal, SettingsPanel, AdminPanel)
     // all run in parallel on the default 8-CPU thread count.
