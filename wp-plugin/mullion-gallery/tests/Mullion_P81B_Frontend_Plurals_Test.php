@@ -8,7 +8,7 @@
  * existed and every Russian count fell back to the singular ("5 слот"). It now gives every plural pair the forms each
  * category needs, from the locale's own gettext plural entry.
  *
- * Covers, for "{{count}} slot" / "{{count}} slots":
+ * Covers, for "{{count}} layer" / "{{count}} layers" (the key keeps its old name; P81-I renamed slots to layers):
  *  - Russian: one, few and many each take their own form.
  *  - German: one is singular, and few, many and other are plural.
  *  - Chinese: every form is the one Chinese form.
@@ -35,29 +35,29 @@ class Mullion_P81B_Frontend_Plurals_Test extends WP_UnitTestCase {
 
     public function test_russian_gets_a_form_for_each_category() {
         $s = $this->strings_for('ru_RU');
-        $this->assertSame('{{count}} слот', $s['admin_lt_n_slots']);
-        $this->assertSame('{{count}} слота', $s['admin_lt_n_slots_few'] ?? null, '2 to 4');
-        $this->assertSame('{{count}} слотов', $s['admin_lt_n_slots_many'] ?? null, '5 to 20');
+        $this->assertSame('{{count}} слой', $s['admin_lt_n_slots']);
+        $this->assertSame('{{count}} слоя', $s['admin_lt_n_slots_few'] ?? null, '2 to 4');
+        $this->assertSame('{{count}} слоёв', $s['admin_lt_n_slots_many'] ?? null, '5 to 20');
     }
 
     public function test_german_gets_its_singular_and_plural() {
         $s = $this->strings_for('de_DE');
-        $this->assertSame('{{count}} Slot', $s['admin_lt_n_slots']);
-        $this->assertSame('{{count}} Slots', $s['admin_lt_n_slots_other']);
-        $this->assertSame('{{count}} Slots', $s['admin_lt_n_slots_many'] ?? null);
+        $this->assertSame('{{count}} Ebene', $s['admin_lt_n_slots']);
+        $this->assertSame('{{count}} Ebenen', $s['admin_lt_n_slots_other']);
+        $this->assertSame('{{count}} Ebenen', $s['admin_lt_n_slots_many'] ?? null);
     }
 
     public function test_chinese_gets_its_one_form_everywhere() {
         $s = $this->strings_for('zh_CN');
-        $this->assertSame('{{count}} 个插槽', $s['admin_lt_n_slots_other']);
-        $this->assertSame('{{count}} 个插槽', $s['admin_lt_n_slots']);
+        $this->assertSame('{{count}} 个图层', $s['admin_lt_n_slots_other']);
+        $this->assertSame('{{count}} 个图层', $s['admin_lt_n_slots']);
     }
 
     public function test_english_falls_back_by_its_own_rule() {
         $s = $this->strings_for(null);
-        $this->assertSame('{{count}} slot', $s['admin_lt_n_slots']);
-        $this->assertSame('{{count}} slots', $s['admin_lt_n_slots_other']);
-        $this->assertSame('{{count}} slots', $s['admin_lt_n_slots_few'] ?? null);
+        $this->assertSame('{{count}} layer', $s['admin_lt_n_slots']);
+        $this->assertSame('{{count}} layers', $s['admin_lt_n_slots_other']);
+        $this->assertSame('{{count}} layers', $s['admin_lt_n_slots_few'] ?? null);
     }
 
     public function test_a_string_without_a_count_is_unchanged() {
