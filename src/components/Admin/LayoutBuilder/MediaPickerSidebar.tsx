@@ -191,7 +191,7 @@ export function MediaPickerSidebar({
       return slots && slots.length > 0
         ? t('lb_mps_item_assigned', '{{name}}, assigned to {{slots}}', {
           name,
-          slots: slots.map((n) => t('lb_mps_slot_n', 'Slot {{n}}', { n })).join(', '),
+          slots: slots.map((n) => t('lb_mps_slot_n', 'Layer {{n}}', { n })).join(', '),
         })
         : t('lb_mps_item_unassigned', '{{name}}, unassigned', { name });
     },
@@ -283,11 +283,11 @@ export function MediaPickerSidebar({
 
       {singleSelectedSlotId ? (
         <Text size="xs" tone="muted">
-          {t('lb_mps_hint_selected', 'Click or drag a media item to assign it to the selected slot.')}
+          {t('lb_mps_hint_selected', 'Click or drag a media item to assign it to the selected layer.')}
         </Text>
       ) : (
         <Text size="xs" tone="muted">
-          {t('lb_mps_hint_none', 'Select a slot first, then choose media to assign.')}
+          {t('lb_mps_hint_none', 'Select a layer first, then choose media to assign.')}
         </Text>
       )}
 
@@ -304,7 +304,7 @@ export function MediaPickerSidebar({
               return (
                 <Group key={slot.id} gap="3xs" wrap="nowrap">
                   <Badge tone="default" size="xs" variant="light" style={{ width: uiRem(3.125), flexShrink: 0 }}>
-                    {t('lb_mps_slot_n', 'Slot {{n}}', { n: idx + 1 })}
+                    {t('lb_mps_slot_n', 'Layer {{n}}', { n: idx + 1 })}
                   </Badge>
                   <Text size="xs" truncate style={{ flex: 1 }}>
                     {mediaItem?.title || slot.mediaId}
@@ -313,7 +313,7 @@ export function MediaPickerSidebar({
                     <UnstyledButton
                       onClick={() => handleClearSlotMedia(slot.id)}
                       style={{ lineHeight: 0 }}
-                      aria-label={t('lb_mps_unassign_aria', 'Unassign media from slot {{n}}', { n: idx + 1 })}
+                      aria-label={t('lb_mps_unassign_aria', 'Unassign media from layer {{n}}', { n: idx + 1 })}
                     >
                       <IconX size={12} />
                     </UnstyledButton>

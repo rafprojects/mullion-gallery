@@ -931,9 +931,9 @@ describe('useLayoutBuilderState — Clipboard (P58-A)', () => {
   });
 });
 
-// ── P58-A: Slot opacity ──────────────────────────────────────
+// ── P58-A: Layer opacity ──────────────────────────────────────
 
-describe('useLayoutBuilderState — Slot opacity (P58-A)', () => {
+describe('useLayoutBuilderState — Layer opacity (P58-A)', () => {
   it('opacity defaults to undefined and updateSlot merges a value', () => {
     const { result } = renderHook(() => useLayoutBuilderState(templateWithSlots(1)));
     expect(result.current.template.slots[0]!.opacity).toBeUndefined();

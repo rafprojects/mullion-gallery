@@ -136,7 +136,7 @@ describe('buildLayerList — text layers (P59-B)', () => {
       name: '', visible: true, locked: false, opacity: 1,
       depth: 0, ancestorGroupIds: [],
     };
-    expect(getLayerName(item, makeTemplate())).toBe('Text Layer 3');
+    expect(getLayerName(item, makeTemplate())).toBe('Layer 3');
   });
 
   it('computeReorderedZIndices treats text layers as movable', () => {
@@ -283,7 +283,7 @@ describe('getLayerName', () => {
       depth: 0,
       ancestorGroupIds: [],
     };
-    expect(getLayerName(item, template)).toBe('Media Layer 3');
+    expect(getLayerName(item, template)).toBe('Layer 3');
   });
 
   it('returns explicit name for graphic layer', () => {
@@ -315,7 +315,7 @@ describe('getLayerName', () => {
       depth: 0,
       ancestorGroupIds: [],
     };
-    expect(getLayerName(item, template)).toBe('Graphic Layer 2');
+    expect(getLayerName(item, template)).toBe('Layer 2');
   });
 });
 

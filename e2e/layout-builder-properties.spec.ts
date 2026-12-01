@@ -36,15 +36,15 @@ test('the selection is in the panel\'s header, not a line inside it', async ({ p
   await openBuilder(page);
   await settledZoom(page);
   await expect(propertiesTab(page)).toHaveText('Properties · Canvas');
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
-  await expect(propertiesTab(page)).toHaveText('Properties · Slot');
+  await page.getByRole('button', { name: 'Add Layer' }).last().click();
+  await expect(propertiesTab(page)).toHaveText('Properties · Layer');
   await expect(page.getByText('SLOT PROPERTIES', { exact: true })).toHaveCount(0);
   await expect(page.getByText('CANVAS', { exact: true })).toHaveCount(0);
 });
 
 test('sections, groups and labels are three levels drawn three ways', async ({ page }) => {
   await openBuilder(page);
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  await page.getByRole('button', { name: 'Add Layer' }).last().click();
   // The slot's Position group; its fields have no names of their own to find them by yet.
   const anchor = page.getByText('Position', { exact: true }).first();
   await expect(anchor).toBeVisible();
@@ -121,7 +121,7 @@ test('a text layer\'s Stacking starts where its fields do', async ({ page }) => 
 test.describe('the slot\'s fields', () => {
   async function slotPanel(page: Page) {
     await openBuilder(page);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
     const anchor = page.getByText('Position', { exact: true }).first();
     await expect(anchor).toBeVisible();
     return panelOf(anchor);

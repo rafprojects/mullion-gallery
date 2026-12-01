@@ -94,15 +94,15 @@ export async function zoomUntil(page: Page, key: '-' | '=', done: (zoom: number)
 }
 
 /**
- * Adds `count` slots to an empty layout: Add Slot, then N for each of the rest. Add Slot leaves focus in the new slot's
+ * Adds `count` slots to an empty layout: Add Layer, then N for each of the rest. Add Layer leaves focus in the new slot's
  * Name field (P81-B), where N would be typed, so the rest are added with focus on the header's Undo button.
  */
 export async function addSlots(page: Page, count: number) {
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
-  await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeAttached();
+  await page.getByRole('button', { name: 'Add Layer' }).last().click();
+  await expect(page.getByRole('img', { name: /^Layer 1:/ })).toBeAttached();
   await page.locator('[data-lb-header]').getByRole('button', { name: 'Undo' }).focus();
   for (let i = 2; i <= count; i++) {
     await page.keyboard.press('n');
-    await expect(page.getByRole('img', { name: new RegExp(`^Slot ${i}:`) })).toBeAttached();
+    await expect(page.getByRole('img', { name: new RegExp(`^Layer ${i}:`) })).toBeAttached();
   }
 }

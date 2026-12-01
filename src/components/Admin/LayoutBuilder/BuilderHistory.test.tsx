@@ -39,39 +39,39 @@ describe('useLayoutBuilderState — history entries (P19-B)', () => {
     expect(result.current.historyCurrentIndex).toBe(-1);
   });
 
-  it('addSlot creates a history entry with label "Add slot"', () => {
+  it('addSlot creates a history entry with label "Add layer"', () => {
     const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
     act(() => { result.current.addSlot(); });
     expect(result.current.historyEntries).toHaveLength(1);
-    expect(result.current.historyEntries[0].label).toBe('Add slot');
+    expect(result.current.historyEntries[0].label).toBe('Add layer');
     expect(result.current.historyEntries[0].id).toBeTruthy();
     expect(result.current.historyEntries[0].timestamp).toBeGreaterThan(0);
     expect(result.current.historyCurrentIndex).toBe(0);
   });
 
-  it('removeSlots creates a history entry with label "Remove slot"', () => {
+  it('removeSlots creates a history entry with label "Remove layer"', () => {
     const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
     let slotId: string;
     act(() => { slotId = result.current.addSlot(); });
     act(() => { result.current.removeSlots([slotId!]); });
-    expect(result.current.historyEntries.at(-1)?.label).toBe('Remove slot');
+    expect(result.current.historyEntries.at(-1)?.label).toBe('Remove layer');
   });
 
-  it('removeSlots (multiple) uses plural "Remove slots"', () => {
+  it('removeSlots (multiple) uses plural "Remove layers"', () => {
     const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
     let id1: string, id2: string;
     act(() => { id1 = result.current.addSlot(); });
     act(() => { id2 = result.current.addSlot(); });
     act(() => { result.current.removeSlots([id1!, id2!]); });
-    expect(result.current.historyEntries.at(-1)?.label).toBe('Remove slots');
+    expect(result.current.historyEntries.at(-1)?.label).toBe('Remove layers');
   });
 
-  it('nudgeSlots creates "Nudge slot" entry', () => {
+  it('nudgeSlots creates "Nudge layer" entry', () => {
     const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
     let slotId: string;
     act(() => { slotId = result.current.addSlot(); });
     act(() => { result.current.nudgeSlots([slotId!], 1, 0); });
-    expect(result.current.historyEntries.at(-1)?.label).toBe('Nudge slot');
+    expect(result.current.historyEntries.at(-1)?.label).toBe('Nudge layer');
   });
 
   it('setName creates "Rename template" entry', () => {
@@ -95,7 +95,7 @@ describe('useLayoutBuilderState — history entries (P19-B)', () => {
     act(() => { result.current.addSlot(); });
     act(() => { result.current.setTemplateField('name', 'New Name'); });
     expect(result.current.historyEntries).toHaveLength(2);
-    expect(result.current.historyEntries[0].label).toBe('Add slot');
+    expect(result.current.historyEntries[0].label).toBe('Add layer');
     expect(result.current.historyEntries[1].label).toBe('Rename template');
   });
 
@@ -124,20 +124,20 @@ describe('useLayoutBuilderState — history entries (P19-B)', () => {
     expect(result.current.historyEntries.at(-1)?.label).toBe('Assign media');
   });
 
-  it('toggleSlotVisible creates "Toggle slot visibility" entry', () => {
+  it('toggleSlotVisible creates "Toggle layer visibility" entry', () => {
     const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
     let slotId: string;
     act(() => { slotId = result.current.addSlot(); });
     act(() => { result.current.toggleSlotVisible(slotId!); });
-    expect(result.current.historyEntries.at(-1)?.label).toBe('Toggle slot visibility');
+    expect(result.current.historyEntries.at(-1)?.label).toBe('Toggle layer visibility');
   });
 
-  it('toggleSlotLocked creates "Toggle slot lock" entry', () => {
+  it('toggleSlotLocked creates "Toggle layer lock" entry', () => {
     const { result } = renderHook(() => useLayoutBuilderState(createEmptyTemplate()));
     let slotId: string;
     act(() => { slotId = result.current.addSlot(); });
     act(() => { result.current.toggleSlotLocked(slotId!); });
-    expect(result.current.historyEntries.at(-1)?.label).toBe('Toggle slot lock');
+    expect(result.current.historyEntries.at(-1)?.label).toBe('Toggle layer lock');
   });
 
   it('updateSlots creates one custom history entry for multiple slot patches', () => {
@@ -324,18 +324,18 @@ describe('BuilderHistoryPanel (P19-B)', () => {
 
   it('renders history entries', () => {
     mockBuilderHistoryReturn.historyEntries = [
-      { id: 'h1', label: 'Add slot', timestamp: Date.now() },
+      { id: 'h1', label: 'Add layer', timestamp: Date.now() },
       { id: 'h2', label: 'Rename template', timestamp: Date.now() },
     ];
     mockBuilderHistoryReturn.historyCurrentIndex = 1;
     renderPanel();
-    expect(screen.getByText('Add slot')).toBeDefined();
+    expect(screen.getByText('Add layer')).toBeDefined();
     expect(screen.getByText('Rename template')).toBeDefined();
   });
 
   it('shows the history count', () => {
     mockBuilderHistoryReturn.historyEntries = [
-      { id: 'h1', label: 'Add slot', timestamp: Date.now() },
+      { id: 'h1', label: 'Add layer', timestamp: Date.now() },
     ];
     mockBuilderHistoryReturn.historyCurrentIndex = 0;
     renderPanel();
@@ -344,7 +344,7 @@ describe('BuilderHistoryPanel (P19-B)', () => {
 
   it('shows "Initial state" sentinel at bottom', () => {
     mockBuilderHistoryReturn.historyEntries = [
-      { id: 'h1', label: 'Add slot', timestamp: Date.now() },
+      { id: 'h1', label: 'Add layer', timestamp: Date.now() },
     ];
     mockBuilderHistoryReturn.historyCurrentIndex = 0;
     renderPanel();
@@ -354,7 +354,7 @@ describe('BuilderHistoryPanel (P19-B)', () => {
   it('calls undo when undo button clicked', () => {
     mockBuilderHistoryReturn.canUndo = true;
     mockBuilderHistoryReturn.historyEntries = [
-      { id: 'h1', label: 'Add slot', timestamp: Date.now() },
+      { id: 'h1', label: 'Add layer', timestamp: Date.now() },
     ];
     mockBuilderHistoryReturn.historyCurrentIndex = 0;
     const undoSpy = vi.spyOn(mockBuilderHistoryReturn, 'undo');
@@ -367,7 +367,7 @@ describe('BuilderHistoryPanel (P19-B)', () => {
   it('calls redo when redo button clicked', () => {
     mockBuilderHistoryReturn.canRedo = true;
     mockBuilderHistoryReturn.historyEntries = [
-      { id: 'h1', label: 'Add slot', timestamp: Date.now() },
+      { id: 'h1', label: 'Add layer', timestamp: Date.now() },
     ];
     mockBuilderHistoryReturn.historyCurrentIndex = -1;
     const redoSpy = vi.spyOn(mockBuilderHistoryReturn, 'redo');
@@ -379,7 +379,7 @@ describe('BuilderHistoryPanel (P19-B)', () => {
 
   it('clicking a history entry calls jumpToHistoryIndex to jump to that state', () => {
     mockBuilderHistoryReturn.historyEntries = [
-      { id: 'h1', label: 'Add slot', timestamp: Date.now() },
+      { id: 'h1', label: 'Add layer', timestamp: Date.now() },
       { id: 'h2', label: 'Rename template', timestamp: Date.now() },
     ];
     mockBuilderHistoryReturn.historyCurrentIndex = 1;
@@ -394,7 +394,7 @@ describe('BuilderHistoryPanel (P19-B)', () => {
 
   it('draws Undo and Redo neutral and reports the current entry (P81-B)', () => {
     mockBuilderHistoryReturn.historyEntries = [
-      { id: 'h1', label: 'Add slot', timestamp: Date.now() },
+      { id: 'h1', label: 'Add layer', timestamp: Date.now() },
       { id: 'h2', label: 'Rename template', timestamp: Date.now() },
     ];
     mockBuilderHistoryReturn.historyCurrentIndex = 0;

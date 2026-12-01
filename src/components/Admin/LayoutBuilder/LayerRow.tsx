@@ -13,7 +13,7 @@ import {
   IconPhoto,
   IconStack2,
   IconLetterT,
-  IconPhoto as IconBg,
+  IconBackground as IconBg,
   IconMask,
   IconEye,
   IconEyeOff,
@@ -221,8 +221,14 @@ export function LayerRow({
     }
   }
 
+  // P81-I, I20: every kind is "Layer N", each counted on its own; the icon tells them apart, and a reader hears the kind.
+  const kind = item.kind === 'slot' ? t('lb_row_kind_media', 'media')
+    : item.kind === 'text' ? t('lb_row_kind_text', 'text')
+    : item.kind === 'graphic' ? t('lb_row_kind_graphic', 'graphic')
+    : null;
   const states = [
     displayName,
+    ...(kind ? [kind] : []),
     ...(!isBackground && !visible ? [t('lb_row_state_hidden', 'Hidden')] : []),
     ...(!isBackground && visible && hiddenByGroup ? [t('lb_row_state_hidden_group', 'Hidden with its group')] : []),
     ...(locked ? [t('lb_row_state_locked', 'Locked')] : []),

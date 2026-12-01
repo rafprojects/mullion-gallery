@@ -125,9 +125,9 @@ describe('MediaPickerSidebar — rendering', () => {
 // ── Slot selection prompts ─────────────────────────────────────────────────────
 
 describe('MediaPickerSidebar — slot selection prompts', () => {
-  it('shows "Select a slot first" when no slot is selected', () => {
+  it('shows "Select a layer first" when no slot is selected', () => {
     renderSidebar({ selectedSlotIds: new Set() });
-    expect(screen.getByText(/Select a slot first/)).toBeInTheDocument();
+    expect(screen.getByText(/Select a layer first/)).toBeInTheDocument();
   });
 
   it('shows drag/assign prompt when one slot is selected', () => {
@@ -135,9 +135,9 @@ describe('MediaPickerSidebar — slot selection prompts', () => {
     expect(screen.getByText(/Click or drag a media item/)).toBeInTheDocument();
   });
 
-  it('shows "Select a slot first" when multiple slots selected', () => {
+  it('shows "Select a layer first" when multiple slots selected', () => {
     renderSidebar({ selectedSlotIds: new Set(['s1', 's2']) });
-    expect(screen.getByText(/Select a slot first/)).toBeInTheDocument();
+    expect(screen.getByText(/Select a layer first/)).toBeInTheDocument();
   });
 });
 
@@ -223,7 +223,7 @@ describe('MediaPickerSidebar — assignments panel', () => {
       media: [makeMedia({ id: 'media-1' })],
       template: makeTemplate([slotWithMedia]),
     });
-    expect(screen.getByText('Slot 1')).toBeInTheDocument();
+    expect(screen.getByText('Layer 1')).toBeInTheDocument();
   });
 
   it('shows unassign button for assigned slot', () => {
@@ -232,7 +232,7 @@ describe('MediaPickerSidebar — assignments panel', () => {
       media: [makeMedia({ id: 'media-1' })],
       template: makeTemplate([slotWithMedia]),
     });
-    expect(screen.getByLabelText('Unassign media from slot 1')).toBeInTheDocument();
+    expect(screen.getByLabelText('Unassign media from layer 1')).toBeInTheDocument();
   });
 
   it('calls onClearMedia when unassign button clicked', () => {
@@ -241,7 +241,7 @@ describe('MediaPickerSidebar — assignments panel', () => {
       media: [makeMedia({ id: 'media-1' })],
       template: makeTemplate([slotWithMedia]),
     });
-    fireEvent.click(screen.getByLabelText('Unassign media from slot 1'));
+    fireEvent.click(screen.getByLabelText('Unassign media from layer 1'));
     expect(onClearMedia).toHaveBeenCalledWith('s1');
   });
 
@@ -253,7 +253,7 @@ describe('MediaPickerSidebar — assignments panel', () => {
     });
     // The badge shows the 1-based slot number
     // The media item aria-label should say "assigned to slot 1"
-    expect(screen.getByLabelText(/assigned to slot 1/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/assigned to layer 1/i)).toBeInTheDocument();
   });
 });
 
@@ -304,7 +304,7 @@ describe('MediaPickerSidebar — P81-B', () => {
       media: [makeMedia({ id: 'media-1', title: 'Pier at dusk' }), makeMedia({ id: 'media-2', title: '', order: 4 })],
       template: makeTemplate(slots),
     });
-    expect(screen.getByRole('button', { name: 'Pier at dusk, assigned to Slot 1, Slot 2' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pier at dusk, assigned to Layer 1, Layer 2' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Media #5, unassigned' })).toBeInTheDocument();
   });
 

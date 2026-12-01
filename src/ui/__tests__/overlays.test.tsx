@@ -740,7 +740,7 @@ describe('the menu', () => {
       <Menu defaultOpened>
         <Menu.Trigger>t</Menu.Trigger>
         <Menu.Content>
-          <Menu.Note id="why">Select three or more slots to distribute.</Menu.Note>
+          <Menu.Note id="why">Select three or more layers to distribute.</Menu.Note>
           <Menu.Item disabled aria-describedby="why">Distribute vertically by gap</Menu.Item>
         </Menu.Content>
       </Menu>,

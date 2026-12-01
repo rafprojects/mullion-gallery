@@ -750,8 +750,8 @@ function LayoutBuilderGalleryInner({
           style={{ fontSize: uiRem(0.8125) }}
         >
           {mediaCount > slotCount
-            ? t('layout_media_overflow', '{{count}} media item has no slot, so it won\'t be displayed.', { count: mediaCount - slotCount })
-            : t('layout_slot_overflow', '{{count}} slot has no media, so it will appear as a placeholder.', { count: slotCount - mediaCount })}
+            ? t('layout_media_overflow', '{{count}} media item has no layer, so it won\'t be displayed.', { count: mediaCount - slotCount })
+            : t('layout_slot_overflow', '{{count}} layer has no media, so it will appear as a placeholder.', { count: slotCount - mediaCount })}
         </Alert>
       )}
 
@@ -765,7 +765,7 @@ function LayoutBuilderGalleryInner({
           variant="light"
           padding="xs"
           icon={<IconInfoCircle size={16} />}
-          title={t('layout_assignment_info', 'Slot assignment info')}
+          title={t('layout_assignment_info', 'Layer assignment info')}
           style={{ fontSize: uiRem(0.8125), lineHeight: 1.5 }}
         >
           <div>
@@ -786,7 +786,7 @@ function LayoutBuilderGalleryInner({
             )}
             {summary.empty.length > 0 && (
               <div>
-                {t('layout_empty_slots', 'Empty (no media remaining): slot{{suffix}} {{summary}}', { suffix: summary.empty.length > 1 ? 's' : '', summary: summary.empty.join(', ') })}
+                {t('layout_empty_slots', 'Empty (no media remaining): layer{{suffix}} {{summary}}', { suffix: summary.empty.length > 1 ? 's' : '', summary: summary.empty.join(', ') })}
               </div>
             )}
           </div>

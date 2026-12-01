@@ -85,7 +85,7 @@ const mediaRow = (page: Page) => page.getByRole('group', { name: 'Media' });
 
 /** A new slot, selected, with the Layers tab in front so the Media panel has to come forward. */
 async function addSlot(page: Page) {
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  await page.getByRole('button', { name: 'Add Layer' }).last().click();
   await page.locator('.dv-tab', { hasText: 'Layers' }).click();
   await expect(mediaRow(page)).toBeVisible();
 }
@@ -116,7 +116,7 @@ test('a slot whose file is gone reads "not found" in its row', async ({ page }) 
   expect(w.x + w.width, '"not found" ends inside its line').toBeLessThanOrEqual(l.x + l.width + 0.5);
   await expect(mediaRow(page).getByRole('img', { name: 'File not found' })).toBeVisible();
   await expect(mediaRow(page).getByRole('button', { name: 'Replace' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'Slot 1: Pier at dusk, not found' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Layer 1: Pier at dusk, not found' })).toBeVisible();
 });
 
 test('a slot with nothing left to fill it reads None', async ({ page }) => {
@@ -130,18 +130,18 @@ test('Choose brings the Media panel forward for the slot, and choosing returns f
   await openBuilder(page, { media: [GULL] });
   await addSlot(page);
   await mediaRow(page).getByRole('button', { name: 'Choose' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Choosing for Slot 1' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Choosing for Layer 1' })).toBeVisible();
   const gull = page.getByRole('button', { name: /^Gull/ });
   await expect(gull, 'focus goes to the first file').toBeFocused();
   // P81-I, I14: said aloud through the builder's live region, and the files are a group named for the choice.
-  await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Choosing for Slot 1' })).toHaveCount(1);
-  await expect(page.getByRole('group', { name: 'Choosing for Slot 1' }).getByRole('button', { name: /^Gull/ })).toBeFocused();
+  await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Choosing for Layer 1' })).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'Choosing for Layer 1' }).getByRole('button', { name: /^Gull/ })).toBeFocused();
 
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('status').filter({ hasText: 'Choosing for Slot 1' })).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'Choosing for Layer 1' })).toHaveCount(0);
   await expect(mediaRow(page)).toContainText('Gull');
   await expect(mediaRow(page).getByRole('button', { name: 'Replace' }), 'focus comes back to the row').toBeFocused();
-  await expect(page.getByRole('img', { name: 'Slot 1: assigned' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Layer 1: assigned' })).toBeVisible();
 });
 
 test('Escape leaves choosing with nothing changed and the slot still selected', async ({ page }) => {
@@ -152,10 +152,10 @@ test('Escape leaves choosing with nothing changed and the slot still selected', 
   await expect(page.getByRole('button', { name: /^Gull/ })).toBeFocused();
 
   await page.keyboard.press('Escape');
-  await expect(page.getByText('Choosing for Slot 1')).toHaveCount(0);
+  await expect(page.getByText('Choosing for Layer 1')).toHaveCount(0);
   await expect(choose).toBeFocused();
   await expect(mediaRow(page)).toContainText('Automatic: next in order');
-  await expect(page.locator('.dv-tab').filter({ hasText: /^Properties/ })).toHaveText('Properties · Slot');
+  await expect(page.locator('.dv-tab').filter({ hasText: /^Properties/ })).toHaveText('Properties · Layer');
 });
 
 test('Choose reopens a closed Media panel', async ({ page }) => {
@@ -163,7 +163,7 @@ test('Choose reopens a closed Media panel', async ({ page }) => {
   await page.locator('.dv-tab', { hasText: 'Media' }).click();
   await page.getByRole('button', { name: 'Close media panel' }).click();
   await expect(page.locator('.dv-tab', { hasText: 'Media' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  await page.getByRole('button', { name: 'Add Layer' }).last().click();
   await mediaRow(page).getByRole('button', { name: 'Choose' }).click();
   await expect(page.locator('.dv-tab', { hasText: 'Media' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Gull/ })).toBeFocused();
@@ -195,8 +195,8 @@ test('an asset tile keeps its picture clear until its More actions control is re
 test('Clear all assigns and Auto-fill (reverse) are each one undo step', async ({ page }) => {
   await openBuilder(page, { media: [PIER, GULL] });
   await addSlots(page, 2);
-  // The media list names each file's slots, "Gull, assigned to Slot 1"; Pier's file answers 404, so its slot reads "not found".
-  const assigned = page.getByRole('button', { name: /assigned to Slot/ });
+  // The media list names each file's slots, "Gull, assigned to Layer 1"; Pier's file answers 404, so its slot reads "not found".
+  const assigned = page.getByRole('button', { name: /assigned to Layer/ });
   const auto = page.getByRole('button', { name: 'Auto', exact: true });
   const undo = page.locator('[data-lb-header]').getByRole('button', { name: 'Undo' });
 

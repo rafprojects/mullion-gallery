@@ -36,7 +36,7 @@ describe('MaskPropertiesPanel', () => {
 
 	it('shows the no-mask prompt when slot has no mask', () => {
 		render(<MaskPropertiesPanel slot={mockSlot} onUpdate={vi.fn()} />);
-		expect(screen.getByText(/No mask layer on this slot/i)).toBeDefined();
+		expect(screen.getByText(/This layer has no mask/i)).toBeDefined();
 	});
 
 	it('renders full controls when slot has a maskLayer', () => {
@@ -144,6 +144,6 @@ describe('MaskPropertiesPanel — interactions', () => {
 
 	it('shows no-mask prompt when slot has neither maskLayer nor maskUrl', () => {
 		render(<MaskPropertiesPanel slot={mockSlot} onUpdate={vi.fn()} />);
-		expect(screen.getByText(/no mask layer on this slot/i)).toBeInTheDocument();
+		expect(screen.getByText(/this layer has no mask/i)).toBeInTheDocument();
 	});
 });

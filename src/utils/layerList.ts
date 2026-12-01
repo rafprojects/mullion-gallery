@@ -154,14 +154,16 @@ export function getLayerName(item: LayerItem, _template: LayoutTemplate): string
     return item.name || `Group`;
   }
   if (item.name) return item.name;
+  // P81-I, I20: "Layer N" for every kind, each counted on its own; the icon tells the kinds apart, and a reader hears
+  // the kind after the name (the user, 2026-11-30).
   if (item.kind === 'slot') {
-    return `Media Layer ${item.index + 1}`;
+    return `Layer ${item.index + 1}`;
   }
   if (item.kind === 'text') {
-    return `Text Layer ${item.arrayIndex + 1}`;
+    return `Layer ${item.arrayIndex + 1}`;
   }
   // graphic layer — use stored 0-based arrayIndex for 1-based label
-  return `Graphic Layer ${item.arrayIndex + 1}`;
+  return `Layer ${item.arrayIndex + 1}`;
 }
 
 // ── buildLayerList ───────────────────────────────────────────────────────────

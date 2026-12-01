@@ -79,7 +79,7 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
       {choosing && (
         // [P81-B] At the panel's top, what is being chosen for, as a status.
         <Group justify="space-between" wrap="nowrap" gap="xs" style={{ marginBottom: 'var(--mullion-spacing-sm)' }}>
-          <Text role="status" size="sm" weight={600}>{t('lb_mp_choosing_for', 'Choosing for Slot {{n}}', { n: choosing.slotNumber })}</Text>
+          <Text role="status" size="sm" weight={600}>{t('lb_mp_choosing_for', 'Choosing for Layer {{n}}', { n: choosing.slotNumber })}</Text>
           <Button size="xs" variant="subtle" tone="default" compact data-lb-choosing-cancel="" onClick={endChoosing}>
             {t('lb_mp_choosing_cancel', 'Cancel')}
           </Button>
@@ -124,7 +124,7 @@ export function LayoutBuilderMediaPanel(_props: IDockviewPanelProps) {
           onAutoAssign={handleAutoAssign}
           onAssignSlots={builder.updateSlots}
           choosingSlotId={choosing?.slotId ?? null}
-          {...(choosing ? { choosingLabel: t('lb_mp_choosing_for', 'Choosing for Slot {{n}}', { n: choosing.slotNumber }) } : {})}
+          {...(choosing ? { choosingLabel: t('lb_mp_choosing_for', 'Choosing for Layer {{n}}', { n: choosing.slotNumber }) } : {})}
           onChosen={endChoosing}
         />
       </Box>

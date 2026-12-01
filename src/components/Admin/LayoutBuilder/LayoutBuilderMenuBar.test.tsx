@@ -42,7 +42,7 @@ function makeProps(overrides: Partial<LayoutBuilderMenuBarProps> = {}): LayoutBu
     showSlotIndices: true,
     setShowSlotIndices: vi.fn(),
     onAddGuide: vi.fn(),
-    fitSlots: { label: 'Fit all slots to canvas', run: vi.fn(), disabled: false },
+    fitSlots: { label: 'Fit all layers to canvas', run: vi.fn(), disabled: false },
     arrange: makeArrange(0),
     dockApiRef: createRef<DockviewApi | null>(),
     templateId: 'tpl-1',
@@ -109,7 +109,7 @@ describe('LayoutBuilderMenuBar — View and Options (P81-B)', () => {
     expect(state('menuitemcheckbox', 'Show grid')).toBe('true');
     expect(state('menuitemcheckbox', 'Show rulers')).toBe('false');
     expect(state('menuitemcheckbox', 'Show measurements')).toBe('true');
-    expect(state('menuitemcheckbox', 'Show slot numbers')).toBe('false');
+    expect(state('menuitemcheckbox', 'Show layer numbers')).toBe('false');
   });
 
   it('toggles a canvas setting from its item', () => {
@@ -120,7 +120,7 @@ describe('LayoutBuilderMenuBar — View and Options (P81-B)', () => {
     fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Show rulers' }));
     expect(setShowRulers).toHaveBeenCalledWith(true);
     fireEvent.click(screen.getByText('View'));
-    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Show slot numbers' }));
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Show layer numbers' }));
     expect(setShowSlotIndices).toHaveBeenCalledWith(false);
   });
 
@@ -169,9 +169,9 @@ describe('LayoutBuilderMenuBar — Fit (P81-B)', () => {
   });
 
   it('disables the fit when there is nothing to fit', () => {
-    render(<LayoutBuilderMenuBar {...makeProps({ fitSlots: { label: 'Fit all slots to canvas', run: vi.fn(), disabled: true } })} />);
+    render(<LayoutBuilderMenuBar {...makeProps({ fitSlots: { label: 'Fit all layers to canvas', run: vi.fn(), disabled: true } })} />);
     fireEvent.click(screen.getByText('Edit'));
-    expect(screen.getByRole('menuitem', { name: 'Fit all slots to canvas' })).toHaveAttribute('data-disabled');
+    expect(screen.getByRole('menuitem', { name: 'Fit all layers to canvas' })).toHaveAttribute('data-disabled');
   });
 });
 
@@ -182,7 +182,7 @@ describe('LayoutBuilderMenuBar — Align and Distribute (P81-B)', () => {
     render(<LayoutBuilderMenuBar {...makeProps({ arrange: makeArrange(3) })} />);
     fireEvent.click(screen.getByText('Edit'));
     const items = within(screen.getByRole('group', { name: 'Arrange' })).getAllByRole('menuitem');
-    expect(items.map((i) => i.textContent)).toEqual(['Align', 'Distribute', 'Fit all slots to canvas']);
+    expect(items.map((i) => i.textContent)).toEqual(['Align', 'Distribute', 'Fit all layers to canvas']);
     expect(items[0]).toHaveAttribute('aria-haspopup', 'menu');
     expect(items[1]).toHaveAttribute('aria-haspopup', 'menu');
   });
@@ -209,6 +209,6 @@ describe('LayoutBuilderMenuBar — Align and Distribute (P81-B)', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Distribute' }));
     const item = await screen.findByRole('menuitem', { name: 'Distribute vertically' });
     expect(item).toHaveAttribute('data-disabled');
-    expect(item).toHaveAccessibleDescription('Select three or more slots to distribute.');
+    expect(item).toHaveAccessibleDescription('Select three or more layers to distribute.');
   });
 });

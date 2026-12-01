@@ -10919,3 +10919,207 @@ msgstr "Neue Ebene zentrieren"
 
 msgid "Press L to lock, Delete to remove."
 msgstr "Drücken Sie L zum Sperren und Entf zum Entfernen."
+
+msgid "{{count}} media item has no layer, so it won't be displayed."
+msgid_plural "{{count}} media items have no layer, so they won't be displayed."
+msgstr[0] "{{count}} Medienelement hat keine Ebene und wird nicht angezeigt."
+msgstr[1] "{{count}} Medienelemente haben keine Ebene und werden nicht angezeigt."
+
+msgid "{{count}} layer has no media, so it will appear as a placeholder."
+msgid_plural "{{count}} layers have no media, so they will appear as placeholders."
+msgstr[0] "{{count}} Ebene hat keine Medien und erscheint als Platzhalter."
+msgstr[1] "{{count}} Ebenen haben keine Medien und erscheinen als Platzhalter."
+
+msgid "Layer assignment info"
+msgstr "Informationen zur Ebenenzuweisung"
+
+msgid "Empty (no media remaining): layer{{suffix}} {{summary}}"
+msgstr "Leer (keine Medien übrig): Ebene(n) {{summary}}"
+
+msgid "{{name}} ({{count}} layer)"
+msgid_plural "{{name}} ({{count}} layers)"
+msgstr[0] "{{name}} ({{count}} Ebene)"
+msgstr[1] "{{name}} ({{count}} Ebenen)"
+
+msgid "The template whose layers define the positioned containers for campaign cards."
+msgstr "Die Vorlage, deren Ebenen die positionierten Container für Kampagnenkarten definieren."
+
+msgid "Fallback glow color for layers using Hover = Glow when the layer does not override it."
+msgstr "Fallback-Leuchtfarbe für Ebenen mit Hover = Leuchten, wenn die Ebene sie nicht überschreibt."
+
+msgid "Fallback glow radius for layers using Hover = Glow when the layer does not override it."
+msgstr "Fallback-Leuchtradius für Ebenen mit Hover = Leuchten, wenn die Ebene ihn nicht überschreibt."
+
+msgid "{{count}} layer"
+msgid_plural "{{count}} layers"
+msgstr[0] "{{count}} Ebene"
+msgstr[1] "{{count}} Ebenen"
+
+msgid "Layer {{n}}: {{name}}, not found"
+msgstr "Ebene {{n}}: {{name}}, nicht gefunden"
+
+msgid "Layer {{n}}: assigned"
+msgstr "Ebene {{n}}: zugewiesen"
+
+msgid "Layer {{n}}: empty"
+msgstr "Ebene {{n}}: leer"
+
+msgid "Layer"
+msgstr "Ebene"
+
+msgid "Layer opacity"
+msgstr "Ebenendeckkraft"
+
+msgid "Image fit and focal point settings do not apply in listing mode — layers act as positioned containers for campaign cards."
+msgstr "Bildanpassungs- und Fokuspunkteinstellungen gelten im Listenmodus nicht — Ebenen fungieren als positionierte Container für Kampagnenkarten."
+
+msgid "This layer has no mask. Add a mask from the Layers panel first."
+msgstr "Diese Ebene hat keine Maske. Fügen Sie zuerst eine Maske über das Ebenen-Panel hinzu."
+
+msgid "Auto-fit to layer"
+msgstr "Automatisch an Ebene anpassen"
+
+msgid "Add Layer"
+msgstr "Ebene hinzufügen"
+
+msgid "New layer added at cursor position"
+msgstr "Neue Ebene an Cursorposition hinzugefügt"
+
+msgid "New layer created with assigned media"
+msgstr "Neue Ebene mit zugewiesenem Medium erstellt"
+
+msgid "Fit {{count}} layer into the {{where}}"
+msgid_plural "Fit {{count}} layers into the {{where}}"
+msgstr[0] "{{count}} Ebene in {{where}} einpassen"
+msgstr[1] "{{count}} Ebenen in {{where}} einpassen"
+
+msgid "Layers already fit the {{where}}"
+msgstr "Ebenen passen bereits in {{where}}"
+
+msgid "Fit all layers to canvas"
+msgstr "Alle Ebenen in die Arbeitsfläche einpassen"
+
+msgid "Fit all layers to {{bp}}"
+msgstr "Alle Ebenen in {{bp}} einpassen"
+
+msgid "Add layer"
+msgstr "Ebene hinzufügen"
+
+msgid "Add mask to selected layer"
+msgstr "Maske zur ausgewählten Ebene hinzufügen"
+
+msgid "Delete selected layers"
+msgstr "Ausgewählte Ebenen löschen"
+
+msgid "Duplicate selected layers"
+msgstr "Ausgewählte Ebenen duplizieren"
+
+msgid "Group selected layers"
+msgstr "Ausgewählte Ebenen gruppieren"
+
+msgid "Duplicate layer"
+msgstr "Ebene duplizieren"
+
+msgid "Remove selected layer(s)"
+msgstr "Ausgewählte Ebene(n) entfernen"
+
+msgid "Duplicate selected layer(s)"
+msgstr "Ausgewählte Ebene(n) duplizieren"
+
+msgid "Copy selected layer(s)"
+msgstr "Ausgewählte Ebene(n) kopieren"
+
+msgid "Paste layer(s)"
+msgstr "Ebene(n) einfügen"
+
+msgid "Toggle layer in selection (layers panel)"
+msgstr "Ebene in Auswahl umschalten (Ebenen-Panel)"
+
+msgid "Move selected layer 1%"
+msgstr "Ausgewählte Ebene um 1 % verschieben"
+
+msgid "Move selected layer 10% (large)"
+msgstr "Ausgewählte Ebene um 10 % verschieben (groß)"
+
+msgid "Move selected layer 0.1% (fine)"
+msgstr "Ausgewählte Ebene um 0,1 % verschieben (fein)"
+
+msgid "Add new layer"
+msgstr "Neue Ebene hinzufügen"
+
+msgid "Replace existing layers"
+msgstr "Vorhandene Ebenen ersetzen"
+
+msgid "Preview ({{count}} layer)"
+msgid_plural "Preview ({{count}} layers)"
+msgstr[0] "Vorschau ({{count}} Ebene)"
+msgstr[1] "Vorschau ({{count}} Ebenen)"
+
+msgid "Show layer numbers"
+msgstr "Ebenennummern anzeigen"
+
+msgid "Select three or more layers to distribute."
+msgstr "Wählen Sie drei oder mehr Ebenen aus, um sie zu verteilen."
+
+msgid "{{count}} layer deleted"
+msgid_plural "{{count}} layers deleted"
+msgstr[0] "{{count}} Ebene gelöscht"
+msgstr[1] "{{count}} Ebenen gelöscht"
+
+msgid "{{count}} layer duplicated"
+msgid_plural "{{count}} layers duplicated"
+msgstr[0] "{{count}} Ebene dupliziert"
+msgstr[1] "{{count}} Ebenen dupliziert"
+
+msgid "Group created ({{count}} layer)"
+msgid_plural "Group created ({{count}} layers)"
+msgstr[0] "Gruppe erstellt ({{count}} Ebene)"
+msgstr[1] "Gruppe erstellt ({{count}} Ebenen)"
+
+msgid "Generated {{count}} layer"
+msgid_plural "Generated {{count}} layers"
+msgstr[0] "{{count}} Ebene generiert"
+msgstr[1] "{{count}} Ebenen generiert"
+
+msgid "Copied {{count}} layer"
+msgid_plural "Copied {{count}} layers"
+msgstr[0] "{{count}} Ebene kopiert"
+msgstr[1] "{{count}} Ebenen kopiert"
+
+msgid "Pasted {{count}} layer"
+msgid_plural "Pasted {{count}} layers"
+msgstr[0] "{{count}} Ebene eingefügt"
+msgstr[1] "{{count}} Ebenen eingefügt"
+
+msgid "New layer added"
+msgstr "Neue Ebene hinzugefügt"
+
+msgid "Click or drag a media item to assign it to the selected layer."
+msgstr "Klicken oder ziehen Sie ein Medienelement, um es der ausgewählten Ebene zuzuweisen."
+
+msgid "Select a layer first, then choose media to assign."
+msgstr "Wählen Sie zuerst eine Ebene, dann wählen Sie Medien zum Zuweisen."
+
+msgid "Layer {{n}}"
+msgstr "Ebene {{n}}"
+
+msgid "Unassign media from layer {{n}}"
+msgstr "Medienzuweisung von Ebene {{n}} aufheben"
+
+msgid "Choosing for Layer {{n}}"
+msgstr "Auswahl für Ebene {{n}}"
+
+msgid "Choose a preset layout as your starting point. You can customize layers, shapes, and properties after creation."
+msgstr "Wählen Sie ein voreingestelltes Layout als Ausgangspunkt. Sie können Ebenen, Formen und Eigenschaften nach der Erstellung anpassen."
+
+msgid "Double-click to add a layer"
+msgstr "Doppelklicken, um eine Ebene hinzuzufügen"
+
+msgid "Layer {{index}}"
+msgstr "Ebene {{index}}"
+
+msgid "text"
+msgstr "Text"
+
+msgid "graphic"
+msgstr "Grafik"

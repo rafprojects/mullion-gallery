@@ -76,9 +76,9 @@ describe('LayoutSlotComponent — preview mode', () => {
     expect(screen.getByRole('img')).toBeInTheDocument();
   });
 
-  it('aria-label says "Slot 1: empty" when no media', () => {
+  it('aria-label says "Layer 1: empty" when no media', () => {
     renderSlot();
-    expect(screen.getByRole('img', { name: 'Slot 1: empty' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Layer 1: empty' })).toBeInTheDocument();
   });
 
   it('aria-label uses 1-based index', () => {
@@ -89,12 +89,12 @@ describe('LayoutSlotComponent — preview mode', () => {
         index={2}
       />,
     );
-    expect(screen.getByRole('img', { name: 'Slot 3: empty' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Layer 3: empty' })).toBeInTheDocument();
   });
 
   it('aria-label says "assigned" when media item provided', () => {
     renderSlot({}, { mediaItem });
-    expect(screen.getByRole('img', { name: 'Slot 1: assigned' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Layer 1: assigned' })).toBeInTheDocument();
   });
 
   it('renders img element with correct src when media assigned', () => {
@@ -234,7 +234,7 @@ describe('LayoutSlotComponent — edit mode', () => {
 
   it('renders role="img" aria-label in edit mode', () => {
     renderEditSlot();
-    expect(screen.getByRole('img', { name: /Slot 1/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Layer 1/ })).toBeInTheDocument();
   });
 
   it('shows media image in edit mode when media is assigned', () => {
@@ -247,7 +247,7 @@ describe('LayoutSlotComponent — edit mode', () => {
   it('shows empty placeholder in edit mode when no media', () => {
     renderEditSlot();
     // Edit mode shows the slot's 1-based index as the placeholder, not "Empty"
-    expect(screen.getByRole('img', { name: /Slot 1/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Layer 1/ })).toBeInTheDocument();
   });
 
   it('renders index label in edit mode (slot number overlay)', () => {
@@ -261,7 +261,7 @@ describe('LayoutSlotComponent — edit mode', () => {
     const onToggleSelect = vi.fn();
     renderEditSlot({}, { onToggleSelect });
 
-    fireEvent.mouseDown(screen.getByRole('img', { name: /Slot 1/ }), { ctrlKey: true });
+    fireEvent.mouseDown(screen.getByRole('img', { name: /Layer 1/ }), { ctrlKey: true });
 
     expect(onToggleSelect).toHaveBeenCalledWith('slot-1');
   });
@@ -418,7 +418,7 @@ describe('LayoutSlotComponent, over the artboard', () => {
 
   it('outlines an empty slot in a dashed borderStrong with a surface halo', () => {
     editSlot();
-    const box = screen.getByRole('img', { name: /^Slot 1/ });
+    const box = screen.getByRole('img', { name: /^Layer 1/ });
     expect(box.style.border).toMatch(/dashed var\(--mullion-color-border-strong\)/);
     expect(box.style.boxShadow).toContain('var(--mullion-color-surface)');
     expect(box.style.border + box.style.boxShadow).not.toMatch(/mantine/);
@@ -426,7 +426,7 @@ describe('LayoutSlotComponent, over the artboard', () => {
 
   it('marks a drop target with a dashed primaryStroke edge and a focusHalo beside it', () => {
     editSlot();
-    const box = screen.getByRole('img', { name: /^Slot 1/ });
+    const box = screen.getByRole('img', { name: /^Layer 1/ });
     fireEvent.dragOver(box, { dataTransfer: { types: ['application/x-mullion-media-id'], dropEffect: 'none' } });
     expect(box.style.border).toMatch(/dashed var\(--mullion-color-primary-stroke\)/);
     expect(box.style.boxShadow).toContain('var(--mullion-color-focus-halo)');
@@ -451,8 +451,8 @@ describe('LayoutSlotComponent, over the artboard', () => {
     fireEvent.error(container.querySelector('img')!);
     expect(container.querySelector('img'), 'the failed image, which the browser draws as a broken icon and its alt').toBeNull();
     expect(container.querySelector('[data-lb-placeholder]')).toBeInTheDocument();
-    const slot = screen.getByRole('img', { name: /^Slot 1/ });
-    expect(slot).toHaveAccessibleName('Slot 1: Pier at dusk, not found');
+    const slot = screen.getByRole('img', { name: /^Layer 1/ });
+    expect(slot).toHaveAccessibleName('Layer 1: Pier at dusk, not found');
     expect(slot).toHaveAttribute('title', 'Pier at dusk');
   });
 

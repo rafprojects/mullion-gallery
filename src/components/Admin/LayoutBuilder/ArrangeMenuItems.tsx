@@ -23,7 +23,7 @@ export function DistributeItems({ arrange }: { arrange: ArrangeSlots }) {
   const off = !arrange.canDistribute;
   return (
     <>
-      {off && <Menu.Note id={noteId}>{t('lb_arrange_dist_note', 'Select three or more slots to distribute.')}</Menu.Note>}
+      {off && <Menu.Note id={noteId}>{t('lb_arrange_dist_note', 'Select three or more layers to distribute.')}</Menu.Note>}
       {arrange.distribute.map((a) => (
         <Menu.Item key={a.key} leftSection={a.icon} onClick={a.run} disabled={off} {...(off ? { 'aria-describedby': noteId } : {})}>
           {a.label}

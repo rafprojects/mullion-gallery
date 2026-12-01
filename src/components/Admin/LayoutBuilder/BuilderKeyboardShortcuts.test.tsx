@@ -563,9 +563,9 @@ describe('LayoutBuilderModal — keyboard shortcuts (P19-A)', () => {
     expect(mockBuilderReturn.selectSlot).toHaveBeenCalledWith(slotId);
   });
 
-  it('N shows Add new slot entry in shortcuts modal', () => {
+  it('N shows Add new layer entry in shortcuts modal', () => {
     render(<BuilderKeyboardShortcutsModal opened onClose={vi.fn()} />, { wrapper: Wrapper });
-    expect(screen.getByText('Add new slot')).toBeDefined();
+    expect(screen.getByText('Add new layer')).toBeDefined();
   });
 
   it('keyboard shortcuts are not triggered when focus is in an input', () => {

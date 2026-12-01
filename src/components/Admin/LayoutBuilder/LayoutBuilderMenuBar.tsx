@@ -241,7 +241,7 @@ export function LayoutBuilderMenuBar({
               {t('lb_menu_show_meas', 'Show measurements')}
             </Menu.CheckboxItem>
             <Menu.CheckboxItem checked={showSlotIndices} onCheckedChange={setShowSlotIndices} closeOnClick>
-              {t('lb_menu_show_indices', 'Show slot numbers')}
+              {t('lb_menu_show_indices', 'Show layer numbers')}
             </Menu.CheckboxItem>
           </Menu.Group>
           <Menu.Divider />

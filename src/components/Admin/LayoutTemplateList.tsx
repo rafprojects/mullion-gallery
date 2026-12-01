@@ -462,7 +462,7 @@ export function LayoutTemplateList({ apiClient, onNotify, initialTemplateId, spa
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{tr('admin_lt_th_name', 'Name')}</Table.Th>
-                <Table.Th>{tr('admin_lt_th_slots', 'Slots')}</Table.Th>
+                <Table.Th>{tr('admin_lt_th_slots', 'Layers')}</Table.Th>
                 <Table.Th>{tr('admin_lt_th_aspect', 'Aspect')}</Table.Th>
                 <Table.Th>{tr('admin_lt_th_updated', 'Updated')}</Table.Th>
                 <Table.Th>{tr('admin_lt_th_tags', 'Tags')}</Table.Th>
@@ -476,7 +476,7 @@ export function LayoutTemplateList({ apiClient, onNotify, initialTemplateId, spa
                     <Text size="sm" weight={500}>{t.name}</Text>
                   </Table.Td>
                   <Table.Td>
-                    <Badge tone="default" size="sm" variant="light">{tr('admin_lt_n_slots', '{{count}} slot', { count: t.slots.length })}</Badge>
+                    <Badge tone="default" size="sm" variant="light">{tr('admin_lt_n_slots', '{{count}} layer', { count: t.slots.length })}</Badge>
                   </Table.Td>
                   <Table.Td>
                     <Text size="sm">{aspectLabel(t.canvasAspectRatio)}</Text>
@@ -646,7 +646,7 @@ function TemplateGridCard({ template, onEdit, onDuplicate, onDelete, onExport }:
         <Box style={{ overflow: 'hidden', paddingRight: 28 }}>
           <Text size="sm" weight={600} lineClamp={1}>{t.name}</Text>
           <Text size="xs" tone="muted">
-            {tr('admin_lt_n_slots', '{{count}} slot', { count: t.slots.length })} · {shortDate(t.updatedAt)}
+            {tr('admin_lt_n_slots', '{{count}} layer', { count: t.slots.length })} · {shortDate(t.updatedAt)}
           </Text>
         </Box>
       </UnstyledButton>

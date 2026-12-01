@@ -10,7 +10,7 @@ import { openBuilder, addSlots } from './helpers/layoutBuilder';
 test.describe.configure({ timeout: 180_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
 
-const slotImg = (page: Page, n: number) => page.getByRole('img', { name: new RegExp(`^Slot ${n}:`) });
+const slotImg = (page: Page, n: number) => page.getByRole('img', { name: new RegExp(`^Layer ${n}:`) });
 
 /** Selects every slot from Layers: a Control-click adds a row to the selection. */
 async function selectAll(page: Page, count: number) {
@@ -56,7 +56,7 @@ test('the toolbar aligns from one menu beside Fit', async ({ page }) => {
   expect(box.y + box.height, 'the menu ends inside the window').toBeLessThanOrEqual(900);
   const distribute = page.getByRole('menuitem', { name: 'Distribute horizontally' });
   await expect(distribute).toHaveAttribute('aria-disabled', 'true');
-  await expect(distribute).toHaveAccessibleDescription('Select three or more slots to distribute.');
+  await expect(distribute).toHaveAccessibleDescription('Select three or more layers to distribute.');
 });
 
 test('Edit opens Align as a submenu by keyboard, and Distribute with three', async ({ page }) => {
@@ -91,7 +91,7 @@ test('Edit opens Align as a submenu by keyboard, and Distribute with three', asy
 // A letter typed into an open menu is its typeahead, not a builder shortcut: N in Edit must not add a slot.
 test('a letter in an open menu does not reach the builder', async ({ page }) => {
   await openBuilder(page);
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  await page.getByRole('button', { name: 'Add Layer' }).last().click();
   await expect(slotImg(page, 1)).toBeAttached();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Edit', exact: true }).click();

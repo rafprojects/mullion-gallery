@@ -90,29 +90,29 @@ describe('ContextualToolbar — null-render cases', () => {
 describe('ContextualToolbar — single-slot selection', () => {
   it('shows Duplicate, Bring Forward, Send Backward, Delete', () => {
     renderToolbar({ selectedSlotIds: new Set(['s1']) });
-    expect(screen.getByRole('button', { name: 'Duplicate slot' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Duplicate layer' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Bring forward' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send backward' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Delete slot' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete layer' })).toBeInTheDocument();
   });
 
   it('does not show Group or Ungroup buttons', () => {
     renderToolbar({ selectedSlotIds: new Set(['s1']) });
-    expect(screen.queryByRole('button', { name: 'Group selected slots' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Group selected layers' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Ungroup' })).toBeNull();
   });
 
   it('calls onDuplicate when Duplicate is clicked', () => {
     const callbacks = makeCallbacks();
     renderToolbar({ selectedSlotIds: new Set(['s1']), callbacks });
-    fireEvent.click(screen.getByRole('button', { name: 'Duplicate slot' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate layer' }));
     expect(callbacks.onDuplicate).toHaveBeenCalledTimes(1);
   });
 
   it('calls onDelete when Delete is clicked', () => {
     const callbacks = makeCallbacks();
     renderToolbar({ selectedSlotIds: new Set(['s1']), callbacks });
-    fireEvent.click(screen.getByRole('button', { name: 'Delete slot' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete layer' }));
     expect(callbacks.onDelete).toHaveBeenCalledTimes(1);
   });
 
@@ -136,7 +136,7 @@ describe('ContextualToolbar — single-slot selection', () => {
 describe('ContextualToolbar — multi-slot selection', () => {
   it('shows Group, Duplicate, Delete', () => {
     renderToolbar({ selectedSlotIds: new Set(['s1', 's2']) });
-    expect(screen.getByRole('button', { name: 'Group selected slots' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Group selected layers' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Duplicate selected' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete selected' })).toBeInTheDocument();
   });
@@ -149,7 +149,7 @@ describe('ContextualToolbar — multi-slot selection', () => {
   it('calls onCreateGroup when Group is clicked', () => {
     const callbacks = makeCallbacks();
     renderToolbar({ selectedSlotIds: new Set(['s1', 's2']), callbacks });
-    fireEvent.click(screen.getByRole('button', { name: 'Group selected slots' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Group selected layers' }));
     expect(callbacks.onCreateGroup).toHaveBeenCalledTimes(1);
   });
 
@@ -203,7 +203,7 @@ describe('ContextualToolbar — Align and distribute (P81-B)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Align and distribute' }));
     const item = await screen.findByRole('menuitem', { name: 'Distribute horizontally' });
     expect(item).toHaveAttribute('data-disabled');
-    expect(item).toHaveAccessibleDescription('Select three or more slots to distribute.');
+    expect(item).toHaveAccessibleDescription('Select three or more layers to distribute.');
   });
 });
 
@@ -225,8 +225,8 @@ describe('ContextualToolbar — group selection', () => {
 
   it('does not show Group or Duplicate-slot buttons', () => {
     renderToolbar({ selectedSlotIds, groups: [group] });
-    expect(screen.queryByRole('button', { name: 'Group selected slots' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Duplicate slot' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Group selected layers' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Duplicate layer' })).toBeNull();
   });
 
   it('shows Unlock when group is locked', () => {
@@ -323,7 +323,7 @@ describe('ContextualToolbar — placement', () => {
 describe('ContextualToolbar, Delete', () => {
   it('is neutral for one slot and for several', () => {
     const { unmount } = renderToolbar({ selectedSlotIds: new Set(['s1']) });
-    expect(screen.getByRole('button', { name: 'Delete slot' })).not.toHaveAttribute('data-mullion-tone', 'danger');
+    expect(screen.getByRole('button', { name: 'Delete layer' })).not.toHaveAttribute('data-mullion-tone', 'danger');
     unmount();
     renderToolbar({ selectedSlotIds: new Set(['s1', 's2']) });
     expect(screen.getByRole('button', { name: 'Delete selected' })).not.toHaveAttribute('data-mullion-tone', 'danger');

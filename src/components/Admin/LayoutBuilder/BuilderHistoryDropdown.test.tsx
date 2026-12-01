@@ -22,9 +22,9 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 const ENTRIES: HistoryEntry[] = [
-  { id: 'h1', label: 'Add slot', timestamp: Date.now() - 3000 },
+  { id: 'h1', label: 'Add layer', timestamp: Date.now() - 3000 },
   { id: 'h2', label: 'Rename template', timestamp: Date.now() - 2000 },
-  { id: 'h3', label: 'Move slot', timestamp: Date.now() - 1000 },
+  { id: 'h3', label: 'Move layer', timestamp: Date.now() - 1000 },
 ];
 
 function renderDropdown(
@@ -73,9 +73,9 @@ describe('BuilderHistoryDropdown (P30-E)', () => {
   it('history entries are present in the DOM (keepMounted)', () => {
     renderDropdown();
     // keepMounted keeps content in DOM regardless of open state
-    expect(screen.getByText('Add slot')).toBeDefined();
+    expect(screen.getByText('Add layer')).toBeDefined();
     expect(screen.getByText('Rename template')).toBeDefined();
-    expect(screen.getByText('Move slot')).toBeDefined();
+    expect(screen.getByText('Move layer')).toBeDefined();
   });
 
   it('shows the entry count in the popover header', () => {

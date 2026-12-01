@@ -67,7 +67,7 @@ test('L locks a guide so the arrows leave it; Delete removes it, one undo step, 
 
   await page.keyboard.press('Delete');
   await expect(page.getByRole('slider', { name: /guide/ })).toHaveCount(0);
-  await expect(page.getByRole('img', { name: /^Slot 1:/ }), 'the selected slot stays').toBeAttached();
+  await expect(page.getByRole('img', { name: /^Layer 1:/ }), 'the selected slot stays').toBeAttached();
   await page.keyboard.press('Control+z');
   await expect(page.getByRole('slider', { name: 'Vertical guide, locked' })).toHaveCount(1);
 });

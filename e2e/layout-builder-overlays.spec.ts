@@ -46,8 +46,8 @@ function lines(root: Locator, scale: number) {
 }
 
 async function addSlot(page: Page) {
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
-  await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Add Layer' }).last().click();
+  await expect(page.getByRole('img', { name: /^Layer 1:/ })).toBeVisible();
 }
 
 test('the marquee is drawn in the two tones, and the canvas stands on the builder\'s ground', async ({ page }) => {
@@ -115,7 +115,7 @@ test('smart guides take the two tones while a slot is dragged, each kind keeping
   await settledZoom(page);
   const t = await tokens(artboard);
   const scale = await scaleOf(artboard);
-  const slot = page.getByRole('img', { name: /^Slot 1:/ });
+  const slot = page.getByRole('img', { name: /^Layer 1:/ });
   const s = (await slot.boundingBox())!;
   const board = (await artboard.boundingBox())!;
   // Drag the slot's centre to the artboard's centre, where the centre guides show.
@@ -202,9 +202,9 @@ test('a slot whose file is gone shows the brand placeholder, named for its media
     media: [{ id: 'm1', type: 'image', url: 'https://example.com/pier.jpg', thumbnail: 'https://example.com/pier-t.jpg', caption: 'Pier at dusk', order: 1, attachmentId: 1 }],
   });
   await addSlot(page);
-  const slot = page.getByRole('img', { name: /^Slot 1:/ });
+  const slot = page.getByRole('img', { name: /^Layer 1:/ });
   await page.getByRole('button', { name: /unassigned$/ }).first().dragTo(slot);
-  await expect(slot).toHaveAccessibleName(/^Slot 1: .+, not found$/);
+  await expect(slot).toHaveAccessibleName(/^Layer 1: .+, not found$/);
   const look = await slot.evaluate((el) => ({
     broken: [...el.querySelectorAll('img')].length,
     placeholder: !!el.querySelector('[data-lb-placeholder]'),

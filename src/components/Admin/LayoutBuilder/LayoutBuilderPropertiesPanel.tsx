@@ -74,7 +74,7 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
     ? null
     : isBackgroundSelected ? t('lb_props_sel_background', 'Background')
     : selectedMaskSlotId && selectedSlot ? t('lb_props_sel_mask', 'Mask')
-    : selectedSlot ? t('lb_props_sel_slot', 'Slot')
+    : selectedSlot ? t('lb_props_sel_slot', 'Layer')
     : selectedOverlay ? t('lb_props_sel_graphic', 'Graphic layer')
     : selectedText ? t('lb_props_sel_text', 'Text layer')
     : t('lb_props_sel_canvas', 'Canvas');
@@ -208,7 +208,7 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
     <Box padding="sm" style={panelStyle}>
       <Stack gap="xs">
         <Box>
-          <Text size="xs" weight={500}>{t('lb_props_slots', 'Slots')}</Text>
+          <Text size="xs" weight={500}>{t('lb_props_slots', 'Layers')}</Text>
           <Text size="sm" weight={500}>{slotCount}</Text>
         </Box>
         <Box>
@@ -308,7 +308,7 @@ export function LayoutBuilderPropertiesPanel(props: IDockviewPanelProps) {
           }}
           fullWidth
         >
-          {t('lb_props_add_slot', 'Add Slot')}
+          {t('lb_props_add_slot', 'Add Layer')}
         </Button>
         {recentActions.length > 0 && (
           <>

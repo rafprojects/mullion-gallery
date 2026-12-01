@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act } from './test/test-utils';
+import { render, screen, fireEvent, act, within } from './test/test-utils';
 import App from './App';
 
 const campaignResponse = {
@@ -94,7 +94,8 @@ describe('App', () => {
     const menuBtn = await screen.findByRole('button', { name: 'Admin menu' });
     fireEvent.click(menuBtn);
 
-    expect(await screen.findByText('Sign in to access private campaigns.')).toBeInTheDocument();
+    // The Admin button carries the line too, as its description (P81-I, I1); this is the menu's own.
+    expect(within(await screen.findByRole('menu')).getByText('Sign in to access private campaigns.')).toBeInTheDocument();
     expect(await screen.findByRole('menuitem', { name: 'Sign in' })).toBeInTheDocument();
   });
 

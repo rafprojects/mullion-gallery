@@ -9,9 +9,9 @@ import { HistoryList } from './HistoryList';
 import type { HistoryEntry } from './BuilderHistoryDropdown';
 
 const ENTRIES: HistoryEntry[] = [
-  { id: 'h1', label: 'Add slot', timestamp: 1_000 },
+  { id: 'h1', label: 'Add layer', timestamp: 1_000 },
   { id: 'h2', label: 'Rename template', timestamp: 2_000 },
-  { id: 'h3', label: 'Move slot', timestamp: 3_000 },
+  { id: 'h3', label: 'Move layer', timestamp: 3_000 },
 ];
 
 function renderList(currentIndex: number, onJump = vi.fn()) {
@@ -25,7 +25,7 @@ describe('HistoryList (P81-B)', () => {
   it('lists the newest entry first and the initial state last', () => {
     renderList(2);
     const names = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual(['Jump to: Move slot', 'Jump to: Rename template', 'Jump to: Add slot', 'Jump to initial state']);
+    expect(names).toEqual(['Jump to: Move layer', 'Jump to: Rename template', 'Jump to: Add layer', 'Jump to initial state']);
   });
 
   it('reports the current entry as the current step, and no other', () => {
@@ -51,8 +51,8 @@ describe('HistoryList (P81-B)', () => {
 
   it('draws an undone entry\'s label in the muted ink, and a live one in the text ink', () => {
     renderList(0);
-    expect(screen.getByText('Move slot')).toHaveAttribute('data-mullion-tone', 'muted');
-    expect(screen.getByText('Add slot')).not.toHaveAttribute('data-mullion-tone', 'muted');
+    expect(screen.getByText('Move layer')).toHaveAttribute('data-mullion-tone', 'muted');
+    expect(screen.getByText('Add layer')).not.toHaveAttribute('data-mullion-tone', 'muted');
   });
 
   it('draws the initial state without a bin, since the row clears nothing', () => {

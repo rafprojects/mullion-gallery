@@ -30,7 +30,7 @@ test('AC2: the stale-tab warning stays until its close is pressed', async ({ con
   await openBuilder(second);
 
   await first.bringToFront();
-  await first.getByRole('button', { name: 'Add Slot' }).last().click();
+  await first.getByRole('button', { name: 'Add Layer' }).last().click();
   const saved = first.waitForResponse((r) => r.url().includes('/admin/layout-templates/') && r.request().method() === 'PUT');
   await first.getByRole('button', { name: 'Save', exact: true }).click();
   expect((await saved).status()).toBe(200);

@@ -29,23 +29,23 @@ const SECTIONS: Array<{ hkey: string; heading: string; rows: ShortcutRow[] }> = 
   {
     hkey: 'lb_bksc_h_selection', heading: 'Selection',
     rows: [
-      { keys: ['Delete'], dkey: 'lb_bksc_remove', description: 'Remove selected slot(s)' },
+      { keys: ['Delete'], dkey: 'lb_bksc_remove', description: 'Remove selected layer(s)' },
       { keys: ['Escape'], dkey: 'lb_bksc_deselect', description: 'Deselect all' },
-      { keys: ['Ctrl / ⌘', 'D'], dkey: 'lb_bksc_duplicate', description: 'Duplicate selected slot(s)' },
-      { keys: ['Ctrl / ⌘', 'C'], dkey: 'lb_bksc_copy', description: 'Copy selected slot(s)' },
-      { keys: ['Ctrl / ⌘', 'V'], dkey: 'lb_bksc_paste', description: 'Paste slot(s)' },
+      { keys: ['Ctrl / ⌘', 'D'], dkey: 'lb_bksc_duplicate', description: 'Duplicate selected layer(s)' },
+      { keys: ['Ctrl / ⌘', 'C'], dkey: 'lb_bksc_copy', description: 'Copy selected layer(s)' },
+      { keys: ['Ctrl / ⌘', 'V'], dkey: 'lb_bksc_paste', description: 'Paste layer(s)' },
       { keys: ['Ctrl / ⌘', 'G'], dkey: 'lb_bksc_group', description: 'Group selected (2+) · or select all in group when already grouped' },
       { keys: ['Ctrl / ⌘', 'Shift', 'G'], dkey: 'lb_bksc_ungroup', description: 'Ungroup selected group' },
-      { keys: ['Ctrl / ⌘', 'click'], dkey: 'lb_bksc_toggle', description: 'Toggle slot in selection (layers panel)' },
+      { keys: ['Ctrl / ⌘', 'click'], dkey: 'lb_bksc_toggle', description: 'Toggle layer in selection (layers panel)' },
       { keys: ['Shift', 'click'], dkey: 'lb_bksc_range', description: 'Range select (layers panel)' },
     ],
   },
   {
     hkey: 'lb_bksc_h_nudge', heading: 'Nudge',
     rows: [
-      { keys: ['↑ ↓ ← →'], dkey: 'lb_bksc_nudge1', description: 'Move selected slot 1%' },
-      { keys: ['Shift', '↑ ↓ ← →'], dkey: 'lb_bksc_nudge10', description: 'Move selected slot 10% (large)' },
-      { keys: ['Alt', '↑ ↓ ← →'], dkey: 'lb_bksc_nudge01', description: 'Move selected slot 0.1% (fine)' },
+      { keys: ['↑ ↓ ← →'], dkey: 'lb_bksc_nudge1', description: 'Move selected layer 1%' },
+      { keys: ['Shift', '↑ ↓ ← →'], dkey: 'lb_bksc_nudge10', description: 'Move selected layer 10% (large)' },
+      { keys: ['Alt', '↑ ↓ ← →'], dkey: 'lb_bksc_nudge01', description: 'Move selected layer 0.1% (fine)' },
     ],
   },
   {
@@ -60,7 +60,7 @@ const SECTIONS: Array<{ hkey: string; heading: string; rows: ShortcutRow[] }> = 
   {
     hkey: 'lb_bksc_h_canvas', heading: 'Canvas',
     rows: [
-      { keys: ['N'], dkey: 'lb_bksc_add_slot', description: 'Add new slot' },
+      { keys: ['N'], dkey: 'lb_bksc_add_slot', description: 'Add new layer' },
       { keys: ['H'], dkey: 'lb_bksc_hand', description: 'Toggle hand / pan tool' },
       { keys: ['V'], dkey: 'lb_bksc_select', description: 'Return to select tool' },
       { keys: ['F'], dkey: 'lb_bksc_fit', description: 'Fit canvas to viewport' },

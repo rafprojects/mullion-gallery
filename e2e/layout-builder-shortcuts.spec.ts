@@ -11,12 +11,12 @@ import { openBuilder, addSlots } from './helpers/layoutBuilder';
 test.describe.configure({ timeout: 180_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
 
-const slotImg = (page: Page, n: number) => page.getByRole('img', { name: new RegExp(`^Slot ${n}:`) });
+const slotImg = (page: Page, n: number) => page.getByRole('img', { name: new RegExp(`^Layer ${n}:`) });
 const undoButton = (page: Page) => page.locator('[data-lb-header]').getByRole('button', { name: 'Undo' });
 
 /** The Layers rows' names, top of the stack first. */
 async function layerOrder(page: Page) {
-  const names = await page.locator('[data-layer-id]').evaluateAll((rows) => rows.map((r) => (r.textContent ?? '').match(/Media Layer \d+/)?.[0] ?? ''));
+  const names = await page.locator('[data-layer-id]').evaluateAll((rows) => rows.map((r) => (r.textContent ?? '').match(/^Layer \d+/)?.[0] ?? ''));
   return names.filter(Boolean);
 }
 

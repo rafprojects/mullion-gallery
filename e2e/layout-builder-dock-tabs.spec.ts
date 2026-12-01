@@ -68,15 +68,15 @@ test('one Tab leaves the tab row', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Close media panel' })).toBeFocused();
 });
 
-// [P81-B] Found with the footer answers: "Add Slot" in the Canvas view goes as it adds the slot, since the panel turns to
+// [P81-B] Found with the footer answers: "Add Layer" in the Canvas view goes as it adds the slot, since the panel turns to
 // the new slot, and focus fell to the builder's dialog itself. It now lands in the new slot's Name field (designer,
 // 2026-11-05), and "Keep editing" hands focus back where it was.
-test('after Add Slot, focus is in the new slot\'s Name, and Keep editing hands focus back', async ({ page }) => {
+test('after Add Layer, focus is in the new slot\'s Name, and Keep editing hands focus back', async ({ page }) => {
   await openBuilder(page);
-  const add = page.getByRole('tabpanel', { name: /^Properties/ }).getByRole('button', { name: 'Add Slot' });
+  const add = page.getByRole('tabpanel', { name: /^Properties/ }).getByRole('button', { name: 'Add Layer' });
   await add.focus();
   await page.keyboard.press('Enter');
-  const name = page.getByRole('tabpanel', { name: 'Properties · Slot' }).getByRole('textbox', { name: 'Name', exact: true });
+  const name = page.getByRole('tabpanel', { name: 'Properties · Layer' }).getByRole('textbox', { name: 'Name', exact: true });
   await expect(name).toBeFocused();
   await page.keyboard.type('Hero');
   await expect(name).toHaveValue('Hero');

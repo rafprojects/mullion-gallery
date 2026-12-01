@@ -425,7 +425,7 @@ export function useLayoutBuilderState(
         y: offsetY,
         zIndex: slotCount + 1,
       });
-    }, 'Add slot');
+    }, 'Add layer');
     setSelectedSlotIds(new Set([newId]));
     return newId;
   }, [mutate]);
@@ -435,7 +435,7 @@ export function useLayoutBuilderState(
       const idSet = new Set(ids);
       mutate((d) => {
         d.slots = d.slots.filter((s) => !idSet.has(s.id));
-      }, ids.length > 1 ? 'Remove slots' : 'Remove slot');
+      }, ids.length > 1 ? 'Remove layers' : 'Remove layer');
       setSelectedSlotIds((prev) => {
         const next = new Set(prev);
         for (const id of ids) next.delete(id);
@@ -466,7 +466,7 @@ export function useLayoutBuilderState(
         for (const clone of clones) {
           d.slots.push({ ...clone, zIndex: ++z });
         }
-      }, clones.length > 1 ? 'Duplicate slots' : 'Duplicate slot');
+      }, clones.length > 1 ? 'Duplicate layers' : 'Duplicate layer');
       setSelectedSlotIds(new Set(newIds));
     },
     [mutate, template.slots],
@@ -511,7 +511,7 @@ export function useLayoutBuilderState(
       for (const clone of clones) {
         d.slots.push({ ...clone, zIndex: ++z });
       }
-    }, clones.length > 1 ? 'Paste slots' : 'Paste slot');
+    }, clones.length > 1 ? 'Paste layers' : 'Paste layer');
     setSelectedSlotIds(new Set(newIds));
     return newIds;
   }, [mutate]);
@@ -561,7 +561,7 @@ export function useLayoutBuilderState(
             x: Math.max(0, Math.min(100 - effectiveWidth, x)),
             y: Math.max(0, Math.min(100 - effectiveHeight, y)),
           };
-        }, `Move slot (${activeBreakpoint})`);
+        }, `Move layer (${activeBreakpoint})`);
       } else {
         mutate((d) => {
           const slot = d.slots.find((s) => s.id === id);
@@ -569,7 +569,7 @@ export function useLayoutBuilderState(
             slot.x = Math.max(0, Math.min(100 - slot.width, x));
             slot.y = Math.max(0, Math.min(100 - slot.height, y));
           }
-        }, 'Move slot');
+        }, 'Move layer');
       }
     },
     [mutate, activeBreakpoint],
@@ -585,7 +585,7 @@ export function useLayoutBuilderState(
             ...(d.breakpointOverrides[activeBreakpoint]![id] ?? {}),
             x, y, width, height,
           };
-        }, `Resize slot (${activeBreakpoint})`);
+        }, `Resize layer (${activeBreakpoint})`);
       } else {
         mutate((d) => {
           const slot = d.slots.find((s) => s.id === id);
@@ -595,7 +595,7 @@ export function useLayoutBuilderState(
             slot.width = width;
             slot.height = height;
           }
-        }, 'Resize slot');
+        }, 'Resize layer');
       }
     },
     [mutate, activeBreakpoint],
@@ -637,12 +637,12 @@ export function useLayoutBuilderState(
             ...(overrideUpdates as SlotBreakpointOverrides),
           };
         }
-      }, activeBreakpoint === 'desktop' ? 'Update slot' : `Update slot (${activeBreakpoint})`),
+      }, activeBreakpoint === 'desktop' ? 'Update layer' : `Update layer (${activeBreakpoint})`),
     [mutate, activeBreakpoint],
   );
 
   const updateSlots = useCallback(
-    (updatesById: Record<string, Partial<LayoutSlot>>, label = 'Update slots') => {
+    (updatesById: Record<string, Partial<LayoutSlot>>, label = 'Update layers') => {
       const slotIds = Object.keys(updatesById);
       if (slotIds.length === 0) return;
 
@@ -708,7 +708,7 @@ export function useLayoutBuilderState(
               y: Math.max(0, Math.min(100 - effectiveHeight, effectiveY + dy)),
             };
           }
-        }, `Nudge slot (${activeBreakpoint})`);
+        }, `Nudge layer (${activeBreakpoint})`);
       } else {
         mutate((d) => {
           const idSet = new Set(ids);
@@ -718,7 +718,7 @@ export function useLayoutBuilderState(
               slot.y = Math.max(0, Math.min(100 - slot.height, slot.y + dy));
             }
           }
-        }, 'Nudge slot');
+        }, 'Nudge layer');
       }
     },
     [mutate, activeBreakpoint],
@@ -746,7 +746,7 @@ export function useLayoutBuilderState(
           slot.mediaAttachmentId = undefined;
           slot.mediaUrl = undefined;
         }
-      }, 'Clear slot media'),
+      }, 'Clear layer media'),
     [mutate],
   );
 
@@ -777,7 +777,7 @@ export function useLayoutBuilderState(
       mutate((d) => {
         const slot = d.slots.find((s) => s.id === id);
         if (slot) slot.name = name;
-      }, 'Rename slot'),
+      }, 'Rename layer'),
     [mutate],
   );
 
@@ -811,7 +811,7 @@ export function useLayoutBuilderState(
           ...existing,
           visible: !effectiveVisible,
         };
-      }, activeBreakpoint === 'desktop' ? 'Toggle slot visibility' : `Toggle visibility (${activeBreakpoint})`),
+      }, activeBreakpoint === 'desktop' ? 'Toggle layer visibility' : `Toggle visibility (${activeBreakpoint})`),
     [mutate, activeBreakpoint],
   );
 
@@ -829,7 +829,7 @@ export function useLayoutBuilderState(
       mutate((d) => {
         const slot = d.slots.find((s) => s.id === id);
         if (slot) slot.locked = !(slot.locked ?? false);
-      }, 'Toggle slot lock'),
+      }, 'Toggle layer lock'),
     [mutate],
   );
 

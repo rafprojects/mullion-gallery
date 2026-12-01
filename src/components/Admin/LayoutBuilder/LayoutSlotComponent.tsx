@@ -514,10 +514,10 @@ export function LayoutSlotComponent({
   const mediaName = mediaItem ? mediaItem.caption || mediaItem.title || mediaItem.url.split('/').pop() || '' : '';
   // [P81-B] One translated string each; "Slot 1:" and the state were English template text around it.
   const slotName = broken
-    ? t('lb_slot_name_missing', 'Slot {{n}}: {{name}}, not found', { n: index + 1, name: mediaName })
+    ? t('lb_slot_name_missing', 'Layer {{n}}: {{name}}, not found', { n: index + 1, name: mediaName })
     : mediaItem?.url
-      ? t('lb_slot_name_assigned', 'Slot {{n}}: assigned', { n: index + 1 })
-      : t('lb_slot_name_empty', 'Slot {{n}}: empty', { n: index + 1 });
+      ? t('lb_slot_name_assigned', 'Layer {{n}}: assigned', { n: index + 1 })
+      : t('lb_slot_name_empty', 'Layer {{n}}: empty', { n: index + 1 });
   const markFailed = () => { if (mediaItem?.url) setFailedUrl(mediaItem.url); };
   // Told to the rest of the builder, so the Layers row shows what a covered slot cannot (designer, 2026-11-04).
   const { report } = useMissingMedia();

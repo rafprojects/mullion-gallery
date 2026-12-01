@@ -53,7 +53,7 @@ export function AutoGridDialog({ opened, onClose, onGenerate, hasExistingSlots =
 
         {hasExistingSlots && (
           <Switch
-            label={t('lb_grid_replace', 'Replace existing slots')}
+            label={t('lb_grid_replace', 'Replace existing layers')}
             checked={replace}
             onChange={(checked) => setReplace(checked)}
           />
@@ -62,7 +62,7 @@ export function AutoGridDialog({ opened, onClose, onGenerate, hasExistingSlots =
         {/* Live preview — same geometry as generation */}
         <div>
           <Text size="xs" tone="muted" style={{ marginBottom: uiRem(0.25) }}>
-            {t('lb_grid_preview', 'Preview ({{count}} slot)', { count: cells.length })}
+            {t('lb_grid_preview', 'Preview ({{count}} layer)', { count: cells.length })}
           </Text>
           <div
             style={{

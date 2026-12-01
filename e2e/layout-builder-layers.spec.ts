@@ -34,9 +34,9 @@ async function tokenColor(el: Locator, token: string) {
 test('the rows are one tab stop; the arrows move focus without selecting or moving a slot', async ({ page }) => {
   await openBuilder(page);
   await addSlots(page, 3);
-  const third = row(page, 'Media Layer 3');
+  const third = row(page, 'Layer 3');
   await expect(third, 'the last slot added is selected').toHaveAttribute('aria-selected', 'true');
-  const slotBox = async () => (await page.getByRole('img', { name: /^Slot 3:/ }).boundingBox())!;
+  const slotBox = async () => (await page.getByRole('img', { name: /^Layer 3:/ }).boundingBox())!;
   const before = await slotBox();
 
   await page.getByRole('textbox', { name: /Filter layers/ }).focus();
@@ -44,7 +44,7 @@ test('the rows are one tab stop; the arrows move focus without selecting or movi
   await expect(third, 'Tab lands on the selected row').toBeFocused();
 
   await page.keyboard.press('ArrowDown');
-  const second = row(page, 'Media Layer 2');
+  const second = row(page, 'Layer 2');
   await expect(second).toBeFocused();
   await expect(third, 'focus moved, the selection did not').toHaveAttribute('aria-selected', 'true');
   await expect(second).toHaveAttribute('aria-selected', 'false');
@@ -61,40 +61,40 @@ test('the rows are one tab stop; the arrows move focus without selecting or movi
 test('the right arrow reaches the actions, F2 renames, and focus comes back to the row', async ({ page }) => {
   await openBuilder(page);
   await addSlots(page, 2);
-  const first = row(page, 'Media Layer 1');
+  const first = row(page, 'Layer 1');
   await first.click();
   await first.focus();
   await page.keyboard.press('ArrowRight');
   await expect(first.getByRole('button', { name: 'Hide layer' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
-  await expect(row(page, 'Media Layer 1, Locked'), 'the lock is pressed from the keyboard').toBeVisible();
+  await expect(row(page, 'Layer 1, media, Locked'), 'the lock is pressed from the keyboard').toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
-  await expect(row(page, 'Media Layer 1, Locked')).toBeFocused();
+  await expect(row(page, 'Layer 1, media, Locked')).toBeFocused();
 
   await page.keyboard.press('F2');
   const field = page.getByRole('textbox', { name: 'Layer name' });
   await expect(field).toBeFocused();
   await field.fill('Hero');
   await page.keyboard.press('Enter');
-  await expect(row(page, 'Hero, Locked')).toBeFocused();
+  await expect(row(page, 'Hero, media, Locked')).toBeFocused();
 });
 
 // [P81-B] Designer, 2026-11-04: the names were cut to "Media L…" because the four icons always took the row's width.
 test('actions show on hover and focus; active states always show; the delete is neutral', async ({ page }) => {
   await openBuilder(page);
   await addSlots(page, 2);
-  const first = row(page, 'Media Layer 1');
-  const second = row(page, 'Media Layer 2');
+  const first = row(page, 'Layer 1');
+  const second = row(page, 'Layer 2');
   await first.hover();
   await first.getByRole('button', { name: 'Lock layer' }).click();
   await page.mouse.move(700, 450);
-  await expect(row(page, 'Media Layer 1, Locked').getByRole('button', { name: 'Hide layer' }),
+  await expect(row(page, 'Layer 1, media, Locked').getByRole('button', { name: 'Hide layer' }),
     'a click leaves no actions behind once the pointer goes').toBeHidden();
   await page.getByRole('textbox', { name: /Filter layers/ }).focus();
 
-  const locked = row(page, 'Media Layer 1, Locked');
+  const locked = row(page, 'Layer 1, media, Locked');
   await expect(locked.getByRole('button', { name: 'Unlock layer' }), 'an active state always shows').toBeVisible();
   await expect(locked.getByRole('button', { name: 'Hide layer' })).toBeHidden();
   await expect(second.getByRole('button', { name: 'Delete layer' })).toBeHidden();
@@ -104,7 +104,7 @@ test('actions show on hover and focus; active states always show; the delete is 
   await expect(del).toBeVisible();
   await page.mouse.move(700, 450);
   await expect(del).toBeHidden();
-  // Media Layer 2 is selected, so Tab from the filter field lands on it.
+  // Layer 2 is selected, so Tab from the filter field lands on it.
   await page.getByRole('textbox', { name: /Filter layers/ }).focus();
   await page.keyboard.press('Tab');
   await expect(second).toBeFocused();
@@ -114,14 +114,14 @@ test('actions show on hover and focus; active states always show; the delete is 
 
   // With the actions away, the name has the row's width.
   await page.getByRole('textbox', { name: /Filter layers/ }).focus();
-  const name = second.getByText('Media Layer 2', { exact: true });
+  const name = second.getByText('Layer 2', { exact: true });
   expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth), 'the name is not cut').toBe(true);
 });
 
 test('the selected row takes the rail and primary-text, on no ground of its own', async ({ page }) => {
   await openBuilder(page);
   await addSlots(page, 2);
-  const selected = row(page, 'Media Layer 2');
+  const selected = row(page, 'Layer 2');
   await expect(selected).toHaveAttribute('aria-selected', 'true');
   await page.mouse.move(700, 450);
   const [stroke, primaryText] = [
@@ -174,8 +174,8 @@ test('a group row has a layer row\'s controls, renames from its menu, and delete
   await openBuilder(page);
   await addSlots(page, 3);
   const rows = page.locator('[data-layer-id]');
-  await rows.filter({ hasText: 'Media Layer 1' }).first().click();
-  await rows.filter({ hasText: 'Media Layer 2' }).first().click({ modifiers: ['Control'] });
+  await rows.filter({ hasText: 'Layer 1' }).first().click();
+  await rows.filter({ hasText: 'Layer 2' }).first().click({ modifiers: ['Control'] });
   await page.keyboard.press('Control+g');
   const group = tree(page).getByRole('row', { name: /^Group/ });
   await group.hover();
@@ -188,11 +188,11 @@ test('a group row has a layer row\'s controls, renames from its menu, and delete
   await expect(tree(page).getByRole('row', { name: 'Group, Hidden' }).getByRole('button', { name: 'Show group' })).toBeVisible();
   // Its members are hidden with it: muted names, and no crossed eye of their own (designer, 2026-11-05). Selected rows
   // keep the selection's ink, so the selection moves to the third slot first.
-  await rows.filter({ hasText: 'Media Layer 3' }).first().click();
+  await rows.filter({ hasText: 'Layer 3' }).first().click();
   await page.mouse.move(700, 450);
-  const member = tree(page).getByRole('row', { name: 'Media Layer 2, Hidden with its group' });
+  const member = tree(page).getByRole('row', { name: 'Layer 2, media, Hidden with its group' });
   const muted = await tokenColor(member, '--mullion-color-text-muted');
-  expect(await member.getByText('Media Layer 2', { exact: true }).evaluate((el) => getComputedStyle(el).color)).toBe(muted);
+  expect(await member.getByText('Layer 2', { exact: true }).evaluate((el) => getComputedStyle(el).color)).toBe(muted);
   await expect(member.getByRole('button', { name: 'Hide layer' })).toBeHidden();
 
   // Rename from the menu: focus goes to the field, not back to the menu's button.
@@ -211,10 +211,10 @@ test('a group row has a layer row\'s controls, renames from its menu, and delete
   await renamed.hover();
   await renamed.getByRole('button', { name: 'Delete group' }).click();
   await expect(renamed).toHaveCount(0);
-  await expect(page.getByRole('img', { name: /^Slot \d:/ })).toHaveCount(1);
+  await expect(page.getByRole('img', { name: /^Layer \d:/ })).toHaveCount(1);
   await page.locator('[data-lb-header]').getByRole('button', { name: 'Undo' }).click();
   await expect(tree(page).getByRole('row', { name: 'Header, Hidden' })).toBeVisible();
-  await expect(page.getByRole('img', { name: /^Slot \d:/ })).toHaveCount(3);
+  await expect(page.getByRole('img', { name: /^Layer \d:/ })).toHaveCount(3);
 });
 
 // P81-I, I17: the row's options menu chased the pointer. The trigger shows only while its row is hovered, so moving
@@ -224,7 +224,7 @@ test('a row\'s options menu stays put while the pointer travels to an item, and 
   await openBuilder(page);
   await addSlots(page, 4);
   const rows = page.locator('[data-layer-id]');
-  const target = rows.filter({ hasText: 'Media Layer 2' }).first();
+  const target = rows.filter({ hasText: 'Layer 2' }).first();
   await target.hover();
   await target.getByRole('button', { name: /options/i }).click();
   const menu = page.getByRole('menu').last();
@@ -245,7 +245,7 @@ test('a row\'s options menu stays put while the pointer travels to an item, and 
   expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y), 'the menu moved under the pointer').toBeLessThan(2);
   await item.click();
   await expect(menu).toBeHidden();
-  await expect(rows.filter({ hasNotText: 'Background' }).last(), 'the item took effect: the layer went to the back').toContainText('Media Layer 2');
+  await expect(rows.filter({ hasNotText: 'Background' }).last(), 'the item took effect: the layer went to the back').toContainText('Layer 2');
 });
 
 // P81-I, I16: with NVDA, Right Arrow on a group's row never reached its buttons, though it did on a layer's row.
@@ -253,8 +253,8 @@ test('Right Arrow on an expanded group\'s row moves into its buttons, as on a la
   await openBuilder(page);
   await addSlots(page, 3);
   const rows = page.locator('[data-layer-id]');
-  await rows.filter({ hasText: 'Media Layer 1' }).first().click();
-  await rows.filter({ hasText: 'Media Layer 2' }).first().click({ modifiers: ['Control'] });
+  await rows.filter({ hasText: 'Layer 1' }).first().click();
+  await rows.filter({ hasText: 'Layer 2' }).first().click({ modifiers: ['Control'] });
   await page.keyboard.press('Control+g');
   const group = tree(page).getByRole('row', { name: /^Group/ });
   await group.focus();
@@ -272,7 +272,7 @@ test('Right Arrow on an expanded group\'s row moves into its buttons, as on a la
 test('Right Arrow reaches a row\'s buttons after the row was focused by a click', async ({ page }) => {
   await openBuilder(page);
   await addSlots(page, 2);
-  const layer = tree(page).getByRole('row', { name: /^Media Layer 1/ });
+  const layer = tree(page).getByRole('row', { name: /^Layer 1, media/ });
   await layer.click();
   await page.mouse.move(700, 450);
   await expect(layer).toBeFocused();

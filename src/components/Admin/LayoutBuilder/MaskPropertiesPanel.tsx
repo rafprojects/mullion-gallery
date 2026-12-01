@@ -81,7 +81,7 @@ export function MaskPropertiesPanel({
     return (
       <Stack gap="xs" padding={4}>
         <Text size="xs" tone="muted">
-          {t('lb_mask_no_mask', 'No mask layer on this slot. Add a mask from the Layers panel first.')}
+          {t('lb_mask_no_mask', 'This layer has no mask. Add a mask from the Layers panel first.')}
         </Text>
       </Stack>
     );
@@ -187,7 +187,7 @@ export function MaskPropertiesPanel({
             leftSection={<IconFocusCentered size={12} />}
             onClick={() => setMask({ x: 0, y: 0, width: 100, height: 100 })}
           >
-            {t('lb_mask_autofit', 'Auto-fit to slot')}
+            {t('lb_mask_autofit', 'Auto-fit to layer')}
           </Button>
 
           {/* ── Feather ── */}

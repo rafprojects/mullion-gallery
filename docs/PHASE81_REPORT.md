@@ -2441,6 +2441,8 @@ Two faults of the dev site, not the product, kept a dozen items from running. Pr
 | I22 | AP2 (R9; a browser probe 2026-11-30) | The campaign ZIP export never produces a file. WP-Cron builds the job, `ZipArchive::close()` fails with "Failure to create temporary file: No such file or directory" because `uploads/mullion-exports/` is never created, and `build_zip()` does not check `close()`, so the job reads "complete" and the download answers 404 "Export file not found". Apache's log shows the same on 2026-11-22, when uploads worked, so it is not the dev site's write fault; why the folder is not created is still to find. Two faults: the build, and a failed build reported as complete. |
 | I23 | The devsite suite (found 2026-11-30) | Its cleanup deletes attachments with WP-CLI, which runs as the user and cannot remove files the web server wrote, so each upload run leaves its photos in `uploads/2026/11` (63 so far). |
 | I24 | UP2 (found by `upload-dialogs.spec.ts`, 2026-11-30) | Manage Media, closed while its upload runs, reports a successful finish through the page's message line (`handleAdminNotify`, `actionMessage` in `App.tsx`), which sits behind the open campaign viewer; the other three dialogs raise a toast ("3 files added", "Upload complete"). The success branch in `useExternalMediaModal.ts` toasts only when files are left. |
+| I25 | I19's test (found 2026-11-30) | With other spec files running alongside, the "Center on new layer" test fails every time: the centring is asked for with a valid zoom handle (logged), no re-fit follows, and the view does not move, with `zoomToElement` or a plain `setTransform` alike. Alone, three times in a row, and within its own file, it passes. Unexplained; to investigate before relying on full parallel runs. |
+| I26 | `LayoutBuilderGallery.tsx:789` (found translating I20) | `layout_empty_slots` makes its plural by adding an English "s" (`{{suffix}}`), which no other language can use; German, Russian and Chinese drop it. It wants a plural entry. |
 
 ### The causes found (2026-11-30)
 
@@ -2496,8 +2498,9 @@ Each fix with a test seen failing first, in the order built. The browser tests r
 | I9 | A touch on a resize handle reaches it and starts no drag | real touch through `Input.dispatchTouchEvent`: the slot moved 48px before | ced08aee |
 | I10 | A cancelled touch drag is ended where it was cancelled | the same, with `touchCancel`: the slot jumped to the tap before | ba66a392 |
 | I4, I11 | Checks rewritten to the tooltip rule | | 76cbbe77 |
+| I20 | "Layer" in place of "slot" in every builder string, layout count and history label; "Layer N" for every kind, each counted on its own, with the kind spoken after the name; the background its own icon. 79 strings in five locales, drafted from their existing translations and reviewed | the full unit suite (4,935) and the builder specs | (this commit) |
 
-I22's code is written with its PHPUnit test, unrun: wp-env cannot create a network while the user's VPN routes every address. I6, I20 and I21 are next.
+I22's code is written with its PHPUnit test, unrun: wp-env cannot create a network while the user's VPN routes every address. I6 and I21 are next.
 
 ### Still to run by hand
 

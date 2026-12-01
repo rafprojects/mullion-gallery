@@ -202,7 +202,7 @@ export function GraphicLayerPropertiesPanel({
   const { t } = useTranslation('mullion');
   const shapeOptions = SHAPE_OPTIONS.map((o) => ({ value: o.value, label: t(`lb_slot_shape_${o.value}`, o.label) }));
   const blendOptions = BLEND_MODE_OPTIONS.map((o) => ({ value: o.value, label: t(`lb_slot_blend_${o.value}`, o.label) }));
-  const displayName = overlay.name || t('lb_gl_default_name', 'Graphic Layer {{index}}', { index: overlayIndex });
+  const displayName = overlay.name || t('lb_gl_default_name', 'Layer {{index}}', { index: overlayIndex });
   const [nameValue, setNameValue] = useState(displayName);
 
   // Inline confirm state for the destructive Remove action

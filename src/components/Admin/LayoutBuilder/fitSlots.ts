@@ -19,12 +19,12 @@ export const BREAKPOINT_EDIT_WIDTHS: Record<ResponsiveBreakpoint, number | null>
  */
 export function fitSlotsLabel(t: Translate, breakpoint: ResponsiveBreakpoint, hasSelection: boolean): string {
   if (breakpoint === 'desktop') {
-    return hasSelection ? t('lb_fit_sel_canvas', 'Fit selection to canvas') : t('lb_fit_all_canvas', 'Fit all slots to canvas');
+    return hasSelection ? t('lb_fit_sel_canvas', 'Fit selection to canvas') : t('lb_fit_all_canvas', 'Fit all layers to canvas');
   }
   const bp = t(`admin_bp_${breakpoint}`, breakpoint.charAt(0).toUpperCase() + breakpoint.slice(1));
   return hasSelection
     ? t('lb_fit_sel_bp', 'Fit selection to {{bp}}', { bp })
-    : t('lb_fit_all_bp', 'Fit all slots to {{bp}}', { bp });
+    : t('lb_fit_all_bp', 'Fit all layers to {{bp}}', { bp });
 }
 
 /** The band slots are fitted into, as canvas percentages: the whole canvas, or the device's width centred in it. */
@@ -60,9 +60,9 @@ export function useFitSlots(builder: UseLayoutBuilderReturn, announce: (message:
       : t('lb_canvas_where_vp', '{{bp}} viewport', { bp: t(`admin_bp_${breakpoint}`, breakpoint) });
     if (Object.keys(updates).length > 0) {
       builder.updateSlots(updates, label);
-      announce(t('lb_canvas_ann_fit', 'Fit {{count}} slot into the {{where}}', { count: target.length, where }));
+      announce(t('lb_canvas_ann_fit', 'Fit {{count}} layer into the {{where}}', { count: target.length, where }));
     } else {
-      announce(t('lb_canvas_ann_already_fit', 'Slots already fit the {{where}}', { where }));
+      announce(t('lb_canvas_ann_already_fit', 'Layers already fit the {{where}}', { where }));
     }
   }, [builder, breakpoint, label, announce, t]);
   return { label, run, disabled: builder.template.slots.length === 0 };

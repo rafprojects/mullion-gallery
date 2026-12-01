@@ -578,7 +578,7 @@ msgstr "Ver {{title}} en el visor"
 
 #: includes/i18n/class-mullion-frontend-strings.php:119
 msgid "media"
-msgstr "medios"
+msgstr "multimedia"
 
 
 
@@ -10919,3 +10919,207 @@ msgstr "Centrar la capa nueva"
 
 msgid "Press L to lock, Delete to remove."
 msgstr "Pulse L para bloquear y Supr para eliminar."
+
+msgid "{{count}} media item has no layer, so it won't be displayed."
+msgid_plural "{{count}} media items have no layer, so they won't be displayed."
+msgstr[0] "{{count}} elemento multimedia no tiene capa, por lo que no se mostrará."
+msgstr[1] "{{count}} elementos multimedia no tienen capa, por lo que no se mostrarán."
+
+msgid "{{count}} layer has no media, so it will appear as a placeholder."
+msgid_plural "{{count}} layers have no media, so they will appear as placeholders."
+msgstr[0] "{{count}} capa no tiene medios, por lo que aparecerá como marcador de posición."
+msgstr[1] "{{count}} capas no tienen medios, por lo que aparecerán como marcadores de posición."
+
+msgid "Layer assignment info"
+msgstr "Información de asignación de capas"
+
+msgid "Empty (no media remaining): layer{{suffix}} {{summary}}"
+msgstr "Vacías (sin medios restantes): capa{{suffix}} {{summary}}"
+
+msgid "{{name}} ({{count}} layer)"
+msgid_plural "{{name}} ({{count}} layers)"
+msgstr[0] "{{name}} ({{count}} capa)"
+msgstr[1] "{{name}} ({{count}} capas)"
+
+msgid "The template whose layers define the positioned containers for campaign cards."
+msgstr "La plantilla cuyas capas definen los contenedores posicionados para las tarjetas de campaña."
+
+msgid "Fallback glow color for layers using Hover = Glow when the layer does not override it."
+msgstr "Color de resplandor de reserva para las capas que usan Pasar el ratón = Resplandor cuando la capa no lo anula."
+
+msgid "Fallback glow radius for layers using Hover = Glow when the layer does not override it."
+msgstr "Radio de resplandor de reserva para las capas que usan Pasar el ratón = Resplandor cuando la capa no lo anula."
+
+msgid "{{count}} layer"
+msgid_plural "{{count}} layers"
+msgstr[0] "{{count}} capa"
+msgstr[1] "{{count}} capas"
+
+msgid "Layer {{n}}: {{name}}, not found"
+msgstr "Capa {{n}}: {{name}}, no encontrado"
+
+msgid "Layer {{n}}: assigned"
+msgstr "Capa {{n}}: asignada"
+
+msgid "Layer {{n}}: empty"
+msgstr "Capa {{n}}: vacía"
+
+msgid "Layer"
+msgstr "Capa"
+
+msgid "Layer opacity"
+msgstr "Opacidad de la capa"
+
+msgid "Image fit and focal point settings do not apply in listing mode — layers act as positioned containers for campaign cards."
+msgstr "Los ajustes de ajuste de imagen y punto focal no se aplican en modo listado — las capas actúan como contenedores posicionados para las tarjetas de campaña."
+
+msgid "This layer has no mask. Add a mask from the Layers panel first."
+msgstr "Esta capa no tiene máscara. Añada primero una máscara desde el panel Capas."
+
+msgid "Auto-fit to layer"
+msgstr "Ajustar automáticamente a la capa"
+
+msgid "Add Layer"
+msgstr "Añadir capa"
+
+msgid "New layer added at cursor position"
+msgstr "Nueva capa añadida en la posición del cursor"
+
+msgid "New layer created with assigned media"
+msgstr "Nueva capa creada con el medio asignado"
+
+msgid "Fit {{count}} layer into the {{where}}"
+msgid_plural "Fit {{count}} layers into the {{where}}"
+msgstr[0] "Ajustar {{count}} capa en {{where}}"
+msgstr[1] "Ajustar {{count}} capas en {{where}}"
+
+msgid "Layers already fit the {{where}}"
+msgstr "Las capas ya caben en {{where}}"
+
+msgid "Fit all layers to canvas"
+msgstr "Ajustar todas las capas al lienzo"
+
+msgid "Fit all layers to {{bp}}"
+msgstr "Ajustar todas las capas a {{bp}}"
+
+msgid "Add layer"
+msgstr "Añadir capa"
+
+msgid "Add mask to selected layer"
+msgstr "Añadir máscara a la capa seleccionada"
+
+msgid "Delete selected layers"
+msgstr "Eliminar las capas seleccionadas"
+
+msgid "Duplicate selected layers"
+msgstr "Duplicar las capas seleccionadas"
+
+msgid "Group selected layers"
+msgstr "Agrupar las capas seleccionadas"
+
+msgid "Duplicate layer"
+msgstr "Duplicar capa"
+
+msgid "Remove selected layer(s)"
+msgstr "Quitar la(s) capa(s) seleccionada(s)"
+
+msgid "Duplicate selected layer(s)"
+msgstr "Duplicar la(s) capa(s) seleccionada(s)"
+
+msgid "Copy selected layer(s)"
+msgstr "Copiar la(s) capa(s) seleccionada(s)"
+
+msgid "Paste layer(s)"
+msgstr "Pegar capa(s)"
+
+msgid "Toggle layer in selection (layers panel)"
+msgstr "Alternar la capa en la selección (panel de capas)"
+
+msgid "Move selected layer 1%"
+msgstr "Mover la capa seleccionada 1 %"
+
+msgid "Move selected layer 10% (large)"
+msgstr "Mover la capa seleccionada 10 % (grande)"
+
+msgid "Move selected layer 0.1% (fine)"
+msgstr "Mover la capa seleccionada 0,1 % (fino)"
+
+msgid "Add new layer"
+msgstr "Añadir nueva capa"
+
+msgid "Replace existing layers"
+msgstr "Reemplazar las capas existentes"
+
+msgid "Preview ({{count}} layer)"
+msgid_plural "Preview ({{count}} layers)"
+msgstr[0] "Vista previa ({{count}} capa)"
+msgstr[1] "Vista previa ({{count}} capas)"
+
+msgid "Show layer numbers"
+msgstr "Mostrar números de capa"
+
+msgid "Select three or more layers to distribute."
+msgstr "Seleccione tres o más capas para distribuirlas."
+
+msgid "{{count}} layer deleted"
+msgid_plural "{{count}} layers deleted"
+msgstr[0] "{{count}} capa eliminada"
+msgstr[1] "{{count}} capas eliminadas"
+
+msgid "{{count}} layer duplicated"
+msgid_plural "{{count}} layers duplicated"
+msgstr[0] "{{count}} capa duplicada"
+msgstr[1] "{{count}} capas duplicadas"
+
+msgid "Group created ({{count}} layer)"
+msgid_plural "Group created ({{count}} layers)"
+msgstr[0] "Grupo creado ({{count}} capa)"
+msgstr[1] "Grupo creado ({{count}} capas)"
+
+msgid "Generated {{count}} layer"
+msgid_plural "Generated {{count}} layers"
+msgstr[0] "{{count}} capa generada"
+msgstr[1] "{{count}} capas generadas"
+
+msgid "Copied {{count}} layer"
+msgid_plural "Copied {{count}} layers"
+msgstr[0] "{{count}} capa copiada"
+msgstr[1] "{{count}} capas copiadas"
+
+msgid "Pasted {{count}} layer"
+msgid_plural "Pasted {{count}} layers"
+msgstr[0] "{{count}} capa pegada"
+msgstr[1] "{{count}} capas pegadas"
+
+msgid "New layer added"
+msgstr "Nueva capa añadida"
+
+msgid "Click or drag a media item to assign it to the selected layer."
+msgstr "Haga clic o arrastre un elemento multimedia para asignarlo a la capa seleccionada."
+
+msgid "Select a layer first, then choose media to assign."
+msgstr "Seleccione primero una capa, luego elija el medio que asignar."
+
+msgid "Layer {{n}}"
+msgstr "Capa {{n}}"
+
+msgid "Unassign media from layer {{n}}"
+msgstr "Desasignar el medio de la capa {{n}}"
+
+msgid "Choosing for Layer {{n}}"
+msgstr "Eligiendo para la capa {{n}}"
+
+msgid "Choose a preset layout as your starting point. You can customize layers, shapes, and properties after creation."
+msgstr "Elija un diseño preestablecido como punto de partida. Puede personalizar capas, formas y propiedades después de crearlo."
+
+msgid "Double-click to add a layer"
+msgstr "Haga doble clic para añadir una capa"
+
+msgid "Layer {{index}}"
+msgstr "Capa {{index}}"
+
+msgid "text"
+msgstr "texto"
+
+msgid "graphic"
+msgstr "gráfico"

@@ -520,7 +520,7 @@ const UnifiedCampaignSettingsPanel: NamedComponent<UnifiedCampaignSettingsPanelP
                 clearable
                 data={layoutTemplates.map((lt) => ({
                   value: lt.id,
-                  label: t('admin_camp_layout_option', '{{name}} ({{count}} slot)', { name: lt.name, count: lt.slots.length }),
+                  label: t('admin_camp_layout_option', '{{name}} ({{count}} layer)', { name: lt.name, count: lt.slots.length }),
                 }))}
                 value={formState.layoutTemplateId || null}
                 onChange={(v) => updateForm({ ...formState, layoutTemplateId: v ?? '' })}

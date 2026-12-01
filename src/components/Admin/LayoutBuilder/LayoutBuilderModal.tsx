@@ -311,7 +311,7 @@ export function LayoutBuilderModal({
     if (ids.length === 0) return;
     builder.removeSlots(ids);
     notify.show({
-      message: tr('lb_mod_slots_deleted', '{{count}} slot deleted', { count: ids.length }),
+      message: tr('lb_mod_slots_deleted', '{{count}} layer deleted', { count: ids.length }),
       color: 'gray',
       autoClose: 2500,
     });
@@ -323,7 +323,7 @@ export function LayoutBuilderModal({
     if (ids.length === 0) return;
     builder.duplicateSlots(ids);
     notify.show({
-      message: tr('lb_mod_slots_duplicated', '{{count}} slot duplicated', { count: ids.length }),
+      message: tr('lb_mod_slots_duplicated', '{{count}} layer duplicated', { count: ids.length }),
       color: 'blue',
       autoClose: 2500,
     });
@@ -344,8 +344,8 @@ export function LayoutBuilderModal({
     const ids = [...builder.selectedSlotIds];
     if (ids.length < 2) return;
     builder.createGroup(ids);
-    announce(tr('lb_mod_group_created', 'Group created ({{count}} slot)', { count: ids.length }));
-    notify.show({ message: tr('lb_mod_group_created', 'Group created ({{count}} slot)', { count: ids.length }), color: 'blue', autoClose: 2500 });
+    announce(tr('lb_mod_group_created', 'Group created ({{count}} layer)', { count: ids.length }));
+    notify.show({ message: tr('lb_mod_group_created', 'Group created ({{count}} layer)', { count: ids.length }), color: 'blue', autoClose: 2500 });
   }, [builder, announce, tr]);
 
   // The toolbar always resolves the target group before calling this and passes
@@ -461,7 +461,7 @@ export function LayoutBuilderModal({
     // [P81-I] I14: said through the builder's live region, which is always there; the panel's status line is new when
     // it appears, and a live region says nothing it was born with.
     const slotNumber = builder.template.slots.findIndex((s) => s.id === slotId) + 1;
-    if (slotNumber > 0) announce(tr('lb_mp_choosing_for', 'Choosing for Slot {{n}}', { n: slotNumber }));
+    if (slotNumber > 0) announce(tr('lb_mp_choosing_for', 'Choosing for Layer {{n}}', { n: slotNumber }));
     const api = dockApiRef.current;
     if (!api) return;
     if (!api.getPanel('media')) addSidePanel(api, 'media', tr('lb_menu_panel_media', 'Media & Assets'));
@@ -754,7 +754,7 @@ export function LayoutBuilderModal({
               setSelectedOverlayId(null);
               setIsBackgroundSelected(false);
               setSelectedGuideId(null);
-              announce(tr('lb_mod_generated', 'Generated {{count}} slot', { count: ids.length }));
+              announce(tr('lb_mod_generated', 'Generated {{count}} layer', { count: ids.length }));
             }
           }}
           hasExistingSlots={builder.template.slots.length > 0}

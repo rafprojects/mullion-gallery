@@ -101,12 +101,12 @@ describe('LayoutCanvas — dimension label', () => {
       isPreview: false,
       template: makeTemplate({ slots: [baseSlot, { ...baseSlot, id: 's2' }] }),
     });
-    expect(screen.getByText(/2 slots/)).toBeInTheDocument();
+    expect(screen.getByText(/2 layers/)).toBeInTheDocument();
   });
 
   it('uses singular "slot" for a single slot', () => {
     renderCanvas({ isPreview: false });
-    expect(screen.getByText(/1 slot(?!s)/)).toBeInTheDocument();
+    expect(screen.getByText(/1 layer(?!s)/)).toBeInTheDocument();
   });
 
   it('hides dimension label in preview mode', () => {
@@ -259,8 +259,8 @@ describe('LayoutCanvas — slot rendering', () => {
       isPreview: true,
       template: makeTemplate({ slots: [baseSlot] }),
     });
-    // In preview mode, LayoutSlotComponent renders an element with aria-label "Slot 1: ..."
-    expect(screen.getByLabelText(/Slot 1/)).toBeInTheDocument();
+    // In preview mode, LayoutSlotComponent renders an element with aria-label "Layer 1: ..."
+    expect(screen.getByLabelText(/Layer 1/)).toBeInTheDocument();
   });
 
   it('renders multiple slots in preview', () => {
@@ -270,8 +270,8 @@ describe('LayoutCanvas — slot rendering', () => {
         slots: [baseSlot, { ...baseSlot, id: 's2', x: 55, y: 10 }],
       }),
     });
-    expect(screen.getByLabelText(/Slot 1/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Slot 2/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Layer 1/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Layer 2/)).toBeInTheDocument();
   });
 
   it('renders empty slot placeholder when no media assigned', () => {
@@ -281,7 +281,7 @@ describe('LayoutCanvas — slot rendering', () => {
       media: [],
     });
     // Empty slot shows placeholder text
-    expect(screen.getByLabelText(/Slot 1/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Layer 1/)).toBeInTheDocument();
   });
 
   it('renders media image when media is assigned to a slot', () => {

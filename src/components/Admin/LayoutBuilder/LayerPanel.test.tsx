@@ -89,9 +89,9 @@ function tabStop() {
 describe('LayerPanel', () => {
   it('renders all layers including background', () => {
     render(<LayerPanel {...makeProps()} />);
-    expect(screen.getByText('Graphic Layer 1')).toBeInTheDocument();
-    expect(screen.getByText('Media Layer 1')).toBeInTheDocument();
-    expect(screen.getByText('Media Layer 2')).toBeInTheDocument();
+    // A media layer and a graphic layer are each "Layer 1": counted on their own, told apart by their icons (P81-I, I20).
+    expect(screen.getAllByText('Layer 1')).toHaveLength(2);
+    expect(screen.getByText('Layer 2')).toBeInTheDocument();
     expect(screen.getByText('Background')).toBeInTheDocument();
   });
 
@@ -110,9 +110,9 @@ describe('LayerPanel', () => {
 
     expect(screen.getByText('Grouped')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.queryByText('Media Layer 1')).not.toBeInTheDocument();
+      expect(document.querySelector('[data-layer-id="slot-1"]')).toBeNull();
     });
-    expect(screen.getByText('Media Layer 2')).toBeInTheDocument();
+    expect(screen.getByText('Layer 2')).toBeInTheDocument();
   });
 
   // [P81-B] The layer rows are a treegrid with one tab stop: the arrow keys move focus, Enter selects, and the
@@ -222,8 +222,8 @@ describe('LayerPanel', () => {
         <LayerPanel {...makeProps({ template: hiddenLocked })} />
       </MissingMediaContext.Provider>,
     );
-    expect(screen.getByRole('row', { name: 'Media Layer 1, Hidden, Locked, File not found' })).toBe(row('slot-1'));
-    expect(screen.getByRole('row', { name: 'Media Layer 2' })).toBe(row('slot-2'));
+    expect(screen.getByRole('row', { name: 'Layer 1, media, Hidden, Locked, File not found' })).toBe(row('slot-1'));
+    expect(screen.getByRole('row', { name: 'Layer 2, media' })).toBe(row('slot-2'));
   });
 
   // [P81-B] Designer, 2026-11-04: actions show on hover and focus, active states always, the delete is neutral.
@@ -264,7 +264,7 @@ describe('LayerPanel', () => {
     fireEvent.keyDown(group, { key: 'ArrowLeft' });
     await waitFor(() => expect(group).toHaveAttribute('aria-expanded', 'false'));
     expect(onToggleGroupCollapsed).toHaveBeenCalledWith('group-1', true);
-    expect(screen.queryByText('Media Layer 1')).not.toBeInTheDocument();
+    expect(document.querySelector('[data-layer-id="slot-1"]')).toBeNull();
     fireEvent.keyDown(group, { key: 'ArrowRight' });
     await waitFor(() => expect(group).toHaveAttribute('aria-expanded', 'true'));
   });
@@ -540,25 +540,24 @@ describe('LayerPanel', () => {
     render(<LayerPanel {...makeProps({ template: namedTemplate, filterText: 'hero' })} />);
     expect(screen.getByText('Hero Image')).toBeInTheDocument();
     expect(screen.queryByText('Thumb Image')).not.toBeInTheDocument();
-    expect(screen.queryByText('Graphic Layer 1')).not.toBeInTheDocument();
+    expect(screen.queryByText('Layer 1')).not.toBeInTheDocument();
     expect(screen.queryByText('Background')).not.toBeInTheDocument();
   });
 
   it('filterText with no match renders an empty list without crashing', () => {
     render(<LayerPanel {...makeProps({ filterText: 'zzznomatch' })} />);
-    expect(screen.queryByText('Media Layer 1')).not.toBeInTheDocument();
-    expect(screen.queryByText('Graphic Layer 1')).not.toBeInTheDocument();
+    expect(screen.queryByText('Layer 1')).not.toBeInTheDocument();
+    expect(screen.queryByText('Layer 1')).not.toBeInTheDocument();
     expect(screen.queryByText('Background')).not.toBeInTheDocument();
   });
 
   it('clearing filterText restores the full list', () => {
     const { rerender } = render(<LayerPanel {...makeProps({ filterText: 'zzznomatch' })} />);
-    expect(screen.queryByText('Media Layer 1')).not.toBeInTheDocument();
+    expect(screen.queryByText('Layer 1')).not.toBeInTheDocument();
 
     rerender(<LayerPanel {...makeProps({ filterText: '' })} />);
-    expect(screen.getByText('Media Layer 1')).toBeInTheDocument();
-    expect(screen.getByText('Media Layer 2')).toBeInTheDocument();
-    expect(screen.getByText('Graphic Layer 1')).toBeInTheDocument();
+    expect(screen.getAllByText('Layer 1')).toHaveLength(2);
+    expect(screen.getByText('Layer 2')).toBeInTheDocument();
   });
 
   it('filterText keeps ancestor groups of matched slots visible', () => {
@@ -666,7 +665,7 @@ describe('LayerPanel, the group row', () => {
     render(<LayerPanel {...groupProps({ template: grouped({ visible: false }) })} />);
     const member = row('slot-1');
     expect(member).toHaveAttribute('data-layer-hidden');
-    expect(member).toHaveAccessibleName('Media Layer 1, Hidden with its group');
+    expect(member).toHaveAccessibleName('Layer 1, media, Hidden with its group');
     const eye = within(member).getByRole('button', { name: 'Hide layer' });
     expect(eye.closest('[role="gridcell"]')).not.toHaveAttribute('data-active');
     expect(row('slot-2'), 'outside the group').not.toHaveAttribute('data-layer-hidden');

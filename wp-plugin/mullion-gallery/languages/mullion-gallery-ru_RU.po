@@ -10987,3 +10987,219 @@ msgstr "Центрировать новый слой"
 
 msgid "Press L to lock, Delete to remove."
 msgstr "Нажмите L, чтобы заблокировать, или Delete, чтобы удалить."
+
+msgid "{{count}} media item has no layer, so it won't be displayed."
+msgid_plural "{{count}} media items have no layer, so they won't be displayed."
+msgstr[0] "{{count}} медиаэлемент не имеет слоя, поэтому он не будет отображён."
+msgstr[1] "{{count}} медиаэлемента не имеют слоя, поэтому они не будут отображены."
+msgstr[2] "{{count}} медиаэлементов не имеют слоя, поэтому они не будут отображены."
+
+msgid "{{count}} layer has no media, so it will appear as a placeholder."
+msgid_plural "{{count}} layers have no media, so they will appear as placeholders."
+msgstr[0] "{{count}} слой не имеет медиа, поэтому он будет отображаться как заполнитель."
+msgstr[1] "{{count}} слоя не имеют медиа, поэтому они будут отображаться как заполнители."
+msgstr[2] "{{count}} слоёв не имеют медиа, поэтому они будут отображаться как заполнители."
+
+msgid "Layer assignment info"
+msgstr "Информация о назначении слоёв"
+
+msgid "Empty (no media remaining): layer{{suffix}} {{summary}}"
+msgstr "Пусто (медиа не осталось): слой(и) {{summary}}"
+
+msgid "{{name}} ({{count}} layer)"
+msgid_plural "{{name}} ({{count}} layers)"
+msgstr[0] "{{name}} ({{count}} слой)"
+msgstr[1] "{{name}} ({{count}} слоя)"
+msgstr[2] "{{name}} ({{count}} слоёв)"
+
+msgid "The template whose layers define the positioned containers for campaign cards."
+msgstr "Шаблон, слои которого определяют позиционированные контейнеры для карточек кампаний."
+
+msgid "Fallback glow color for layers using Hover = Glow when the layer does not override it."
+msgstr "Запасной цвет свечения для слоёв, использующих Наведение = Свечение, когда слой не переопределяет его."
+
+msgid "Fallback glow radius for layers using Hover = Glow when the layer does not override it."
+msgstr "Запасной радиус свечения для слоёв, использующих Наведение = Свечение, когда слой не переопределяет его."
+
+msgid "{{count}} layer"
+msgid_plural "{{count}} layers"
+msgstr[0] "{{count}} слой"
+msgstr[1] "{{count}} слоя"
+msgstr[2] "{{count}} слоёв"
+
+msgid "Layer {{n}}: {{name}}, not found"
+msgstr "Слой {{n}}: {{name}}, не найдено"
+
+msgid "Layer {{n}}: assigned"
+msgstr "Слой {{n}}: назначен"
+
+msgid "Layer {{n}}: empty"
+msgstr "Слой {{n}}: пуст"
+
+msgid "Layer"
+msgstr "Слой"
+
+msgid "Layer opacity"
+msgstr "Непрозрачность слоя"
+
+msgid "Image fit and focal point settings do not apply in listing mode — layers act as positioned containers for campaign cards."
+msgstr "Настройки подгонки изображения и фокусной точки не применяются в режиме списка — слои действуют как позиционированные контейнеры для карточек кампаний."
+
+msgid "This layer has no mask. Add a mask from the Layers panel first."
+msgstr "У этого слоя нет маски. Сначала добавьте маску из панели слоёв."
+
+msgid "Auto-fit to layer"
+msgstr "Автоподгонка к слою"
+
+msgid "Add Layer"
+msgstr "Добавить слой"
+
+msgid "New layer added at cursor position"
+msgstr "Новый слой добавлен в позиции курсора"
+
+msgid "New layer created with assigned media"
+msgstr "Новый слой создан с назначенным медиа"
+
+msgid "Fit {{count}} layer into the {{where}}"
+msgid_plural "Fit {{count}} layers into the {{where}}"
+msgstr[0] "Подогнать {{count}} слой в {{where}}"
+msgstr[1] "Подогнать {{count}} слоя в {{where}}"
+msgstr[2] "Подогнать {{count}} слоёв в {{where}}"
+
+msgid "Layers already fit the {{where}}"
+msgstr "Слои уже подходят к {{where}}"
+
+msgid "Fit all layers to canvas"
+msgstr "Вписать все слои в холст"
+
+msgid "Fit all layers to {{bp}}"
+msgstr "Вписать все слои в {{bp}}"
+
+msgid "Add layer"
+msgstr "Добавить слой"
+
+msgid "Add mask to selected layer"
+msgstr "Добавить маску к выбранному слою"
+
+msgid "Delete selected layers"
+msgstr "Удалить выбранные слои"
+
+msgid "Duplicate selected layers"
+msgstr "Дублировать выбранные слои"
+
+msgid "Group selected layers"
+msgstr "Сгруппировать выбранные слои"
+
+msgid "Duplicate layer"
+msgstr "Дублировать слой"
+
+msgid "Remove selected layer(s)"
+msgstr "Убрать выбранные слои"
+
+msgid "Duplicate selected layer(s)"
+msgstr "Дублировать выбранные слои"
+
+msgid "Copy selected layer(s)"
+msgstr "Копировать выбранные слои"
+
+msgid "Paste layer(s)"
+msgstr "Вставить слои"
+
+msgid "Toggle layer in selection (layers panel)"
+msgstr "Переключить слой в выборе (панель слоёв)"
+
+msgid "Move selected layer 1%"
+msgstr "Переместить выбранный слой на 1%"
+
+msgid "Move selected layer 10% (large)"
+msgstr "Переместить выбранный слой на 10% (крупно)"
+
+msgid "Move selected layer 0.1% (fine)"
+msgstr "Переместить выбранный слой на 0.1% (точно)"
+
+msgid "Add new layer"
+msgstr "Добавить новый слой"
+
+msgid "Replace existing layers"
+msgstr "Заменить существующие слои"
+
+msgid "Preview ({{count}} layer)"
+msgid_plural "Preview ({{count}} layers)"
+msgstr[0] "Предпросмотр ({{count}} слой)"
+msgstr[1] "Предпросмотр ({{count}} слоя)"
+msgstr[2] "Предпросмотр ({{count}} слоёв)"
+
+msgid "Show layer numbers"
+msgstr "Показывать номера слоёв"
+
+msgid "Select three or more layers to distribute."
+msgstr "Выберите три слоя или больше, чтобы распределить их."
+
+msgid "{{count}} layer deleted"
+msgid_plural "{{count}} layers deleted"
+msgstr[0] "{{count}} слой удалён"
+msgstr[1] "{{count}} слоя удалено"
+msgstr[2] "{{count}} слоёв удалено"
+
+msgid "{{count}} layer duplicated"
+msgid_plural "{{count}} layers duplicated"
+msgstr[0] "{{count}} слой продублирован"
+msgstr[1] "{{count}} слоя продублировано"
+msgstr[2] "{{count}} слоёв продублировано"
+
+msgid "Group created ({{count}} layer)"
+msgid_plural "Group created ({{count}} layers)"
+msgstr[0] "Группа создана ({{count}} слой)"
+msgstr[1] "Группа создана ({{count}} слоя)"
+msgstr[2] "Группа создана ({{count}} слоёв)"
+
+msgid "Generated {{count}} layer"
+msgid_plural "Generated {{count}} layers"
+msgstr[0] "Сгенерирован {{count}} слой"
+msgstr[1] "Сгенерировано {{count}} слоя"
+msgstr[2] "Сгенерировано {{count}} слоёв"
+
+msgid "Copied {{count}} layer"
+msgid_plural "Copied {{count}} layers"
+msgstr[0] "Скопирован {{count}} слой"
+msgstr[1] "Скопировано {{count}} слоя"
+msgstr[2] "Скопировано {{count}} слоёв"
+
+msgid "Pasted {{count}} layer"
+msgid_plural "Pasted {{count}} layers"
+msgstr[0] "Вставлен {{count}} слой"
+msgstr[1] "Вставлено {{count}} слоя"
+msgstr[2] "Вставлено {{count}} слоёв"
+
+msgid "New layer added"
+msgstr "Добавлен новый слой"
+
+msgid "Click or drag a media item to assign it to the selected layer."
+msgstr "Нажмите или перетащите медиаэлемент, чтобы назначить его выбранному слою."
+
+msgid "Select a layer first, then choose media to assign."
+msgstr "Сначала выберите слой, затем выберите медиа для назначения."
+
+msgid "Layer {{n}}"
+msgstr "Слой {{n}}"
+
+msgid "Unassign media from layer {{n}}"
+msgstr "Отменить назначение медиа для слоя {{n}}"
+
+msgid "Choosing for Layer {{n}}"
+msgstr "Выбор для слоя {{n}}"
+
+msgid "Choose a preset layout as your starting point. You can customize layers, shapes, and properties after creation."
+msgstr "Выберите предустановленный макет в качестве отправной точки. Вы можете настроить слои, формы и свойства после создания."
+
+msgid "Double-click to add a layer"
+msgstr "Дважды нажмите, чтобы добавить слой"
+
+msgid "Layer {{index}}"
+msgstr "Слой {{index}}"
+
+msgid "text"
+msgstr "текст"
+
+msgid "graphic"
+msgstr "графика"

@@ -703,7 +703,7 @@ export function CampaignCardSettingsSection({ settings, updateSetting, activeBre
               settings.campaignListingAdapterIdMobile === 'layout-builder') && (
               <Select
                 label={t('set_card_listing_template', 'Listing Layout Template')}
-                description={t('set_card_listing_template_desc', 'The template whose slots define the positioned containers for campaign cards.')}
+                description={t('set_card_listing_template_desc', 'The template whose layers define the positioned containers for campaign cards.')}
                 data={[
                   { value: '', label: t('set_card_no_template', 'No template selected') },
                   ...(layoutTemplates ?? []).map((lt) => ({ value: lt.id, label: lt.name })),

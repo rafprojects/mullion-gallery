@@ -146,7 +146,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
       setIsBackgroundSelected(false);
       setSelectedTextId(null);
       setSelectedGuideId(null);
-      announce(tr('lb_canvas_ann_slot_added', 'New slot added at cursor position'));
+      announce(tr('lb_canvas_ann_slot_added', 'New layer added at cursor position'));
     },
     [builder, setSelectedOverlayId, setIsBackgroundSelected, setSelectedTextId, setSelectedGuideId, announce, tr],
   );
@@ -174,7 +174,7 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
       setIsBackgroundSelected(false);
       setSelectedTextId(null);
       setSelectedGuideId(null);
-      announce(tr('lb_canvas_ann_media_slot', 'New slot created with assigned media'));
+      announce(tr('lb_canvas_ann_media_slot', 'New layer created with assigned media'));
     },
     [builder, setIsBackgroundSelected, setSelectedTextId, setSelectedGuideId, announce, tr],
   );

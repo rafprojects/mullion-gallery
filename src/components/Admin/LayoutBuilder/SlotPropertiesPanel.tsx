@@ -465,7 +465,7 @@ export function SlotPropertiesPanel({
               <TextInput
                 value={slot.name ?? ''}
                 onChange={(e) => onUpdate({ name: e.currentTarget.value || undefined })}
-                placeholder={t('lb_slot_name_ph', 'Slot')}
+                placeholder={t('lb_slot_name_ph', 'Layer')}
                 size="xs"
                 // Where Add Slot sends focus (P81-B).
                 data-slot-name=""
@@ -573,7 +573,7 @@ export function SlotPropertiesPanel({
               step={0.05}
               size="xs"
               label={(v) => `${Math.round(v * 100)}%`}
-              aria-label={t('lb_slot_opacity_aria', 'Slot opacity')}
+              aria-label={t('lb_slot_opacity_aria', 'Layer opacity')}
             />
 
             <SectionHeader label={t('lb_slot_sh_shape', 'Shape')} />
@@ -614,7 +614,7 @@ export function SlotPropertiesPanel({
           }}
         >
           <IconInfoCircle size={13} style={{ flexShrink: 0, marginTop: 1 }} />
-          <span>{t('lb_slot_listing_image_note', 'Image fit and focal point settings do not apply in listing mode — slots act as positioned containers for campaign cards.')}</span>
+          <span>{t('lb_slot_listing_image_note', 'Image fit and focal point settings do not apply in listing mode — layers act as positioned containers for campaign cards.')}</span>
         </Box>
       ) : (
       <Accordion.Item value="image">

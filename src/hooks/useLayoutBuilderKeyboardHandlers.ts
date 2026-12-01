@@ -88,7 +88,7 @@ export function useLayoutBuilderKeyboardHandlers({
       // Clipboard (P58-A): copy/paste through an in-memory app clipboard.
       if ((e.metaKey || e.ctrlKey) && key === 'c' && !e.shiftKey && !builder.isPreview) {
         const n = builder.copySlots([...builder.selectedSlotIds]);
-        if (n > 0) announce(t('lbkbd_copied', 'Copied {{count}} slot', { count: n }));
+        if (n > 0) announce(t('lbkbd_copied', 'Copied {{count}} layer', { count: n }));
         e.preventDefault();
       }
       if ((e.metaKey || e.ctrlKey) && key === 'v' && !e.shiftKey && !builder.isPreview) {
@@ -96,7 +96,7 @@ export function useLayoutBuilderKeyboardHandlers({
         if (pastedIds.length > 0) {
           setSelectedOverlayId(null);
           setIsBackgroundSelected(false);
-          announce(t('lbkbd_pasted', 'Pasted {{count}} slot', { count: pastedIds.length }));
+          announce(t('lbkbd_pasted', 'Pasted {{count}} layer', { count: pastedIds.length }));
         }
         e.preventDefault();
       }
@@ -131,7 +131,7 @@ export function useLayoutBuilderKeyboardHandlers({
             announce(t('lbkbd_group_selected', 'Group selected'));
           } else if (ids.length >= 2) {
             builder.createGroup(ids);
-            announce(t('lb_mod_group_created', 'Group created ({{count}} slot)', { count: ids.length }));
+            announce(t('lb_mod_group_created', 'Group created ({{count}} layer)', { count: ids.length }));
           }
         }
         e.preventDefault();
@@ -188,7 +188,7 @@ export function useLayoutBuilderKeyboardHandlers({
         builder.selectSlot(id);
         setSelectedOverlayId(null);
         setIsBackgroundSelected(false);
-        announce(t('lbkbd_new_slot', 'New slot added'));
+        announce(t('lbkbd_new_slot', 'New layer added'));
         e.preventDefault();
       }
 

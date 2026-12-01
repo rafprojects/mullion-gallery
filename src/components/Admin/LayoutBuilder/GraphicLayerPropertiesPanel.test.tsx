@@ -44,7 +44,7 @@ describe('GraphicLayerPropertiesPanel', () => {
   it('falls back to "Graphic Layer N" when name is absent', () => {
     const overlay = { ...baseOverlay, name: undefined };
     render(<GraphicLayerPropertiesPanel {...makeProps({ overlay, overlayIndex: 3 })} />);
-    expect(screen.getByLabelText('Graphic layer name')).toHaveValue('Graphic Layer 3');
+    expect(screen.getByLabelText('Graphic layer name')).toHaveValue('Layer 3');
   });
 
   it('renders X%, Y%, W%, H% inputs with correct values', () => {

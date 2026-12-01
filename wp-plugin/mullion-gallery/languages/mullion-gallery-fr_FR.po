@@ -10919,3 +10919,207 @@ msgstr "Centrer le nouveau calque"
 
 msgid "Press L to lock, Delete to remove."
 msgstr "Appuyez sur L pour verrouiller et sur Suppr pour supprimer."
+
+msgid "{{count}} media item has no layer, so it won't be displayed."
+msgid_plural "{{count}} media items have no layer, so they won't be displayed."
+msgstr[0] "{{count}} élément multimédia n’a pas de calque, il ne sera donc pas affiché."
+msgstr[1] "{{count}} éléments multimédias n’ont pas de calque, ils ne seront donc pas affichés."
+
+msgid "{{count}} layer has no media, so it will appear as a placeholder."
+msgid_plural "{{count}} layers have no media, so they will appear as placeholders."
+msgstr[0] "{{count}} calque n’a pas de média, il apparaîtra donc comme un espace réservé."
+msgstr[1] "{{count}} calques n’ont pas de média, ils apparaîtront donc comme des espaces réservés."
+
+msgid "Layer assignment info"
+msgstr "Informations d’affectation des calques"
+
+msgid "Empty (no media remaining): layer{{suffix}} {{summary}}"
+msgstr "Vides (aucun média restant) : calque{{suffix}} {{summary}}"
+
+msgid "{{name}} ({{count}} layer)"
+msgid_plural "{{name}} ({{count}} layers)"
+msgstr[0] "{{name}} ({{count}} calque)"
+msgstr[1] "{{name}} ({{count}} calques)"
+
+msgid "The template whose layers define the positioned containers for campaign cards."
+msgstr "Le modèle dont les calques définissent les conteneurs positionnés pour les cartes de campagne."
+
+msgid "Fallback glow color for layers using Hover = Glow when the layer does not override it."
+msgstr "Couleur de lueur de repli pour les calques utilisant Survol = Lueur lorsque le calque ne la remplace pas."
+
+msgid "Fallback glow radius for layers using Hover = Glow when the layer does not override it."
+msgstr "Rayon de lueur de repli pour les calques utilisant Survol = Lueur lorsque le calque ne le remplace pas."
+
+msgid "{{count}} layer"
+msgid_plural "{{count}} layers"
+msgstr[0] "{{count}} calque"
+msgstr[1] "{{count}} calques"
+
+msgid "Layer {{n}}: {{name}}, not found"
+msgstr "Calque {{n}} : {{name}}, introuvable"
+
+msgid "Layer {{n}}: assigned"
+msgstr "Calque {{n}} : attribué"
+
+msgid "Layer {{n}}: empty"
+msgstr "Calque {{n}} : vide"
+
+msgid "Layer"
+msgstr "Calque"
+
+msgid "Layer opacity"
+msgstr "Opacité du calque"
+
+msgid "Image fit and focal point settings do not apply in listing mode — layers act as positioned containers for campaign cards."
+msgstr "Les paramètres d’ajustement d’image et de point focal ne s’appliquent pas en mode liste — les calques agissent comme des conteneurs positionnés pour les cartes de campagne."
+
+msgid "This layer has no mask. Add a mask from the Layers panel first."
+msgstr "Ce calque n’a pas de masque. Ajoutez d’abord un masque depuis le panneau Calques."
+
+msgid "Auto-fit to layer"
+msgstr "Ajuster automatiquement au calque"
+
+msgid "Add Layer"
+msgstr "Ajouter un calque"
+
+msgid "New layer added at cursor position"
+msgstr "Nouveau calque ajouté à la position du curseur"
+
+msgid "New layer created with assigned media"
+msgstr "Nouveau calque créé avec le média attribué"
+
+msgid "Fit {{count}} layer into the {{where}}"
+msgid_plural "Fit {{count}} layers into the {{where}}"
+msgstr[0] "Ajuster {{count}} calque dans le {{where}}"
+msgstr[1] "Ajuster {{count}} calques dans le {{where}}"
+
+msgid "Layers already fit the {{where}}"
+msgstr "Les calques tiennent déjà dans le {{where}}"
+
+msgid "Fit all layers to canvas"
+msgstr "Ajuster tous les calques au canevas"
+
+msgid "Fit all layers to {{bp}}"
+msgstr "Ajuster tous les calques à {{bp}}"
+
+msgid "Add layer"
+msgstr "Ajouter un calque"
+
+msgid "Add mask to selected layer"
+msgstr "Ajouter un masque au calque sélectionné"
+
+msgid "Delete selected layers"
+msgstr "Supprimer les calques sélectionnés"
+
+msgid "Duplicate selected layers"
+msgstr "Dupliquer les calques sélectionnés"
+
+msgid "Group selected layers"
+msgstr "Grouper les calques sélectionnés"
+
+msgid "Duplicate layer"
+msgstr "Dupliquer le calque"
+
+msgid "Remove selected layer(s)"
+msgstr "Supprimer le(s) calque(s) sélectionné(s)"
+
+msgid "Duplicate selected layer(s)"
+msgstr "Dupliquer le(s) calque(s) sélectionné(s)"
+
+msgid "Copy selected layer(s)"
+msgstr "Copier le(s) calque(s) sélectionné(s)"
+
+msgid "Paste layer(s)"
+msgstr "Coller le(s) calque(s)"
+
+msgid "Toggle layer in selection (layers panel)"
+msgstr "Basculer le calque dans la sélection (panneau des calques)"
+
+msgid "Move selected layer 1%"
+msgstr "Déplacer le calque sélectionné de 1 %"
+
+msgid "Move selected layer 10% (large)"
+msgstr "Déplacer le calque sélectionné de 10 % (grand)"
+
+msgid "Move selected layer 0.1% (fine)"
+msgstr "Déplacer le calque sélectionné de 0,1 % (précis)"
+
+msgid "Add new layer"
+msgstr "Ajouter un nouveau calque"
+
+msgid "Replace existing layers"
+msgstr "Remplacer les calques existants"
+
+msgid "Preview ({{count}} layer)"
+msgid_plural "Preview ({{count}} layers)"
+msgstr[0] "Aperçu ({{count}} calque)"
+msgstr[1] "Aperçu ({{count}} calques)"
+
+msgid "Show layer numbers"
+msgstr "Afficher les numéros de calque"
+
+msgid "Select three or more layers to distribute."
+msgstr "Sélectionnez trois calques ou plus pour les répartir."
+
+msgid "{{count}} layer deleted"
+msgid_plural "{{count}} layers deleted"
+msgstr[0] "{{count}} calque supprimé"
+msgstr[1] "{{count}} calques supprimés"
+
+msgid "{{count}} layer duplicated"
+msgid_plural "{{count}} layers duplicated"
+msgstr[0] "{{count}} calque dupliqué"
+msgstr[1] "{{count}} calques dupliqués"
+
+msgid "Group created ({{count}} layer)"
+msgid_plural "Group created ({{count}} layers)"
+msgstr[0] "Groupe créé ({{count}} calque)"
+msgstr[1] "Groupe créé ({{count}} calques)"
+
+msgid "Generated {{count}} layer"
+msgid_plural "Generated {{count}} layers"
+msgstr[0] "{{count}} calque généré"
+msgstr[1] "{{count}} calques générés"
+
+msgid "Copied {{count}} layer"
+msgid_plural "Copied {{count}} layers"
+msgstr[0] "{{count}} calque copié"
+msgstr[1] "{{count}} calques copiés"
+
+msgid "Pasted {{count}} layer"
+msgid_plural "Pasted {{count}} layers"
+msgstr[0] "{{count}} calque collé"
+msgstr[1] "{{count}} calques collés"
+
+msgid "New layer added"
+msgstr "Nouveau calque ajouté"
+
+msgid "Click or drag a media item to assign it to the selected layer."
+msgstr "Cliquez ou faites glisser un élément multimédia pour l’attribuer au calque sélectionné."
+
+msgid "Select a layer first, then choose media to assign."
+msgstr "Sélectionnez d’abord un calque, puis choisissez le média à attribuer."
+
+msgid "Layer {{n}}"
+msgstr "Calque {{n}}"
+
+msgid "Unassign media from layer {{n}}"
+msgstr "Retirer le média du calque {{n}}"
+
+msgid "Choosing for Layer {{n}}"
+msgstr "Choix pour le calque {{n}}"
+
+msgid "Choose a preset layout as your starting point. You can customize layers, shapes, and properties after creation."
+msgstr "Choisissez une mise en page prédéfinie comme point de départ. Vous pouvez personnaliser les calques, les formes et les propriétés après la création."
+
+msgid "Double-click to add a layer"
+msgstr "Double-cliquez pour ajouter un calque"
+
+msgid "Layer {{index}}"
+msgstr "Calque {{index}}"
+
+msgid "text"
+msgstr "texte"
+
+msgid "graphic"
+msgstr "graphique"

@@ -436,7 +436,7 @@ export function LayoutCanvas({
         }
       }
 
-      onAnnounce?.(`Slot moved to ${finalX.toFixed(1)}%, ${finalY.toFixed(1)}%`);
+      onAnnounce?.(`Layer moved to ${finalX.toFixed(1)}%, ${finalY.toFixed(1)}%`);
     },
     [pxToPct, onSlotMove, onAnnounce, selectedSlotIdsRef, effectiveSlotsRef],
   );
@@ -447,7 +447,7 @@ export function LayoutCanvas({
       const pct = pxToPct(pxX, pxY, pxW, pxH);
       onSlotResize(slotId, pct.x, pct.y, pct.width!, pct.height!);
       onAnnounce?.(
-        `Slot resized to ${pct.width!.toFixed(1)}% × ${pct.height!.toFixed(1)}%`,
+        `Layer resized to ${pct.width!.toFixed(1)}% × ${pct.height!.toFixed(1)}%`,
       );
     },
     [pxToPct, onSlotResize, onAnnounce],
@@ -618,7 +618,7 @@ export function LayoutCanvas({
             <span style={{ opacity: 0.4 }}>·</span>
             <span>{formatAspectRatio(template.canvasAspectRatio)}</span>
             <span style={{ opacity: 0.4 }}>·</span>
-            <span>{t('lb_lc_n_slots', '{{count}} slot', { count: template.slots.length })}</span>
+            <span>{t('lb_lc_n_slots', '{{count}} layer', { count: template.slots.length })}</span>
           </div>
         </div>
       )}
@@ -747,7 +747,7 @@ export function LayoutCanvas({
             }}
           >
             <Text size="sm" tone="muted" align="center" style={{ opacity: 0.55 }}>
-              {t('lb_lc_dblclick', 'Double-click to add a slot')}
+              {t('lb_lc_dblclick', 'Double-click to add a layer')}
             </Text>
             <Text size="xs" tone="muted" align="center" style={{ opacity: 0.35 }}>
               {t('lb_lc_drag_media', 'or drag media from the panel')}

@@ -38,7 +38,7 @@ export function TextPropertiesPanel({
 }: TextPropertiesPanelProps) {
   const { t } = useTranslation('mullion');
   const semanticTagOptions = SEMANTIC_TAG_OPTIONS.map((o) => ({ value: o.value, label: t(`lb_text_tag_${o.value}`, o.label) }));
-  const displayName = text.name || t('lb_text_default_name', 'Text Layer {{index}}', { index: textIndex });
+  const displayName = text.name || t('lb_text_default_name', 'Layer {{index}}', { index: textIndex });
   const [nameValue, setNameValue] = useState(displayName);
   const [contentValue, setContentValue] = useState(text.content);
 

@@ -82,7 +82,7 @@ export function PresetGalleryModal({
       centered
     >
       <Text size="sm" tone="muted" style={{ marginBottom: 'var(--mullion-spacing-md)' }}>
-        {t('lb_preset_desc', 'Choose a preset layout as your starting point. You can customize slots, shapes, and properties after creation.')}
+        {t('lb_preset_desc', 'Choose a preset layout as your starting point. You can customize layers, shapes, and properties after creation.')}
       </Text>
 
       <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="md">
@@ -116,7 +116,7 @@ export function PresetGalleryModal({
             </Text>
             <Group gap="3xs" style={{ marginTop: uiRem(0.25) }} justify="center">
               <Badge tone="default" size="xs" variant="light">
-                {t('lb_preset_n_slots', '{{count}} slot', { count: preset.slots.length })}
+                {t('lb_preset_n_slots', '{{count}} layer', { count: preset.slots.length })}
               </Badge>
               {preset.tags.slice(0, 2).map((tag) => (
                 <Badge tone="default" key={tag} size="xs" variant="outline">

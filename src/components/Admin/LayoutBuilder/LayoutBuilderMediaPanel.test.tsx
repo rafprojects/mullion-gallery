@@ -84,7 +84,7 @@ describe('LayoutBuilderMediaPanel (P81-B)', () => {
   it('says at its top which slot it is choosing for, and announces it', () => {
     renderPanel(false, { slotId: 's2', slotNumber: 2 });
     const line = screen.getByRole('status');
-    expect(line).toHaveTextContent('Choosing for Slot 2');
+    expect(line).toHaveTextContent('Choosing for Layer 2');
     expect(line.compareDocumentPosition(screen.getByRole('button', { name: 'Add media' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -92,7 +92,7 @@ describe('LayoutBuilderMediaPanel (P81-B)', () => {
   // files a frame later. The files are a group named for the choice, which a reader says as focus enters it.
   it('names the files it offers for the slot it is choosing for', () => {
     renderPanel(false, { slotId: 's2', slotNumber: 2 });
-    expect(screen.getByRole('group', { name: 'Choosing for Slot 2' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Choosing for Layer 2' })).toBeInTheDocument();
   });
 
   it('says nothing of choosing otherwise', () => {

@@ -322,7 +322,7 @@ test.describe('the Layout Builder at 50% zoom', () => {
 
   test('the slot toolbar keeps a 24px target', async ({ page }) => {
     await openBuilder(page);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
     const toolbar = page.getByRole('toolbar', { name: 'Selection actions' });
     await expect(toolbar).toBeVisible();
     // Keys reach the canvas once focus is in its panel; the readout's button puts it there.

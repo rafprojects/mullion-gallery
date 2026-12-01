@@ -47,7 +47,7 @@ describe('TextPropertiesPanel', () => {
   it('falls back to "Text Layer N" when name is absent', () => {
     const text = { ...baseText, name: undefined };
     render(<TextPropertiesPanel {...makeProps({ text, textIndex: 3 })} />);
-    expect(screen.getByLabelText('Text layer name')).toHaveValue('Text Layer 3');
+    expect(screen.getByLabelText('Text layer name')).toHaveValue('Layer 3');
   });
 
   it('renders the content in the text area', () => {

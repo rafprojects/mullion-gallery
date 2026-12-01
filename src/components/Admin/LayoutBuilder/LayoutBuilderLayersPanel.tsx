@@ -130,13 +130,13 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
             flexShrink: 0,
           }}
         >
-          <Tooltip label={tr('lb_layers_add_slot', 'Add slot')}>
+          <Tooltip label={tr('lb_layers_add_slot', 'Add layer')}>
             <ActionIcon
               size="sm"
               variant="subtle"
               tone="default"
               onClick={() => builder.addSlot()}
-              aria-label={tr('lb_layers_add_slot', 'Add slot')}
+              aria-label={tr('lb_layers_add_slot', 'Add layer')}
             >
               <IconPlus size={14} />
             </ActionIcon>
@@ -176,14 +176,14 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
               </ActionIcon>
             </Tooltip>
           )}
-          <Tooltip label={tr('lb_layers_add_mask', 'Add mask to selected slot')}>
+          <Tooltip label={tr('lb_layers_add_mask', 'Add mask to selected layer')}>
             <ActionIcon
               size="sm"
               variant="subtle"
               tone="default"
               onClick={handleAddMask}
               disabled={!canAddMask}
-              aria-label={tr('lb_layers_add_mask', 'Add mask to selected slot')}
+              aria-label={tr('lb_layers_add_mask', 'Add mask to selected layer')}
             >
               <IconMask size={14} />
             </ActionIcon>
@@ -195,7 +195,7 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
               tone="default"
               onClick={handleDeleteSelected}
               disabled={builder.selectedSlotIds.size === 0}
-              aria-label={tr('lb_layers_delete_sel_aria', 'Delete selected slots')}
+              aria-label={tr('lb_layers_delete_sel_aria', 'Delete selected layers')}
             >
               <IconTrash size={14} />
             </ActionIcon>
@@ -207,7 +207,7 @@ export function LayoutBuilderLayersPanel(_props: IDockviewPanelProps) {
               tone="default"
               onClick={handleDuplicateSelected}
               disabled={builder.selectedSlotIds.size === 0}
-              aria-label={tr('lb_layers_dup_sel_aria', 'Duplicate selected slots')}
+              aria-label={tr('lb_layers_dup_sel_aria', 'Duplicate selected layers')}
             >
               <IconCopy size={14} />
             </ActionIcon>

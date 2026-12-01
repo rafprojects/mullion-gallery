@@ -10851,3 +10851,195 @@ msgstr "居中显示新图层"
 
 msgid "Press L to lock, Delete to remove."
 msgstr "按 L 锁定，按 Delete 删除。"
+
+msgid "{{count}} media item has no layer, so it won't be displayed."
+msgid_plural "{{count}} media items have no layer, so they won't be displayed."
+msgstr[0] "{{count}} 个媒体项没有图层，因此不会显示。"
+
+msgid "{{count}} layer has no media, so it will appear as a placeholder."
+msgid_plural "{{count}} layers have no media, so they will appear as placeholders."
+msgstr[0] "{{count}} 个图层没有媒体，因此将显示为占位符。"
+
+msgid "Layer assignment info"
+msgstr "图层分配信息"
+
+msgid "Empty (no media remaining): layer{{suffix}} {{summary}}"
+msgstr "空（无剩余媒体）：图层 {{summary}}"
+
+msgid "{{name}} ({{count}} layer)"
+msgid_plural "{{name}} ({{count}} layers)"
+msgstr[0] "{{name}}（{{count}} 个图层）"
+
+msgid "The template whose layers define the positioned containers for campaign cards."
+msgstr "其图层定义活动卡片定位容器的模板。"
+
+msgid "Fallback glow color for layers using Hover = Glow when the layer does not override it."
+msgstr "当图层未覆盖时，使用悬停 = 发光的图层的回退发光颜色。"
+
+msgid "Fallback glow radius for layers using Hover = Glow when the layer does not override it."
+msgstr "当图层未覆盖时，使用悬停 = 发光的图层的回退发光半径。"
+
+msgid "{{count}} layer"
+msgid_plural "{{count}} layers"
+msgstr[0] "{{count}} 个图层"
+
+msgid "Layer {{n}}: {{name}}, not found"
+msgstr "图层 {{n}}：{{name}}，未找到"
+
+msgid "Layer {{n}}: assigned"
+msgstr "图层 {{n}}：已分配"
+
+msgid "Layer {{n}}: empty"
+msgstr "图层 {{n}}：空"
+
+msgid "Layer"
+msgstr "图层"
+
+msgid "Layer opacity"
+msgstr "图层不透明度"
+
+msgid "Image fit and focal point settings do not apply in listing mode — layers act as positioned containers for campaign cards."
+msgstr "图片适应和焦点设置在列表模式下不适用 — 图层充当活动卡片的定位容器。"
+
+msgid "This layer has no mask. Add a mask from the Layers panel first."
+msgstr "此图层没有蒙版。请先从图层面板添加蒙版。"
+
+msgid "Auto-fit to layer"
+msgstr "自动适应图层"
+
+msgid "Add Layer"
+msgstr "添加图层"
+
+msgid "New layer added at cursor position"
+msgstr "已在光标位置添加新图层"
+
+msgid "New layer created with assigned media"
+msgstr "已创建带有分配媒体的新图层"
+
+msgid "Fit {{count}} layer into the {{where}}"
+msgid_plural "Fit {{count}} layers into the {{where}}"
+msgstr[0] "将 {{count}} 个图层适应到{{where}}中"
+
+msgid "Layers already fit the {{where}}"
+msgstr "图层已适应{{where}}"
+
+msgid "Fit all layers to canvas"
+msgstr "将所有图层适应画布"
+
+msgid "Fit all layers to {{bp}}"
+msgstr "将所有图层适应 {{bp}}"
+
+msgid "Add layer"
+msgstr "添加图层"
+
+msgid "Add mask to selected layer"
+msgstr "为所选图层添加蒙版"
+
+msgid "Delete selected layers"
+msgstr "删除所选图层"
+
+msgid "Duplicate selected layers"
+msgstr "复制所选图层"
+
+msgid "Group selected layers"
+msgstr "组合所选图层"
+
+msgid "Duplicate layer"
+msgstr "复制图层"
+
+msgid "Remove selected layer(s)"
+msgstr "移除所选图层"
+
+msgid "Duplicate selected layer(s)"
+msgstr "复制所选图层"
+
+msgid "Copy selected layer(s)"
+msgstr "拷贝所选图层"
+
+msgid "Paste layer(s)"
+msgstr "粘贴图层"
+
+msgid "Toggle layer in selection (layers panel)"
+msgstr "在选择中切换图层（图层面板）"
+
+msgid "Move selected layer 1%"
+msgstr "将所选图层移动 1%"
+
+msgid "Move selected layer 10% (large)"
+msgstr "将所选图层移动 10%（大）"
+
+msgid "Move selected layer 0.1% (fine)"
+msgstr "将所选图层移动 0.1%（精细）"
+
+msgid "Add new layer"
+msgstr "添加新图层"
+
+msgid "Replace existing layers"
+msgstr "替换现有图层"
+
+msgid "Preview ({{count}} layer)"
+msgid_plural "Preview ({{count}} layers)"
+msgstr[0] "预览（{{count}} 个图层）"
+
+msgid "Show layer numbers"
+msgstr "显示图层编号"
+
+msgid "Select three or more layers to distribute."
+msgstr "请选择三个或更多图层以进行分布。"
+
+msgid "{{count}} layer deleted"
+msgid_plural "{{count}} layers deleted"
+msgstr[0] "已删除 {{count}} 个图层"
+
+msgid "{{count}} layer duplicated"
+msgid_plural "{{count}} layers duplicated"
+msgstr[0] "已复制 {{count}} 个图层"
+
+msgid "Group created ({{count}} layer)"
+msgid_plural "Group created ({{count}} layers)"
+msgstr[0] "已创建组（{{count}} 个图层）"
+
+msgid "Generated {{count}} layer"
+msgid_plural "Generated {{count}} layers"
+msgstr[0] "已生成 {{count}} 个图层"
+
+msgid "Copied {{count}} layer"
+msgid_plural "Copied {{count}} layers"
+msgstr[0] "已复制 {{count}} 个图层"
+
+msgid "Pasted {{count}} layer"
+msgid_plural "Pasted {{count}} layers"
+msgstr[0] "已粘贴 {{count}} 个图层"
+
+msgid "New layer added"
+msgstr "已添加新图层"
+
+msgid "Click or drag a media item to assign it to the selected layer."
+msgstr "单击或拖动媒体项以将其分配到所选图层。"
+
+msgid "Select a layer first, then choose media to assign."
+msgstr "请先选择一个图层，然后选择要分配的媒体。"
+
+msgid "Layer {{n}}"
+msgstr "图层 {{n}}"
+
+msgid "Unassign media from layer {{n}}"
+msgstr "从图层 {{n}} 取消分配媒体"
+
+msgid "Choosing for Layer {{n}}"
+msgstr "正在为图层 {{n}} 选择"
+
+msgid "Choose a preset layout as your starting point. You can customize layers, shapes, and properties after creation."
+msgstr "选择一个预设布局作为起点。创建后您可以自定义图层、形状和属性。"
+
+msgid "Double-click to add a layer"
+msgstr "双击以添加图层"
+
+msgid "Layer {{index}}"
+msgstr "图层 {{index}}"
+
+msgid "text"
+msgstr "文本"
+
+msgid "graphic"
+msgstr "图形"

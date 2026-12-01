@@ -87,7 +87,7 @@ test('Fit … to canvas is in Edit and on the selection toolbar, named for what 
   const edit = page.getByRole('button', { name: 'Edit', exact: true });
   await edit.click();
   const arrange = page.getByRole('group', { name: 'Arrange' });
-  await expect(arrange.getByRole('menuitem', { name: 'Fit all slots to canvas' })).toHaveAttribute('data-disabled');
+  await expect(arrange.getByRole('menuitem', { name: 'Fit all layers to canvas' })).toHaveAttribute('data-disabled');
   await page.keyboard.press('Escape');
 
   await addSlots(page, 2);

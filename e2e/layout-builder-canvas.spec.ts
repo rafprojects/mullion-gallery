@@ -36,8 +36,8 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
 
   test('a new slot shows, and selecting one from the Layers panel brings it into view', async ({ page }) => {
     await openBuilder(page);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
-    const slot = page.getByRole('img', { name: /^Slot 1:/ });
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
+    const slot = page.getByRole('img', { name: /^Layer 1:/ });
     await expect(slot).toBeVisible();
     const view = await viewOf(page);
     expect(inside((await slot.boundingBox())!, view), 'the new slot is outside the canvas view').toBe(true);
@@ -62,11 +62,12 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
       await page.mouse.dblclick(box.x + box.width * fx, box.y + box.height * fy);
       expect(await settledZoom(page), 'the zoom after adding a slot').toBe(before);
     }
-    await expect(page.getByRole('img', { name: /^Slot 2:/ })).toBeVisible();
+    await expect(page.getByRole('img', { name: /^Layer 2:/ })).toBeVisible();
   });
 
   // P81-I, I19: in place of the zoom, Options offers to centre each new slot at the zoom it is at. At the fitted zoom a
-  // new slot is already in view, so only the choice can move it.
+  // new slot is already in view, so only the choice can move it. It fails when other spec files run alongside it, the
+  // view never moving although the centring is asked for (P81-I, I25); alone, and within its file, it passes.
   test('with "Center on new layer" on, a slot added is centred in the view without a change of zoom', async ({ page }) => {
     const artboard = await openBuilder(page);
     const view = await viewOf(page);
@@ -76,19 +77,22 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     };
     const before = await settledZoom(page);
 
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
-    await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Add Layer', exact: true }).click();
+    await expect(page.getByRole('img', { name: /^Layer 1:/ })).toBeVisible();
     await page.waitForTimeout(400);
-    expect(await offCentre(/^Slot 1:/), 'off, a new slot in view stays where it is').toBeGreaterThan(40);
+    expect(await offCentre(/^Layer 1:/), 'off, a new slot in view stays where it is').toBeGreaterThan(40);
 
     await page.getByRole('button', { name: 'Options', exact: true }).click();
     await page.getByRole('menuitemcheckbox', { name: 'Center on new layer' }).click();
-    // The properties panel offers Add Slot while nothing is selected: a click on empty artboard clears Slot 1.
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await expect(page.getByRole('menuitemcheckbox', { name: 'Center on new layer' }), 'the choice is on').toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('Escape');
+    // The properties panel offers Add Layer while nothing is selected: a click on empty artboard clears Layer 1.
     const box = (await artboard.boundingBox())!;
     await page.mouse.click(box.x + box.width * 0.92, box.y + box.height * 0.92);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
-    await expect(page.getByRole('img', { name: /^Slot 2:/ })).toBeVisible();
-    await expect.poll(() => offCentre(/^Slot 2:/), { message: 'on, the new slot is centred across the view' }).toBeLessThan(4);
+    await page.getByRole('button', { name: 'Add Layer', exact: true }).click();
+    await expect(page.getByRole('img', { name: /^Layer 2:/ })).toBeVisible();
+    await expect.poll(() => offCentre(/^Layer 2:/), { message: 'on, the new slot is centred across the view' }).toBeLessThan(4);
     expect(await settledZoom(page), 'the zoom').toBe(before);
   });
 
@@ -96,7 +100,7 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
   // 150% zoom it did not show at all, and above it showed cut by the slot's bottom edge.
   test('a slot\'s live size readout shows whole, below the slot, while a corner is dragged at the fitted zoom', async ({ page }) => {
     await openBuilder(page);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
     const slot = page.locator('[data-slot-id]').first();
     await expect(slot).toBeVisible();
     const dot = await slot.evaluate((el) => {
@@ -128,7 +132,7 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
   test('the slot properties fit the 320px panel', async ({ page }) => {
     // At 320px the Size row's H field and the Border row's colour field ran past the panel's edge.
     await openBuilder(page);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
     // The slot's own Name field, named since P81-B; before, this matched only the layout's "Template name".
     const name = page.getByRole('textbox', { name: 'Name', exact: true });
     await expect(name).toBeVisible();
@@ -170,13 +174,13 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
   // slot toolbar's buttons were 13.8px with 8.8px icons, the corner handles 5px and the chip's line 11.7px.
   test('the editor\'s chrome is drawn at screen scale, the same at every zoom', async ({ page }) => {
     await openBuilder(page);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
-    await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
+    await expect(page.getByRole('img', { name: /^Layer 1:/ })).toBeVisible();
     const zoom = page.getByRole('button', { name: /^\d+%, reset zoom to 100%$/ });
     expect(await settledZoom(page), 'the fitted zoom').toBeLessThan(80);
     const fitted = await chromeSizes(page);
     // Fitted, the chip above the artboard is inside the canvas's view, not cut off by its top edge.
-    const chip = page.getByRole('application', { name: 'Layout canvas' }).locator('xpath=..').getByText(/\d+ slot$/);
+    const chip = page.getByRole('application', { name: 'Layout canvas' }).locator('xpath=..').getByText(/\d+ layer$/);
     expect(inside((await chip.boundingBox())!, await viewOf(page)), 'the chip is outside the canvas view').toBe(true);
     await zoom.click();
     expect(await zoomUntil(page, '=', (z) => z >= 150), 'zoomed in').toBeGreaterThanOrEqual(150);
@@ -192,8 +196,8 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
   // slot shows a 1px `primaryStroke` outline on hover. No Mantine blue anywhere.
   test('the selection, its handles and its badge take the ring\'s roles', async ({ page }) => {
     const artboard = await openBuilder(page);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
-    await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
+    await expect(page.getByRole('img', { name: /^Layer 1:/ })).toBeVisible();
     const look = await page.getByRole('application', { name: 'Layout canvas' }).evaluate((art) => {
       // A token's colour as the browser computes it, to compare with computed styles.
       const resolve = (token: string) => {
@@ -245,7 +249,7 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
       corners: [...slot.querySelectorAll('div')].filter((d) => /^(nw|ne|sw|se)-resize$/.test(getComputedStyle(d).cursor)).length,
     }), state);
     expect(await handles('unselected, away')).toEqual({ label: 'unselected, away', dots: 0, corners: 0 });
-    const first = page.getByRole('img', { name: /^Slot 1:/ });
+    const first = page.getByRole('img', { name: /^Layer 1:/ });
     await first.hover();
     expect(await handles('unselected, hovered')).toEqual({ label: 'unselected, hovered', dots: 4, corners: 4 });
     const hover = await first.evaluate((el) => {
@@ -268,7 +272,7 @@ test.describe('the Layout Builder canvas in a short window', () => {
     const artboard = await openBuilder(page);
     await settledZoom(page);
     const view = await viewOf(page);
-    const chip = artboard.locator('xpath=..').getByText(/\d+ slot/);
+    const chip = artboard.locator('xpath=..').getByText(/\d+ layer/);
     expect(inside((await chip.boundingBox())!, view), 'the chip is outside the canvas view').toBe(true);
     expect(inside((await artboard.boundingBox())!, view), 'the artboard is outside the canvas view').toBe(true);
   });
@@ -282,7 +286,7 @@ test.describe('the Layout Builder canvas on a touch screen', () => {
 
   test('a press on an unselected slot\'s corner selects it, and only then does the corner resize', async ({ page }) => {
     const artboard = await openBuilder(page);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
     const slot = page.locator('[data-slot-id]').first();
     await expect(slot).toBeVisible();
     await settledZoom(page);
@@ -311,7 +315,7 @@ function chromeSizes(page: Page) {
     const toolbar = art.querySelector('[role="toolbar"][aria-label="Selection actions"]');
     const button = toolbar?.querySelector('button');
     const slot = art.querySelector('[data-slot-id]');
-    const chip = [...(art.parentElement?.querySelectorAll('span') ?? [])].find((s) => /slot$/.test(s.textContent ?? ''));
+    const chip = [...(art.parentElement?.querySelectorAll('span') ?? [])].find((s) => /layer$/.test(s.textContent ?? ''));
     return {
       button: size(button),
       icon: size(button?.querySelector('svg')),
@@ -331,7 +335,7 @@ test.describe('the Layout Builder canvas on a touch screen', () => {
 
   test('dragging the selected slot\'s corner dot resizes it, and does not move it', async ({ page }) => {
     await openBuilder(page);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
     const slot = page.locator('[data-slot-id]').first();
     await expect(slot).toBeVisible();
     const before = (await slot.boundingBox())!;
@@ -356,7 +360,7 @@ test.describe('the Layout Builder canvas on a touch screen', () => {
   // P81-I, I10: with a slot selected, a tap on empty canvas moved the selected slot to the tap.
   test('a tap on empty canvas leaves the selected slot where it is', async ({ page }) => {
     const artboard = await openBuilder(page);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
     const slot = page.locator('[data-slot-id]').first();
     await expect(slot).toBeVisible();
     const cdp = await page.context().newCDPSession(page);

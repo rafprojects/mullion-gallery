@@ -278,8 +278,8 @@ test.describe('portal mode: overlay-root carries the builder sheets', () => {
 
     // [P81-A] Adding a slot mounts react-rnd's Draggable, whose debug log reads `process.env`
     // unguarded; the dev server had no `process`, so the editor fell to its error screen.
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
     await expect(page.getByText('Something went wrong in the Layout Editor')).toHaveCount(0);
-    await expect(page.getByText(/1 slots?\b/).first()).toBeVisible();
+    await expect(page.getByText(/1 layers?\b/).first()).toBeVisible();
   });
 });

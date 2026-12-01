@@ -262,14 +262,14 @@ describe('SlotPropertiesPanel — lock size ratio', () => {
 describe('SlotPropertiesPanel — position and size inputs', () => {
   it('calls onUpdate when name input changes', () => {
     const { onUpdate } = renderPanel();
-    const nameInput = screen.getByPlaceholderText('Slot');
+    const nameInput = screen.getByPlaceholderText('Layer');
     fireEvent.change(nameInput, { target: { value: 'Hero' } });
     expect(onUpdate).toHaveBeenCalledWith({ name: 'Hero' });
   });
 
   it('calls onUpdate with undefined name when name input cleared', () => {
     const { onUpdate } = renderPanel({ name: 'Existing' });
-    const nameInput = screen.getByPlaceholderText('Slot');
+    const nameInput = screen.getByPlaceholderText('Layer');
     fireEvent.change(nameInput, { target: { value: '' } });
     expect(onUpdate).toHaveBeenCalledWith({ name: undefined });
   });

@@ -60,7 +60,7 @@ async function headerButtons(page: Page) {
 
 test('Save is the header\'s one primary, and the rest of it is neutral, in preview too', async ({ page }) => {
   await openBuilder(page);
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  await page.getByRole('button', { name: 'Add Layer' }).last().click();
   await page.mouse.move(700, 600);
 
   for (const state of ['editing', 'preview']) {
@@ -137,7 +137,7 @@ for (const [scheme, settings] of [
     const header = page.locator('[data-lb-header]');
     const word = header.getByText('Unsaved', { exact: true });
     await expect(word).toHaveCount(0);
-    await page.getByRole('button', { name: 'Add Slot' }).last().click();
+    await page.getByRole('button', { name: 'Add Layer' }).last().click();
     await expect(word).toBeVisible();
     const dot = header.locator('[data-lb-unsaved]');
     await expect(dot).toHaveAttribute('aria-hidden', 'true');
@@ -174,7 +174,7 @@ test('the template name sizes to its text, and the unsaved mark follows it', asy
   await openBuilder(page);
   const header = page.locator('[data-lb-header]');
   const name = header.getByRole('textbox', { name: 'Template name' });
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
+  await page.getByRole('button', { name: 'Add Layer' }).last().click();
   const dot = header.locator('[data-lb-unsaved]');
   await expect(dot).toBeVisible();
 
@@ -254,9 +254,9 @@ test('Escape closes a header menu and leaves the builder open', async ({ page })
 // and as the campaign and config editors do. It does: both go through one check, which asks only when something changed.
 test('Escape asks "Discard changes?" only when something has changed', async ({ page }) => {
   const canvas = await openBuilder(page);
-  await page.getByRole('button', { name: 'Add Slot' }).last().click();
-  await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeAttached();
-  // Add Slot leaves focus in the slot's Name, whose Escape is its own, so this starts from the Undo button. The new
+  await page.getByRole('button', { name: 'Add Layer' }).last().click();
+  await expect(page.getByRole('img', { name: /^Layer 1:/ })).toBeAttached();
+  // Add Layer leaves focus in the slot's Name, whose Escape is its own, so this starts from the Undo button. The new
   // slot is selected, so the first Escape deselects it.
   await page.locator('[data-lb-header]').getByRole('button', { name: 'Undo' }).focus();
   const toolbar = page.getByRole('toolbar', { name: 'Selection actions' });
@@ -269,7 +269,7 @@ test('Escape asks "Discard changes?" only when something has changed', async ({ 
   await ask.getByRole('button', { name: 'Keep editing' }).click();
   await expect(ask).toHaveCount(0);
   await expect(canvas, 'Keep editing keeps the builder and the slot').toBeVisible();
-  await expect(page.getByRole('img', { name: /^Slot 1:/ })).toBeAttached();
+  await expect(page.getByRole('img', { name: /^Layer 1:/ })).toBeAttached();
 
   // [P81-B] Focus comes back where it was (part 3d); it went to the name field, whose Escape is its own.
   await page.keyboard.press('Escape');

@@ -269,7 +269,7 @@ export function ContextualToolbar({
               variant="subtle"
               tone="default"
               onClick={callbacks.onCreateGroup}
-              aria-label={t('lb_ctb_group_aria', 'Group selected slots')}
+              aria-label={t('lb_ctb_group_aria', 'Group selected layers')}
             >
               <IconLayersLinked size={14} />
             </ActionIcon>
@@ -353,7 +353,7 @@ export function ContextualToolbar({
               variant="subtle"
               tone="default"
               onClick={callbacks.onDuplicate}
-              aria-label={t('lb_ctb_dup_slot', 'Duplicate slot')}
+              aria-label={t('lb_ctb_dup_slot', 'Duplicate layer')}
             >
               <IconCopy size={14} />
             </ActionIcon>
@@ -388,7 +388,7 @@ export function ContextualToolbar({
               variant="subtle"
               tone="default"
               onClick={callbacks.onDelete}
-              aria-label={t('lb_ctb_del_slot', 'Delete slot')}
+              aria-label={t('lb_ctb_del_slot', 'Delete layer')}
             >
               <IconTrash size={14} />
             </ActionIcon>

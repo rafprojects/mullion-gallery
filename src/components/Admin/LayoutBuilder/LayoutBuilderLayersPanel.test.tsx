@@ -121,7 +121,7 @@ describe('LayoutBuilderLayersPanel — a neutral toolbar (P81-B)', () => {
   it('draws add, mask, delete and duplicate as neutral subtle icons', () => {
     window.__MULLION_CONFIG__ = { license: { isPro: true, tier: null, upgradeUrl: '' } };
     render(<LayoutBuilderLayersPanel {...panelProps} />);
-    for (const name of ['Add slot', 'Add text', 'Add mask to selected slot', 'Delete selected slots', 'Duplicate selected slots']) {
+    for (const name of ['Add layer', 'Add text', 'Add mask to selected layer', 'Delete selected layers', 'Duplicate selected layers']) {
       const button = screen.getByRole('button', { name });
       expect(button, name).toHaveAttribute('data-mullion-tone', 'default');
       expect(button, name).toHaveAttribute('data-variant', 'subtle');
