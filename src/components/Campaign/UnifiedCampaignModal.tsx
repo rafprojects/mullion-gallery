@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useId, useState, type ReactElement } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useId, useRef, useState, type ReactElement, type RefObject } from 'react';
 import type { CampaignCategoryEntry } from '@/services/apiClient';
 import type { TagEntry } from '@/services/api/campaignsApi';
 import type { CompanyInfo } from '@/services/adminQuery';
@@ -157,6 +157,8 @@ interface UnifiedCampaignDetailsPanelProps {
   coverImageUploading: boolean;
   companies: CompanyInfo[];
   companiesLoading: boolean;
+  /** [P81-I] I6: where the editor's first focus lands, so a reader starts in the form and not on a header button. */
+  titleRef?: RefObject<HTMLInputElement | null>;
 }
 
 const UnifiedCampaignDetailsPanel: NamedComponent<UnifiedCampaignDetailsPanelProps> = ({
@@ -169,6 +171,7 @@ const UnifiedCampaignDetailsPanel: NamedComponent<UnifiedCampaignDetailsPanelPro
   coverImageUploading,
   companies,
   companiesLoading,
+  titleRef,
 }) => {
   const { t } = useTranslation('mullion');
   const fallbackSrc = useFallbackImageSrc();
@@ -180,6 +183,7 @@ const UnifiedCampaignDetailsPanel: NamedComponent<UnifiedCampaignDetailsPanelPro
   <Tabs.Panel keepMounted value="details" style={{ paddingTop: 'var(--mullion-spacing-md)' }}>
     <Stack gap="md">
       <TextInput
+        {...(titleRef ? { ref: titleRef } : {})}
         label={t('admin_camp_title_label', 'Title')}
         placeholder={t('admin_camp_title_ph', 'Campaign title')}
         value={formState.title}
@@ -572,6 +576,8 @@ export function UnifiedCampaignModal({
   categoryItems = [],
   tagItems = [],
 }: UnifiedCampaignModalProps) {
+  // [P81-I] I6: the first focus lands in the form, so NVDA starts in focus mode and does not read the whole dialog.
+  const titleRef = useRef<HTMLInputElement>(null);
   const { t } = useTranslation('mullion');
   const [galleryConfigEditorOpen, setGalleryConfigEditorOpen] = useState(false);
   const { activeCampaign, onEditGalleryConfig, setActiveCampaign, setOnEditGalleryConfig } = useCampaignContext();
@@ -662,6 +668,7 @@ export function UnifiedCampaignModal({
       <Modal
         opened={opened}
         onClose={guardedClose}
+        {...(activeTab === 'details' ? { initialFocus: titleRef } : {})}
         title={isEdit ? t('admin_camp_edit_title', 'Edit Campaign') : t('admin_camp_new_title', 'New Campaign')}
         // [P81-B] Beside the heading, not in it: inside, they were read as part of the dialog's name.
         headerActions={
@@ -679,6 +686,7 @@ export function UnifiedCampaignModal({
           <UnifiedCampaignModalTabList isEdit={isEdit} mediaCount={mediaItems.length} />
 
           <UnifiedCampaignDetailsPanel
+            titleRef={titleRef}
             isEdit={isEdit}
             formState={formState}
             updateForm={updateForm}

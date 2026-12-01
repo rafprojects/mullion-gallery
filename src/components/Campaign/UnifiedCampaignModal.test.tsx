@@ -266,6 +266,14 @@ describe('UnifiedCampaignModal', () => {
     expect(screen.getByRole('tab', { name: /media/i })).toBeInTheDocument();
   });
 
+  // P81-I, I6: first focus on a header button left NVDA in browse mode, which read the whole dialog; in the form, it
+  // switches to focus mode and says the field.
+  it('puts the first focus in the form, on Title, when it opens on Details', async () => {
+    const modal = makeMockModal({ activeTab: 'details' });
+    render(<UnifiedCampaignModal modal={modal} />);
+    await waitFor(() => expect(screen.getByRole('textbox', { name: /^Title/ })).toHaveFocus());
+  });
+
   it('renders Settings tab with status and visibility', () => {
     const modal = makeMockModal({ activeTab: 'settings' });
     render(<UnifiedCampaignModal modal={modal} />);

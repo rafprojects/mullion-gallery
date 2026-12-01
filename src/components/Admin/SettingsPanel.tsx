@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactElement } from 'react';
 import { useStore } from 'zustand';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -178,6 +178,8 @@ interface SettingsPanelTabsContentProps {
   spaceId?: number;
   /** P53-A: System & Admin tab is system-admin only. The tab itself is available in space mode; only the magic-link picker is hidden. */
   isSystemAdmin?: boolean;
+  /** [P81-I] I6: set to the chosen tab when the list mounts, for the drawer's first focus. */
+  firstFocusRef?: MutableRefObject<HTMLElement | null>;
 }
 
 const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = ({
@@ -196,6 +198,7 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
   tooltipLabel,
   spaceId,
   isSystemAdmin = false,
+  firstFocusRef,
 }) => {
   const { t } = useTranslation('mullion');
   const isSpaceMode = spaceId != null;
@@ -206,7 +209,10 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
     >
       {/* Scrolls rather than wraps when the drawer is narrower than its nine tabs. Each icon repeats its tab's name,
           so it is hidden from assistive technology (P81-E). */}
-      <Tabs.List scrollable>
+      <Tabs.List
+        scrollable
+        {...(firstFocusRef ? { ref: (el: HTMLDivElement | null) => { firstFocusRef.current = el?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? el; } } : {})}
+      >
         <Tabs.Tab value="appearance" leftSection={<IconSettings size={16} aria-hidden />}>
           {t('set_tab_appearance', 'Appearance')}
         </Tabs.Tab>
@@ -316,6 +322,7 @@ const SettingsPanelTabsContent: NamedComponent<SettingsPanelTabsContentProps> = 
 SettingsPanelTabsContent.displayName = 'SettingsPanel:TabsContent';
 
 export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettingsSaved, initialSettings, spaceId, spaceName, isSystemAdmin = false }: SettingsPanelProps) {
+  const firstFocusRef = useRef<HTMLElement | null>(null);
   const { t } = useTranslation('mullion');
   // P57-A animation: SettingsPanel is conditionally rendered by its parent, so the
   // Drawer receives opened=true on its first render and Mantine's Transition starts
@@ -559,6 +566,8 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
       <Drawer
       opened={internalOpened}
       onClose={handleClose}
+      // [P81-I] I6: first focus on the chosen tab, not a header button, so NVDA does not read the whole drawer.
+      initialFocus={firstFocusRef}
       // [P81-B] Phrasing content in the heading, and the buttons beside it: inside, they were read as part of the
       // drawer's name, and a second heading sat inside the first.
       title={
@@ -612,6 +621,7 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
         <>
           <Box ref={scrollBodyRef} style={{ flex: 1, overflowY: 'auto', padding: 'var(--mullion-spacing-md)' }}>
             <SettingsPanelTabsContent
+              firstFocusRef={firstFocusRef}
               activeTab={activeTab}
               setActiveTab={handleTabChange}
               settings={settings}

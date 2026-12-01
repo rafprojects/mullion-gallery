@@ -206,6 +206,15 @@ describe('SettingsPanel', () => {
   });
 
   // [P81-E] Each tab is named by its word alone: the icon beside it repeats it, so assistive technology skips it.
+  // P81-I, I6: first focus on the chosen tab, not a header button, so NVDA does not read the whole drawer.
+  it('puts the first focus on the chosen tab', async () => {
+    render(
+      <SettingsPanel opened={true} apiClient={apiClient} onClose={onClose} onNotify={onNotify} initialSettings={seedSettings} />
+    );
+    await waitForTabs();
+    await waitFor(() => expect(screen.getByRole('tab', { selected: true })).toHaveFocus());
+  });
+
   it('hides each tab\'s icon from assistive technology', async () => {
     render(
       <SettingsPanel opened={true} apiClient={apiClient} onClose={onClose} onNotify={onNotify} initialSettings={seedSettings} />

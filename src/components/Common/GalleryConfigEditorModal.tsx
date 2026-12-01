@@ -1,7 +1,7 @@
 
 import { Stack, Text, Button, NumberInput, TextInput, MullionProvider, Menu, ColorInput, Select, Drawer, Accordion, Tabs } from '@/ui';
 import { IconChevronDown } from '@tabler/icons-react';
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { tFieldLabel, tFieldDescription, tFieldPlaceholder, tFieldOptions } from '@/utils/adapterSchemaI18n';
@@ -92,6 +92,8 @@ interface GalleryConfigEditorIntroProps {
   clearLabel?: string | undefined;
   onClear?: (() => void) | undefined;
   onClearDraft?: (() => void) | undefined;
+  /** [P81-I] I6: the drawer's first focus, so a reader starts in the form and not on a header button. */
+  modeRef?: RefObject<HTMLButtonElement | null> | undefined;
 }
 
 const GalleryConfigEditorIntro: NamedComponent<GalleryConfigEditorIntroProps> = ({
@@ -104,6 +106,7 @@ const GalleryConfigEditorIntro: NamedComponent<GalleryConfigEditorIntroProps> = 
   clearLabel,
   onClear,
   onClearDraft,
+  modeRef,
 }) => (
   <>
     <Text size="sm" tone="muted">
@@ -117,6 +120,7 @@ const GalleryConfigEditorIntro: NamedComponent<GalleryConfigEditorIntroProps> = 
     )}
 
     <Select
+      {...(modeRef ? { ref: modeRef } : {})}
       label={i18n.t('set_ad_gce_mode_label', 'Gallery Mode', { ns: 'mullion' })}
       description={i18n.t('set_ad_gce_mode_desc', 'Choose whether this config resolves a unified gallery or separate image and video galleries.', { ns: 'mullion' })}
       data={[
@@ -287,6 +291,7 @@ export function GalleryConfigEditorModal({
   chromeMode,
 }: GalleryConfigEditorModalProps) {
   const { t } = useTranslation('mullion');
+  const modeRef = useRef<HTMLButtonElement>(null);
   const resolvedSaveLabel = saveLabel ?? t('set_ad_gce_save', 'Apply Gallery Config');
   const resolvedClearLabel = clearLabel ?? t('set_ad_gce_clear', 'Clear Overrides');
   const [draft, setDraft] = useState<GalleryConfig | undefined>(undefined);
@@ -353,6 +358,8 @@ export function GalleryConfigEditorModal({
     <Drawer
       opened={opened}
       onClose={guardedClose}
+      // [P81-I] I6: first focus on Gallery Mode, not a header button, so NVDA does not read the whole drawer.
+      initialFocus={modeRef}
       title={
         <Text span weight={600} size="sm" style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</Text>
       }
@@ -390,6 +397,7 @@ export function GalleryConfigEditorModal({
     >
       <Stack gap="md">
         <GalleryConfigEditorIntro
+          modeRef={modeRef}
           contextSummary={contextSummary}
           resolvedDraft={resolvedDraft}
           unifiedAdapterEnabled={unifiedAdapterEnabled}

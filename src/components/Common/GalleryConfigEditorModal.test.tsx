@@ -49,6 +49,12 @@ describe('GalleryConfigEditorModal', () => {
   });
 
   // [P81-B] Its Reset, Cancel and Save were inside the heading that names it, and were read as part of the name.
+  // P81-I, I6: first focus on Gallery Mode, not a header button, so NVDA does not read the whole drawer.
+  it('puts the first focus on Gallery Mode', async () => {
+    render(<GalleryConfigEditorModal opened title="Responsive Gallery Config" value={{ mode: 'per-type', breakpoints: {} }} onClose={vi.fn()} onSave={vi.fn()} />);
+    await waitFor(() => expect(screen.getByRole('combobox', { name: /^Gallery Mode/ })).toHaveFocus());
+  });
+
   it('is named by its title alone, with its buttons beside it', () => {
     render(<GalleryConfigEditorModal opened title="Responsive Gallery Config" value={{ mode: 'per-type', breakpoints: {} }} onClose={vi.fn()} onSave={vi.fn()} />);
     const dialog = screen.getByRole('dialog', { name: 'Responsive Gallery Config' });
