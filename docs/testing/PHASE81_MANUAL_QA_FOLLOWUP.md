@@ -18,35 +18,35 @@ Every check by hand still open after the S2-R sitting (2026-12-01), each written
 
 | ID | From | What you saw | What we know | Next |
 |---|---|---|---|---|
-| F1 | BF1 | "Unsaved" is never read after the layout's name. | The word is plain text beside the name field. Tab reaches the field, which NVDA reads as "Template name", and never the word; only arrowing in browse mode meets it. | Fix: the word becomes the field's description, read when the field takes focus, and the field is named "Layout name". |
-| F2 | BF1 | After adding layers, the first Ctrl+Z moves the last layer somewhere else, and a second Ctrl+Z removes it, with or without a campaign's photos. | A double-click on the canvas adds a layer in two history steps: "Add layer", then a move to where you clicked. Since P81-I (I12) each step undoes exactly, so the first undo takes back only the move. Dropping a photo or a graphic on the canvas does the same. | Fix: each of these adds its layer, in place, in one step. |
-| F3 | BF1 | The campaign chosen at the top of the Media panel comes back after leaving without saving, so new layers show its photos. | That campaign is not part of the layout. It only previews: in a gallery, a layer left on "Automatic: next in order" takes the next photo of whichever campaign is shown. The builder remembers the last campaign for each layout in this browser as soon as you choose it, and when it remembers none it picks the first campaign in the list. | Your decision, D1 below. |
+| F1 | BF1 | "Unsaved" is never read after the layout's name. | The word is plain text beside the name field. Tab reaches the field, which NVDA reads as "Template name", and never the word; only arrowing in browse mode meets it. | Built (P81-L, d72d1ebd): the word is the field's description, read when the field takes focus, and the field is named "Layout name". Check: N4. |
+| F2 | BF1 | After adding layers, the first Ctrl+Z moves the last layer somewhere else, and a second Ctrl+Z removes it, with or without a campaign's photos. | A double-click on the canvas adds a layer in two history steps: "Add layer", then a move to where you clicked. Since P81-I (I12) each step undoes exactly, so the first undo takes back only the move. Dropping a photo or a graphic on the canvas does the same. | Built (P81-L, d02af4fb): each adds its layer in place, in one step. Check: N4 and C5. |
+| F3 | BF1 | The campaign chosen at the top of the Media panel comes back after leaving without saving, so new layers show its photos. | That campaign is not part of the layout. It only previews: in a gallery, a layer left on "Automatic: next in order" takes the next photo of whichever campaign is shown. The builder remembers the last campaign for each layout in this browser as soon as you choose it, and when it remembers none it picks the first campaign in the list. | Decided (D1) and built (P81-L, 183bbf6b). Check: N4. |
 | F4 | BF2 | "Choose" cannot be found. | It is in Properties, not the Media panel: select a layer, scroll Properties down to its **Image** section (below **Layout**), and the first row, **Media**, ends with **Choose**. It reads **Replace** once the layer has its own file. | The items below now say where. If it should be easier to reach, that is a question for the designer, who placed it (2026-11-04). |
 | F5 | BP1 | R12, which BP1 pointed to, is out of date. | It still said "slot" and "Add Slot". | Rewritten in full below (N3). |
 | F6 | AP2's ZIP | The export finishes before the menu can be opened again. | The export asks the server to build the ZIP, checks on it every 3 seconds and downloads it once it is ready; a small campaign is ready at the first check. | Rewritten below (N1) with DevTools' **Slow 3G**, which slows every request enough. A unit test already checks the spinner and the unavailable item, so N1 can be dropped if you prefer. |
-| F7 | AP3 | Keyboard Shortcuts reads its two header buttons twice, in two ways, and reads its tables whole as it opens. | It has no field, so its first focus is a header button. NVDA, entering a dialog, reads the dialog's text before the focused control; for a sheet of shortcuts that may be what you want. The doubled buttons need NVDA's exact words to trace. | N2 collects the words. Your decision, D2 below. |
+| F7 | AP3 | Keyboard Shortcuts reads its two header buttons twice, in two ways, and reads its tables whole as it opens. | It has no field, so its first focus is a header button. NVDA, entering a dialog, reads the dialog's text before the focused control; for a sheet of shortcuts that may be what you want. The doubled buttons need NVDA's exact words to trace. | Decided (D2) and built (P81-L, d9ad6573): the sheet now opens with focus on its title, which should make NVDA read it once with no button repeated; the builder's own shortcut sheet had the same fault and has the same fix. Check: N2. |
 | F8 | Hide | The Hide toggle works. Four things to improve, from your notes. | See [The Hide toggle's follow-ups](#the-hide-toggles-follow-ups). | As that table says. |
 | F9 | TY9, and the sitting's notes | Browse mode reads the page but nothing on screen shows where it is. | NVDA's browse mode moves its own cursor through its own copy of the page; the page is never told where that cursor is, so no website can draw it. NVDA can: NVDA menu, **Preferences**, **Settings**, **Vision**, tick **Enable highlighting** and **Highlight browse mode cursor**. | Nothing to fix. |
 
-### Decisions for you
+### Your decisions (2026-12-01)
 
-- **D1, the Media panel's campaign (F3).** Our suggestion: remember it only when the layout is saved, so leaving without saving forgets it, and start a layout that has nothing remembered with no campaign rather than the first one. The other choices: keep it as it is; or save it in the layout itself, so everyone who opens the layout sees the same campaign.
-- **D2, what Keyboard Shortcuts reads as it opens (F7).** Either keep NVDA reading the whole sheet (only the doubled buttons get fixed), or make it read its title alone, like the other dialogs, and let the tables be read by moving through them.
+- **D1, the Media panel's campaign (F3):** remembered only when the layout is saved, so leaving without saving forgets it; a layout with nothing remembered opens with no campaign.
+- **D2, what Keyboard Shortcuts reads as it opens (F7):** NVDA keeps reading the whole sheet; only the doubled buttons are fixed.
 
 ### The Hide toggle's follow-ups
 
 | ID | What | Designer | Next |
 |---|---|---|---|
-| H1 | In the gallery, small icons, seen only by admins, on cards that are private, hidden or draft; the "Access" badge shown as its icon alone, with its words in a tooltip. | Yes: the icons, and the Access badge, which visitors see too. | A question to the designer. |
-| H2 | After signing out, the gallery still showed the campaign until a hard reload. | No | Find why first (a kept copy of the list, most likely). Fix it if the list can refresh at once without side effects; otherwise tell the admin when a change of access, Hide or status will show. |
-| H3 | In Admin Panel, **Campaigns**: see at a glance which campaigns are hidden, by a column or an icon. | Probably, for the icon | With H1. |
-| H4 | Filters in Admin Panel and the gallery's admin view: by status (active, draft, archived) and by access (public, private, hidden), combined, for example "active and hidden". Sort exists; filter does not. | Yes, for the UX | A future phase, planned with the designer. |
+| H1 | In the gallery, small icons, seen only by admins, on cards that are private, hidden or draft; the "Access" badge shown as its icon alone, with its words in a tooltip. | Yes: the icons, and the Access badge, which visitors see too. | Filed in `FUTURE_TASKS.md`, "Campaign Status at a Glance, and Filters by Status and Access", for the designer. |
+| H2 | After signing out, the gallery still showed the campaign until a hard reload. | No | Built (P81-L, 007c8b5b). The service worker gives signed-out visitors a kept copy of the campaign lists, refreshed at most every five minutes, and a signed-in change never touched it. Any change made through the plugin now clears that copy. Check: C8. |
+| H3 | In Admin Panel, **Campaigns**: see at a glance which campaigns are hidden, by a column or an icon. | Probably, for the icon | Filed with H1. |
+| H4 | Filters in Admin Panel and the gallery's admin view: by status (active, draft, archived) and by access (public, private, hidden), combined, for example "active and hidden". Sort exists; filter does not. | Yes, for the UX | Filed with H1, to plan with the designer. |
 
 ---
 
 ## Before you start
 
-- [ ] **The build with the fixes is deployed.** From the repository: `npm run build:wp`, then `./update_dev_plugin.sh` (it asks for your sudo password). Write the commit (`git log -1 --format=%h`) here: ________
+- [ ] **The build with P81-L's fixes is deployed** (commit d9ad6573 or later). From the repository: `npm run build:wp`, then `./update_dev_plugin.sh` (it asks for your sudo password). Write the commit (`git log -1 --format=%h`) here: ________
 - [ ] **Pro is on.** This prints `bool(true)`:
   ```bash
   wp --path=$HOME/wordpress eval 'var_dump(Mullion_License::can_use_premium_code());'
@@ -111,9 +111,10 @@ If the spinner has gone before you can reopen the menu, say so; a unit test cove
 
 ### N2. AP3: what Keyboard Shortcuts reads as it opens
 
-**Closes:** the last part of AP3. **Waits for:** D2, for what it should read; this sitting collects NVDA's words for it.
+**Closes:** the last part of AP3. **Waits for:** P81-L's build.
 
-- [ ] In Admin Panel, press its **Keyboard shortcuts** button. Copy everything the Speech viewer shows from the moment it opens into the notes below. Close it.
+- [ ] In Admin Panel, press its **Keyboard shortcuts** button. **Hear:** "Keyboard Shortcuts", dialog, then the sheet read once: Edit shortcuts and Close each read once, not again after the tables. Copy the Speech viewer's lines into the notes either way. Close it.
+- [ ] Open the manual layout and press ? (with focus outside any field). **Hear:** "Builder keyboard shortcuts reference", dialog, then the sheet once, with Close read once. Close it, and leave the builder.
 - [ ] The other three dialogs read their title and then only the focused field: the campaign editor (a row's **Edit**; "Title"), Settings ("Settings", then the chosen tab) and the gallery config editor (open a campaign from the gallery, the viewer's **More actions**, **Edit campaign gallery**; "Gallery Mode"). Your S2-R note named only Keyboard Shortcuts, so tick this if they did; if not, say which.
 
 **Result:** Not done
@@ -158,6 +159,9 @@ If the spinner has gone before you can reopen the menu, say so; a unit test cove
 - [ ] Tab into the history list. **Hear:** the current entry read as the current step ("current step"), and "Initial state" read as "Jump to initial state, button".
 - [ ] In the Media panel, choose "Mullion QA: manual A" in the campaign list, and drag one of its photos onto an empty part of the canvas. **See:** a new layer, holding that photo, where you dropped it. Press Ctrl+Z once. **See:** only its photo goes; the layer stays where it was dropped. Press Ctrl+Z again. **See:** the layer goes.
 - [ ] Leave the builder without saving.
+- [ ] Open the manual layout again. **See:** the Media panel's campaign list is empty ("Choose a campaign…"): the campaign chosen above was not saved. (The first time after P81-L's build, every layout opens with none.)
+- [ ] Choose "Mullion QA: manual A" in it, save the layout, close the builder and open the layout again. **See:** "Mullion QA: manual A" is chosen.
+- [ ] Clear the list (its ×), close without saving, and open the layout again. **See:** "Mullion QA: manual A" is still chosen. Clear it, save, and close.
 
 **Result:** Not done
 
@@ -412,6 +416,23 @@ Desktop Chrome with a mouse; no screen reader needed.
 
 ```
 
+### C8. A signed-out gallery shows a change at once
+
+**Closes:** part of CL1 (P81-L, H2). All in one ordinary window: a private window or another browser keeps its own copy, which it refreshes in the background at most every five minutes, by design.
+
+- [ ] Sign out from the Admin menu and open https://wordpress.lan/. **See:** "Mullion QA: manual B" in the gallery. (This is the copy kept for signed-out visits.) Sign in again.
+- [ ] Edit "Mullion QA: manual B": make it **Private**, turn on **Hide from people without access**, and save.
+- [ ] Sign out and reload the page normally (F5, not a hard reload). **See:** "Mullion QA: manual B" is not listed.
+- [ ] Sign in, edit it again: turn Hide off, make it public, and save. Sign out and reload normally. **See:** it is back. Sign in again.
+
+**Result:** Not done
+
+**Notes:**
+
+```text
+
+```
+
 ---
 
 ## For the agent afterwards
@@ -437,3 +458,4 @@ Desktop Chrome with a mouse; no screen reader needed.
 | (P81-I, I19 and I20) | C5 |
 | CJ1 | C6 |
 | CK1 | C7 |
+| CL1 (P81-L) | N2, N4, C5 (Undo), C8 |
