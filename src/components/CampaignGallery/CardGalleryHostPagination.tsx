@@ -179,7 +179,9 @@ export function CardGalleryHostPagination({
       <Box
         {...getMullionDebugProps('CardGallery', 'pagination-shell')}
         ref={gridContainerRef}
-        style={{ position: 'relative', overflow: 'hidden' }}
+        // [P81-J] Clips only while a page slides, so a resting card's hover lift is never cut; flow-root keeps the
+        // block formatting context `overflow: hidden` gave it.
+        style={{ position: 'relative', display: 'flow-root', overflow: slideDirection ? 'hidden' : 'visible' }}
         tabIndex={displayMode === 'paginated' ? 0 : undefined}
         aria-label={displayMode === 'paginated' ? t('cardpg_shell_aria', 'Card gallery page {{current}} of {{total}}', { current: currentPage + 1, total: totalPages }) : undefined}
       >

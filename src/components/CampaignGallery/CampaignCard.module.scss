@@ -1,4 +1,10 @@
 .card {
+  // [P81-J] The card fills its column and its row's height. The framework's button is inline-flex with its items
+  // centred, which sized the card to its cover image; a locked card (a div) already filled its column.
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: 100%;
   outline: none;
   transition: transform 200ms ease, box-shadow 200ms ease;
 
@@ -16,6 +22,22 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--mullion-color-primary-stroke) 60%, transparent);
     border-radius: var(--mullion-radius-md);
   }
+}
+
+// [P81-J] The card grows to its row's height, and its text section with it, so the counts' `margin-top: auto`
+// puts them at every card's foot.
+.shell {
+  flex: 1 1 auto;
+}
+
+.body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.bodyStack {
+  flex: 1 1 auto;
 }
 
 .mediaStats {

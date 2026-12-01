@@ -87,6 +87,7 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
       : `color-mix(in srgb, ${resolvedBorderColor} ${Math.round(lockedOpacity * 100)}%, transparent)`;
     const card = (
         <Card
+          {...(styles.shell ? { className: styles.shell } : {})}
           padding={0}
           radius={toCssOrNumber(borderRadius, borderRadiusUnit)}
           withBorder={showBorder}
@@ -205,8 +206,8 @@ export const CampaignCard = forwardRef<HTMLButtonElement, CampaignCardProps>(
 
           {/* Content Section */}
           {showInfo && (
-            <Card.Section padding="md">
-              <Stack gap="sm">
+            <Card.Section padding="md" {...(styles.body ? { className: styles.body } : {})}>
+              <Stack gap="sm" {...(styles.bodyStack ? { className: styles.bodyStack } : {})}>
                 {settings?.showCardTitle !== false && (
                   <Text weight={600} size="lg" lineClamp={1} style={{ ...cardTitleStyle, ...(lockedInk && { color: lockedInk }) }}>
                     {campaign.title}
