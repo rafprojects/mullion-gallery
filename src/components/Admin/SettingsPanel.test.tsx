@@ -227,7 +227,7 @@ describe('SettingsPanel', () => {
     );
     await waitForTabs();
     const dialog = screen.getByRole('dialog', { name: 'Settings' });
-    expect(within(dialog).getByRole('button', { name: 'Save Changes' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Save' })).toBeInTheDocument();
     expect(within(dialog).queryAllByRole('heading').filter((h) => h.closest('.mullion-overlay-title'))).toHaveLength(1);
   });
 
@@ -325,16 +325,16 @@ describe('SettingsPanel', () => {
     expect(screen.queryByRole('dialog', { name: /^Settings/, hidden: true })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
     await clickTabAndWait('Gallery Style', 'Enable Lightbox');
-    expect(screen.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
   });
 
-  it('shows Save Changes button that is disabled when no changes', async () => {
+  it('shows Save button that is disabled when no changes', async () => {
     render(
       <SettingsPanel opened={true} apiClient={apiClient} onClose={onClose} onNotify={onNotify} initialSettings={seedSettings} />
     );
 
     await waitForTabs();
-    const saveButton = screen.getByRole('button', { name: 'Save Changes' });
+    const saveButton = screen.getByRole('button', { name: 'Save' });
     expect(saveButton).toBeDisabled();
   });
 
@@ -349,7 +349,7 @@ describe('SettingsPanel', () => {
     // Toggle "Enable Lightbox" by its label
     toggleSwitchByLabel('Enable Lightbox');
 
-    const saveButton = screen.getByRole('button', { name: 'Save Changes' });
+    const saveButton = screen.getByRole('button', { name: 'Save' });
     expect(saveButton).not.toBeDisabled();
     // [P81-B] Neutral (designer, 2026-11-03; rule 22): nothing is saved until Save, so Reset destroys nothing,
     // and Save is the one primary in the header.
@@ -382,7 +382,7 @@ describe('SettingsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
 
     // After reset the save button must be disabled again
-    const saveButton = screen.getByRole('button', { name: 'Save Changes' });
+    const saveButton = screen.getByRole('button', { name: 'Save' });
     expect(saveButton).toBeDisabled();
   });
 
@@ -429,7 +429,7 @@ describe('SettingsPanel', () => {
 
     act(() => { onSave(galleryConfig); });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -501,7 +501,7 @@ describe('SettingsPanel', () => {
       });
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -659,7 +659,7 @@ describe('SettingsPanel', () => {
       });
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -742,7 +742,7 @@ describe('SettingsPanel', () => {
     await clickTabAndWait('Gallery Style', 'Enable Lightbox');
 
     toggleSwitchByLabel('Enable Lightbox');
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(onNotify).toHaveBeenCalledWith(
@@ -774,7 +774,7 @@ describe('SettingsPanel', () => {
 
     await waitForTabs();
     toggleSwitchByLabel('Apply gallery theme to editor');
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -854,7 +854,7 @@ describe('SettingsPanel', () => {
     await waitForTabs();
 
     fireEvent.click(screen.getByRole('button', { name: 'Select Solarized Dark' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledWith(expect.objectContaining({
@@ -939,14 +939,14 @@ describe('SettingsPanel', () => {
     // Toggle representative named switches on the Appearance tab.
     // These all map to (e) => updateSetting(key, e.currentTarget.checked) lambdas.
     toggleSwitchByLabel('Show Gallery Title');
-    expect(screen.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
 
     toggleSwitchByLabel('Show Filter Tabs');
     toggleSwitchByLabel('Show Search Box');
     toggleSwitchByLabel('Show Gallery Subtitle');
 
     // Save button must still be enabled with multiple changes
-    expect(screen.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
   });
 
   it('interacts with controls on Campaign Cards tab', async () => {
@@ -969,7 +969,7 @@ describe('SettingsPanel', () => {
     // document, so "the first checkbox" stopped being one on this tab.
     fireEvent.change(screen.getByLabelText('Horizontal Gap'), { target: { value: '20' } });
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled());
   });
 
   it('stores breakpoint-aware card appearance edits in nested cardConfig', async () => {
@@ -1017,7 +1017,7 @@ describe('SettingsPanel', () => {
       target: { value: '240' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -1091,7 +1091,7 @@ describe('SettingsPanel', () => {
       target: { value: '0:2' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -1149,7 +1149,7 @@ describe('SettingsPanel', () => {
     await clickTabAndWait('Gallery Style', 'Enable Lightbox');
     toggleSwitchByLabel('Enable Lightbox');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -1580,7 +1580,7 @@ describe('SettingsPanel', () => {
 
     act(() => { onSave(galleryConfig); });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -1660,7 +1660,7 @@ describe('SettingsPanel', () => {
 
     act(() => { onSave(galleryConfig); });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -1731,7 +1731,7 @@ describe('SettingsPanel', () => {
 
     act(() => { onSave(galleryConfig); });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -1797,7 +1797,7 @@ describe('SettingsPanel', () => {
 
     act(() => { onSave(galleryConfig); });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -2089,7 +2089,7 @@ describe('SettingsPanel', () => {
     const navArrowPositionInputs = await screen.findAllByRole('combobox', { name: 'Arrow Vertical Position' });
     await pickOption(navArrowPositionInputs[0]!, 'Bottom');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -2145,7 +2145,7 @@ describe('SettingsPanel', () => {
       target: { value: 'Frames' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -2200,7 +2200,7 @@ describe('SettingsPanel', () => {
       target: { value: 'https://example.com/panel-bg.jpg' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => {
       expect(updateSettings).toHaveBeenCalledOnce();
@@ -2237,7 +2237,7 @@ describe('SettingsPanel', () => {
     toggleSwitchByLabel('Enable Lightbox');
     toggleSwitchByLabel('Enable Animations');
 
-    expect(screen.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
   });
 
   it('enables System & Admin tab via advancedSettingsEnabled switch', async () => {
@@ -2261,7 +2261,7 @@ describe('SettingsPanel', () => {
     fireEvent.click(screen.getByRole('tab', { name: /System & Admin/i }));
 
     // Save button must be enabled (advancedSettingsEnabled changed)
-    expect(screen.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
   });
 
   it('toggles component debug markers from the developer section', async () => {
@@ -2282,7 +2282,7 @@ describe('SettingsPanel', () => {
 
     toggleSwitchByLabel('Enable Component Debug Names & Markers');
 
-    expect(screen.getByRole('button', { name: 'Save Changes' })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).not.toBeDisabled();
   });
 
   it('tests connection successfully', async () => {

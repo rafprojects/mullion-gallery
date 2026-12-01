@@ -185,6 +185,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    /* The button's line-height of 1 leaves no room for a descender, which the clip then cut, and a last letter's
+       overhang went too (P81-I, I7). The padding gives the clip room; the margin takes it back, so nothing moves. */
+    padding: 0.25em 0.125em;
+    margin: -0.25em -0.125em;
   }
 
   /*

@@ -584,7 +584,7 @@ export function SettingsPanel({ opened, apiClient, onClose, onNotify, onSettings
             <Button variant="subtle" tone="default" size="sm" onClick={handleReset} disabled={isSaving}>{t('set_reset', 'Reset')}</Button>
           )}
           <Button size="sm" onClick={() => { void handleSave(); }} loading={isSaving} disabled={!hasChanges}>
-            {t('admin_camp_save', 'Save Changes')}
+            {t('admin_settings_save', 'Save')}
           </Button>
         </>
       }

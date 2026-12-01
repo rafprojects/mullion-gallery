@@ -225,7 +225,7 @@ test('shadow DOM settings drawer and nested gallery editor remain usable', async
   await expect(galleryConfigEditor).toBeHidden();
   await expect(settingsPanel).toBeVisible();
 
-  await settingsPanel.getByRole('button', { name: 'Save Changes' }).click();
+  await settingsPanel.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Settings saved successfully.')).toBeVisible();
 
   await settingsPanel.getByRole('button', { name: 'Close' }).click();

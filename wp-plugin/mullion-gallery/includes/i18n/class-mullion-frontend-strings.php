@@ -421,6 +421,7 @@ class Mullion_Frontend_Strings {
             'admin_camp_edit_title' => __('Edit Campaign', 'mullion-gallery'),
             'admin_camp_new_title' => __('New Campaign', 'mullion-gallery'),
             'admin_camp_save' => __('Save Changes', 'mullion-gallery'),
+            'admin_settings_save' => __('Save', 'mullion-gallery'),
             'admin_camp_create' => __('Create Campaign', 'mullion-gallery'),
             'admin_camp_tabs_aria' => __('Campaign modal tabs', 'mullion-gallery'),
             'admin_discard_title' => __('Discard changes?', 'mullion-gallery'),

@@ -124,7 +124,7 @@ test('a unit is chosen from the keyboard, from a list in the drawer\'s own root'
   await page.keyboard.press('Enter');
   await expect(list).toBeHidden();
   await expect(picker).not.toHaveText('px');
-  await expect(dialog.getByRole('button', { name: 'Save Changes' })).toBeEnabled();
+  await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
 });
 
 // [P81-B] Designer, 2026-11-03 (rule 4): one ring at a time. The number takes the field's ring; the unit takes
@@ -272,7 +272,7 @@ test('a save keeps the stored gallery config when one value in it is unknown', a
   const dialog = await openSettings(page);
   const toggle = dialog.getByRole('switch').first();
   await toggle.click();
-  await dialog.getByRole('button', { name: 'Save Changes' }).click();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => saved).not.toBeNull();
 
   const sent = (saved as unknown as { galleryConfig: typeof galleryConfig }).galleryConfig;
@@ -322,7 +322,7 @@ for (const width of [390, 1280]) {
     // Measured once the drawer has finished sliding in: under a full run's load it can still be on its way.
     await dialog.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
     const box = async (name: string) => (await dialog.getByRole('button', { name, exact: true }).boundingBox())!;
-    const [cancel, save, close] = [await box('Cancel'), await box('Save Changes'), await box('Close')];
+    const [cancel, save, close] = [await box('Cancel'), await box('Save'), await box('Close')];
     const title = (await dialog.locator('.mullion-overlay-title').boundingBox())!;
     const natural = await dialog.locator('.mullion-overlay-title').evaluate((el) => {
       const range = document.createRange();

@@ -222,7 +222,7 @@ test.describe('theme behavioral tests', () => {
     await page.getByRole('option', { name: /^Tokyo Night/ }).click();
     await expect(themeCombo).toHaveText('Tokyo Night');
 
-    const save = dialog.getByRole('button', { name: 'Save Changes' });
+    const save = dialog.getByRole('button', { name: 'Save', exact: true });
     await expect(save).toBeEnabled();
     await save.click();
 

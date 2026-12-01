@@ -883,3 +883,56 @@ test('menus, popovers and tooltips take Mantine spacing and rule 20', async ({ p
   expect.soft(t.y - (b.y + b.height), 'tooltip offset').toBeCloseTo(5, 0);
   expect.soft(await tip.evaluate((el) => getComputedStyle(el).borderTopLeftRadius), 'tooltip corners').toBe('8px');
 });
+
+/**
+ * P81-I, I7: a button's label clipped the tail of a "g" ("Save Changes" in the Settings header): the button's
+ * line-height of 1 leaves no room below the em box, and the label hides its overflow for the ellipsis. Measured, not
+ * read from CSS: each label is photographed as it is and again with its overflow shown, and the two must match.
+ */
+/** Pixels that differ clearly between two screenshots of one area; compositing changes alone stay faint. */
+async function strongDifferences(page: Page, a: Buffer, b: Buffer): Promise<number> {
+  return page.evaluate(async ([first, second]) => {
+    const load = (data: string) => new Promise<HTMLImageElement>((resolve) => { const img = new Image(); img.onload = () => resolve(img); img.src = `data:image/png;base64,${data}`; });
+    const [x, y] = await Promise.all([load(first!), load(second!)]);
+    const pixels = (img: HTMLImageElement) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img, 0, 0);
+      return ctx.getImageData(0, 0, img.width, img.height).data;
+    };
+    const p = pixels(x);
+    const q = pixels(y);
+    let count = 0;
+    for (let i = 0; i < p.length; i += 4) {
+      if (Math.max(Math.abs(p[i]! - q[i]!), Math.abs(p[i + 1]! - q[i + 1]!), Math.abs(p[i + 2]! - q[i + 2]!)) > 64) count += 1;
+    }
+    return count;
+  }, [a.toString('base64'), b.toString('base64')]);
+}
+
+test('a button keeps its label\'s letters whole, descenders included, at every size', async ({ page }) => {
+  await serveShowcase(page);
+  await page.goto('/ui-showcase?mount=shadow&controls=1&theme=default-light&chrome=follow');
+  const labels = page.locator('.mullion-button .mullion-button-label');
+  await expect(labels.first()).toBeVisible();
+  let measured = 0;
+  for (let i = 0; i < (await labels.count()); i++) {
+    const label = labels.nth(i);
+    if (!(await label.isVisible())) continue;
+    // Short, so nothing is cut sideways and the ellipsis never shows: only the descenders can differ.
+    await label.evaluate((el) => { el.textContent = 'gjpqy'; });
+    await label.scrollIntoViewIfNeeded();
+    const box = await label.boundingBox();
+    if (!box) continue;
+    const clip = { x: box.x - 2, y: box.y - 6, width: box.width + 4, height: box.height + 12 };
+    const asIs = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
+    await label.evaluate((el) => { (el as HTMLElement).style.overflow = 'visible'; });
+    const shown = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
+    await label.evaluate((el) => { (el as HTMLElement).style.overflow = ''; });
+    expect(await strongDifferences(page, asIs, shown), `button label ${i} cuts its letters`).toBe(0);
+    measured += 1;
+  }
+  expect(measured, 'labels measured').toBeGreaterThan(3);
+});

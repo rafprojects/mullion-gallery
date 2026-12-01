@@ -28,7 +28,7 @@ async function saveOneChangeFromThePanel(page: Page) {
   const items = dialog.getByRole('textbox', { name: 'Items Per Page' });
   await items.fill((await items.inputValue()) === '12' ? '13' : '12');
   const saved = page.waitForResponse((r) => /\/mullion-gallery\/v1\/(spaces\/\d+\/)?settings/.test(r.url()) && r.request().method() !== 'GET');
-  await dialog.getByRole('button', { name: 'Save Changes' }).click();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   expect((await saved).status()).toBe(200);
 }
 
