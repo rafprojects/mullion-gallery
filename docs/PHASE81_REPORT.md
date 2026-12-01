@@ -46,6 +46,7 @@
 | P81-G | Settings keep what this build does not know: an unknown key or value passes through a save, and only a retired key goes | Done 2026-11-08 | Medium |
 | P81-H | The wp-admin apps in a shadow root: WordPress's admin styles no longer reach Gallery Spaces or the Asset Library (criterion C10) | Done 2026-11-08, confirmed on the dev site | Small-Medium |
 | P81-I | What the checks by hand found: screen reader names and descriptions, the dialogs read whole, the builder's touch, history and menus, and two of the user's decisions (layers, not slots; a Hide toggle for private campaigns) | Planned 2026-11-30 | Medium-Large |
+| P81-J | The card gallery's cards: each takes its cover image's width instead of its column's, and the top row's hover lift is cut off | Planned 2026-12-01 | Small |
 
 ---
 
@@ -2526,6 +2527,40 @@ The checklist was wrong in four places, corrected beside the original steps: Pro
 - The checks named above, from the checklist, on a build with I1 to I21.
 
 ---
+
+## Track P81-J - The card gallery's card sizes and hover clip
+
+### Problem
+
+The user, 2026-12-01, on the dev site's card gallery under the shipped card settings:
+
+1. Cards differ in width, each following its cover image, so a row looks ragged. The user asked what the gallery offers to make cards uniform, and for options to be added if it offers none.
+2. A hovered card in the top row has its top edge cut off.
+
+### The causes found (2026-12-01)
+
+Measured on the dev site at 1280px, with nine campaigns in three columns, and with a trial of the fix injected into the gallery's shadow root.
+
+| # | Cause | Evidence |
+|---|---|---|
+| J1 | Every card's column is the same width (372px), as the settings intend ("0 = no limit (fill column)"). But a card you can open is a framework `UnstyledButton`, which is `display: inline-flex` with its items centred, so the card inside it is sized to its content: the cover image's natural width at 200px tall, or the title's when there is no image. A locked card is a plain `div` and fills its column. The card moved onto the framework's button in P81-A (6011d9bd, 2026-11-02). | Card widths 221 to 372px before; all 372px with the button a column flex and the card growing in it |
+| J2 | Card heights follow their text, so a row's cards differ (324 to 365px), and the media counts sit under the title on a card without a description. The counts already carry `margin-top: auto`, meant to pin them to the card's foot, but the body section does not grow. | Rows even (365, 345, 365) in the trial |
+| J3 | The pagination shell (`CardGalleryHostPagination`) has `overflow: hidden` in every display mode, for the sideways page slide in paginated mode. The hover's 2px lift and 1.02 scale take the top row's edge above it. | 6px cut before; none with the shell not clipping |
+
+### What the gallery offers already
+
+All in Settings, Cards: columns (Auto or a fixed count) and a column cap; a maximum card width; a fixed aspect ratio for every card (16:9 to 9:16, or Auto); a minimum card height; the thumbnail's height and fit (cover or contain); the row's justification. A fixed aspect ratio makes every card the same shape across the gallery. With J1 fixed, Auto columns give every card the same width, as intended.
+
+### Fix
+
+- J1 and J2: the card's button lays out as a column and the card fills it, in width and in its row's height; the body section grows so the counts sit at each card's foot. A stylesheet change in `CampaignCard.module.scss`, held by a browser test of card widths, row heights and a card with and without a description.
+- J3: the shell clips only while a page slide runs, so a resting card's hover is never cut. A browser test hovers a top-row card and checks nothing above it is clipped.
+
+### Acceptance criteria
+
+- Under the shipped settings, every card in the card gallery is its column's width, cards in a row are the same height, and their counts line up.
+- A hovered card in the top row is whole, in every display mode.
+- A page slide in paginated mode is still clipped at the shell's edges.
 
 ## Follow-On Candidates
 
