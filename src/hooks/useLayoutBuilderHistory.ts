@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { produce } from 'immer';
 import type { Dispatch, SetStateAction } from 'react';
 import type { LayoutTemplate } from '@/types';
@@ -50,7 +50,14 @@ export function useLayoutBuilderHistory({
   const [future, setFuture] = useState<HistoryItem[]>([]);
   const [historyTrimmed, setHistoryTrimmed] = useState(false);
 
-  const pushHistory = useCallback((label: string) => {
+  // The template as the last change left it. Two changes in one handler run before a render, so the second must not
+  // record the render's template, which the first has already replaced (P81-I, I12).
+  const latestRef = useRef(template);
+  useLayoutEffect(() => {
+    latestRef.current = template;
+  }, [template]);
+
+  const pushHistory = useCallback((label: string, snapshot: LayoutTemplate = latestRef.current) => {
     const entry: HistoryEntry = {
       id: crypto.randomUUID?.() ?? `h-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
       label,
@@ -60,15 +67,17 @@ export function useLayoutBuilderHistory({
       setHistoryTrimmed(true);
     }
     setPast((prev) => {
-      const next = [...prev, { snapshot: template, entry }];
+      const next = [...prev, { snapshot, entry }];
       return next.length > MAX_HISTORY ? next.slice(1) : next;
     });
     setFuture([]);
-  }, [template, past, historyTrimmed]);
+  }, [past, historyTrimmed]);
 
   const mutate: MutateFn = useCallback(
     (recipe, label = 'Edit') => {
-      pushHistory(label);
+      const before = latestRef.current;
+      latestRef.current = produce(before, recipe);
+      pushHistory(label, before);
       setTemplateRaw((prev) => produce(prev, recipe));
       setIsDirty(true);
     },

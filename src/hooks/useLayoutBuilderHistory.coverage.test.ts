@@ -199,3 +199,24 @@ describe('useLayoutBuilderHistory — history trimming', () => {
     expect(result.current.historyEntries.length).toBeLessThanOrEqual(50);
   });
 });
+
+// P81-I, I12: adding a slot that comes filled writes "Add slot" then "Update slot" in one handler. Each step must
+// keep the template as it stood just before it, or the first undo takes back both and the list goes out of step.
+describe('useLayoutBuilderHistory — two changes in one handler', () => {
+  it('records each step from the state the one before it left, so one undo takes back one step', () => {
+    const { result } = makeHook();
+    act(() => {
+      result.current.mutate((d) => { d.name = 'added'; }, 'Add slot');
+      result.current.mutate((d) => { d.backgroundColor = '#123456'; }, 'Update slot');
+    });
+    expect(result.current.template).toMatchObject({ name: 'added', backgroundColor: '#123456' });
+
+    act(() => result.current.undo());
+    expect(result.current.template.name, 'the first undo keeps the added step').toBe('added');
+    expect(result.current.template.backgroundColor).not.toBe('#123456');
+
+    act(() => result.current.undo());
+    expect(result.current.template.name, 'the second undo takes back the add').toBe('test');
+    expect(result.current.canUndo).toBe(false);
+  });
+});
