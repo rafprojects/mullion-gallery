@@ -196,6 +196,24 @@ class Mullion_Export_Engine {
                 continue;
             }
 
+            // P81-I, I27: a file in this site's own uploads is read from disk. Fetched over HTTP from the site itself,
+            // it failed wherever the site cannot verify its own certificate (a dev site's self-signed one).
+            $local = self::local_upload_path($url);
+            if ($local !== null) {
+                $file_size = (int) filesize($local);
+                if (($accumulated + $file_size) > $size_limit) {
+                    $zip->close();
+                    foreach ($tmp_files as $f) { @unlink($f); } // phpcs:ignore
+                    @unlink($zip_path); // phpcs:ignore
+                    throw new RuntimeException(
+                        'Export would exceed the ' . round($size_limit / 1048576) . ' MB size limit.'  // phpcs:ignore WordPress.Security.EscapeOutput
+                    );
+                }
+                $zip->addFile($local, 'media/' . self::get_media_filename($item));
+                $accumulated += $file_size;
+                continue;
+            }
+
             // HEAD check: bail early if projected size would overflow.
             $head = wp_safe_remote_head($url, ['timeout' => 10]);
             if (!is_wp_error($head)) {
@@ -362,6 +380,30 @@ class Mullion_Export_Engine {
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
         fclose($out);
         return $copied !== false;
+    }
+
+    /**
+     * P81-I, I27: the file on disk behind a URL in this site's own uploads, or null for anything else. The resolved
+     * path must stay inside the uploads folder, so a crafted URL cannot reach elsewhere.
+     */
+    private static function local_upload_path(string $url): ?string {
+        $uploads = wp_upload_dir();
+        $strip = static fn(string $u): string => (string) preg_replace('#^https?:#i', '', $u);
+        $base = $strip(trailingslashit($uploads['baseurl']));
+        $bare = $strip(strtok($url, '?#') ?: $url);
+        if ($base === '' || strpos($bare, $base) !== 0) {
+            return null;
+        }
+        $relative = rawurldecode(substr($bare, strlen($base)));
+        if ($relative === '') {
+            return null;
+        }
+        $root = realpath($uploads['basedir']);
+        $real = realpath(trailingslashit($uploads['basedir']) . $relative);
+        if ($root === false || $real === false || strpos($real, trailingslashit($root)) !== 0 || !is_file($real) || !is_readable($real)) {
+            return null;
+        }
+        return $real;
     }
 
     private static function expected_zip_path(string $id): string {

@@ -262,6 +262,50 @@ class Mullion_P39CM1_Export_Test extends WP_UnitTestCase {
         rmdir($base);
     }
 
+    /**
+     * P81-I, I27: a photo in the site's own uploads goes into the archive from disk. Fetched over HTTP from the site
+     * itself it failed on a self-signed certificate, so every photo was skipped. HTTP is refused here outright.
+     */
+    public function test_a_photo_in_the_sites_uploads_is_read_from_disk() {
+        if (!Mullion_Export_Engine::check_zip_available()) {
+            $this->markTestSkipped('ext-zip not available');
+        }
+        $refuse = static fn() => new WP_Error('http_request_failed', 'cURL error 60: self-signed certificate');
+        add_filter('pre_http_request', $refuse, 1);
+        $uploads = wp_upload_dir();
+        wp_mkdir_p($uploads['path']);
+        $file = trailingslashit($uploads['path']) . 'i27-photo.jpg';
+        file_put_contents($file, str_repeat('x', 2048));
+        $url = trailingslashit($uploads['url']) . 'i27-photo.jpg';
+
+        $id = Mullion_Export_Engine::create_job('campaign', '{"version":2}', [['id' => 'p1', 'url' => $url, 'title' => 'Photo']]);
+        Mullion_Export_Engine::process_job($id);
+        remove_filter('pre_http_request', $refuse, 1);
+
+        $job = Mullion_Export_Engine::get_job($id);
+        $this->assertSame('complete', $job['status'], (string) $job['error']);
+        $zip = new ZipArchive();
+        $zip->open($job['zip_path']);
+        $names = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $names[] = $zip->getNameIndex($i);
+        }
+        $zip->close();
+        $this->assertNotContains('skipped_media.json', $names, 'nothing was skipped');
+        $this->assertCount(1, array_filter($names, static fn($n) => str_starts_with($n, 'media/')));
+
+        Mullion_Export_Engine::delete_job($id);
+        unlink($file);
+    }
+
+    public function test_a_url_outside_the_uploads_is_not_read_from_disk() {
+        $method = new ReflectionMethod(Mullion_Export_Engine::class, 'local_upload_path');
+        $method->setAccessible(true);
+        $uploads = wp_upload_dir();
+        $this->assertNull($method->invoke(null, trailingslashit($uploads['baseurl']) . '../../wp-config.php'));
+        $this->assertNull($method->invoke(null, 'https://elsewhere.example/wp-content/uploads/a.jpg'));
+    }
+
     public function test_reset_job_allows_stuck_processing_job_to_be_retried() {
         if (!Mullion_Export_Engine::check_zip_available()) {
             $this->markTestSkipped('ext-zip not available');
