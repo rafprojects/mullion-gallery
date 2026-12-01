@@ -168,6 +168,21 @@ describe('Slider', () => {
     expect(rule?.[1]).toContain('var(--mullion-color-border-strong)');
   });
 
+  // P81-I, I15: the value a slider shows is the value it says, and a press on a disabled one goes nowhere: it moved
+  // focus to the nearest focusable container, which NVDA then read whole (snap's sensitivity with snap off).
+  it('says the value it shows, through aria-valuetext', () => {
+    mount(<Slider aria-label="Sensitivity" value={8} label={(v) => `${v}px`} readout />);
+    expect(screen.getByRole('slider', { name: 'Sensitivity' })).toHaveAttribute('aria-valuetext', '8px');
+  });
+
+  it('keeps focus where it was when a disabled slider is pressed', () => {
+    const { container } = mount(<Slider aria-label="Sensitivity" value={8} label={(v) => `${v}px`} readout disabled />);
+    const root = container.querySelector('.mullion-slider')!;
+    const pressed = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    root.querySelector('.mullion-slider-control')!.dispatchEvent(pressed);
+    expect(pressed.defaultPrevented, 'the press does not move focus').toBe(true);
+  });
+
   it('reads out the bare number when it has no formatter', () => {
     const { container } = mount(<Slider aria-label="Columns" value={3} readout />);
     expect(container.querySelector('.mullion-slider-readout')?.textContent).toBe('3');

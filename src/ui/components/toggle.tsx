@@ -332,6 +332,9 @@ export function Slider({
       {...(disabled ? { disabled: true } : {})}
       {...(name !== undefined ? { name } : {})}
       {...(style ? { style } : {})}
+      // A press on a disabled slider moved focus to the nearest focusable container, which a reader then read whole
+      // (P81-I, I15). It goes nowhere instead.
+      {...(disabled ? { onMouseDown: (e: React.MouseEvent) => e.preventDefault() } : {})}
       {...rest}
     >
       <BaseSlider.Control className="mullion-slider-control">
@@ -342,6 +345,8 @@ export function Slider({
             {...(ariaLabel !== undefined ? { 'aria-label': ariaLabel } : {})}
             {...(ariaLabelledBy !== undefined ? { 'aria-labelledby': ariaLabelledBy } : {})}
             {...(ariaDescribedBy !== undefined ? { 'aria-describedby': ariaDescribedBy } : {})}
+            // The value a reader says is the value shown ("8px"), not the bare number (P81-I, I15).
+            {...(label ? { getAriaValueText: (_formatted: string, v: number) => { const shown = label(v); return typeof shown === 'string' ? shown : String(v); } } : {})}
             {...focusableWithin}
           >
             {label && !readout && (
