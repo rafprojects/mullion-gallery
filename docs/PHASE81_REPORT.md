@@ -2470,6 +2470,35 @@ Read from the code by four investigations, each checked against the files before
 | I20 | 65 `lb_*` strings, 26 hard-coded history labels, `layerList.ts:158` | Media and background rows share one icon (`IconPhoto`), so the icon must change too before the names can drop "slot". |
 | I21 | `class-mullion-campaign-controller.php:345-386`, `format_campaign` | A signed-out visitor, and a signed-in user without a grant, are sent no private campaign. There is no redacted shape, so a teaser must be redacted on the server; `access-requests` must refuse a hidden campaign. |
 
+### Built (2026-11-30)
+
+Each fix with a test seen failing first, in the order built. The browser tests run against the dev server unless named as dev-site specs.
+
+| # | Fix | Proof | Commit |
+|---|---|---|---|
+| I23 | The devsite suite deletes uploads through the site's REST API, so the web server removes its own files | `uploads.spec.ts` left 9 files a run before, none after | 763c64e8 |
+| M4-M6 | `e2e-devsite/upload-dialogs.spec.ts`: UP1 in the other three dialogs, UP2 runs 1 to 3 in all four, AP1 in all four places | 17 of 18 pass on build ba4517b5; Manage Media's run 1 is I24 | 33a226fb |
+| I24 | Manage Media toasts a finish reached after its dialog closed | `useExternalMediaModal.test.ts` | d928693e |
+| I7 | A button label's clip has room for descenders and a last letter's overhang; Settings' button reads "Save" | `control-parity.spec.ts` compares each label with its overflow shown: 21 pixels cut before, none after | 85e70d43 |
+| I12 | Each history step keeps the state the step before it left | `useLayoutBuilderHistory.coverage.test.ts` | b1744ecb |
+| I13 | Typing a name is one history step, closed on Enter or leaving the field; the name still updates live | history, state and field tests | 32fdff0b |
+| I19 | The canvas's double-click zoom is off; Options offers "Center on new layer" | `layout-builder-canvas.spec.ts`: 63% went to 113% on one add before; the centring test fails without it | 19c9d0f3, 1e3665a9 |
+| I18 | A guide's keys are its description in words | `PersistentGuidesOverlay.test.tsx` | 4a10cfc0 |
+| I17 | Popups in a builder panel wait for the panel to be attached before choosing their root; a row keeps its trigger while its menu is open; a menu click no longer bubbles to the row | `anchor.test.tsx`; `layout-builder-layers.spec.ts` travels the pointer to an item: 550px jump before | 2376b31f |
+| I16 | A key pressed in a Layers row shows its buttons | the layers spec focuses a row by click, then Right Arrow | 6362a76e |
+| I15 | A slider says its shown value; a press on a disabled one moves no focus | `toggles.test.tsx` | 288a2dc1 |
+| I2 | A hidden ", " between a Typography row's name and its count | unit tests and `in-context-editor.spec.ts` | ab674271 |
+| I3 | The colour field's description is tied to its input | `color.test.tsx`, the badge's Color in `TypographySettingsSection.test.tsx` | 115e7023 |
+| I14 | "Choosing for Slot N" through the builder's live region, and the files a group of that name | `LayoutBuilderMediaPanel.test.tsx`, `layout-builder-media.spec.ts` | efc396f7 |
+| I8 | The live readout hangs below the slot outside its clip, at screen size; the toolbar steps aside during a drag | the canvas spec hit-tests the readout mid-drag | 92c7471e |
+| I1 | The Admin button carries "Signed in as" as its description; AB2 rewritten | `AuthBarFloating.test.tsx` | 3f6bf328 |
+| I5 | F6 lands on the first toast | `ui-keyboard.spec.ts` | de5562a9 |
+| I9 | A touch on a resize handle reaches it and starts no drag | real touch through `Input.dispatchTouchEvent`: the slot moved 48px before | ced08aee |
+| I10 | A cancelled touch drag is ended where it was cancelled | the same, with `touchCancel`: the slot jumped to the tap before | ba66a392 |
+| I4, I11 | Checks rewritten to the tooltip rule | | 76cbbe77 |
+
+I22's code is written with its PHPUnit test, unrun: wp-env cannot create a network while the user's VPN routes every address. I6, I20 and I21 are next.
+
 ### Still to run by hand
 
 Once Pro is on and uploads work, these are redone from the checklist: R8 (UP3), R12 (BP1), R14 and M12 (BF2, BC3's reader line), M4 to M7 (UP1, UP2, AP1, FB1), M10 and M16 (BC3, BF6's ring), M11 and T6 (BP2), M13 (BF3), T4 with a pinch (BC1), and T3's last step on the Admin panel card's menu (AP6). R20 and R21 follow I21, and R9's ZIP export follows I22.
