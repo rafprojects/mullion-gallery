@@ -169,7 +169,7 @@ export function LayoutBuilderModal({
   );
 
   // ── Campaign list + media for the media picker ──
-  const { campaigns, media, selectedCampaignId, setSelectedCampaignId } = useBuilderCampaignMedia(
+  const { campaigns, media, selectedCampaignId, setSelectedCampaignId, rememberSelection } = useBuilderCampaignMedia(
     apiClient,
     opened,
     initialTemplate?.id,
@@ -294,6 +294,7 @@ export function LayoutBuilderModal({
       builder.setTemplate(saved, { preserveSelection: true });
       builder.markSaved();
       builder.clearDraft();
+      rememberSelection(saved.id);
       onSaved?.(saved);
       onNotify?.({ type: 'success', text: tr('lb_mod_saved', 'Layout "{{name}}" saved', { name: saved.name }) });
       notify.show({ message: tr('lb_mod_saved', 'Layout "{{name}}" saved', { name: saved.name }), color: 'green', autoClose: 3000 });
@@ -308,7 +309,7 @@ export function LayoutBuilderModal({
     } finally {
       setIsSaving(false);
     }
-  }, [builder, apiClient, onSaved, onNotify, postSaved, tr]);
+  }, [builder, apiClient, rememberSelection, onSaved, onNotify, postSaved, tr]);
 
   // ── Delete selected slots (or the selected guide — P59-F) ──
   const handleDeleteSelected = useCallback(() => {

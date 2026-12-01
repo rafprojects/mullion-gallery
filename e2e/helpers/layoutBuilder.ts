@@ -64,6 +64,12 @@ export async function openBuilder(
   await page.getByRole('button', { name: 'New Layout' }).click();
   const artboard = page.getByRole('application', { name: 'Layout canvas' });
   await expect(artboard).toBeVisible({ timeout: 120_000 });
+  if (media.length > 0) {
+    // A new layout opens with no campaign since P81-L, so the media is chosen as a person would, in the Media panel.
+    await page.locator('.dv-tab', { hasText: 'Media' }).click();
+    await page.getByRole('combobox', { name: 'Select campaign for media' }).click();
+    await page.getByRole('option', { name: campaign.title }).click();
+  }
   return artboard;
 }
 
