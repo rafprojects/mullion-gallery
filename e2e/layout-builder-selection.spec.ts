@@ -53,7 +53,8 @@ test('every other way of selecting lets a selected text layer go', async ({ page
   const slot = page.getByRole('img', { name: /^Layer 1:/ });
 
   await selectText(page);
-  await slot.click({ modifiers: ['ControlOrMeta'], position: { x: 4, y: 4 } });
+  // Its centre: a hovered layer shows its corner handles, which take a press there.
+  await slot.click({ modifiers: ['ControlOrMeta'] });
   await expect.poll(() => selectedNames(page), 'Ctrl+click on the canvas').toEqual([expect.stringMatching(/media/)]);
 
   await selectText(page);
