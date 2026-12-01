@@ -31,14 +31,14 @@ This is the working checklist for the part of [PHASE81_MANUAL_QA_RUNBOOK.md](PHA
   wp --path=$HOME/wordpress eval 'var_dump(Mullion_License::can_use_premium_code());'
   ```
   If it prints `bool(false)`, check that `~/wordpress/wp-content/mu-plugins/mullion-fake-pro.php` holds `add_filter( 'mullion_license_is_pro', '__return_true' );` (see `docs/guides/PRO_FEATURES.md`). Text layers (R12, T6, M10, M11) and the breakpoints (M13) need it. (Added 2026-11-30: the old switch still used the filter's name from before the rename, so Pro was off for every sitting.)
-- [ ] **The web server can write to wp-content.** Since an Apache update on 2026-11-27, Apache's service makes the home folder read-only, and WordPress lives in it, so every upload and the ZIP export fail. This command lists `/home/pointer/wordpress/wp-content`:
+- [ ] **The web server can write to wp-content and make folders there.** Since the Apache updates of 2026-11-20 and 2026-11-27, Apache's service makes the home folder read-only, where WordPress lives, and refuses to create anything with the set-group-ID bit, which every new folder under uploads inherits (`drwxr-sr-x`). Without the exception every upload fails, and so does anything that needs a new folder: the ZIP export, the asset library, and each month's first upload. This command prints `RestrictSUIDSGID=no` and a `ReadWritePaths` that lists `/home/pointer/wordpress/wp-content`:
   ```bash
-  systemctl show apache2 -p ReadWritePaths
+  systemctl show apache2 -p ReadWritePaths -p RestrictSUIDSGID
   ```
   If it does not, add the exception and restart Apache:
   ```bash
   sudo mkdir -p /etc/systemd/system/apache2.service.d
-  printf '[Service]\nReadWritePaths=/home/pointer/wordpress/wp-content\n' | sudo tee /etc/systemd/system/apache2.service.d/wordpress-home.conf
+  printf '[Service]\nReadWritePaths=/home/pointer/wordpress/wp-content\nRestrictSUIDSGID=no\n' | sudo tee /etc/systemd/system/apache2.service.d/wordpress-home.conf
   sudo systemctl daemon-reload && sudo systemctl restart apache2
   ```
 - [x] **The database is backed up,** so anything a check changes can be put back:
