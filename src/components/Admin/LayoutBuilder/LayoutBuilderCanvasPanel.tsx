@@ -413,6 +413,9 @@ export function LayoutBuilderCanvasPanel(_props: IDockviewPanelProps) {
               limitToBounds={false}
               centerZoomedOut={false}
               wheel={{ step: 0.1 }}
+              // A double-click on the canvas adds a slot; the library's own double-click zoom ran on the same event,
+              // so each slot added zoomed further in (P81-I, I19).
+              doubleClick={{ disabled: true }}
               panning={{ disabled: !isHandTool }}
               onTransformed={(_ref, state) => setScale(state.scale)}
             >

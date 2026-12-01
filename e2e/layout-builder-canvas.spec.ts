@@ -52,6 +52,19 @@ test.describe('the Layout Builder canvas at 1440 wide', () => {
     await expect.poll(async () => inside((await slot.boundingBox())!, view), { message: 'selecting the slot did not bring it into view' }).toBe(true);
   });
 
+  // P81-I, I19: the zoom library's own double-click zoom ran on the same double-click that adds a slot, so each one
+  // added zoomed further in.
+  test('adding slots by double-clicking the canvas leaves the zoom where it was', async ({ page }) => {
+    const artboard = await openBuilder(page);
+    const before = await settledZoom(page);
+    const box = (await artboard.boundingBox())!;
+    for (const [fx, fy] of [[0.3, 0.4], [0.6, 0.5]] as const) {
+      await page.mouse.dblclick(box.x + box.width * fx, box.y + box.height * fy);
+      expect(await settledZoom(page), 'the zoom after adding a slot').toBe(before);
+    }
+    await expect(page.getByRole('img', { name: /^Slot 2:/ })).toBeVisible();
+  });
+
   test('the slot properties fit the 320px panel', async ({ page }) => {
     // At 320px the Size row's H field and the Border row's colour field ran past the panel's edge.
     await openBuilder(page);
