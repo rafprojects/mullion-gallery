@@ -64,7 +64,7 @@ Run it in parts (a spec or two at a time) after a deploy has warmed the site: on
 | UP2 | Each upload dialog closed mid-upload over a slow connection | Upload follow-up | Open: not run (M5); the dev site could not write uploads from 2026-11-27 |
 | UP3 | A screen reader on the reason line and the toast's Open | Upload dialogs and follow-up | Open, to redo once uploads work (R8). Seen: no reason line and no Retry, and the toast's Open many Tab presses away (below) |
 | AP1 | A kept upload list stays with its campaign, in all four places | Admin panel batch | Open: not run (M6); the dev site could not write uploads from 2026-11-27 |
-| AP2 | Keyboard and screen reader on a campaign row's Edit and More actions | Admin panel batch | ✔ by hand, NVDA (R9), but for the ZIP export, which fails on the server (I22, below); its spinner and disabled item to check once it works |
+| AP2 | Keyboard and screen reader on a campaign row's Edit and More actions | Admin panel batch | ✔ by hand, NVDA (R9); the ZIP export works since I22 and I27 (checked by WP-CLI, below); its spinner and disabled item to check by hand |
 | AP3 | Dialogs are announced by their title alone | Admin panel batch | ✘ by hand, NVDA (R10): each of the four dialogs is read with its whole content (below) |
 | AP4 | The campaign list on a phone | Admin panel batch | Layout ✔ 2026-11-08, build 3a4a7d02, by the browser (`admin.spec.ts`); tapping on a real phone Open; tapping ✔ 2026-11-22, by hand on a phone (T2) |
 | AP5 | The gallery config editor asks before discarding a change | Admin panel follow-up | ✔ 2026-11-08, build 3a4a7d02, by the browser (`admin.spec.ts`); its other answer reads "Cancel", not "Keep editing" (see the check) |
@@ -191,6 +191,8 @@ The four dialogs: the Admin panel's Media tab (Add Media), a campaign row's Add 
 *By hand, build ba4517b5 (R9):* every part passes but the export, which answered with a 404 toast. The user's decision: "Edit" followed by the title passes as it is.
 
 *2026-11-30, build ba4517b5, by a browser probe after the dev site could write again:* the export still fails. The job is built by WP-Cron, and `ZipArchive::close()` fails with "Failure to create temporary file: No such file or directory", since `uploads/mullion-exports/` is never created. The engine does not check `close()`, so the job reads "complete" and the download answers 404 "Export file not found". Apache's log has the same failure on 2026-11-22, when uploads worked, so it is not the dev site's write fault. P81-I, I22. The spinner and the disabled ZIP item are to check once the export works.
+
+*2026-11-30, the build with I22 and I27, by WP-CLI and the site's own WP-Cron:* the export works. Campaign 172's archive holds its manifest and all four photos, none skipped; before I27 it held the manifest alone, every photo refused over the self-signed certificate. The spinner and the disabled ZIP item remain to check by hand.
 
 **AP3. Dialogs named by their title.** Open the campaign editor, the Settings drawer, the Keyboard Shortcuts dialog and a gallery config editor. Expected: each is announced by its title alone ("Edit Campaign, dialog"), not with its buttons. Settings is announced with the space's name when it has one.
 
