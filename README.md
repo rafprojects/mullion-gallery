@@ -1,4 +1,5 @@
 # Mullion
+## DEPRECATED: This project was a proof-of-concept learning experiment and is no longer being developed.
 
 ## Requirements
 
